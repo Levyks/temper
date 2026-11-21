@@ -307,7 +307,8 @@ pub fn without_net(cases: &mut [Case]) {
 /// example; `content-tags` tagged strings whose contexts are worked out
 /// at compile time, so their escapers are called directly, in branches
 /// and loops, and one left to run time; `reach` what only tests reach,
-/// and what nothing does, which runs as tests ([`AS_TESTS`]); `big-lists`
+/// and what nothing does, which runs as tests ([`AS_TESTS`]), as does
+/// `test-async`, whose tests wait for the async work they start; `big-lists`
 /// list builders and functions given 200,000 values at once, more than
 /// JS's arguments or Lua's unpacked values can hold; `nullable-generics`
 /// type parameters bound to nullable types, whose `T?` is no more
@@ -331,7 +332,7 @@ pub fn without_net(cases: &mut [Case]) {
 /// `generic-references` generic functions and methods as values, each
 /// specialized to the `@fun` interface its place wants, as hosts'
 /// function values can't be generic.
-pub const PROGRAMS: [&str; 28] = [
+pub const PROGRAMS: [&str; 29] = [
     "classes",
     "spreads",
     "nullables",
@@ -360,12 +361,13 @@ pub const PROGRAMS: [&str; 28] = [
     "callback-changes",
     "blocks",
     "generic-references",
+    "test-async",
 ];
 
 /// The shared programs that run as tests, as a functional test with
 /// `runAsTest = true` does, none expected to fail: their tests check
 /// what a log can't, as the library's state their init set.
-pub const AS_TESTS: [&str; 1] = ["reach"];
+pub const AS_TESTS: [&str; 2] = ["reach", "test-async"];
 
 /// What only the shared `reach` program's tests reach, by their Temper
 /// names, each of which a backend spells its own way.

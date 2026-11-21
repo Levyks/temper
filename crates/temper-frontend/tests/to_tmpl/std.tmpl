@@ -170,6 +170,8 @@ module testing in "testing" {
     abstract method apply~6(test: Test): Void throws Bubble;
   }
 
+  fn finishAsyncWork(): Void {}
+
   export fn processTestCases(testCases: List<Pair<String, TestFun>>): List<Pair<String, List<String>>> {
     return listedMap<Pair<String, TestFun>, Pair<String, List<String>>>((upcast(testCases)): Listed<Pair<String, TestFun>>, (fn ~fn~2(testCase: Pair<String, TestFun>): Pair<String, List<String>> {
       let key~2: String = testCase.key;
@@ -177,6 +179,7 @@ module testing in "testing" {
       let test~2: Test = new constructor~6();
       var hadBubble: Boolean = false;
       (orelse(fun(test~2)^, (value { hadBubble = true; void }): Void)): Void;
+      finishAsyncWork();
       let messages~2: List<String> = test~2.messages();
       let failures: List<String> = (if (test~2.passing() && %Boolean.not(hadBubble)) (list()): List<String> else (if (hadBubble && %Boolean.not(test~2.failedOnAssert())) (value { let allMessages: ListBuilder<String> = messages~2.toListBuilder(); allMessages.add("Bubble", omitted); allMessages.toList() }): List<String> else messages~2): List<String>): List<String>;
       return new constructor~4<String, List<String>>(key~2, failures);

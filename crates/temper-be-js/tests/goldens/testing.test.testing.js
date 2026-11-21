@@ -1,31 +1,34 @@
+import { finishAsyncWork } from "@temperlang/core";
 import { stepped, twice } from "../testing.internal.js";
 import { Test } from "@temperlang/std/testing";
 
 let runs = 0;
 const base = 10;
 
-it("twice works", function () {
+it("twice works", async function () {
   const test = new Test();
   try {
     const x = twice(2);
     runs = (((runs + x) | 0) + base) | 0;
   } finally {
+    await finishAsyncWork();
     test.softFailToHard();
   }
 });
 
-it("names: punctuation, 'quotes', and ünïcode", function () {
+it("names: punctuation, 'quotes', and ünïcode", async function () {
   const t = new Test();
   try {
     twice(runs);
     const step = twice;
     runs = stepped(step, runs);
   } finally {
+    await finishAsyncWork();
     t.softFailToHard();
   }
 });
 
-it("locals a test assigns", function () {
+it("locals a test assigns", async function () {
   const test = new Test();
   try {
     let n = 0;
@@ -36,6 +39,7 @@ it("locals a test assigns", function () {
     }
     runs = n;
   } finally {
+    await finishAsyncWork();
     test.softFailToHard();
   }
 });

@@ -41,6 +41,7 @@ public final class AssertsTest {
         try {
             test.assert_(Double.compare(AssertsGlobal.normSquared(new Vec2(0.0, 0.0)), 0.0) == 0, () -> "Oh noes");
         } finally {
+            Core.finishAsyncWork();
             test.softFailToHard();
         }
     }
@@ -53,6 +54,7 @@ public final class AssertsTest {
             TestHelper helper = new TestHelper(3, 2);
             assertMoreThings(test, helper, List.<List<String>>of(List.<String>of("bye")));
         } finally {
+            Core.finishAsyncWork();
             test.softFailToHard();
         }
     }
@@ -66,6 +68,7 @@ public final class AssertsTest {
             String expected = "(1.5, 2.5) size squared 8.5";
             test.assert_(actual.equals(expected), () -> "expected vec.toString() == (" + expected + ") not (" + actual + ")");
         } finally {
+            Core.finishAsyncWork();
             test.softFailToHard();
         }
     }
@@ -84,6 +87,7 @@ public final class AssertsTest {
                 test.assert_(Double.compare(actual, expected) == 0, () -> "expected normSquared(vec) == (" + Core.float64ToString(expected) + ") not (" + Core.float64ToString(actual) + ")");
             }
         } finally {
+            Core.finishAsyncWork();
             test.softFailToHard();
         }
     }
