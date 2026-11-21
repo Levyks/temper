@@ -126,7 +126,7 @@ pub struct Translator<'a> {
     /// Whether translating what only tests build: a test, or what only
     /// tests reach ([`Translator::for_tests`]), and the `use`s that
     /// needs.
-    for_tests: bool,
+    pub(crate) for_tests: bool,
     test_uses: BTreeSet<&'static str>,
     /// Module `let`s of an erased type, which aren't declared.
     erased: HashSet<DeclId>,
@@ -195,6 +195,8 @@ pub struct Translator<'a> {
     /// Whether it runs `async` blocks, whose runner the crate's support
     /// module gives (`run_async`).
     pub(crate) runs_async: bool,
+    /// Whether only tests, and what only they reach, run `async` blocks.
+    pub(crate) runs_async_in_tests: bool,
     /// The paths of the modules whose items take host code ([`host`]),
     /// so the crate declares their `_connected` modules.
     pub host_dirs: BTreeSet<String>,
@@ -256,6 +258,7 @@ impl<'a> Translator<'a> {
             assignments: HashMap::new(),
             cells: temper_tmpl::analysis::assigned_captures(p),
             runs_async: false,
+            runs_async_in_tests: false,
             host_dirs: BTreeSet::new(),
             limits: crate::tree::LIMITS,
             group: None,
@@ -886,9 +889,11 @@ impl<'a> Translator<'a> {
     }
 
     /// A module's tests, as Kotlin's: each a `#[test]` function that
-    /// initializes the library and std, makes std's `Test`, runs the
-    /// test's body, which may bubble, and ends with `soft_fail_to_hard`,
-    /// which fails it if the `Test` has failures. Named for the test, in
+    /// initializes the library and std, makes std's `Test`, starts the
+    /// test's async work (`TestWork::begin`), runs the test's body, which
+    /// may bubble, finishes the async work it started, panicking with what
+    /// failed there, and ends with `soft_fail_to_hard`, which fails it if
+    /// the `Test` has failures. Named for the test, in
     /// snake case, ASCII letters, digits, and `_` only.
     fn tests(&mut self, module: &Module) -> R<Option<Item>> {
         if module.tests.is_empty() {
@@ -937,7 +942,18 @@ impl<'a> Translator<'a> {
                 ty: None,
                 value: Some(Expr::path(format!("{class}::new")).call(Vec::new())),
             });
+            stmts.push(Stmt::Let {
+                name: "work".into(),
+                mutable: false,
+                ty: None,
+                value: Some(Expr::path("temper_core::TestWork::begin").call(Vec::new())),
+            });
             self.block_into(body, &mut stmts)?;
+            let runner = Expr::path("crate::support::config").call(Vec::new());
+            let runner = runner.method("runner", Vec::new());
+            stmts.push(Stmt::Expr(
+                Expr::path("work").method("finish", vec![runner]),
+            ));
             let tail = Expr::path(var).method("soft_fail_to_hard", Vec::new());
             let name = test_name(p.strings.get(name), &mut used);
             tests.push((name, Block::new(stmts, Some(tail))));

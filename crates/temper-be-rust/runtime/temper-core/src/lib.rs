@@ -14,7 +14,7 @@ pub use mapped::{mapped_to_list_with, Map, MapBuilder, Mapped, MappedTrait, Pair
 pub mod promise;
 pub use promise::{
     in_turn, AsyncRunner, AsyncRunnerTrait, Hold, Promise, PromiseBuilder, SingleThreadAsyncRunner,
-    Task,
+    Task, TestWork,
 };
 pub mod string;
 pub use string::AsStr;
@@ -576,6 +576,30 @@ pub fn ignore<T>(_: T) {}
 /// a function of its own, which a closure is.
 pub fn part<T>(part: impl FnOnce() -> T) -> T {
     part()
+}
+
+/// Runs `block`, catching its panic, which the panic hook says nothing
+/// of, for a test's async work ([`TestWork`]), which reports it.
+pub(crate) fn catch_quietly(block: impl FnOnce()) -> std::thread::Result<()> {
+    use std::cell::Cell;
+    use std::panic::{self, AssertUnwindSafe};
+    thread_local! {
+        // How many `catch_quietly` calls this thread is in.
+        static CATCHING: Cell<u32> = const { Cell::new(0) };
+    }
+    static QUIET: std::sync::Once = std::sync::Once::new();
+    QUIET.call_once(|| {
+        let reported = panic::take_hook();
+        panic::set_hook(Box::new(move |info| {
+            if CATCHING.with(Cell::get) == 0 {
+                reported(info);
+            }
+        }));
+    });
+    CATCHING.with(|c| c.set(c.get() + 1));
+    let result = panic::catch_unwind(AssertUnwindSafe(block));
+    CATCHING.with(|c| c.set(c.get() - 1));
+    result
 }
 
 // Int

@@ -79,6 +79,10 @@ TestFun: _TypeAlias = _Callable[[Test], None]
 'Parameters: `test`.'
 
 
+def _finish_async_work() -> None:
+    pass
+
+
 def process_test_cases(test_cases: _Sequence[_Pair[str, TestFun]], /) -> _Sequence[_Pair[str, _Sequence[str]]]:
     def fn(test_case: _Pair[str, TestFun], /) -> _Pair[str, _Sequence[str]]:
         key = test_case.key
@@ -89,6 +93,7 @@ def process_test_cases(test_cases: _Sequence[_Pair[str, TestFun]], /) -> _Sequen
             fun(test)
         except Exception:
             had_bubble = True
+        _finish_async_work()
         messages = test.messages()
         t_1: _Sequence[str]
         if test.passing and not had_bubble:

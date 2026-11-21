@@ -841,8 +841,9 @@ impl Lowering {
             NodeKind::Block => return self.block(s, node, keep),
             NodeKind::Let => {
                 let (name, _, init) = core::let_parts(tree, node);
-                let connected = tree.data(node) & MEMBER_CONNECTED != 0;
-                // A bodiless `@connected` function's init is its signature.
+                let connected =
+                    tree.data(node) & MEMBER_CONNECTED != 0 || super::implements(s, node);
+                // One whose Temper body the interpreter replaces, too. A bodiless `@connected` function's init is its signature.
                 match init {
                     _ if connected => self.store(s, name, false, |me| {
                         _ = me.emit(Op::Const(Val::Connected(node)))
@@ -1037,7 +1038,10 @@ impl Lowering {
                 }),
                 // Not a bodiless `@connected` function, whose `Fn` is only
                 // its signature.
-                NodeKind::Let if tree.data(statement) & MEMBER_CONNECTED == 0 => {
+                NodeKind::Let
+                    if tree.data(statement) & MEMBER_CONNECTED == 0
+                        && !super::implements(s, statement) =>
+                {
                     if let Some(init) = core::declared_fn(tree, statement) {
                         let name = tree.children(statement)[0];
                         self.store(s, name, false, |me| me.make_fn(s, init));
