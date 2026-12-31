@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [🆕 Enums](#-enums)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,25 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## 🆕 Enums
+
+`enum` declares a class with a fixed set of values
+([#50](https://github.com/temperlang/temper/issues/50)), each with a
+`name` and an `ordinal`. An enum may have members of its own after a
+`;`, and may extend interfaces.
+
+```temper
+enum Parity {
+  None, Even, Odd;
+
+  public get checks(): Boolean { this != Parity.None }
+}
+
+console.log("${Parity.Odd.name} ${Parity.Odd.checks}"); //!outputs "Odd true"
+// ✅
+```
+
+Backends translate it as a class, not yet as their languages' enums. See
+[`enum`](../language/builtins.md#enum). `enum` is now a builtin name, as
+`class` is.

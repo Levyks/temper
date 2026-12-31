@@ -44,6 +44,7 @@ pub mod corelib;
 mod dead_branches;
 pub mod docs;
 pub mod engine;
+mod enums;
 mod extensions;
 mod flow;
 pub mod ignore;

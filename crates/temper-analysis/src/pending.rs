@@ -443,7 +443,7 @@ fn in_string_or_comment(text: &str, at: usize) -> bool {
     })
 }
 
-/// The names that `let`, `var`, `class`, and `interface` declare in
+/// The names that `let`, `var`, `class`, `enum`, and `interface` declare in
 /// `text`, in order, then its parameters', as `n` in `(n: Int)`.
 fn own_declarations(text: &str) -> Vec<(String, DeclKind)> {
     let tokens: Vec<_> = (lex(text, SourceKind::Standalone).into_iter())
@@ -458,7 +458,7 @@ fn own_declarations(text: &str) -> Vec<(String, DeclKind)> {
         let kind = match pair[0] {
             "let" => DeclKind::Let,
             "var" => DeclKind::Var,
-            "class" => DeclKind::Class,
+            "class" | "enum" => DeclKind::Class,
             "interface" => DeclKind::Interface,
             _ => continue,
         };

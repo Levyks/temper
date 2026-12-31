@@ -40,6 +40,7 @@ pub enum Macro {
     /// `class` and `interface` declarations.
     Class,
     Interface,
+    Enum,
     /// `import("./path")`, only as `let { a, b } = import(…)`.
     Import,
     /// `test("name") { … }`, a test case, and `assert(c) { "why" }` in
@@ -219,6 +220,7 @@ pub const BUILTINS: &[(&str, Builtin)] = {
         ("?.", M(Macro::ChainNull)),
         ("class", M(Macro::Class)),
         ("interface", M(Macro::Interface)),
+        ("enum", M(Macro::Enum)),
         ("import", M(Macro::Import)),
         ("test", M(Macro::Test)),
         ("assert", M(Macro::Assert)),

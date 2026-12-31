@@ -391,6 +391,8 @@ pub enum Message {
     /// Ours: `@data` on a declaration that's no class or interface, as a
     /// `let` or a function.
     DataNotClass,
+    /// Ours: an `enum` declaration that breaks one of its rules.
+    Enum(EnumRule),
     /// Ours: a `@data` declaration that breaks a rule of `@data`'s: its
     /// name, and the rule.
     DataRule(String, DataRule),
@@ -482,6 +484,21 @@ pub enum FunRule {
     /// type aliases can't: the other `@fun` interface it does so through,
     /// if one.
     Recursive(Option<String>),
+}
+
+/// A rule of `enum`'s that a declaration breaks ([`Message::Enum`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EnumRule {
+    /// Its body doesn't start with a value.
+    NoValues,
+    /// A value that's more than a name, as `A = 1` or `A(1)`.
+    NotAName,
+    /// A value named as an earlier one.
+    Duplicate(String),
+    /// Type or constructor parameters, or other header parts.
+    Header,
+    /// It's `@json`.
+    Json,
 }
 
 /// A rule of `@data`'s that a declaration breaks ([`Message::DataRule`]).
@@ -859,6 +876,17 @@ impl Message {
                 "Cannot instantiate abstract type {name}; to convert a function to it, write \
                  `{conversion}`"
             ),
+            Message::Enum(rule) => match rule {
+                EnumRule::NoValues => {
+                    "An enum's body starts with its values, as `enum C { A, B }`".into()
+                }
+                EnumRule::NotAName => "An enum's value is only a name, as `A`; its other \
+                     members go after a `;`"
+                    .into(),
+                EnumRule::Duplicate(name) => format!("The enum already has a value {name}"),
+                EnumRule::Header => "An enum has no type or constructor parameters".into(),
+                EnumRule::Json => "@json doesn't apply to enums yet".into(),
+            },
             Message::DataNotClass => "@data applies only to classes".into(),
             Message::DataRule(name, rule) => match rule {
                 DataRule::Interface => {
