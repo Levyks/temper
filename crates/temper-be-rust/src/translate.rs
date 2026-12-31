@@ -2252,11 +2252,11 @@ impl<'a> Translator<'a> {
                 // `throw x;` is `return Err(…);`, which may end a function
                 // as its value, or `break 'orelse;` in an `orelse`'s body
                 // run in place, after `e = x;` in a `catch`'s.
-                if let Node::Throw { value, cause, .. } = p.nodes.get(expr) {
-                    if !self.orelse.is_empty() {
-                        out.extend(self.thrown_in_place(value, cause)?);
-                        return Ok(());
-                    }
+                if let Node::Throw { value, cause, .. } = p.nodes.get(expr)
+                    && !self.orelse.is_empty()
+                {
+                    out.extend(self.thrown_in_place(value, cause)?);
+                    return Ok(());
                 }
                 match self.expr(expr, Want::Owned)? {
                     Expr::Return(e) => out.push(Stmt::Return(e.map(|e| *e))),
@@ -3217,10 +3217,9 @@ fn tail_of(stmts: &mut Vec<Stmt>) -> Option<Expr> {
     if matches!(
         stmts.last(),
         Some(Stmt::Block(b) | Stmt::Expr(Expr::Block(b))) if b.tail.is_none()
-    ) {
-        if let Some(Stmt::Block(b) | Stmt::Expr(Expr::Block(b))) = stmts.pop() {
-            stmts.extend(b.stmts);
-        }
+    ) && let Some(Stmt::Block(b) | Stmt::Expr(Expr::Block(b))) = stmts.pop()
+    {
+        stmts.extend(b.stmts);
     }
     // A branch's value, or none for one ending in a panic.
     let branch = |stmts: &mut Vec<Stmt>| match tail_of(stmts) {

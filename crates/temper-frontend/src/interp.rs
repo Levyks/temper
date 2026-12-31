@@ -215,11 +215,10 @@ fn take_containers(value: &mut Val, work: &mut Vec<Val>) {
             }
         }
         Val::CoreDeclaredError(failure) => {
-            if let Some(failure) = Rc::get_mut(failure) {
-                if let Some(Cause(cause)) = failure.thrown.get_mut().and_then(|t| t.cause.as_mut())
-                {
-                    take(cause);
-                }
+            if let Some(failure) = Rc::get_mut(failure)
+                && let Some(Cause(cause)) = failure.thrown.get_mut().and_then(|t| t.cause.as_mut())
+            {
+                take(cause);
             }
         }
         Val::Fn(closure) => (Rc::get_mut(closure).into_iter())

@@ -762,10 +762,10 @@ fn candidates(p: &Program, rules: &NamingRules, decl: DeclId, module_level: bool
                 Case::Snake => snake_case(r),
                 Case::Pascal => pascal_case(r),
             };
-            if let Some((from, to)) = error_suffix {
-                if let Some(stem) = styled.strip_suffix(from) {
-                    styled = format!("{stem}{to}");
-                }
+            if let Some((from, to)) = error_suffix
+                && let Some(stem) = styled.strip_suffix(from)
+            {
+                styled = format!("{stem}{to}");
             }
             let mut name = String::new();
             for (i, c) in styled.chars().enumerate() {

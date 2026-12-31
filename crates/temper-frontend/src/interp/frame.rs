@@ -304,10 +304,10 @@ impl Interp<'_> {
                     Ok(())
                 }
             };
-            if let Err(abrupt) = result {
-                if let Some(value) = self.land(s, frame, at, abrupt)? {
-                    return Ok(value);
-                }
+            if let Err(abrupt) = result
+                && let Some(value) = self.land(s, frame, at, abrupt)?
+            {
+                return Ok(value);
             }
         }
     }

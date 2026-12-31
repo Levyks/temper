@@ -462,10 +462,10 @@ impl Settle {
             }
         }
         for param in params {
-            if self.lib.tree.kind(param) == NodeKind::Let {
-                if let Some(default) = core::let_parts(&self.lib.tree, param).2 {
-                    self.find_errors(default, &mut found);
-                }
+            if self.lib.tree.kind(param) == NodeKind::Let
+                && let Some(default) = core::let_parts(&self.lib.tree, param).2
+            {
+                self.find_errors(default, &mut found);
             }
         }
         if let Some(body) = body {

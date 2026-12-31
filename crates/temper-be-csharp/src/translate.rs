@@ -1394,10 +1394,10 @@ impl<'a> Translator<'a> {
         let class = std::mem::replace(&mut self.class, name.clone());
         self.in_type = Some(decl);
         let mut translated = self.type_members(decl, p.nodes.list(members), interface);
-        if let (true, Ok(members)) = (failure, &mut translated) {
-            if let Err(e) = self.error_members(item, decl, declared_interface, members) {
-                translated = Err(e);
-            }
+        if let (true, Ok(members)) = (failure, &mut translated)
+            && let Err(e) = self.error_members(item, decl, declared_interface, members)
+        {
+            translated = Err(e);
         }
         let bases = match failure {
             true => self.error_bases(decl),

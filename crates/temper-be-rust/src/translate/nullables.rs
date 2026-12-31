@@ -428,10 +428,9 @@ impl Translator<'_> {
         if p.nodes.flags(body).contains(Flags::MAY_FAIL)
             && !self.fails_below(body)
             && self.try_strips(body)
+            && let Expr::Try(inner) = self.expr(body, Want::Owned)?
         {
-            if let Expr::Try(inner) = self.expr(body, Want::Owned)? {
-                return Ok(*inner);
-            }
+            return Ok(*inner);
         }
         if jumps_out(self.p, body) {
             return not_yet("a jump out of an orelse's body, as a value");
@@ -461,22 +460,22 @@ impl Translator<'_> {
             }
             // A body that ends in a `throw` gives its error, typed, as
             // nothing follows it (rustc's `unreachable_code`).
-            if let Some(Stmt::Return(Some(Expr::Call(f, x)))) = stmts.last() {
-                if **f == Expr::path("Err") {
-                    let fail = self.error_ty(self.handled(body)?)?;
-                    let failed = Expr::path(format!("Err::<(), {fail}>")).call(x.clone());
-                    stmts.pop();
-                    // With no `?` before it, a block (clippy's
-                    // `redundant_closure_call`).
-                    if stmts.is_empty() {
-                        return Ok(failed);
-                    }
-                    let block = Block::new(stmts, Some(failed));
-                    return Ok(match before_last_fail {
-                        true => Expr::Closure(Vec::new(), block).call(Vec::new()),
-                        false => Expr::Block(block),
-                    });
+            if let Some(Stmt::Return(Some(Expr::Call(f, x)))) = stmts.last()
+                && **f == Expr::path("Err")
+            {
+                let fail = self.error_ty(self.handled(body)?)?;
+                let failed = Expr::path(format!("Err::<(), {fail}>")).call(x.clone());
+                stmts.pop();
+                // With no `?` before it, a block (clippy's
+                // `redundant_closure_call`).
+                if stmts.is_empty() {
+                    return Ok(failed);
                 }
+                let block = Block::new(stmts, Some(failed));
+                return Ok(match before_last_fail {
+                    true => Expr::Closure(Vec::new(), block).call(Vec::new()),
+                    false => Expr::Block(block),
+                });
             }
             Expr::path("()")
         } else {
@@ -580,18 +579,18 @@ impl Translator<'_> {
         // A closure called in place that can't fail, as a state machine's
         // step with nothing that fails left, is its statements (clippy's
         // `redundant_closure_call`).
-        if let Expr::Call(f, args) = &attempt {
-            if let (Expr::Closure(params, block), true) = (&**f, args.is_empty()) {
-                let fail = self.handled(body)?;
-                let error = self.error_ty(fail)?;
-                let unit = Expr::path(format!("Ok::<_, {error}>")).call(vec![Expr::path("()")]);
-                if params.is_empty()
-                    && block.tail.as_deref() == Some(&unit)
-                    && !crate::tree::leave_early(&block.stmts)
-                {
-                    out.extend(block.stmts.iter().cloned());
-                    return Ok(());
-                }
+        if let Expr::Call(f, args) = &attempt
+            && let (Expr::Closure(params, block), true) = (&**f, args.is_empty())
+        {
+            let fail = self.handled(body)?;
+            let error = self.error_ty(fail)?;
+            let unit = Expr::path(format!("Ok::<_, {error}>")).call(vec![Expr::path("()")]);
+            if params.is_empty()
+                && block.tail.as_deref() == Some(&unit)
+                && !crate::tree::leave_early(&block.stmts)
+            {
+                out.extend(block.stmts.iter().cloned());
+                return Ok(());
             }
         }
         let mut then = Vec::new();
@@ -662,14 +661,13 @@ impl Translator<'_> {
         if self.escapes(fallback) {
             // A closure called in place for one value is that value.
             let mut handler = self.attempt(fallback)?;
-            if let Expr::Call(f, args) = &handler {
-                if let (Expr::Closure(params, block), true) = (&**f, args.is_empty()) {
-                    if params.is_empty() && block.stmts.is_empty() {
-                        if let Some(tail) = &block.tail {
-                            handler = (**tail).clone();
-                        }
-                    }
-                }
+            if let Expr::Call(f, args) = &handler
+                && let (Expr::Closure(params, block), true) = (&**f, args.is_empty())
+                && params.is_empty()
+                && block.stmts.is_empty()
+                && let Some(tail) = &block.tail
+            {
+                handler = (**tail).clone();
             }
             // A handler that always throws, after statements or not, maps
             // the error (clippy's `bind_instead_of_map`).
@@ -854,31 +852,30 @@ pub(crate) fn unwrap_or(e: Expr) -> Expr {
         return e;
     }
     // `if let Some(x) = x { Some(f(x)) } else { None }` as `x.map(|x| f(x))`.
-    if let (Expr::Call(f, args), Expr::Path(none)) = (t, d) {
-        if matches!(&**f, Expr::Path(s) if s == "Some")
-            && none == "None"
-            && args.len() == 1
-            && closure_safe(&args[0])
-        {
-            let scrutinee = Expr::path(scrutinee.trim_start_matches('&'));
-            let scrutinee = if by_ref {
-                scrutinee.method("as_ref", Vec::new())
-            } else {
-                scrutinee
-            };
-            // `x.map(f)` where the closure only calls `f` with `x`, as
-            // clippy's `redundant_closure` wants.
-            let f = match &args[0] {
-                Expr::Call(g, xs)
-                    if matches!(&**g, Expr::Path(_))
-                        && matches!(&xs[..], [Expr::Path(x)] if x == name) =>
-                {
-                    (**g).clone()
-                }
-                body => Expr::Closure(vec![name.to_string()], Block::of(body.clone())),
-            };
-            return scrutinee.method("map", vec![f]);
-        }
+    if let (Expr::Call(f, args), Expr::Path(none)) = (t, d)
+        && matches!(&**f, Expr::Path(s) if s == "Some")
+        && none == "None"
+        && args.len() == 1
+        && closure_safe(&args[0])
+    {
+        let scrutinee = Expr::path(scrutinee.trim_start_matches('&'));
+        let scrutinee = if by_ref {
+            scrutinee.method("as_ref", Vec::new())
+        } else {
+            scrutinee
+        };
+        // `x.map(f)` where the closure only calls `f` with `x`, as
+        // clippy's `redundant_closure` wants.
+        let f = match &args[0] {
+            Expr::Call(g, xs)
+                if matches!(&**g, Expr::Path(_))
+                    && matches!(&xs[..], [Expr::Path(x)] if x == name) =>
+            {
+                (**g).clone()
+            }
+            body => Expr::Closure(vec![name.to_string()], Block::of(body.clone())),
+        };
+        return scrutinee.method("map", vec![f]);
     }
     let value = Expr::path(name);
     let fits = if by_ref {

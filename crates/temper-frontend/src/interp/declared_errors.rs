@@ -68,12 +68,11 @@ impl Interp<'_> {
     /// An error's message: its type's own `message` getter's, or if it
     /// has none, or that fails, the default ([`default_message`]).
     fn error_message(&mut self, s: &Settled, failure: &Rc<Object>) -> String {
-        if let Some(name) = s.library.names.find("message") {
-            if let Ok(Val::Str(ref message)) =
+        if let Some(name) = s.library.names.find("message")
+            && let Ok(Val::Str(ref message)) =
                 self.get_property(s, Val::Object(failure.clone()), name, None)
-            {
-                return message.to_string();
-            }
+        {
+            return message.to_string();
         }
         default_message(s, failure)
     }
