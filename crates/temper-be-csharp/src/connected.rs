@@ -469,6 +469,10 @@ pub const TABLE: &[(&str, Connection)] = &[
         Connection::Method("Equals"),
     ),
     (
+        "std/cancellation.type Waits.follow()",
+        Connection::Static("Async", "FollowPromise"),
+    ),
+    (
         "std/collections.type BitVector.constructor()",
         Connection::Translate(new_bit_array),
     ),
@@ -1211,6 +1215,7 @@ fn append(t: &mut Translator<'_>, args: &[NodeId]) -> Result<Expr, NotYet> {
 /// `@connected` members use their Temper bodies. Which std keys a backend
 /// connects is its own (notes/tmpl/open-questions.md, 48).
 pub const STD: &[&str] = &[
+    "std/cancellation.type Waits.follow()",
     "std/collections.type BitVector",
     "std/collections.type BitVector.constructor()",
     "std/collections.type BitVector.get()",

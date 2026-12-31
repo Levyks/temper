@@ -59,16 +59,22 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method set~2(key: K~3, newValue: V~3): Void;
     connected method remove(key: K~3): V~3 throws Bubble;
   }
+  class PromiseBuilder<R~2> {
+    connected method complete(completion: R~2): Void;
+    connected method breakPromise(): Void;
+    connected constructor constructor~5(): PromiseBuilder<R~2>;
+    connected get promise(): Promise<R~2>;
+  }
   class Pair<K~4, V~4> {
     let key: K~4;
     let value: V~4;
-    connected constructor constructor~5(key: K~4, value: V~4): Pair<K~4, V~4>;
+    connected constructor constructor~6(key: K~4, value: V~4): Pair<K~4, V~4>;
   }
   fun interface Consumer<T~5> {
     method apply~2(item: T~5): Void;
   }
-  fun interface Mapper<T~6, R~2> {
-    method apply~3(item: T~6): R~2;
+  fun interface Mapper<T~6, R~3> {
+    method apply~3(item: T~6): R~3;
   }
   connected fn listedMap<T~7, O>(listed: Listed<T~7>, transform: Mapper<T~7, O>): List<O>;
   class String {
@@ -112,12 +118,6 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method toInt64~3(): Int64 throws Bubble;
   }
   class NoStringIndex extends StringIndexOption {}
-  class PromiseBuilder<R~3> {
-    connected constructor constructor~6(): PromiseBuilder<R~3>;
-    connected method breakPromise(): Void;
-    connected method complete(completion: R~3): Void;
-    connected get promise(): Promise<R~3>;
-  }
   connected fn async(generatorFactory: fn (): SafeGenerator<Empty>): Void;
   interface SafeGenerator<YIELD> extends Generator<YIELD> {}
   interface Generator<YIELD~2> {}
@@ -202,7 +202,7 @@ module testing in "testing" {
       (orelse(fun(test~2)^, (value { hadBubble = true; void }): Void)): Void;
       let messages~2: List<String> = test~2.messages();
       let failures: List<String> = (if (test~2.passing() && %Boolean.not(hadBubble)) (list()): List<String> else (if (hadBubble && %Boolean.not(test~2.failedOnAssert())) (value { let allMessages: ListBuilder<String> = messages~2.toListBuilder(); allMessages.add("Bubble", omitted); allMessages.toList~2() }): List<String> else messages~2): List<String>): List<String>;
-      return new constructor~5<String, List<String>>(key~2, failures);
+      return new constructor~6<String, List<String>>(key~2, failures);
     }): Mapper<Pair<String, TestFun>, Pair<String, List<String>>>);
   }
 
@@ -623,7 +623,7 @@ module regex in "regex" {
     constructor constructor~26(codePoints~2?: CodePoints?, group~2?: Group?, match~2?: Match?, orObject~2?: Or?): RegexRefs {
       let codePoints~3: CodePoints = (coalesce(codePoints~2, new constructor~10(""))): CodePoints;
       let group~3: Group = (coalesce(group~2, new constructor~24("", "", begin, begin))): Group;
-      let match~3: Match = (coalesce(match~2, new constructor~25(group~3, new constructor~2<String, Group>((list(new constructor~5<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
+      let match~3: Match = (coalesce(match~2, new constructor~25(group~3, new constructor~2<String, Group>((list(new constructor~6<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
       let orObject~3: Or = (coalesce(orObject~2, new constructor~13((list()): List<RegexNode>))): Or;
       this.codePoints = codePoints~3;
       this.group = group~3;
@@ -2205,23 +2205,29 @@ module cancellation in "cancellation" {
     }
   }
 
-  export fn cancellable<T~17>(promise~2: Promise<T~17>, token~4: CancelToken): Promise<T~17> {
-    let result: PromiseBuilder<T~17> = new constructor~6<T~17>();
-    var settled: Boolean = false;
-    let registration: CancelRegistration = token~4.onCancel((fn ~fn~8(): Void [result, settled] {
-      if (%Boolean.not(settled)) {
-        settled = true;
-        result.breakPromise();
-      }
+  class Waits {
+    constructor constructor~55(): Waits {}
+    connected static fn follow<T~17>(promise~2: Promise<T~17>, result: PromiseBuilder<T~17>): Void {
+      async((fn generator ~fn~8(): SafeGenerator<Empty> [promise~2, result] {
+        (orelse((value { result.complete((await(promise~2)^): T~17); void }): Void, result.breakPromise())): Void;
+      }): fn (): SafeGenerator<Empty>);
+    }
+  }
+
+  export fn cancellable<T~18>(promise~3: Promise<T~18>, token~4: CancelToken): Promise<T~18> {
+    let result~2: PromiseBuilder<T~18> = new constructor~5<T~18>();
+    let registration: CancelRegistration = token~4.onCancel((fn ~fn~9(): Void [result~2] {
+      result~2.breakPromise();
     }): CancelCallback);
-    async((fn generator ~fn~9(): SafeGenerator<Empty> [promise~2, result, settled, registration] {
-      (orelse((value { let value~10: T~17 = (await(promise~2)^): T~17; if (%Boolean.not(settled)) { settled = true; result.complete(value~10); } void }): Void, (value { if (%Boolean.not(settled)) { settled = true; result.breakPromise(); } void }): Void)): Void;
+    follow<T~18>(promise~3, result~2);
+    async((fn generator ~fn~10(): SafeGenerator<Empty> [result~2, registration] {
+      (orelse((value { (await(result~2.promise())^): T~18; void }): Void, void)): Void;
       registration.remove~2();
     }): fn (): SafeGenerator<Empty>);
-    return result.promise();
+    return result~2.promise();
   }
 
   init {
-    init noCallback = (fn ~fn~10(): Void {}): CancelCallback;
+    init noCallback = (fn ~fn~11(): Void {}): CancelCallback;
   }
 }

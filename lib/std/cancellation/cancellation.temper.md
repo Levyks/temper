@@ -75,41 +75,49 @@ once `token` is cancelled, whichever is first. A broken promise doesn't
 say why; `token.isCancelled` does.
 
 Only the wait ends: what would have settled `promise` still runs, so give
-it the token too, if it takes one. Until `promise` settles, a block keeps
-waiting for it, which a host that waits for all async work before it
-exits, as Python's `await_safe_to_exit`, waits for too.
+it the token too, if it takes one. If nothing ever settles `promise`,
+nothing keeps waiting for it: a host that waits for all async work before
+it exits, as Python's `await_safe_to_exit` does, waits for `promise` only
+until the token is cancelled, unless something else still awaits it.
 
     export let cancellable<T extends AnyValue>(
       promise: Promise<T>,
       token: CancelToken,
     ): Promise<T> {
       let result = new PromiseBuilder<T>();
-      var settled = false;
-      let registration = token.onCancel { (): Void =>
-        if (!settled) {
-          settled = true;
-          result.breakPromise();
-        }
-      };
+      // Whichever settles it first wins.
+      let registration = token.onCancel { result.breakPromise(); };
+      Waits.follow(promise, result);
       async { (): GeneratorResult<Empty> extends GeneratorFn =>
         do {
-          let value = await promise;
-          if (!settled) {
-            settled = true;
-            result.complete(value);
-          }
-        } orelse do {
-          if (!settled) {
-            settled = true;
-            result.breakPromise();
-          }
-        };
+          await result.promise;
+          void
+        } orelse void;
         registration.remove();
       }
       result.promise
     }
 
 ## Implementation
+
+*Waits.follow* settles `result` as `promise` does. Its block waits for
+`promise` even after `result` is settled some other way. Hosts that wait
+for every block before they exit, Python's and C#'s, connect it to their
+runtimes' own, whose wait isn't counted: whoever awaits `result` is.
+
+    class Waits {
+      @connected
+      public static follow<T extends AnyValue>(
+        promise: Promise<T>,
+        result: PromiseBuilder<T>,
+      ): Void {
+        async { (): GeneratorResult<Empty> extends GeneratorFn =>
+          do {
+            result.complete(await promise);
+          } orelse result.breakPromise();
+        }
+      }
+    }
 
 A source's token, with its callbacks by number, so that one can be
 removed without comparing functions.

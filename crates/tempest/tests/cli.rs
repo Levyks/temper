@@ -2785,6 +2785,58 @@ fn init_writes_kotlins_skeleton() {
     let _ = fs::remove_dir_all(&base);
 }
 
+/// A program whose cancelled wait was for a promise that nothing settles
+/// exits, on the backends that wait for async work before they do, C#'s and
+/// Python's, as on the others. Before, it never did, so there's a limit.
+#[test]
+fn cancelled_waits_let_a_program_exit() {
+    let files = [(
+        "a.temper",
+        "let { CancelSource, cancellable } = import(\"std/cancellation\");
+let source = new CancelSource();
+let never = new PromiseBuilder<Int>();
+let later = new PromiseBuilder<Int>();
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log(\"never ${await cancellable(never.promise, source.token) orelse -1}\");
+  console.log(\"later ${await later.promise orelse -1}\");
+}
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  source.cancel();
+  console.log(\"cancelled\");
+  await cancellable(never.promise, source.token) orelse 0;
+  later.complete(1);
+}
+",
+    )];
+    with_library("cancelled", &files, |dir| {
+        for backend in ["interp", "py", "csharp", "js", "java", "lua"] {
+            if backend != "interp" && !built_in(backend) {
+                continue;
+            }
+            let args = [
+                "run",
+                "-w",
+                dir,
+                "--library",
+                "a",
+                "-b",
+                backend,
+                "--timeout",
+                "120",
+            ];
+            let (code, out, err) = tempest_with(&args, &[("PLATFORM", "x64")]);
+            if tools_missing(backend, &err) {
+                continue;
+            }
+            assert_eq!(
+                (code, out.replace("\r\n", "\n").as_str()),
+                (0, "cancelled\nnever -1\nlater 1\n"),
+                "{backend}: {err}"
+            );
+        }
+    });
+}
+
 /// `run` builds the work root and runs a library's top level on the
 /// interpreter and each backend whose tools are here (skipped where
 /// they're missing, unless `TEMPER_REQUIRE_CHECKERS` is set), what it
