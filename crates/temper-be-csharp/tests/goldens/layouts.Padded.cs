@@ -77,31 +77,27 @@ internal class Padded
         {
             Truncated();
         }
+        int i2 = 0;
+        while (i2 < 3)
         {
-            int i2 = 0;
-            while (i2 < 3)
+            if (BytesSupport.Get(bytes, offset + i2) != 0)
             {
-                if (BytesSupport.Get(bytes, offset + i2) != 0)
-                {
-                    BadPadding();
-                }
-                i2 = i2 + 1;
+                BadPadding();
             }
+            i2 = i2 + 1;
         }
         IList<bool> flagsBuilder = new List<bool>();
+        int i3 = 0;
+        while (i3 < 2)
         {
-            int i3 = 0;
-            while (i3 < 2)
+            int @byte = BytesSupport.Get(bytes, offset + 3 + i3 * 1);
+            if (@byte > 1)
             {
-                int @byte = BytesSupport.Get(bytes, offset + 3 + i3 * 1);
-                if (@byte > 1)
-                {
-                    BadBoolean();
-                }
-                bool item = @byte == 1;
-                flagsBuilder.Add(item);
-                i3 = i3 + 1;
+                BadBoolean();
             }
+            bool item = @byte == 1;
+            flagsBuilder.Add(item);
+            i3 = i3 + 1;
         }
         IReadOnlyList<bool> flags2 = Listed.ToReadOnlyList(flagsBuilder);
         return new Padded(flags2);

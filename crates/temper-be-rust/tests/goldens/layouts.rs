@@ -204,7 +204,29 @@ pub(crate) fn init() -> temper_core::Result<()> {
             println!("wide checked padding: {}", padded_changed(2));
             println!("bad Boolean in a list: {}", padded_changed(4));
             println!("unchecked trailing padding: {}", padded_changed(6));
-            let too_wide = Ihdr::new(4294967296, 78, 8, 6, 0, 0, 0);
+            let small = Ihdr::new(100, 78, 8, 6, 0, 0, 0);
+            let wider = Ihdr::new(
+                4294967295,
+                small.0.height,
+                small.0.bit_depth,
+                small.0.color_type,
+                small.0.compression_method,
+                small.0.filter_method,
+                small.0.interlace_method,
+            );
+            println!(
+                "spread {} {} {}",
+                small.0.width, wider.0.width, wider.0.height
+            );
+            let too_wide = Ihdr::new(
+                4294967296,
+                small.0.height,
+                small.0.bit_depth,
+                small.0.color_type,
+                small.0.compression_method,
+                small.0.filter_method,
+                small.0.interlace_method,
+            );
             println!("made {}", too_wide.0.width);
             Ok(())
         })
@@ -213,16 +235,14 @@ pub(crate) fn init() -> temper_core::Result<()> {
 
 pub(crate) fn hex(b: Arc<[u8]>) -> Arc<String> {
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::bytes::len(&b) {
-            let v = temper_core::bytes::get(&b, i);
-            if v < 16 {
-                temper_core::string::builder::append(&out, Arc::new("0".to_string()));
-            }
-            temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
-            i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    while i < temper_core::bytes::len(&b) {
+        let v = temper_core::bytes::get(&b, i);
+        if v < 16 {
+            temper_core::string::builder::append(&out, Arc::new("0".to_string()));
         }
+        temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
+        i = i.wrapping_add(1);
     }
     temper_core::string::builder::to_string(&out)
 }
@@ -230,14 +250,12 @@ pub(crate) fn hex(b: Arc<[u8]>) -> Arc<String> {
 pub(crate) fn bytes_of(values: impl temper_core::ToList<i32>) -> Arc<[u8]> {
     let values = values.to_list();
     let b = Arc::new(std::sync::RwLock::new(Vec::new()));
-    {
-        let length = temper_core::ListedTrait::len(&values);
-        let mut i: i32 = 0;
-        while i < length {
-            let v = temper_core::ListedTrait::get(&values, i);
-            i = i.wrapping_add(1);
-            temper_core::bytes::builder::append_u8(&b, v);
-        }
+    let length = temper_core::ListedTrait::len(&values);
+    let mut i: i32 = 0;
+    while i < length {
+        let v = temper_core::ListedTrait::get(&values, i);
+        i = i.wrapping_add(1);
+        temper_core::bytes::builder::append_u8(&b, v);
     }
     temper_core::bytes::builder::to_bytes(&b)
 }
@@ -404,29 +422,27 @@ impl Wide {
                 temper_core::ListedTrait::len(&e)
             );
         }
-        {
-            let length = temper_core::ListedTrait::len(&e);
-            let mut i: i32 = 0;
-            while i < length {
-                let e2 = temper_core::ListedTrait::get(&e, i);
-                i = i.wrapping_add(1);
-                let rounded2 = temper_core::float64::round_to_float32(e2);
-                if temper_core::float64::cmp(rounded2, 3.4028234663852886e38) > 0
-                    && temper_core::float64::cmp(e2, rounded2) < 0
-                {
-                    panic!(
-                        "value {} out of range for f32",
-                        temper_core::float64::to_string(e2)
-                    );
-                }
-                if temper_core::float64::cmp(rounded2, -3.4028234663852886e38) < 0
-                    && temper_core::float64::cmp(e2, rounded2) > 0
-                {
-                    panic!(
-                        "value {} out of range for f32",
-                        temper_core::float64::to_string(e2)
-                    );
-                }
+        let length = temper_core::ListedTrait::len(&e);
+        let mut i: i32 = 0;
+        while i < length {
+            let e2 = temper_core::ListedTrait::get(&e, i);
+            i = i.wrapping_add(1);
+            let rounded2 = temper_core::float64::round_to_float32(e2);
+            if temper_core::float64::cmp(rounded2, 3.4028234663852886e38) > 0
+                && temper_core::float64::cmp(e2, rounded2) < 0
+            {
+                panic!(
+                    "value {} out of range for f32",
+                    temper_core::float64::to_string(e2)
+                );
+            }
+            if temper_core::float64::cmp(rounded2, -3.4028234663852886e38) < 0
+                && temper_core::float64::cmp(e2, rounded2) > 0
+            {
+                panic!(
+                    "value {} out of range for f32",
+                    temper_core::float64::to_string(e2)
+                );
             }
         }
         Wide(Arc::new(WideStruct {
@@ -471,16 +487,14 @@ impl Wide {
         let c2 = temper_core::bytes::get_f32_le(&bytes, offset.wrapping_add(16));
         let d2 = temper_core::bytes::get_f64_be(&bytes, offset.wrapping_add(20));
         let e_builder: temper_core::ListBuilder<f64> = temper_core::listed::new_builder();
-        {
-            let mut i2: i32 = 0;
-            while i2 < 2 {
-                let item = temper_core::bytes::get_f32_be(
-                    &bytes,
-                    offset.wrapping_add(28).wrapping_add(i2.wrapping_mul(4)),
-                );
-                temper_core::listed::add(&e_builder, item, None);
-                i2 = i2.wrapping_add(1);
-            }
+        let mut i2: i32 = 0;
+        while i2 < 2 {
+            let item = temper_core::bytes::get_f32_be(
+                &bytes,
+                offset.wrapping_add(28).wrapping_add(i2.wrapping_mul(4)),
+            );
+            temper_core::listed::add(&e_builder, item, None);
+            i2 = i2.wrapping_add(1);
         }
         let e2: temper_core::List<f64> = temper_core::ListedTrait::to_list(&e_builder);
         Ok(Wide::new(a2, b2, c2, d2, e2.clone()))
@@ -639,15 +653,13 @@ impl Shape {
                 temper_core::ListedTrait::len(&weights)
             );
         }
-        {
-            let length = temper_core::ListedTrait::len(&weights);
-            let mut i: i32 = 0;
-            while i < length {
-                let e2 = temper_core::ListedTrait::get(&weights, i);
-                i = i.wrapping_add(1);
-                if e2 < 0 || e2 > 65535 {
-                    panic!("value {e2} out of range for u16");
-                }
+        let length = temper_core::ListedTrait::len(&weights);
+        let mut i: i32 = 0;
+        while i < length {
+            let e2 = temper_core::ListedTrait::get(&weights, i);
+            i = i.wrapping_add(1);
+            if e2 < 0 || e2 > 65535 {
+                panic!("value {e2} out of range for u16");
             }
         }
         let weights_ = weights.clone();
@@ -670,46 +682,38 @@ impl Shape {
 
     pub fn encode_to(value: Shape, out: Arc<std::sync::RwLock<Vec<u8>>>) {
         temper_core::bytes::builder::append_u8(&out, if value.0.closed { 1 } else { 0 });
-        {
-            let mut i: i32 = 0;
-            while i < 2 {
-                temper_core::bytes::builder::append_u8(&out, 0);
-                i = i.wrapping_add(1);
-            }
+        let mut i: i32 = 0;
+        while i < 2 {
+            temper_core::bytes::builder::append_u8(&out, 0);
+            i = i.wrapping_add(1);
         }
         temper_core::bytes::builder::append_u16_be(&out, value.0.id);
         temper_core::bytes::builder::append_u8(&out, 0);
         Point::encode_to(value.0.origin.clone(), out.clone());
-        {
-            let list: temper_core::List<Point> = value.0.corners.clone();
-            let length = temper_core::ListedTrait::len(&list);
-            let mut i: i32 = 0;
-            while i < length {
-                let e = temper_core::ListedTrait::get(&list, i);
-                i = i.wrapping_add(1);
-                Point::encode_to(e.clone(), out.clone());
-            }
+        let list: temper_core::List<Point> = value.0.corners.clone();
+        let length = temper_core::ListedTrait::len(&list);
+        let mut i: i32 = 0;
+        while i < length {
+            let e = temper_core::ListedTrait::get(&list, i);
+            i = i.wrapping_add(1);
+            Point::encode_to(e.clone(), out.clone());
         }
         temper_core::bytes::builder::append(&out, value.0.tag.clone());
-        {
-            let list: temper_core::List<i32> = value.0.weights.clone();
-            let length = temper_core::ListedTrait::len(&list);
-            let mut i: i32 = 0;
-            while i < length {
-                let e2 = temper_core::ListedTrait::get(&list, i);
-                i = i.wrapping_add(1);
-                temper_core::bytes::builder::append_u16_le(&out, e2);
-            }
+        let list: temper_core::List<i32> = value.0.weights.clone();
+        let length = temper_core::ListedTrait::len(&list);
+        let mut i: i32 = 0;
+        while i < length {
+            let e2 = temper_core::ListedTrait::get(&list, i);
+            i = i.wrapping_add(1);
+            temper_core::bytes::builder::append_u16_le(&out, e2);
         }
-        {
-            let list: temper_core::List<bool> = value.0.flags.clone();
-            let length = temper_core::ListedTrait::len(&list);
-            let mut i: i32 = 0;
-            while i < length {
-                let e3 = temper_core::ListedTrait::get(&list, i);
-                i = i.wrapping_add(1);
-                temper_core::bytes::builder::append_u8(&out, if e3 { 1 } else { 0 });
-            }
+        let list: temper_core::List<bool> = value.0.flags.clone();
+        let length = temper_core::ListedTrait::len(&list);
+        let mut i: i32 = 0;
+        while i < length {
+            let e3 = temper_core::ListedTrait::get(&list, i);
+            i = i.wrapping_add(1);
+            temper_core::bytes::builder::append_u8(&out, if e3 { 1 } else { 0 });
         }
         temper_core::bytes::builder::append_u8(&out, 0);
     }
@@ -735,19 +739,17 @@ impl Shape {
         }
         let origin2 = Point::decode(bytes.clone(), offset.wrapping_add(6))?;
         let corners_builder: temper_core::ListBuilder<Point> = temper_core::listed::new_builder();
-        {
-            let mut i2: i32 = 0;
-            while i2 < 2 {
-                let item = Point::decode(
-                    bytes.clone(),
-                    offset
-                        .wrapping_add(6)
-                        .wrapping_add(Point::byte_size())
-                        .wrapping_add(i2.wrapping_mul(Point::byte_size())),
-                )?;
-                temper_core::listed::add(&corners_builder, item.clone(), None);
-                i2 = i2.wrapping_add(1);
-            }
+        let mut i2: i32 = 0;
+        while i2 < 2 {
+            let item = Point::decode(
+                bytes.clone(),
+                offset
+                    .wrapping_add(6)
+                    .wrapping_add(Point::byte_size())
+                    .wrapping_add(i2.wrapping_mul(Point::byte_size())),
+            )?;
+            temper_core::listed::add(&corners_builder, item.clone(), None);
+            i2 = i2.wrapping_add(1);
         }
         let corners2: temper_core::List<Point> =
             temper_core::ListedTrait::to_list(&corners_builder);
@@ -762,39 +764,35 @@ impl Shape {
                 .wrapping_add(3),
         );
         let weights_builder: temper_core::ListBuilder<i32> = temper_core::listed::new_builder();
-        {
-            let mut i3: i32 = 0;
-            while i3 < 3 {
-                let item2 = temper_core::bytes::get_u16_le(
-                    &bytes,
-                    offset
-                        .wrapping_add(9)
-                        .wrapping_add(Point::byte_size().wrapping_mul(3))
-                        .wrapping_add(i3.wrapping_mul(2)),
-                );
-                temper_core::listed::add(&weights_builder, item2, None);
-                i3 = i3.wrapping_add(1);
-            }
+        let mut i3: i32 = 0;
+        while i3 < 3 {
+            let item2 = temper_core::bytes::get_u16_le(
+                &bytes,
+                offset
+                    .wrapping_add(9)
+                    .wrapping_add(Point::byte_size().wrapping_mul(3))
+                    .wrapping_add(i3.wrapping_mul(2)),
+            );
+            temper_core::listed::add(&weights_builder, item2, None);
+            i3 = i3.wrapping_add(1);
         }
         let weights2: temper_core::List<i32> = temper_core::ListedTrait::to_list(&weights_builder);
         let flags_builder: temper_core::ListBuilder<bool> = temper_core::listed::new_builder();
-        {
-            let mut i4: i32 = 0;
-            while i4 < 2 {
-                let byte2 = temper_core::bytes::get(
-                    &bytes,
-                    offset
-                        .wrapping_add(15)
-                        .wrapping_add(Point::byte_size().wrapping_mul(3))
-                        .wrapping_add(i4.wrapping_mul(1)),
-                );
-                if byte2 > 1 {
-                    Shape::bad_boolean()?;
-                }
-                let item3 = byte2 == 1;
-                temper_core::listed::add(&flags_builder, item3, None);
-                i4 = i4.wrapping_add(1);
+        let mut i4: i32 = 0;
+        while i4 < 2 {
+            let byte2 = temper_core::bytes::get(
+                &bytes,
+                offset
+                    .wrapping_add(15)
+                    .wrapping_add(Point::byte_size().wrapping_mul(3))
+                    .wrapping_add(i4.wrapping_mul(1)),
+            );
+            if byte2 > 1 {
+                Shape::bad_boolean()?;
             }
+            let item3 = byte2 == 1;
+            temper_core::listed::add(&flags_builder, item3, None);
+            i4 = i4.wrapping_add(1);
         }
         let flags2: temper_core::List<bool> = temper_core::ListedTrait::to_list(&flags_builder);
         if temper_core::bytes::get(
@@ -1327,22 +1325,18 @@ impl Padded {
     }
 
     pub fn encode_to(value: Padded, out: Arc<std::sync::RwLock<Vec<u8>>>) {
-        {
-            let mut i: i32 = 0;
-            while i < 3 {
-                temper_core::bytes::builder::append_u8(&out, 0);
-                i = i.wrapping_add(1);
-            }
+        let mut i: i32 = 0;
+        while i < 3 {
+            temper_core::bytes::builder::append_u8(&out, 0);
+            i = i.wrapping_add(1);
         }
-        {
-            let list: temper_core::List<bool> = value.0.flags.clone();
-            let length = temper_core::ListedTrait::len(&list);
-            let mut i: i32 = 0;
-            while i < length {
-                let e = temper_core::ListedTrait::get(&list, i);
-                i = i.wrapping_add(1);
-                temper_core::bytes::builder::append_u8(&out, if e { 1 } else { 0 });
-            }
+        let list: temper_core::List<bool> = value.0.flags.clone();
+        let length = temper_core::ListedTrait::len(&list);
+        let mut i: i32 = 0;
+        while i < length {
+            let e = temper_core::ListedTrait::get(&list, i);
+            i = i.wrapping_add(1);
+            temper_core::bytes::builder::append_u8(&out, if e { 1 } else { 0 });
         }
         let mut i: i32 = 0;
         while i < 2 {
@@ -1361,30 +1355,26 @@ impl Padded {
         if temper_core::bytes::len(&bytes).wrapping_sub(offset) < 7 {
             Padded::truncated()?;
         }
-        {
-            let mut i2: i32 = 0;
-            while i2 < 3 {
-                if temper_core::bytes::get(&bytes, offset.wrapping_add(i2)) != 0 {
-                    Padded::bad_padding()?;
-                }
-                i2 = i2.wrapping_add(1);
+        let mut i2: i32 = 0;
+        while i2 < 3 {
+            if temper_core::bytes::get(&bytes, offset.wrapping_add(i2)) != 0 {
+                Padded::bad_padding()?;
             }
+            i2 = i2.wrapping_add(1);
         }
         let flags_builder: temper_core::ListBuilder<bool> = temper_core::listed::new_builder();
-        {
-            let mut i3: i32 = 0;
-            while i3 < 2 {
-                let byte = temper_core::bytes::get(
-                    &bytes,
-                    offset.wrapping_add(3).wrapping_add(i3.wrapping_mul(1)),
-                );
-                if byte > 1 {
-                    Padded::bad_boolean()?;
-                }
-                let item = byte == 1;
-                temper_core::listed::add(&flags_builder, item, None);
-                i3 = i3.wrapping_add(1);
+        let mut i3: i32 = 0;
+        while i3 < 2 {
+            let byte = temper_core::bytes::get(
+                &bytes,
+                offset.wrapping_add(3).wrapping_add(i3.wrapping_mul(1)),
+            );
+            if byte > 1 {
+                Padded::bad_boolean()?;
             }
+            let item = byte == 1;
+            temper_core::listed::add(&flags_builder, item, None);
+            i3 = i3.wrapping_add(1);
         }
         let flags2: temper_core::List<bool> = temper_core::ListedTrait::to_list(&flags_builder);
         Ok(Padded::new(flags2.clone()))

@@ -958,6 +958,10 @@ module layouts {
     }
   }
 
+  let small: Ihdr;
+
+  let wider: Ihdr;
+
   let tooWide: Ihdr;
 
   init {
@@ -1036,7 +1040,10 @@ module layouts {
     ~console.log(%String.cat("wide checked padding: ", paddedChanged(2)));
     ~console.log(%String.cat("bad Boolean in a list: ", paddedChanged(4)));
     ~console.log(%String.cat("unchecked trailing padding: ", paddedChanged(6)));
-    init tooWide = new constructor~9(4294967296i64, 78i64, 8, 6, 0, 0, 0);
+    init small = new constructor~9(100i64, 78i64, 8, 6, 0, 0, 0);
+    init wider = new constructor~9(4294967295i64, copy(small.height), copy(small.bitDepth), copy(small.colorType), copy(small.compressionMethod), copy(small.filterMethod), copy(small.interlaceMethod));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat("spread ", small.width.toString~3(omitted)), " "), wider.width.toString~3(omitted)), " "), wider.height.toString~3(omitted)));
+    init tooWide = new constructor~9(4294967296i64, copy(small.height), copy(small.bitDepth), copy(small.colorType), copy(small.compressionMethod), copy(small.filterMethod), copy(small.interlaceMethod));
     ~console.log(%String.cat("made ", tooWide.width.toString~3(omitted)));
   }
 }

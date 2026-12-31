@@ -16,30 +16,26 @@ public final class LayoutsGlobal {
 
     static String hex(byte[] b) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (i < Core.bytesLength(b)) {
-                int v = Core.bytesGet(b, i);
-                if (v < 16) {
-                    out.append("0");
-                }
-                out.append(Integer.toString(v, 16));
-                i = i + 1;
+        int i = 0;
+        while (i < Core.bytesLength(b)) {
+            int v = Core.bytesGet(b, i);
+            if (v < 16) {
+                out.append("0");
             }
+            out.append(Integer.toString(v, 16));
+            i = i + 1;
         }
         return out.toString();
     }
 
     static byte[] bytesOf(List<Integer> values) {
         BytesBuilder b = Core.bytesBuilderConstructor();
-        {
-            int length = values.size();
-            int i = 0;
-            while (i < length) {
-                int v = Core.listGet(values, i);
-                i = i + 1;
-                Core.bytesBuilderAppendU8(b, v);
-            }
+        int length = values.size();
+        int i = 0;
+        while (i < length) {
+            int v = Core.listGet(values, i);
+            i = i + 1;
+            Core.bytesBuilderAppendU8(b, v);
         }
         return Core.bytesBuilderToBytes(b);
     }
@@ -246,7 +242,10 @@ public final class LayoutsGlobal {
         console.log("wide checked padding: " + paddedChanged(2));
         console.log("bad Boolean in a list: " + paddedChanged(4));
         console.log("unchecked trailing padding: " + paddedChanged(6));
-        Ihdr tooWide = new Ihdr(4294967296L, 78L, 8, 6, 0, 0, 0);
+        Ihdr small = new Ihdr(100L, 78L, 8, 6, 0, 0, 0);
+        Ihdr wider = new Ihdr(4294967295L, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod);
+        console.log("spread " + Long.toString(small.width) + " " + Long.toString(wider.width) + " " + Long.toString(wider.height));
+        Ihdr tooWide = new Ihdr(4294967296L, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod);
         console.log("made " + Long.toString(tooWide.width));
     }
 }

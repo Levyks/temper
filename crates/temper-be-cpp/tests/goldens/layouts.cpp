@@ -471,30 +471,26 @@ static double bytesGetF32Be(std::shared_ptr<std::vector<uint8_t> const> const & 
 
 static core::Str hex(std::shared_ptr<std::vector<uint8_t> const> const & b) {
   std::shared_ptr<std::string> out = core::StringBuilder::make();
-  {
-    int32_t i = 0;
-    while (i < core::Bytes::length(b)) {
-      int32_t v = core::Bytes::get(b, i);
-      if (v < 16) {
-        core::StringBuilder::append(out, TEMPER_STR("0"));
-      }
-      core::StringBuilder::append(out, core::Int::toString(v, 16));
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::Bytes::length(b)) {
+    int32_t v = core::Bytes::get(b, i);
+    if (v < 16) {
+      core::StringBuilder::append(out, TEMPER_STR("0"));
     }
+    core::StringBuilder::append(out, core::Int::toString(v, 16));
+    i = core::Int::add(i, 1);
   }
   return core::StringBuilder::toString(out);
 }
 
 static std::shared_ptr<std::vector<uint8_t> const> bytesOf(std::shared_ptr<std::vector<int32_t>> const & values) {
   std::shared_ptr<std::vector<uint8_t>> b = core::BytesBuilder::make();
-  {
-    int32_t length = core::List::length<int32_t>(values);
-    int32_t i = 0;
-    while (i < length) {
-      int32_t v = core::List::get<int32_t>(values, i);
-      i = core::Int::add(i, 1);
-      core::BytesBuilder::appendU8(b, v);
-    }
+  int32_t length = core::List::length<int32_t>(values);
+  int32_t i = 0;
+  while (i < length) {
+    int32_t v = core::List::get<int32_t>(values, i);
+    i = core::Int::add(i, 1);
+    core::BytesBuilder::appendU8(b, v);
   }
   return core::BytesBuilder::toBytes(b);
 }
@@ -643,19 +639,17 @@ std::shared_ptr<Wide> Wide::make(int64_t a, int64_t b, double c, double d, std::
   if (core::List::length<double>(e) != 2) {
     core::panic("Wide.e needs length 2, not " + std::to_string(core::List::length<double>(e)));
   }
-  {
-    int32_t length = core::List::length<double>(e);
-    int32_t i = 0;
-    while (i < length) {
-      double e2_2 = core::List::get<double>(e, i);
-      i = core::Int::add(i, 1);
-      double rounded2 = float64RoundToFloat32(e2_2);
-      if (core::Float64::gt(rounded2, 3.4028234663852886e38) && core::Float64::lt(e2_2, rounded2)) {
-        core::panic("value " + core::Float64::toString(e2_2) + " out of range for f32");
-      }
-      if (core::Float64::lt(rounded2, -3.4028234663852886e38) && core::Float64::gt(e2_2, rounded2)) {
-        core::panic("value " + core::Float64::toString(e2_2) + " out of range for f32");
-      }
+  int32_t length = core::List::length<double>(e);
+  int32_t i = 0;
+  while (i < length) {
+    double e2_2 = core::List::get<double>(e, i);
+    i = core::Int::add(i, 1);
+    double rounded2 = float64RoundToFloat32(e2_2);
+    if (core::Float64::gt(rounded2, 3.4028234663852886e38) && core::Float64::lt(e2_2, rounded2)) {
+      core::panic("value " + core::Float64::toString(e2_2) + " out of range for f32");
+    }
+    if (core::Float64::lt(rounded2, -3.4028234663852886e38) && core::Float64::gt(e2_2, rounded2)) {
+      core::panic("value " + core::Float64::toString(e2_2) + " out of range for f32");
     }
   }
   self->e = core::List::map(e, [](double e2) -> double { return float64RoundToFloat32(e2); });
@@ -667,15 +661,13 @@ void Wide::encodeTo(std::shared_ptr<Wide> const & value, std::shared_ptr<std::ve
   core::BytesBuilder::appendI64Le(out, value->b);
   layouts::bytesBuilderAppendF32Le(out, value->c);
   core::BytesBuilder::appendF64Be(out, value->d);
-  {
-    std::shared_ptr<std::vector<double>> list = value->e;
-    int32_t length = core::List::length<double>(list);
-    int32_t i = 0;
-    while (i < length) {
-      double e2 = core::List::get<double>(list, i);
-      i = core::Int::add(i, 1);
-      layouts::bytesBuilderAppendF32Be(out, e2);
-    }
+  std::shared_ptr<std::vector<double>> list = value->e;
+  int32_t length = core::List::length<double>(list);
+  int32_t i = 0;
+  while (i < length) {
+    double e2 = core::List::get<double>(list, i);
+    i = core::Int::add(i, 1);
+    layouts::bytesBuilderAppendF32Be(out, e2);
   }
 }
 
@@ -691,13 +683,11 @@ std::shared_ptr<Wide> Wide::decode(std::shared_ptr<std::vector<uint8_t> const> c
   double c2 = layouts::bytesGetF32Le(bytes, core::Int::add(offset, 16));
   double d2 = core::Bytes::getF64Be(bytes, core::Int::add(offset, 20));
   std::shared_ptr<std::vector<double>> eBuilder = core::ListBuilder::make<double>();
-  {
-    int32_t i2 = 0;
-    while (i2 < 2) {
-      double item = layouts::bytesGetF32Be(bytes, core::Int::add(core::Int::add(offset, 28), core::Int::mul(i2, 4)));
-      core::ListBuilder::add<double>(eBuilder, item);
-      i2 = core::Int::add(i2, 1);
-    }
+  int32_t i2 = 0;
+  while (i2 < 2) {
+    double item = layouts::bytesGetF32Be(bytes, core::Int::add(core::Int::add(offset, 28), core::Int::mul(i2, 4)));
+    core::ListBuilder::add<double>(eBuilder, item);
+    i2 = core::Int::add(i2, 1);
   }
   std::shared_ptr<std::vector<double>> e2 = core::List::toList<double>(eBuilder);
   return Wide::make(a2, b2, c2, d2, e2);
@@ -838,15 +828,13 @@ std::shared_ptr<Shape> Shape::make(bool closed, int32_t id, std::shared_ptr<Poin
   if (core::List::length<int32_t>(weights) != 3) {
     core::panic("Shape.weights needs length 3, not " + std::to_string(core::List::length<int32_t>(weights)));
   }
-  {
-    int32_t length = core::List::length<int32_t>(weights);
-    int32_t i = 0;
-    while (i < length) {
-      int32_t e2 = core::List::get<int32_t>(weights, i);
-      i = core::Int::add(i, 1);
-      if (e2 < 0 || e2 > 65535) {
-        core::panic("value " + std::to_string(e2) + " out of range for u16");
-      }
+  int32_t length = core::List::length<int32_t>(weights);
+  int32_t i = 0;
+  while (i < length) {
+    int32_t e2 = core::List::get<int32_t>(weights, i);
+    i = core::Int::add(i, 1);
+    if (e2 < 0 || e2 > 65535) {
+      core::panic("value " + std::to_string(e2) + " out of range for u16");
     }
   }
   self->weights = weights;
@@ -921,38 +909,32 @@ std::shared_ptr<Shape> Shape::decode(std::shared_ptr<std::vector<uint8_t> const>
   }
   std::shared_ptr<Point> origin2 = Point::decode(bytes, core::Int::add(offset, 6));
   std::shared_ptr<std::vector<std::shared_ptr<Point>>> cornersBuilder = core::ListBuilder::make<std::shared_ptr<Point>>();
-  {
-    int32_t i2 = 0;
-    while (i2 < 2) {
-      std::shared_ptr<Point> item = Point::decode(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 6), Point::byteSize()), core::Int::mul(i2, Point::byteSize())));
-      core::ListBuilder::add<std::shared_ptr<Point>>(cornersBuilder, item);
-      i2 = core::Int::add(i2, 1);
-    }
+  int32_t i2 = 0;
+  while (i2 < 2) {
+    std::shared_ptr<Point> item = Point::decode(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 6), Point::byteSize()), core::Int::mul(i2, Point::byteSize())));
+    core::ListBuilder::add<std::shared_ptr<Point>>(cornersBuilder, item);
+    i2 = core::Int::add(i2, 1);
   }
   std::shared_ptr<std::vector<std::shared_ptr<Point>>> corners2 = core::List::toList<std::shared_ptr<Point>>(cornersBuilder);
   std::shared_ptr<std::vector<uint8_t> const> tag2 = core::Bytes::slice(bytes, core::Int::add(core::Int::add(offset, 6), core::Int::mul(Point::byteSize(), 3)), core::Int::add(core::Int::add(core::Int::add(offset, 6), core::Int::mul(Point::byteSize(), 3)), 3));
   std::shared_ptr<std::vector<int32_t>> weightsBuilder = core::ListBuilder::make<int32_t>();
-  {
-    int32_t i3 = 0;
-    while (i3 < 3) {
-      int32_t item2 = core::Bytes::getU16Le(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 9), core::Int::mul(Point::byteSize(), 3)), core::Int::mul(i3, 2)));
-      core::ListBuilder::add<int32_t>(weightsBuilder, item2);
-      i3 = core::Int::add(i3, 1);
-    }
+  int32_t i3 = 0;
+  while (i3 < 3) {
+    int32_t item2 = core::Bytes::getU16Le(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 9), core::Int::mul(Point::byteSize(), 3)), core::Int::mul(i3, 2)));
+    core::ListBuilder::add<int32_t>(weightsBuilder, item2);
+    i3 = core::Int::add(i3, 1);
   }
   std::shared_ptr<std::vector<int32_t>> weights2 = core::List::toList<int32_t>(weightsBuilder);
   std::shared_ptr<std::vector<bool>> flagsBuilder = core::ListBuilder::make<bool>();
-  {
-    int32_t i4 = 0;
-    while (i4 < 2) {
-      int32_t byte2 = core::Bytes::getU8(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 15), core::Int::mul(Point::byteSize(), 3)), core::Int::mul(i4, 1)));
-      if (byte2 > 1) {
-        Shape::badBoolean();
-      }
-      bool item3 = byte2 == 1;
-      core::ListBuilder::add<bool>(flagsBuilder, item3);
-      i4 = core::Int::add(i4, 1);
+  int32_t i4 = 0;
+  while (i4 < 2) {
+    int32_t byte2 = core::Bytes::getU8(bytes, core::Int::add(core::Int::add(core::Int::add(offset, 15), core::Int::mul(Point::byteSize(), 3)), core::Int::mul(i4, 1)));
+    if (byte2 > 1) {
+      Shape::badBoolean();
     }
+    bool item3 = byte2 == 1;
+    core::ListBuilder::add<bool>(flagsBuilder, item3);
+    i4 = core::Int::add(i4, 1);
   }
   std::shared_ptr<std::vector<bool>> flags2 = core::List::toList<bool>(flagsBuilder);
   if (core::Bytes::getU8(bytes, core::Int::add(core::Int::add(offset, 17), core::Int::mul(Point::byteSize(), 3))) != 0) {
@@ -1468,27 +1450,23 @@ std::shared_ptr<Padded> Padded::decode(std::shared_ptr<std::vector<uint8_t> cons
   if (core::Int::sub(core::Bytes::length(bytes), offset) < 7) {
     Padded::truncated();
   }
-  {
-    int32_t i2 = 0;
-    while (i2 < 3) {
-      if (core::Bytes::getU8(bytes, core::Int::add(offset, i2)) != 0) {
-        Padded::badPadding();
-      }
-      i2 = core::Int::add(i2, 1);
+  int32_t i2 = 0;
+  while (i2 < 3) {
+    if (core::Bytes::getU8(bytes, core::Int::add(offset, i2)) != 0) {
+      Padded::badPadding();
     }
+    i2 = core::Int::add(i2, 1);
   }
   std::shared_ptr<std::vector<bool>> flagsBuilder = core::ListBuilder::make<bool>();
-  {
-    int32_t i3 = 0;
-    while (i3 < 2) {
-      int32_t byte = core::Bytes::getU8(bytes, core::Int::add(core::Int::add(offset, 3), core::Int::mul(i3, 1)));
-      if (byte > 1) {
-        Padded::badBoolean();
-      }
-      bool item = byte == 1;
-      core::ListBuilder::add<bool>(flagsBuilder, item);
-      i3 = core::Int::add(i3, 1);
+  int32_t i3 = 0;
+  while (i3 < 2) {
+    int32_t byte = core::Bytes::getU8(bytes, core::Int::add(core::Int::add(offset, 3), core::Int::mul(i3, 1)));
+    if (byte > 1) {
+      Padded::badBoolean();
     }
+    bool item = byte == 1;
+    core::ListBuilder::add<bool>(flagsBuilder, item);
+    i3 = core::Int::add(i3, 1);
   }
   std::shared_ptr<std::vector<bool>> flags2 = core::List::toList<bool>(flagsBuilder);
   return Padded::make(flags2);
@@ -1712,7 +1690,10 @@ void global_init_init() {
     core::Console::log(console, "wide checked padding: " + paddedChanged(2));
     core::Console::log(console, "bad Boolean in a list: " + paddedChanged(4));
     core::Console::log(console, "unchecked trailing padding: " + paddedChanged(6));
-    std::shared_ptr<Ihdr> tooWide = Ihdr::make(int64_t{4294967296}, int64_t{78}, 8, 6, 0, 0, 0);
+    std::shared_ptr<Ihdr> small = Ihdr::make(int64_t{100}, int64_t{78}, 8, 6, 0, 0, 0);
+    std::shared_ptr<Ihdr> wider = Ihdr::make(int64_t{4294967295}, small->height, small->bitDepth, small->colorType, small->compressionMethod, small->filterMethod, small->interlaceMethod);
+    core::Console::log(console, "spread " + std::to_string(small->width) + " " + std::to_string(wider->width) + " " + std::to_string(wider->height));
+    std::shared_ptr<Ihdr> tooWide = Ihdr::make(int64_t{4294967296}, small->height, small->bitDepth, small->colorType, small->compressionMethod, small->filterMethod, small->interlaceMethod);
     core::Console::log(console, "made " + std::to_string(tooWide->width));
   });
 }

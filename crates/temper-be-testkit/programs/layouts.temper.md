@@ -301,11 +301,23 @@ bad Boolean in a list: failed
 unchecked trailing padding: 00000001000000
 ```
 
-A value outside its width's range panics where it's made, with RFC
-663's message for that width, as an append of it would. A panic ends
-the run, so this goes last:
+A layout is a `@data` class, so an object literal may spread one, to
+copy it with some properties changed.
 
-    let tooWide = new Ihdr(4294967296i64, 78i64, 8, 6, 0, 0, 0);
+    let small = new Ihdr(100i64, 78i64, 8, 6, 0, 0, 0);
+    let wider = { ...small, width: 4294967295i64 };
+    console.log("spread ${small.width} ${wider.width} ${wider.height}");
+
+```log
+spread 100 4294967295 78
+```
+
+A value outside its width's range panics where it's made, with RFC
+663's message for that width, as an append of it would, and a spread
+makes one as `new` does, checks included. A panic ends the run, so this
+goes last:
+
+    let tooWide = { ...small, width: 4294967296i64 };
     console.log("made ${tooWide.width}");
 
 The run must end in that panic, as each backend's panic ends one

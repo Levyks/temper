@@ -34,15 +34,13 @@ final class Shape {
         if (weights.size() != 3) {
             throw new AssertionError("Shape.weights needs length 3, not " + weights.size());
         }
-        {
-            int length = weights.size();
-            int i = 0;
-            while (i < length) {
-                int e2 = Core.listGet(weights, i);
-                i = i + 1;
-                if (e2 < 0 || e2 > 65535) {
-                    throw new AssertionError("value " + e2 + " out of range for u16");
-                }
+        int length = weights.size();
+        int i = 0;
+        while (i < length) {
+            int e2 = Core.listGet(weights, i);
+            i = i + 1;
+            if (e2 < 0 || e2 > 65535) {
+                throw new AssertionError("value " + e2 + " out of range for u16");
             }
         }
         this.weights = weights;
@@ -116,38 +114,32 @@ final class Shape {
         }
         Point origin2 = Point.decode(bytes, offset + 6);
         List<Point> cornersBuilder = new ArrayList<>();
-        {
-            int i2 = 0;
-            while (i2 < 2) {
-                Point item = Point.decode(bytes, offset + 6 + Point.byteSize + i2 * Point.byteSize);
-                cornersBuilder.add(item);
-                i2 = i2 + 1;
-            }
+        int i2 = 0;
+        while (i2 < 2) {
+            Point item = Point.decode(bytes, offset + 6 + Point.byteSize + i2 * Point.byteSize);
+            cornersBuilder.add(item);
+            i2 = i2 + 1;
         }
         List<Point> corners2 = List.copyOf(cornersBuilder);
         byte[] tag2 = Core.bytesSlice(bytes, offset + 6 + Point.byteSize * 3, offset + 6 + Point.byteSize * 3 + 3);
         List<Integer> weightsBuilder = new ArrayList<>();
-        {
-            int i3 = 0;
-            while (i3 < 3) {
-                int item2 = Core.bytesGetU16Le(bytes, offset + 9 + Point.byteSize * 3 + i3 * 2);
-                weightsBuilder.add(item2);
-                i3 = i3 + 1;
-            }
+        int i3 = 0;
+        while (i3 < 3) {
+            int item2 = Core.bytesGetU16Le(bytes, offset + 9 + Point.byteSize * 3 + i3 * 2);
+            weightsBuilder.add(item2);
+            i3 = i3 + 1;
         }
         List<Integer> weights2 = List.copyOf(weightsBuilder);
         List<Boolean> flagsBuilder = new ArrayList<>();
-        {
-            int i4 = 0;
-            while (i4 < 2) {
-                int byte2 = Core.bytesGet(bytes, offset + 15 + Point.byteSize * 3 + i4 * 1);
-                if (byte2 > 1) {
-                    badBoolean();
-                }
-                boolean item3 = byte2 == 1;
-                flagsBuilder.add(item3);
-                i4 = i4 + 1;
+        int i4 = 0;
+        while (i4 < 2) {
+            int byte2 = Core.bytesGet(bytes, offset + 15 + Point.byteSize * 3 + i4 * 1);
+            if (byte2 > 1) {
+                badBoolean();
             }
+            boolean item3 = byte2 == 1;
+            flagsBuilder.add(item3);
+            i4 = i4 + 1;
         }
         List<Boolean> flags2 = List.copyOf(flagsBuilder);
         if (Core.bytesGet(bytes, offset + 17 + Point.byteSize * 3) != 0) {
