@@ -208,6 +208,7 @@ impl Settle {
             exports: HashSet::new(),
             connected: HashSet::new(),
             connected_lists: HashMap::new(),
+            when_subjects: HashMap::new(),
             auto_eq: HashMap::new(),
             fun_interfaces: HashSet::new(),
             sealed: HashSet::new(),
@@ -404,6 +405,9 @@ pub(crate) struct Settle {
     /// Those of them that list backends, as `@connected(["cpp", "rust"])`,
     /// with the backends listed.
     pub(crate) connected_lists: HashMap<NodeId, Vec<String>>,
+    /// Each `when` without `else`, by the empty block standing for it, with
+    /// the subject, where a missing case is reported.
+    pub(crate) when_subjects: HashMap<NodeId, NodeId>,
     /// Declarations marked `@auto("==")`, until they're classes, each with
     /// its decorator, where the `eq` it makes is spanned.
     pub(crate) auto_eq: HashMap<NodeId, NodeId>,

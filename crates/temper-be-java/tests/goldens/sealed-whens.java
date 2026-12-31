@@ -3,6 +3,7 @@ package sealed_whens;
 import java.util.logging.Logger;
 import temper.core.Core;
 import temper.core.Core.Console;
+import temper.core.Nullable;
 
 public final class SealedWhensGlobal {
     private SealedWhensGlobal() {}
@@ -57,11 +58,37 @@ public final class SealedWhensGlobal {
         }
     }
 
+    static String kind(@Nullable Body b) {
+        if (b == null) {
+            return "none";
+        } else if (b instanceof Sheet || b instanceof Wire) {
+            return "thin";
+        } else if (b instanceof Cube) {
+            return "cube";
+        } else if (b instanceof Ball) {
+            return "ball";
+        } else {
+            throw new AssertionError("panic");
+        }
+    }
+
+    static String told(Outcome<Integer> o) {
+        if (o instanceof Done) {
+            return "done " + ((Done<Integer>) o).value;
+        } else if (o instanceof Failed) {
+            return ((Failed<Integer>) o).why;
+        } else {
+            throw new AssertionError("panic");
+        }
+    }
+
     static {
         Console console = Core.getConsole(Logger.getLogger("sealed_whens"));
         Shape dot = shapeOf(1);
         Shape line = shapeOf(2);
         console.log(named(dot) + " " + named(line) + " " + pair(dot, line) + " " + pair(line, dot));
         console.log(code(line, true) + " " + code(dot, false) + " " + code(line, false) + " " + new Namer().name(line));
+        console.log(kind(null) + " " + kind(new Wire()) + " " + kind(new Cube()) + " " + kind(new Ball()));
+        console.log(told(new Done<Integer>(7)) + ", " + told(new Failed<Integer>("failed")));
     }
 }

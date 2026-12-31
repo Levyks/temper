@@ -44,7 +44,39 @@ reached. The log is what the interpreter gives.
     console.log("${named(dot)} ${named(line)} ${pair(dot, line)} ${pair(line, dot)}");
     console.log("${code(line, true)} ${code(dot, false)} ${code(line, false)} ${new Namer().name(line)}");
 
+Checks that cover a sealed subtype by its own subtypes, several types to
+an arm, a nullable subject, and a generic one count too.
+
+    sealed interface Body {}
+    class Sheet() extends Body {}
+    class Wire() extends Body {}
+    sealed interface Solid extends Body {}
+    class Cube() extends Solid {}
+    class Ball() extends Solid {}
+
+    let kind(b: Body?): String {
+      when (b) {
+        null -> "none";
+        is Sheet, is Wire -> "thin";
+        is Cube -> "cube";
+        is Ball -> "ball";
+      }
+    }
+
+    sealed interface Outcome<T> {}
+    class Done<T>(public value: T) extends Outcome<T> {}
+    class Failed<T>(public why: String) extends Outcome<T> {}
+
+    let told(o: Outcome<Int>): String {
+      when (o) { is Done<Int> -> "done ${o.value}"; is Failed<Int> -> o.why; }
+    }
+
+    console.log("${kind(null)} ${kind(new Wire())} ${kind(new Cube())} ${kind(new Ball())}");
+    console.log("${told(new Done<Int>(7))}, ${told(new Failed<Int>("failed"))}");
+
 ```log
 dot line dl l
 2 6 20 a line
+none thin cube ball
+done 7, failed
 ```

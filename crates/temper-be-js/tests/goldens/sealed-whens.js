@@ -72,6 +72,38 @@ function code(s, early) {
   }
 }
 
+/**
+ * @param {Body | null} b
+ * @returns {string}
+ */
+function kind(b) {
+  if (b == null) {
+    return "none";
+  } else if (b instanceof Sheet || b instanceof Wire) {
+    return "thin";
+  } else if (b instanceof Cube) {
+    return "cube";
+  } else if (b instanceof Ball) {
+    return "ball";
+  } else {
+    panic();
+  }
+}
+
+/**
+ * @param {Outcome<number>} o
+ * @returns {string}
+ */
+function told(o) {
+  if (o instanceof Done) {
+    return `done ${/** @type {Done<number>} */ (/** @type {unknown} */ (o)).value}`;
+  } else if (o instanceof Failed) {
+    return /** @type {Failed<number>} */ (/** @type {unknown} */ (o)).why;
+  } else {
+    panic();
+  }
+}
+
 class Shape extends type() {
   /** @type {number} */
   size = /** @type {any} */ (undefined);
@@ -125,7 +157,58 @@ class Namer extends type() {
   }
 }
 
+class Body extends type() {}
+
+class Sheet extends type(Body) {}
+
+class Wire extends type(Body) {}
+
+class Solid extends type(Body) {}
+
+class Cube extends type(Solid) {}
+
+class Ball extends type(Solid) {}
+
+/** @template T */
+class Outcome extends type() {}
+
+/** @template T */
+class Done extends type(Outcome) {
+  /** @type {T} */
+  #value;
+
+  /** @param {T} value */
+  constructor(value) {
+    super();
+    this.#value = value;
+  }
+
+  /** @returns {T} */
+  get value() {
+    return this.#value;
+  }
+}
+
+/** @template T */
+class Failed extends type(Outcome) {
+  /** @type {string} */
+  #why;
+
+  /** @param {string} why */
+  constructor(why) {
+    super();
+    this.#why = why;
+  }
+
+  /** @returns {string} */
+  get why() {
+    return this.#why;
+  }
+}
+
 const dot = shapeOf(1);
 const line = shapeOf(2);
 console.log(`${named(dot)} ${named(line)} ${pair(dot, line)} ${pair(line, dot)}`);
 console.log(`${code(line, true)} ${code(dot, false)} ${code(line, false)} ${new Namer().name(line)}`);
+console.log(`${kind(null)} ${kind(new Wire())} ${kind(new Cube())} ${kind(new Ball())}`);
+console.log(`${told(new Done(7))}, ${told(new Failed("failed"))}`);

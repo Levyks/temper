@@ -546,7 +546,8 @@ class RegexFormatter {
       Digit -> out.append("\\d");
       Space -> out.append("\\s");
       Word -> out.append("\\w");
-      // ...
+      // Every special there is has a case above, by its value.
+      else -> void;
     }
   }
 

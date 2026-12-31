@@ -182,6 +182,9 @@ pub struct Typing {
     /// reached, as `is` checks before them cover a sealed type
     /// ([`sealed`]): `Never`, and a panic in tmpl, as Kotlin's.
     unreachable: HashSet<NodeId>,
+    /// Those of them whose `when` leaves some of a sealed type out, an
+    /// error, with the names of what's missing.
+    uncovered: HashMap<NodeId, Vec<String>>,
     /// Each sealed interface's subtypes, by its symbol, once one's needed.
     sealed_subtypes: Option<HashMap<SymbolId, Vec<SymbolId>>>,
     /// Whether typing's round is done and checking has begun, so what
@@ -1829,6 +1832,7 @@ impl Settle {
                 self.check_connected_class(node);
                 self.check_data_defaults(node);
             }
+            (NodeKind::Block, None, _) => self.check_when_covers(node),
             (NodeKind::If, Some(condition), _) => {
                 let mut t = self.known_type(condition);
                 let mut mismatch = self.is_mismatch(t, BOOLEAN);

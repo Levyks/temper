@@ -118,9 +118,120 @@ function Namer.methods.name(this, s)
   end
 end
 
+---@class sealed-whens.Body
+
+---@class sealed-whens.Body.type: temper.Type
+local Body = temper.type("sealed-whens.Body")
+
+---@class sealed-whens.Sheet: sealed-whens.Body
+
+---@class sealed-whens.Sheet.type: temper.Type
+---@operator call: sealed-whens.Sheet
+local Sheet = temper.type("sealed-whens.Sheet", Body)
+
+---@param this sealed-whens.Sheet
+function Sheet.constructor(this)
+end
+
+---@class sealed-whens.Wire: sealed-whens.Body
+
+---@class sealed-whens.Wire.type: temper.Type
+---@operator call: sealed-whens.Wire
+local Wire = temper.type("sealed-whens.Wire", Body)
+
+---@param this sealed-whens.Wire
+function Wire.constructor(this)
+end
+
+---@class sealed-whens.Solid: sealed-whens.Body
+
+---@class sealed-whens.Solid.type: temper.Type
+local Solid = temper.type("sealed-whens.Solid", Body)
+
+---@class sealed-whens.Cube: sealed-whens.Solid
+
+---@class sealed-whens.Cube.type: temper.Type
+---@operator call: sealed-whens.Cube
+local Cube = temper.type("sealed-whens.Cube", Solid)
+
+---@param this sealed-whens.Cube
+function Cube.constructor(this)
+end
+
+---@class sealed-whens.Ball: sealed-whens.Solid
+
+---@class sealed-whens.Ball.type: temper.Type
+---@operator call: sealed-whens.Ball
+local Ball = temper.type("sealed-whens.Ball", Solid)
+
+---@param this sealed-whens.Ball
+function Ball.constructor(this)
+end
+
+---@param b sealed-whens.Body|temper.Null
+---@return string
+local function kind(b)
+  if temper.is_null(b) then
+    return "none"
+  elseif temper.instance_of(b --[[@as sealed-whens.Body]], Sheet) or temper.instance_of(b --[[@as sealed-whens.Body]], Wire) then
+    return "thin"
+  elseif temper.instance_of(b --[[@as sealed-whens.Body]], Cube) then
+    return "cube"
+  elseif temper.instance_of(b --[[@as sealed-whens.Body]], Ball) then
+    return "ball"
+  else
+    error("panic")
+  end
+end
+
+---@class sealed-whens.Outcome
+
+---@class sealed-whens.Outcome.type: temper.Type
+local Outcome = temper.type("sealed-whens.Outcome")
+
+---@class sealed-whens.Done: sealed-whens.Outcome
+---@field value any
+
+---@class sealed-whens.Done.type: temper.Type
+---@operator call: sealed-whens.Done
+local Done = temper.type("sealed-whens.Done", Outcome)
+
+---@param this sealed-whens.Done
+---@param value any
+function Done.constructor(this, value)
+  this.value = value
+end
+
+---@class sealed-whens.Failed: sealed-whens.Outcome
+---@field why string
+
+---@class sealed-whens.Failed.type: temper.Type
+---@operator call: sealed-whens.Failed
+local Failed = temper.type("sealed-whens.Failed", Outcome)
+
+---@param this sealed-whens.Failed
+---@param why string
+function Failed.constructor(this, why)
+  this.why = why
+end
+
+---@param o sealed-whens.Outcome
+---@return string
+local function told(o)
+  if temper.instance_of(o, Done) then
+    return "done " .. (o --[[@as sealed-whens.Done]]).value
+  elseif temper.instance_of(o, Failed) then
+    return (o --[[@as sealed-whens.Failed]]).why
+  else
+    error("panic")
+  end
+end
+
 local dot = shapeOf(1)
 local line = shapeOf(2)
 temper.log(named(dot) .. " " .. named(line) .. " " .. pair(dot, line) .. " " .. pair(line, dot))
 temper.log(code(line, true) .. " " .. code(dot, false) .. " " .. code(line, false) .. " " .. Namer():name(line))
+temper.log(kind(temper.null) .. " " .. kind(Wire()) .. " " .. kind(Cube()) .. " " .. kind(Ball()))
+temper.log(told(Done(7)) .. ", " .. told(Failed("failed")))
 
 return {}

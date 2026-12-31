@@ -1,7 +1,10 @@
 from abc import ABCMeta as _ABCMeta, abstractmethod as _abstractmethod
 from temper_core import LoggingConsole as _LoggingConsole, int_mul as _int_mul
+from typing import Generic as _Generic, TypeVar as _TypeVar, cast as _cast
 
 __all__ = ()
+
+_T = _TypeVar('_T')
 
 
 class _Shape(metaclass=_ABCMeta):
@@ -123,8 +126,84 @@ class _Namer:
             raise BaseException('panic')
 
 
+class _Body(metaclass=_ABCMeta):
+    __slots__ = ()
+
+
+class _Sheet(_Body):
+    __slots__ = ()
+
+
+class _Wire(_Body):
+    __slots__ = ()
+
+
+class _Solid(_Body):
+    __slots__ = ()
+
+
+class _Cube(_Solid):
+    __slots__ = ()
+
+
+class _Ball(_Solid):
+    __slots__ = ()
+
+
+def _kind(b: _Body | None, /) -> str:
+    if b is None:
+        return 'none'
+    elif isinstance(b, _Sheet) or isinstance(b, _Wire):
+        return 'thin'
+    elif isinstance(b, _Cube):
+        return 'cube'
+    elif isinstance(b, _Ball):
+        return 'ball'
+    else:
+        raise BaseException('panic')
+
+
+class _Outcome(_Generic[_T], metaclass=_ABCMeta):
+    __slots__ = ()
+
+
+class _Done(_Outcome[_T], _Generic[_T]):
+    __slots__ = ('_value',)
+    _value: _T
+
+    def __init__(self, /, value: _T) -> None:
+        self._value = value
+
+    @property
+    def value(self, /) -> _T:
+        return self._value
+
+
+class _Failed(_Outcome[_T], _Generic[_T]):
+    __slots__ = ('_why',)
+    _why: str
+
+    def __init__(self, /, why: str) -> None:
+        self._why = why
+
+    @property
+    def why(self, /) -> str:
+        return self._why
+
+
+def _told(o: _Outcome[int], /) -> str:
+    if isinstance(o, _Done):
+        return f'done {o.value}'
+    elif isinstance(o, _Failed):
+        return o.why
+    else:
+        raise BaseException('panic')
+
+
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _dot: _Shape = _shape_of(1)
 _line: _Shape = _shape_of(2)
 _console.log(f'{_named(_dot)} {_named(_line)} {_pair(_dot, _line)} {_pair(_line, _dot)}')
 _console.log(f'{_code(_line, True)} {_code(_dot, False)} {_code(_line, False)} {_Namer().name(_line)}')
+_console.log(f'{_kind(None)} {_kind(_Wire())} {_kind(_Cube())} {_kind(_Ball())}')
+_console.log(f"{_told(_Done(7))}, {_told(_cast('_Failed[int]', _Failed('failed')))}")

@@ -650,7 +650,7 @@ console.log("${last(new B())} ${nested(new A(), new B())} ${branch(new B(), true
       " "
       (Call (Call . (Call new C) \who) (Call new A))))
   #void)
-error `}`#21: Cannot assign to String from Void
+error `s`#18: `when` doesn't cover `B`; add a case for each, or an `else`
 log b ab 2 xy ca
 
 === ?? and ?. evaluate their subject once

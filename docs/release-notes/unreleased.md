@@ -59,6 +59,7 @@
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
 - [🆕 `Bytes`, `hex` literals, and `std/binary`](#-bytes-hex-literals-and-stdbinary)
 - [🆕 `panic` takes a message](#-panic-takes-a-message)
+- [🚨Breaking change: `when` covers sealed types](#breaking-change-when-covers-sealed-types)
 
 ## 🆕 `temper bundle`
 
@@ -1637,3 +1638,20 @@ still gets its own.
 panic carries in its own form, as Java's `AssertionError`'s message.
 `panic()` works as before, and `x orelse panic("no shape")` keeps the
 error it replaces as its cause, as `x orelse panic()` does.
+
+## 🚨Breaking change: `when` covers sealed types
+
+A `when` with `is` cases for a sealed interface and no `else` must now
+cover each of its subtypes, and null if the subject may be null; if it
+doesn't, that's an error naming what's missing, "`when` doesn't cover
+`Ack`; add a case for each, or an `else`"
+([#25](https://github.com/temperlang/temper/issues/25)). Before, one
+used as a statement silently did nothing for the subtypes it left out,
+and one used as a value said only "Cannot assign to Int32 from Void".
+Where ignoring the rest is meant, add `else -> void;`.
+
+More `when`s count as covering their type, so they need no `else`: one
+that's a function's last expression, without `return`; one with several
+types to a case, as `is A, is B -> …`; one with cases for each subtype
+of a sealed subtype; and one whose subject is nullable, with a case for
+`null`.

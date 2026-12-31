@@ -585,7 +585,7 @@ module regex in "regex" {
           this.out.append("\\s");
         } else if (regex~3.eq~16((upcast(Word~2)): RegexNode)) {
           this.out.append("\\w");
-        }
+        } else {}
       }
     }
     private method pushCapture(capture: Capture): Void {

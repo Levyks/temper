@@ -104,11 +104,77 @@ module `sealed-whens` {
 
   let line: Shape;
 
+  interface Body {}
+
+  class Sheet extends Body {
+    constructor constructor~4(): Sheet {}
+  }
+
+  class Wire extends Body {
+    constructor constructor~5(): Wire {}
+  }
+
+  interface Solid extends Body {}
+
+  class Cube extends Solid {
+    constructor constructor~6(): Cube {}
+  }
+
+  class Ball extends Solid {
+    constructor constructor~7(): Ball {}
+  }
+
+  fn kind(b: Body?): String {
+    {
+      if (isNull(b)) {
+        return "none";
+      } else if (is((nonNull(b)): Body, Sheet) || is((nonNull(b)): Body, Wire)) {
+        return "thin";
+      } else if (is((nonNull(b)): Body, Cube)) {
+        return "cube";
+      } else if (is((nonNull(b)): Body, Ball)) {
+        return "ball";
+      } else {
+        (panic()): Void;
+      }
+    }
+  }
+
+  interface Outcome<T> {}
+
+  class Done<T~2> extends Outcome<T~2> {
+    let value: T~2;
+    constructor constructor~8(value~2: T~2): Done<T~2> {
+      this.value = value~2;
+    }
+  }
+
+  class Failed<T~3> extends Outcome<T~3> {
+    let why: String;
+    constructor constructor~9(why~2: String): Failed<T~3> {
+      this.why = why~2;
+    }
+  }
+
+  fn told(o: Outcome<Int32>): String {
+    {
+      if (is(o, Done<Int32>)) {
+        return %String.cat("done ", ((downcast(o)): Done<Int32>).value.toString(omitted));
+      } else if (is(o, Failed<Int32>)) {
+        return ((downcast(o)): Failed<Int32>).why;
+      } else {
+        (panic()): Void;
+      }
+    }
+  }
+
   init {
     init ~console = getConsole(omitted);
     init dot = shapeOf(1);
     init line = shapeOf(2);
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(named(dot), " "), named(line)), " "), pair(dot, line)), " "), pair(line, dot)));
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(code(line, true).toString(omitted), " "), code(dot, false).toString(omitted)), " "), code(line, false).toString(omitted)), " "), new constructor~3().name~2(line)));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(kind((null): Body?), " "), kind((asNullable((upcast(new constructor~5())): Body)): Body?)), " "), kind((asNullable((upcast(new constructor~6())): Body)): Body?)), " "), kind((asNullable((upcast(new constructor~7())): Body)): Body?)));
+    ~console.log(%String.cat(%String.cat(told((upcast(new constructor~8<Int32>(7))): Outcome<Int32>), ", "), told((upcast(new constructor~9<Int32>("failed"))): Outcome<Int32>)));
   }
 }

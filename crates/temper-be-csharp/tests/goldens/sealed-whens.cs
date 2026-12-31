@@ -137,6 +137,46 @@ public static class SealedWhensGlobal
         }
     }
 
+    internal static string Kind(IBody? b)
+    {
+        if (b == null)
+        {
+            return "none";
+        }
+        else if (b is Sheet || b is Wire)
+        {
+            return "thin";
+        }
+        else if (b is Cube)
+        {
+            return "cube";
+        }
+        else if (b is Ball)
+        {
+            return "ball";
+        }
+        else
+        {
+            throw Core.Panic("panic");
+        }
+    }
+
+    internal static string Told(IOutcome<int> o)
+    {
+        if (o is Done<int>)
+        {
+            return "done " + ((Done<int>)o).Value.ToString(CultureInfo.InvariantCulture);
+        }
+        else if (o is Failed<int>)
+        {
+            return ((Failed<int>)o).Why;
+        }
+        else
+        {
+            throw Core.Panic("panic");
+        }
+    }
+
     static SealedWhensGlobal()
     {
         ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("SealedWhens");
@@ -144,5 +184,7 @@ public static class SealedWhensGlobal
         IShape line = ShapeOf(2);
         console.Log(Named(dot) + " " + Named(line) + " " + Pair(dot, line) + " " + Pair(line, dot));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{Code(line, true)} {Code(dot, false)} {Code(line, false)} {new Namer().Name(line)}"));
+        console.Log(Kind(null) + " " + Kind(new Wire()) + " " + Kind(new Cube()) + " " + Kind(new Ball()));
+        console.Log(Told(new Done<int>(7)) + ", " + Told(new Failed<int>("failed")));
     }
 }

@@ -2250,6 +2250,46 @@ console.log(
 // ✅
 ```
 
+A `when` whose `is` cases cover every subtype of a
+[`sealed`](#sealed-type-modifier) interface needs no `else`. A case for a
+sealed subtype covers its own subtypes, and cases for all of those cover
+it. If the subject may be null, there must be a case for `null` too.
+
+```temper
+sealed interface Frame {}
+class Info(public seq: Int) extends Frame {}
+class Ack(public seq: Int) extends Frame {}
+
+let describe(f: Frame): String {
+  when (f) {
+    is Info -> "info ${f.seq}";
+    is Ack -> "ack ${f.seq}";
+  }
+}
+
+console.log(describe(new Ack(7))); //!outputs "ack 7"
+// ✅
+```
+
+Leaving a subtype out is an error that names it, whether or not the
+`when`'s value is used, so a subtype added later shows each `when` that
+needs a case for it. Where ignoring the rest is meant, write
+`else -> void;`. Only `is` cases and `null` count toward covering a
+type, not cases for values.
+
+```temper
+sealed interface Frame {}
+class Info(public seq: Int) extends Frame {}
+class Ack(public seq: Int) extends Frame {}
+
+let log(f: Frame): Void {
+  when (f) {
+    is Info -> console.log("info ${f.seq}");
+  }
+}
+// ❌ `when` doesn't cover `Ack`
+```
+
 ### `while` loop
 `while (condition) { body }` repeatedly executes the *condition* until it yields
 [*false*](#false), and after each [*true*](#true) result of the condition,
@@ -3069,7 +3109,8 @@ no direct subtypes that it does not know about.
 
 For example, when [matching](#when) a sealed type value, if
 there is an [`is`](#is) clause for each known subtype,
-there is no need for an `else` clause.
+there is no need for an `else` clause, and without one, leaving a
+subtype out is an error.
 
 > [!NOTE]
 > **Backwards compatibility note**
