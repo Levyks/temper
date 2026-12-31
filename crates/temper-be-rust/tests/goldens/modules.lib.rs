@@ -1,6 +1,7 @@
 #![allow(clippy::manual_range_contains, clippy::too_many_arguments)]
 pub mod client;
 pub mod core;
+pub mod garage;
 pub mod helpers;
 pub mod machine;
 mod r#mod;
@@ -22,6 +23,7 @@ pub fn init(config: Option<temper_core::Config>) -> temper_core::Result<temper_c
         state::init()?;
         parts::regex::init()?;
         machine::init()?;
+        garage::init()?;
         r#mod::init()?;
         client::init()?;
         Ok(())

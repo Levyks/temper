@@ -195,16 +195,14 @@ static core::Str stringFromUtf8Lossy(std::shared_ptr<std::vector<uint8_t> const>
 
 static core::Str toHex(std::shared_ptr<std::vector<uint8_t> const> const & b) {
   std::shared_ptr<std::string> out = core::StringBuilder::make();
-  {
-    int32_t i = 0;
-    while (i < core::Bytes::length(b)) {
-      int32_t v = core::Bytes::get(b, i);
-      if (v < 16) {
-        core::StringBuilder::append(out, TEMPER_STR("0"));
-      }
-      core::StringBuilder::append(out, core::Int::toString(v, 16));
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::Bytes::length(b)) {
+    int32_t v = core::Bytes::get(b, i);
+    if (v < 16) {
+      core::StringBuilder::append(out, TEMPER_STR("0"));
     }
+    core::StringBuilder::append(out, core::Int::toString(v, 16));
+    i = core::Int::add(i, 1);
   }
   return core::StringBuilder::toString(out);
 }

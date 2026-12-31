@@ -14,18 +14,16 @@ public static class BytesHostGlobal
     internal static string ToHex(byte[] b)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (i < b.Length)
         {
-            int i = 0;
-            while (i < b.Length)
+            int v = BytesSupport.Get(b, i);
+            if (v < 16)
             {
-                int v = BytesSupport.Get(b, i);
-                if (v < 16)
-                {
-                    @out.Append('0');
-                }
-                @out.Append(Core.ConvertToString(v, 16));
-                i = i + 1;
+                @out.Append('0');
             }
+            @out.Append(Core.ConvertToString(v, 16));
+            i = i + 1;
         }
         return @out.ToString();
     }

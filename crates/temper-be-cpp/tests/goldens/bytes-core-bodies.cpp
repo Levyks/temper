@@ -305,16 +305,14 @@ static core::Str stringFromUtf8Lossy(std::shared_ptr<std::vector<uint8_t> const>
 
 static core::Str toHex(std::shared_ptr<std::vector<uint8_t> const> const & b) {
   std::shared_ptr<std::string> out = core::StringBuilder::make();
-  {
-    int32_t i = 0;
-    while (i < core::Bytes::length(b)) {
-      int32_t v = core::Bytes::get(b, i);
-      if (v < 16) {
-        core::StringBuilder::append(out, TEMPER_STR("0"));
-      }
-      core::StringBuilder::append(out, core::Int::toString(v, 16));
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::Bytes::length(b)) {
+    int32_t v = core::Bytes::get(b, i);
+    if (v < 16) {
+      core::StringBuilder::append(out, TEMPER_STR("0"));
     }
+    core::StringBuilder::append(out, core::Int::toString(v, 16));
+    i = core::Int::add(i, 1);
   }
   return core::StringBuilder::toString(out);
 }
@@ -327,19 +325,26 @@ static std::shared_ptr<std::vector<uint8_t> const> built(std::function<void(std:
 
 static core::Str codes(core::Str const & s) {
   std::shared_ptr<std::string> out = core::StringBuilder::make();
-  {
-    int32_t i = core::String::begin();
-    while (core::String::hasIndex(s, i)) {
-      int32_t c = core::String::get(s, i);
-      i = core::String::next(s, i);
-      core::StringBuilder::append(out, " " + core::Int::toString(c, 16));
-    }
+  int32_t i = core::String::begin();
+  while (core::String::hasIndex(s, i)) {
+    int32_t c = core::String::get(s, i);
+    i = core::String::next(s, i);
+    core::StringBuilder::append(out, " " + core::Int::toString(c, 16));
   }
   return core::StringBuilder::toString(out);
 }
 
 static std::shared_ptr<std::vector<uint8_t> const> bad(std::shared_ptr<std::vector<int32_t>> const & values) {
-  return bytes_core_bodies::built([=](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int32_t>(values); int32_t i = 0; while (i < length) { int32_t v = core::List::get<int32_t>(values, i); i = core::Int::add(i, 1); core::BytesBuilder::appendU8(b, v); } } });
+  auto fn = [=](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+    int32_t length = core::List::length<int32_t>(values);
+    int32_t i = 0;
+    while (i < length) {
+      int32_t v = core::List::get<int32_t>(values, i);
+      i = core::Int::add(i, 1);
+      core::BytesBuilder::appendU8(b, v);
+    }
+  };
+  return bytes_core_bodies::built(fn);
 }
 
 void global_init_init() {
@@ -383,7 +388,14 @@ void global_init_init() {
     int32_t value6 = core::Bytes::get(every, 0);
     int32_t value7 = core::Bytes::get(every, 127);
     int32_t value8 = core::Bytes::get(every, 255);
-    core::Console::log(console, std::to_string(value5) + " " + std::to_string(value6) + " " + std::to_string(value7) + " " + std::to_string(value8) + " " + core::Boolean::toString(core::Bytes::eq(every, bytes_core_bodies::built([](std::shared_ptr<std::vector<uint8_t>> b2) -> void { { int32_t i = 0; while (i < 256) { core::BytesBuilder::appendU8(b2, i); i = core::Int::add(i, 1); } } }))));
+    auto fn4 = [](std::shared_ptr<std::vector<uint8_t>> b2) -> void {
+      int32_t i = 0;
+      while (i < 256) {
+        core::BytesBuilder::appendU8(b2, i);
+        i = core::Int::add(i, 1);
+      }
+    };
+    core::Console::log(console, std::to_string(value5) + " " + std::to_string(value6) + " " + std::to_string(value7) + " " + std::to_string(value8) + " " + core::Boolean::toString(core::Bytes::eq(every, bytes_core_bodies::built(fn4))));
     std::shared_ptr<std::vector<uint8_t>> b = core::BytesBuilder::make();
     core::BytesBuilder::appendU8(b, 1);
     std::shared_ptr<std::vector<uint8_t> const> first = core::BytesBuilder::toBytes(b);
@@ -501,23 +513,21 @@ void global_init_init() {
       value15 = TEMPER_STR("invalid");
     }
     core::Console::log(console, string + core::Boolean::toString(value15 == text));
-    {
-      std::shared_ptr<std::vector<std::shared_ptr<std::vector<int32_t>>>> list = core::List::make<std::shared_ptr<std::vector<int32_t>>>(core::List::make<int32_t>(192, 175), core::List::make<int32_t>(237, 160, 128), core::List::make<int32_t>(244, 144, 128, 128), core::List::make<int32_t>(226, 130));
-      int32_t length = core::List::length<std::shared_ptr<std::vector<int32_t>>>(list);
-      int32_t i2 = 0;
-      while (i2 < length) {
-        std::shared_ptr<std::vector<int32_t>> input = core::List::get<std::shared_ptr<std::vector<int32_t>>>(list, i2);
-        i2 = core::Int::add(i2, 1);
-        std::shared_ptr<std::vector<uint8_t> const> bytes = bytes_core_bodies::bad(input);
-        core::Str value = bytes_core_bodies::toHex(bytes) + ": ";
-        core::Str value16;
-        try {
-          value16 = bytes_core_bodies::stringFromUtf8(bytes);
-        } catch (core::TemperBubble const &) {
-          value16 = TEMPER_STR("invalid");
-        }
-        core::Console::log(console, value + value16 + bytes_core_bodies::codes(bytes_core_bodies::stringFromUtf8Lossy(bytes)));
+    std::shared_ptr<std::vector<std::shared_ptr<std::vector<int32_t>>>> list = core::List::make<std::shared_ptr<std::vector<int32_t>>>(core::List::make<int32_t>(192, 175), core::List::make<int32_t>(237, 160, 128), core::List::make<int32_t>(244, 144, 128, 128), core::List::make<int32_t>(226, 130));
+    int32_t length = core::List::length<std::shared_ptr<std::vector<int32_t>>>(list);
+    int32_t i2 = 0;
+    while (i2 < length) {
+      std::shared_ptr<std::vector<int32_t>> input = core::List::get<std::shared_ptr<std::vector<int32_t>>>(list, i2);
+      i2 = core::Int::add(i2, 1);
+      std::shared_ptr<std::vector<uint8_t> const> bytes = bytes_core_bodies::bad(input);
+      core::Str value = bytes_core_bodies::toHex(bytes) + ": ";
+      core::Str value16;
+      try {
+        value16 = bytes_core_bodies::stringFromUtf8(bytes);
+      } catch (core::TemperBubble const &) {
+        value16 = TEMPER_STR("invalid");
       }
+      core::Console::log(console, value + value16 + bytes_core_bodies::codes(bytes_core_bodies::stringFromUtf8Lossy(bytes)));
     }
     core::Str lossy = bytes_core_bodies::stringFromUtf8Lossy(bytes_core_bodies::bad(core::List::make<int32_t>(225, 128, 226, 240, 145, 146, 241, 191, 65)));
     core::Console::log(console, "lossy:" + bytes_core_bodies::codes(lossy));

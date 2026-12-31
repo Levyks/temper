@@ -11,7 +11,12 @@
 //! import fails.
 //!
 //! `let { ... } = import(…)` imports every export, as do `...` beside
-//! named ones, for those not named. A path starting `std/` names a
+//! named ones, for those not named. Any explicit name at the module's
+//! top level beats a wildcard's, silently, whichever file or statement
+//! comes first: a declaration of the module's own, a named import, or a
+//! namespace ([`Settle::yield_wildcards`]). Two wildcards bringing
+//! different exports under one name are an error only where it's used.
+//! A path starting `std/` names a
 //! module of the standard library, under
 //! [`Library::std_root`](crate::library::Library::std_root).
 //!
@@ -40,8 +45,9 @@
 //! Not yet: checking that `export` is only on top-level declarations.
 
 use crate::builtins::{Builtin, Macro};
+use crate::library::Level;
 use crate::library::{Message, ModuleId};
-use crate::scope::{BUILTINS, Lookup, Namespace, ScopeId, SymbolKind};
+use crate::scope::{BUILTINS, Lookup, Namespace, ScopeId, ScopeKind, SymbolKind};
 use crate::settle::{Fact, Settle};
 use temper_syntax::ast::Value;
 use temper_syntax::names::NameId;
@@ -174,6 +180,8 @@ impl Settle {
             self.error(decl, Message::Unsupported(message.into()));
             return Ok(Some(vec![decl]));
         }
+        // Those named come first; any after, `...` brings.
+        let named = each.len();
         if spread.is_some() {
             // `...` imports every other export, under its own name.
             let at = self.lib.tree.span(decl);
@@ -190,7 +198,11 @@ impl Settle {
         self.imports.extend(imported.edge);
         let span = self.lib.tree.span(decl);
         let mut statements = Vec::with_capacity(each.len());
-        for (name, target_name, ty) in each {
+        let wildcard = self.wildcards.len();
+        if named < each.len() {
+            self.wildcards.push((imported.scope, shown.clone()));
+        }
+        for (i, (name, target_name, ty)) in each.into_iter().enumerate() {
             let at = self.lib.tree.span(target_name);
             let value = match self.scopes.exported(imported.scope, name, &self.lib.names) {
                 Some(b) => self.builtin_name(b, at, decl),
@@ -201,7 +213,12 @@ impl Settle {
                     node
                 }
             };
-            statements.push(self.make_let(target_name, ty, Some(value), 0, span, decl));
+            let statement = self.make_let(target_name, ty, Some(value), 0, span, decl);
+            self.import_lets.insert(statement);
+            if i >= named {
+                self.wildcard_lets.insert(statement, wildcard);
+            }
+            statements.push(statement);
         }
         Ok(Some(statements))
     }
@@ -262,6 +279,28 @@ impl Settle {
             name,
         };
         let text = self.lib.name(name).unwrap();
+        // As for other top levels ([`Settle::declare`]), a module may not
+        // declare the name another way too; two files may each name the
+        // same module, though, which means the same thing. A wildcard
+        // import's name yields to it.
+        let module =
+            self.scopes.get(scope).kind == ScopeKind::Module && !self.repl_scopes.contains(&scope);
+        if module {
+            self.yield_wildcards(scope, text);
+        }
+        let clash = (self.scopes.named(scope, text)).any(|b| match self.scopes.symbol(b).kind {
+            SymbolKind::TopLevel => true,
+            SymbolKind::Namespace => self
+                .scopes
+                .namespace(b)
+                .is_none_or(|other| other.scope != ns.scope),
+            _ => false,
+        });
+        if module && clash {
+            let message = Message::Redeclared(self.lib.names.get(text).to_string());
+            let span = self.lib.tree.span(name);
+            self.lib.report(Level::Error, message, span);
+        }
         self.scopes.declare_namespace(scope, text, ns);
         Ok(Some(Vec::new()))
     }

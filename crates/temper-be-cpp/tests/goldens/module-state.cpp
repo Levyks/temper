@@ -82,6 +82,7 @@ core::GlobalSlot<int32_t> ticks;
 core::GlobalSlot<int32_t> stored;
 static core::GlobalSlot<std::shared_ptr<std::vector<core::Str>>> prefixes;
 core::GlobalSlot<std::shared_ptr<Palette>> favorite;
+static core::GlobalSlot<int32_t> steps;
 
 }  // namespace temper_globals
 
@@ -93,6 +94,8 @@ static T load(T const &variable) {
   std::lock_guard<std::mutex> lock(moduleMutex);
   return variable;
 }
+
+static int32_t step();
 
 core::Str const & greeting() {
   global_init_init();
@@ -161,6 +164,22 @@ void store(int32_t n) {
   temper_globals::stored.value = n;
 }
 
+static int32_t stepTwice() {
+  {
+    std::lock_guard<std::mutex> lock(moduleMutex);
+    temper_globals::steps.value = core::Int::add(temper_globals::steps.value, 1);
+  }
+  int32_t stepped = step();
+  std::lock_guard<std::mutex> lock2(moduleMutex);
+  return core::Int::add(stepped, temper_globals::steps.value);
+}
+
+static int32_t step() {
+  std::lock_guard<std::mutex> lock(moduleMutex);
+  temper_globals::steps.value = core::Int::add(temper_globals::steps.value, 1);
+  return temper_globals::steps.value;
+}
+
 core::Str report() {
   global_init_init();
   int32_t int32 = bump();
@@ -177,6 +196,7 @@ void global_init_init() {
     temper_globals::stored.construct();
     temper_globals::prefixes.construct();
     temper_globals::favorite.construct();
+    temper_globals::steps.construct();
     Palette::temper_statics::warm.construct();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
     temper_globals::greeting.value = TEMPER_STR("hi");
@@ -189,11 +209,13 @@ void global_init_init() {
     temper_globals::prefixes.value = core::List::make<core::Str>(TEMPER_STR("p-"));
     Palette::temper_statics::warm.value = Palette::named(TEMPER_STR("warm"));
     temper_globals::favorite.value = Palette::temper_statics::warm.value;
+    temper_globals::steps.value = 0;
     local = core::Int::add(local, temper_globals::limit.value);
     core::Console::log(console, report());
     core::Console::log(console, report());
     core::Console::log(console, "local " + std::to_string(local));
     core::Console::log(console, Palette::temper_statics::warm.value->name + " " + temper_globals::favorite.value->name);
+    core::Console::log(console, "then " + std::to_string(stepTwice()));
     store(5);
     core::Console::log(console, "stored " + std::to_string(temper_globals::stored.value));
   });

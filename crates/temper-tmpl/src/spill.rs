@@ -206,11 +206,7 @@ fn find(
             for i in (0..last).rev() {
                 let next = operands[i + 1];
                 if hoists.of(next) {
-                    crate::analysis::walk(p, next, &mut |n| {
-                        if let Node::Assign { local, .. } = p.nodes.get(n) {
-                            assigned.push(local);
-                        }
-                    });
+                    assigned.extend(crate::analysis::assigned_locals(p, next));
                 }
                 if !simple(p, operands[i], &assigned, captured) {
                     found.push((operands[i], owner));

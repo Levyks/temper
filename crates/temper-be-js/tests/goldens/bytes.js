@@ -59,17 +59,15 @@ import {
  */
 function toHex(b) {
   const out = [""];
-  {
-    let i = 0;
-    while (i < b.length) {
-      const v = bytesGet(b, i);
-      if (v < 16) {
-        out[0] += "0";
-      }
-      const t$0 = v.toString(16);
-      out[0] += t$0;
-      i = (i + 1) | 0;
+  let i = 0;
+  while (i < b.length) {
+    const v = bytesGet(b, i);
+    if (v < 16) {
+      out[0] += "0";
     }
+    const t$0 = v.toString(16);
+    out[0] += t$0;
+    i = (i + 1) | 0;
   }
   return out[0];
 }
@@ -90,14 +88,12 @@ function built(f) {
  */
 function codes(s) {
   const out = [""];
-  {
-    let i = 0;
-    while (s.length > i) {
-      const c = stringGet(s, i);
-      i = stringNext(s, i);
-      const t$1 = ` ${c.toString(16)}`;
-      out[0] += t$1;
-    }
+  let i = 0;
+  while (s.length > i) {
+    const c = stringGet(s, i);
+    i = stringNext(s, i);
+    const t$1 = ` ${c.toString(16)}`;
+    out[0] += t$1;
   }
   return out[0];
 }
@@ -109,14 +105,12 @@ function codes(s) {
 function bad(values) {
   /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
   function fn(b) {
-    {
-      const length = values.length;
-      let i = 0;
-      while (i < length) {
-        const v = listedGet(/** @type {number[]} */ (values), i);
-        i = (i + 1) | 0;
-        bytesBuilderAppendU8(b, v);
-      }
+    const length = values.length;
+    let i = 0;
+    while (i < length) {
+      const v = listedGet(/** @type {number[]} */ (values), i);
+      i = (i + 1) | 0;
+      bytesBuilderAppendU8(b, v);
     }
   }
   return built(fn);
@@ -158,12 +152,10 @@ const every = bytes4;
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn4(b) {
-  {
-    let i = 0;
-    while (i < 256) {
-      bytesBuilderAppendU8(b, i);
-      i = (i + 1) | 0;
-    }
+  let i = 0;
+  while (i < 256) {
+    bytesBuilderAppendU8(b, i);
+    i = (i + 1) | 0;
   }
 }
 
@@ -301,26 +293,24 @@ try {
   t$2 = "invalid";
 }
 console.log(`${t$3} ${t$2 === text}`);
-{
-  /** @type {readonly (readonly number[])[]} */
-  const list = Object.freeze([Object.freeze([192, 175]), Object.freeze([237, 160, 128]), Object.freeze([244, 144, 128, 128]), Object.freeze([226, 130])]);
-  const length = list.length;
-  let i2 = 0;
-  while (i2 < length) {
-    /** @type {readonly number[]} */
-    const input = listedGet(/** @type {(readonly number[])[]} */ (list), i2);
-    i2 = (i2 + 1) | 0;
-    const bytes = bad(input);
-    const t$5 = toHex(bytes);
-    /** @type {string} */
-    let t$4;
-    try {
-      t$4 = stringFromUtf8(bytes);
-    } catch {
-      t$4 = "invalid";
-    }
-    console.log(`${t$5}: ${t$4}${codes(stringFromUtf8Lossy(bytes))}`);
+/** @type {readonly (readonly number[])[]} */
+const list = Object.freeze([Object.freeze([192, 175]), Object.freeze([237, 160, 128]), Object.freeze([244, 144, 128, 128]), Object.freeze([226, 130])]);
+const length = list.length;
+let i2 = 0;
+while (i2 < length) {
+  /** @type {readonly number[]} */
+  const input = listedGet(/** @type {(readonly number[])[]} */ (list), i2);
+  i2 = (i2 + 1) | 0;
+  const bytes = bad(input);
+  const t$5 = toHex(bytes);
+  /** @type {string} */
+  let t$4;
+  try {
+    t$4 = stringFromUtf8(bytes);
+  } catch {
+    t$4 = "invalid";
   }
+  console.log(`${t$5}: ${t$4}${codes(stringFromUtf8Lossy(bytes))}`);
 }
 const lossy = stringFromUtf8Lossy(bad(Object.freeze([225, 128, 226, 240, 145, 146, 241, 191, 65])));
 console.log(`lossy:${codes(lossy)}`);

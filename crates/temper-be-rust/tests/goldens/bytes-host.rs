@@ -29,16 +29,14 @@ pub(crate) fn init() -> temper_core::Result<()> {
 
 pub(crate) fn to_hex(b: Arc<[u8]>) -> Arc<String> {
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::bytes::len(&b) {
-            let v = temper_core::bytes::get(&b, i);
-            if v < 16 {
-                temper_core::string::builder::append(&out, Arc::new("0".to_string()));
-            }
-            temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
-            i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    while i < temper_core::bytes::len(&b) {
+        let v = temper_core::bytes::get(&b, i);
+        if v < 16 {
+            temper_core::string::builder::append(&out, Arc::new("0".to_string()));
         }
+        temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
+        i = i.wrapping_add(1);
     }
     temper_core::string::builder::to_string(&out)
 }

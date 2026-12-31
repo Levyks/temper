@@ -8,6 +8,7 @@ namespace Classes;
 
 public static class ClassesGlobal
 {
+    internal static readonly ILoggingConsole console;
     internal static readonly Rect rectUnit;
 
     internal static Loose? MaybeLoose(int n)
@@ -27,28 +28,42 @@ public static class ClassesGlobal
         return x;
     }
 
+    internal static Theme Picked(Theme t, string why)
+    {
+        console.Log(why);
+        return t;
+    }
+
+    internal static string Noted(string s)
+    {
+        console.Log(s);
+        return s;
+    }
+
+    internal static string Renamed(Tally t, string name)
+    {
+        t.Count = t.Count + 10;
+        return name;
+    }
+
     /// <param name="eq"><c>bool LooseEq(Loose? a, Loose? b)</c></param>
     internal static string Compared(LooseEq eq)
     {
         IReadOnlyList<int> ns = Listed.CreateReadOnlyList<int>(0, 1, -1, 2);
         IList<string> @out = new List<string>();
+        int length = ns.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = ns.Count;
-            int i = 0;
-            while (i < length)
+            int a = Listed.Get(ns, i);
+            i = i + 1;
+            int length2 = ns.Count;
+            int i2 = 0;
+            while (i2 < length2)
             {
-                int a = Listed.Get(ns, i);
-                i = i + 1;
-                {
-                    int length2 = ns.Count;
-                    int i2 = 0;
-                    while (i2 < length2)
-                    {
-                        int b = Listed.Get(ns, i2);
-                        i2 = i2 + 1;
-                        @out.Add(eq(MaybeLoose(a), MaybeLoose(b)) ? "T" : "f");
-                    }
-                }
+                int b = Listed.Get(ns, i2);
+                i2 = i2 + 1;
+                @out.Add(eq(MaybeLoose(a), MaybeLoose(b)) ? "T" : "f");
             }
         }
         return Listed.Join(@out, "", (string s) => s);
@@ -56,31 +71,29 @@ public static class ClassesGlobal
 
     internal static Type TypeNamed(int n)
     {
+        if (n == 0)
         {
-            if (n == 0)
-            {
-                return typeof(void);
-            }
-            else if (n == 1)
-            {
-                return typeof(bool);
-            }
-            else if (n == 2)
-            {
-                return typeof(int);
-            }
-            else if (n == 3)
-            {
-                return typeof(long);
-            }
-            else if (n == 4)
-            {
-                return typeof(double);
-            }
-            else
-            {
-                return typeof(string);
-            }
+            return typeof(void);
+        }
+        else if (n == 1)
+        {
+            return typeof(bool);
+        }
+        else if (n == 2)
+        {
+            return typeof(int);
+        }
+        else if (n == 3)
+        {
+            return typeof(long);
+        }
+        else if (n == 4)
+        {
+            return typeof(double);
+        }
+        else
+        {
+            return typeof(string);
         }
     }
 
@@ -103,7 +116,7 @@ public static class ClassesGlobal
 
     static ClassesGlobal()
     {
-        ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("Classes");
+        console = Support.Logging.LoggingConsoleFactory.CreateConsole("Classes");
         rectUnit = new Rect(1, 1);
         Rect r = new Rect(2, 3);
         console.Log(r.ToString());
@@ -138,9 +151,9 @@ public static class ClassesGlobal
         string value1 = @string2 + ((left == null ? false : left.Eq(loose)) ? "true" : "false") + " ";
         Loose left2 = loose;
         Loose? right = MaybeLoose(0);
-        string @string = value1 + ((right == null ? false : left2.Eq(right)) ? "true" : "false") + " ";
+        string @string3 = value1 + ((right == null ? false : left2.Eq(right)) ? "true" : "false") + " ";
         Loose? left3 = MaybeLoose(0);
-        console.Log(@string + (!(left3 == null ? false : left3.Eq(loose)) ? "true" : "false"));
+        console.Log(@string3 + (!(left3 == null ? false : left3.Eq(loose)) ? "true" : "false"));
         string matched;
         Loose? subject = MaybeLoose(-2);
         matched = (subject == null ? false : subject.Eq(loose)) ? "loose" : "other";
@@ -159,6 +172,25 @@ public static class ClassesGlobal
         Stock st = new Stock(Listed.CreateReadOnlyList<int>(4, 5));
         st.Items = Listed.CreateReadOnlyList<int>(1, 2, 3);
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{st.Count} {st.Size} {st.SizeNow()} {st.Items.Count}"));
+        Theme plain = new Theme("black", "white", 12, false);
+        Theme loud = new Theme(plain.Fg, plain.Bg, 20, true, "!");
+        Theme dark = new Theme(plain.Bg, plain.Fg, loud.Size, loud.Bold, loud.Note);
+        console.Log(plain.ToString() + " | " + loud.ToString() + " | " + dark.ToString());
+        Theme mixed;
+        Theme spread = Picked(dark, "old");
+        string arg = spread.Bg;
+        string arg2 = Noted("red");
+        bool arg3 = spread.Bold;
+        string? arg4 = spread.Note;
+        mixed = new Theme(arg2, arg, 9, arg3, arg4);
+        console.Log(mixed.ToString());
+        Theme ordered;
+        Theme spread2 = Picked(plain, "first");
+        ordered = new Theme(Noted("second"), Noted("third"), spread2.Size, spread2.Bold, spread2.Note);
+        console.Log(ordered.ToString());
+        Tally first = new Tally(1, "a");
+        Tally second = new Tally(first.Count, Renamed(first, "b"));
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"{first.Count} {second.Count} {second.Name}"));
         console.Log(Compared((Loose? a, Loose? b) => a == null ? b == null : b == null ? false : a.Eq(b)));
         console.Log(Compared((Loose? a, Loose? b) => !(a == null ? b == null : b == null ? false : a.Eq(b))));
         console.Log(Compared((Loose? a, Loose? b) => b == null ? a == null : a == null ? false : b.Eq(a)));
@@ -177,14 +209,12 @@ public static class ClassesGlobal
         console.Log(Compared(fn4));
         Type favorite = Same(typeof(long));
         int named = 0;
+        int i = 0;
+        while (i < 6)
         {
-            int i = 0;
-            while (i < 6)
-            {
-                TypeNamed(i);
-                named = named + 1;
-                i = i + 1;
-            }
+            TypeNamed(i);
+            named = named + 1;
+            i = i + 1;
         }
         console.Log(named.ToString(CultureInfo.InvariantCulture) + " types");
         Sql sql = new Sql();
@@ -196,14 +226,12 @@ public static class ClassesGlobal
         console.Log(sql.Accumulated);
         int seven = 7;
         Sql accumulator = new Sql();
-        {
-            accumulator.AppendSafe("SELECT ");
-            accumulator.AppendInt(seven);
-            accumulator.AppendSafe(", ");
-            accumulator.AppendString("x");
-            accumulator.AppendSafe(" FROM ");
-            accumulator.AppendRect(new Rect(2, 2));
-        }
+        accumulator.AppendSafe("SELECT ");
+        accumulator.AppendInt(seven);
+        accumulator.AppendSafe(", ");
+        accumulator.AppendString("x");
+        accumulator.AppendSafe(" FROM ");
+        accumulator.AppendRect(new Rect(2, 2));
         console.Log(accumulator.Accumulated);
         ILimited stepper = new Stepper(3);
         console.Log("next " + stepper.Next(1).ToString(CultureInfo.InvariantCulture));

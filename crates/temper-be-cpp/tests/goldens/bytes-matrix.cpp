@@ -300,16 +300,14 @@ static double float64RoundToFloat32(double float64) {
 
 static core::Str toHex(std::shared_ptr<std::vector<uint8_t> const> const & b) {
   std::shared_ptr<std::string> out = core::StringBuilder::make();
-  {
-    int32_t i = 0;
-    while (i < core::Bytes::length(b)) {
-      int32_t v = core::Bytes::get(b, i);
-      if (v < 16) {
-        core::StringBuilder::append(out, TEMPER_STR("0"));
-      }
-      core::StringBuilder::append(out, core::Int::toString(v, 16));
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::Bytes::length(b)) {
+    int32_t v = core::Bytes::get(b, i);
+    if (v < 16) {
+      core::StringBuilder::append(out, TEMPER_STR("0"));
     }
+    core::StringBuilder::append(out, core::Int::toString(v, 16));
+    i = core::Int::add(i, 1);
   }
   return core::StringBuilder::toString(out);
 }
@@ -379,13 +377,85 @@ void global_init_init() {
       }
     };
     std::shared_ptr<std::vector<uint8_t> const> value2 = bytes_matrix::written(fn);
-    std::shared_ptr<std::vector<uint8_t> const> value3 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int32_t>(temper_globals::u16s.value); int32_t i = 0; while (i < length) { int32_t v = core::List::get<int32_t>(temper_globals::u16s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendU16Be(b, v); core::BytesBuilder::appendU16Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value4 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int32_t>(temper_globals::i16s.value); int32_t i = 0; while (i < length) { int32_t v = core::List::get<int32_t>(temper_globals::i16s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendI16Be(b, v); core::BytesBuilder::appendI16Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value5 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int32_t>(temper_globals::i32s.value); int32_t i = 0; while (i < length) { int32_t v = core::List::get<int32_t>(temper_globals::i32s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendI32Be(b, v); core::BytesBuilder::appendI32Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value6 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int64_t>(temper_globals::u32s.value); int32_t i = 0; while (i < length) { int64_t v = core::List::get<int64_t>(temper_globals::u32s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendU32Be(b, v); core::BytesBuilder::appendU32Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value7 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<int64_t>(temper_globals::i64s.value); int32_t i = 0; while (i < length) { int64_t v = core::List::get<int64_t>(temper_globals::i64s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendI64Be(b, v); core::BytesBuilder::appendI64Le(b, v); core::BytesBuilder::appendI64Be(b, v); core::BytesBuilder::appendI64Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value8 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<double>(temper_globals::f32s.value); int32_t i = 0; while (i < length) { double v = core::List::get<double>(temper_globals::f32s.value, i); i = core::Int::add(i, 1); bytes_matrix::bytesBuilderAppendF32Be(b, v); bytes_matrix::bytesBuilderAppendF32Le(b, v); } } });
-    std::shared_ptr<std::vector<uint8_t> const> value9 = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<double>(temper_globals::f64s.value); int32_t i = 0; while (i < length) { double v = core::List::get<double>(temper_globals::f64s.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendF64Be(b, v); core::BytesBuilder::appendF64Le(b, v); } } });
+    auto fn2 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<int32_t>(temper_globals::u16s.value);
+      int32_t i = 0;
+      while (i < length) {
+        int32_t v = core::List::get<int32_t>(temper_globals::u16s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendU16Be(b, v);
+        core::BytesBuilder::appendU16Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value3 = bytes_matrix::written(fn2);
+    auto fn3 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<int32_t>(temper_globals::i16s.value);
+      int32_t i = 0;
+      while (i < length) {
+        int32_t v = core::List::get<int32_t>(temper_globals::i16s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendI16Be(b, v);
+        core::BytesBuilder::appendI16Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value4 = bytes_matrix::written(fn3);
+    auto fn4 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<int32_t>(temper_globals::i32s.value);
+      int32_t i = 0;
+      while (i < length) {
+        int32_t v = core::List::get<int32_t>(temper_globals::i32s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendI32Be(b, v);
+        core::BytesBuilder::appendI32Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value5 = bytes_matrix::written(fn4);
+    auto fn5 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<int64_t>(temper_globals::u32s.value);
+      int32_t i = 0;
+      while (i < length) {
+        int64_t v = core::List::get<int64_t>(temper_globals::u32s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendU32Be(b, v);
+        core::BytesBuilder::appendU32Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value6 = bytes_matrix::written(fn5);
+    auto fn6 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<int64_t>(temper_globals::i64s.value);
+      int32_t i = 0;
+      while (i < length) {
+        int64_t v = core::List::get<int64_t>(temper_globals::i64s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendI64Be(b, v);
+        core::BytesBuilder::appendI64Le(b, v);
+        core::BytesBuilder::appendI64Be(b, v);
+        core::BytesBuilder::appendI64Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value7 = bytes_matrix::written(fn6);
+    auto fn7 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<double>(temper_globals::f32s.value);
+      int32_t i = 0;
+      while (i < length) {
+        double v = core::List::get<double>(temper_globals::f32s.value, i);
+        i = core::Int::add(i, 1);
+        bytes_matrix::bytesBuilderAppendF32Be(b, v);
+        bytes_matrix::bytesBuilderAppendF32Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value8 = bytes_matrix::written(fn7);
+    auto fn8 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<double>(temper_globals::f64s.value);
+      int32_t i = 0;
+      while (i < length) {
+        double v = core::List::get<double>(temper_globals::f64s.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendF64Be(b, v);
+        core::BytesBuilder::appendF64Le(b, v);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> value9 = bytes_matrix::written(fn8);
     std::shared_ptr<std::vector<std::shared_ptr<std::vector<uint8_t> const>>> groups = core::List::make<std::shared_ptr<std::vector<uint8_t> const>>(value2, value3, value4, value5, value6, value7, value8, value9, bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { core::BytesBuilder::appendUtf8(b, temper_globals::text.value); }));
     {
       int32_t length = core::List::length<std::shared_ptr<std::vector<uint8_t> const>>(groups);
@@ -415,75 +485,79 @@ void global_init_init() {
         at = core::Int::add(at, 1);
       }
     }
-    {
-      int32_t at2 = 5;
-      while (at2 < 10) {
-        core::StringBuilder::append(line, " " + std::to_string(core::Bytes::getI8(g0, at2)));
-        at2 = core::Int::add(at2, 1);
-      }
+    int32_t at2 = 5;
+    while (at2 < 10) {
+      core::StringBuilder::append(line, " " + std::to_string(core::Bytes::getI8(g0, at2)));
+      at2 = core::Int::add(at2, 1);
     }
     core::Console::log(console, "u8 i8:" + core::StringBuilder::toString(line));
     std::shared_ptr<std::vector<uint8_t> const> g1 = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 1);
     std::shared_ptr<std::string> u16Line = core::StringBuilder::make();
-    {
-      int32_t at3 = 0;
-      while (at3 < core::Bytes::length(g1)) {
-        int32_t u16Be = core::Bytes::getU16Be(g1, at3);
-        core::StringBuilder::append(u16Line, " " + std::to_string(u16Be) + "/" + std::to_string(core::Bytes::getU16Le(g1, core::Int::add(at3, 2))));
-        at3 = core::Int::add(at3, 4);
-      }
+    int32_t at3 = 0;
+    while (at3 < core::Bytes::length(g1)) {
+      int32_t u16Be = core::Bytes::getU16Be(g1, at3);
+      core::StringBuilder::append(u16Line, " " + std::to_string(u16Be) + "/" + std::to_string(core::Bytes::getU16Le(g1, core::Int::add(at3, 2))));
+      at3 = core::Int::add(at3, 4);
     }
     core::Console::log(console, "u16:" + core::StringBuilder::toString(u16Line));
     std::shared_ptr<std::vector<uint8_t> const> g2 = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 2);
     std::shared_ptr<std::string> i16Line = core::StringBuilder::make();
-    {
-      int32_t at4 = 0;
-      while (at4 < core::Bytes::length(g2)) {
-        int32_t i16Be = core::Bytes::getI16Be(g2, at4);
-        core::StringBuilder::append(i16Line, " " + std::to_string(i16Be) + "/" + std::to_string(core::Bytes::getI16Le(g2, core::Int::add(at4, 2))));
-        at4 = core::Int::add(at4, 4);
-      }
+    int32_t at4 = 0;
+    while (at4 < core::Bytes::length(g2)) {
+      int32_t i16Be = core::Bytes::getI16Be(g2, at4);
+      core::StringBuilder::append(i16Line, " " + std::to_string(i16Be) + "/" + std::to_string(core::Bytes::getI16Le(g2, core::Int::add(at4, 2))));
+      at4 = core::Int::add(at4, 4);
     }
     core::Console::log(console, "i16:" + core::StringBuilder::toString(i16Line));
     std::shared_ptr<std::vector<uint8_t> const> g3 = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 3);
     std::shared_ptr<std::string> i32Line = core::StringBuilder::make();
-    {
-      int32_t at5 = 0;
-      while (at5 < core::Bytes::length(g3)) {
-        int32_t i32Be = core::Bytes::getI32Be(g3, at5);
-        core::StringBuilder::append(i32Line, " " + std::to_string(i32Be) + "/" + std::to_string(core::Bytes::getI32Le(g3, core::Int::add(at5, 4))));
-        at5 = core::Int::add(at5, 8);
-      }
+    int32_t at5 = 0;
+    while (at5 < core::Bytes::length(g3)) {
+      int32_t i32Be = core::Bytes::getI32Be(g3, at5);
+      core::StringBuilder::append(i32Line, " " + std::to_string(i32Be) + "/" + std::to_string(core::Bytes::getI32Le(g3, core::Int::add(at5, 4))));
+      at5 = core::Int::add(at5, 8);
     }
     core::Console::log(console, "i32:" + core::StringBuilder::toString(i32Line));
     std::shared_ptr<std::vector<uint8_t> const> g4 = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 4);
     std::shared_ptr<std::string> u32Line = core::StringBuilder::make();
-    {
-      int32_t at6 = 0;
-      while (at6 < core::Bytes::length(g4)) {
-        int64_t u32Be = core::Bytes::getU32Be(g4, at6);
-        core::StringBuilder::append(u32Line, " " + std::to_string(u32Be) + "/" + std::to_string(core::Bytes::getU32Le(g4, core::Int::add(at6, 4))));
-        at6 = core::Int::add(at6, 8);
-      }
+    int32_t at6 = 0;
+    while (at6 < core::Bytes::length(g4)) {
+      int64_t u32Be = core::Bytes::getU32Be(g4, at6);
+      core::StringBuilder::append(u32Line, " " + std::to_string(u32Be) + "/" + std::to_string(core::Bytes::getU32Le(g4, core::Int::add(at6, 4))));
+      at6 = core::Int::add(at6, 8);
     }
     core::Console::log(console, "u32:" + core::StringBuilder::toString(u32Line));
     std::shared_ptr<std::vector<uint8_t> const> g5 = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 5);
     std::shared_ptr<std::string> i64Line = core::StringBuilder::make();
-    {
-      int32_t at7 = 0;
-      while (at7 < core::Bytes::length(g5)) {
-        int64_t i64Be = core::Bytes::getI64Be(g5, at7);
-        int64_t i64Le = core::Bytes::getI64Le(g5, core::Int::add(at7, 8));
-        int64_t u64BitsBe = core::Bytes::getI64Be(g5, core::Int::add(at7, 16));
-        core::StringBuilder::append(i64Line, " " + std::to_string(i64Be) + "/" + std::to_string(i64Le) + "/" + std::to_string(u64BitsBe) + "/" + std::to_string(core::Bytes::getI64Le(g5, core::Int::add(at7, 24))));
-        at7 = core::Int::add(at7, 32);
-      }
+    int32_t at7 = 0;
+    while (at7 < core::Bytes::length(g5)) {
+      int64_t i64Be = core::Bytes::getI64Be(g5, at7);
+      int64_t i64Le = core::Bytes::getI64Le(g5, core::Int::add(at7, 8));
+      int64_t u64BitsBe = core::Bytes::getI64Be(g5, core::Int::add(at7, 16));
+      core::StringBuilder::append(i64Line, " " + std::to_string(i64Be) + "/" + std::to_string(i64Le) + "/" + std::to_string(u64BitsBe) + "/" + std::to_string(core::Bytes::getI64Le(g5, core::Int::add(at7, 24))));
+      at7 = core::Int::add(at7, 32);
     }
     core::Console::log(console, "i64 u64:" + core::StringBuilder::toString(i64Line));
     temper_globals::g6.value = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 6);
-    std::shared_ptr<std::vector<uint8_t> const> f32Back = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t at = 0; while (at < core::Bytes::length(temper_globals::g6.value)) { bytes_matrix::bytesBuilderAppendF32Be(b, bytes_matrix::bytesGetF32Be(temper_globals::g6.value, at)); bytes_matrix::bytesBuilderAppendF32Le(b, bytes_matrix::bytesGetF32Le(temper_globals::g6.value, core::Int::add(at, 4))); at = core::Int::add(at, 8); } } });
+    auto fn10 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t at = 0;
+      while (at < core::Bytes::length(temper_globals::g6.value)) {
+        bytes_matrix::bytesBuilderAppendF32Be(b, bytes_matrix::bytesGetF32Be(temper_globals::g6.value, at));
+        bytes_matrix::bytesBuilderAppendF32Le(b, bytes_matrix::bytesGetF32Le(temper_globals::g6.value, core::Int::add(at, 4)));
+        at = core::Int::add(at, 8);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> f32Back = bytes_matrix::written(fn10);
     temper_globals::g7.value = core::List::get<std::shared_ptr<std::vector<uint8_t> const>>(goldens, 7);
-    std::shared_ptr<std::vector<uint8_t> const> f64Back = bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t at = 0; while (at < core::Bytes::length(temper_globals::g7.value)) { core::BytesBuilder::appendF64Be(b, core::Bytes::getF64Be(temper_globals::g7.value, at)); core::BytesBuilder::appendF64Le(b, core::Bytes::getF64Le(temper_globals::g7.value, core::Int::add(at, 8))); at = core::Int::add(at, 16); } } });
+    auto fn11 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t at = 0;
+      while (at < core::Bytes::length(temper_globals::g7.value)) {
+        core::BytesBuilder::appendF64Be(b, core::Bytes::getF64Be(temper_globals::g7.value, at));
+        core::BytesBuilder::appendF64Le(b, core::Bytes::getF64Le(temper_globals::g7.value, core::Int::add(at, 8)));
+        at = core::Int::add(at, 16);
+      }
+    };
+    std::shared_ptr<std::vector<uint8_t> const> f64Back = bytes_matrix::written(fn11);
     bool eq = core::Bytes::eq(f32Back, temper_globals::g6.value);
     core::Str string = core::Float64::toString(bytes_matrix::bytesGetF32Be(temper_globals::g6.value, 16));
     core::Str value10 = core::Float64::toString(bytes_matrix::bytesGetF32Le(temper_globals::g6.value, 28));
@@ -496,19 +570,35 @@ void global_init_init() {
       decoded = TEMPER_STR("invalid");
     }
     std::shared_ptr<std::string> codes = core::StringBuilder::make();
-    {
-      int32_t i3 = core::String::begin();
-      while (core::String::hasIndex(decoded, i3)) {
-        int32_t c = core::String::get(decoded, i3);
-        i3 = core::String::next(decoded, i3);
-        core::StringBuilder::append(codes, " " + core::Int::toString(c, 16));
-      }
+    int32_t i3 = core::String::begin();
+    while (core::String::hasIndex(decoded, i3)) {
+      int32_t c = core::String::get(decoded, i3);
+      i3 = core::String::next(decoded, i3);
+      core::StringBuilder::append(codes, " " + core::Int::toString(c, 16));
     }
     core::Console::log(console, "utf-8 " + core::Boolean::toString(decoded == temper_globals::text.value) + ":" + core::StringBuilder::toString(codes));
     double largest32 = (two - core::Float64::pow(two, -23.0)) * core::Float64::pow(two, 127.0);
     temper_globals::edges.value = core::List::make<double>(0.3333333333333333, 1.0 + core::Float64::pow(two, -24.0), 1.0 + 3.0 * core::Float64::pow(two, -24.0), largest32 + core::Float64::pow(two, 102.0), largest32 + core::Float64::pow(two, 103.0), -0.0, std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN());
-    core::Console::log(console, bytes_matrix::toHex(bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<double>(temper_globals::edges.value); int32_t i = 0; while (i < length) { double x = core::List::get<double>(temper_globals::edges.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendI32Be(b, float64ToFloat32Bits(x)); } } })));
-    core::Console::log(console, bytes_matrix::toHex(bytes_matrix::written([](std::shared_ptr<std::vector<uint8_t>> b) -> void { { int32_t length = core::List::length<double>(temper_globals::edges.value); int32_t i = 0; while (i < length) { double x = core::List::get<double>(temper_globals::edges.value, i); i = core::Int::add(i, 1); core::BytesBuilder::appendF64Be(b, float64RoundToFloat32(x)); } } })));
+    auto fn12 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<double>(temper_globals::edges.value);
+      int32_t i = 0;
+      while (i < length) {
+        double x = core::List::get<double>(temper_globals::edges.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendI32Be(b, float64ToFloat32Bits(x));
+      }
+    };
+    core::Console::log(console, bytes_matrix::toHex(bytes_matrix::written(fn12)));
+    auto fn13 = [](std::shared_ptr<std::vector<uint8_t>> b) -> void {
+      int32_t length = core::List::length<double>(temper_globals::edges.value);
+      int32_t i = 0;
+      while (i < length) {
+        double x = core::List::get<double>(temper_globals::edges.value, i);
+        i = core::Int::add(i, 1);
+        core::BytesBuilder::appendF64Be(b, float64RoundToFloat32(x));
+      }
+    };
+    core::Console::log(console, bytes_matrix::toHex(bytes_matrix::written(fn13)));
   });
 }
 

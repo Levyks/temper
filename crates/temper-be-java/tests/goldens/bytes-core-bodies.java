@@ -273,16 +273,14 @@ public final class BytesGlobal {
 
     static String toHex(byte[] b) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (i < Core.bytesLength(b)) {
-                int v = Core.bytesGet(b, i);
-                if (v < 16) {
-                    out.append("0");
-                }
-                out.append(Integer.toString(v, 16));
-                i = i + 1;
+        int i = 0;
+        while (i < Core.bytesLength(b)) {
+            int v = Core.bytesGet(b, i);
+            if (v < 16) {
+                out.append("0");
             }
+            out.append(Integer.toString(v, 16));
+            i = i + 1;
         }
         return out.toString();
     }
@@ -295,27 +293,23 @@ public final class BytesGlobal {
 
     static String codes(String s) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (Core.stringHasIndex(s, i)) {
-                int c = Core.stringGet(s, i);
-                i = Core.stringNext(s, i);
-                out.append(" " + Integer.toString(c, 16));
-            }
+        int i = 0;
+        while (Core.stringHasIndex(s, i)) {
+            int c = Core.stringGet(s, i);
+            i = Core.stringNext(s, i);
+            out.append(" " + Integer.toString(c, 16));
         }
         return out.toString();
     }
 
     static byte[] bad(List<Integer> values) {
         Consumer<BytesBuilder> fn = b -> {
-            {
-                int length = values.size();
-                int i = 0;
-                while (i < length) {
-                    int v = Core.listGet(values, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendU8(b, v);
-                }
+            int length = values.size();
+            int i = 0;
+            while (i < length) {
+                int v = Core.listGet(values, i);
+                i = i + 1;
+                Core.bytesBuilderAppendU8(b, v);
             }
         };
         return built(fn);
@@ -345,12 +339,10 @@ public final class BytesGlobal {
         console.log(Core.bytesEq(literal, built(fn3)) + " " + toHex(bytes3));
         byte[] every = bytes4;
         Consumer<BytesBuilder> fn4 = b2 -> {
-            {
-                int i = 0;
-                while (i < 256) {
-                    Core.bytesBuilderAppendU8(b2, i);
-                    i = i + 1;
-                }
+            int i = 0;
+            while (i < 256) {
+                Core.bytesBuilderAppendU8(b2, i);
+                i = i + 1;
             }
         };
         console.log(Core.bytesLength(every) + " " + Core.bytesGet(every, 0) + " " + Core.bytesGet(every, 127) + " " + Core.bytesGet(every, 255) + " " + Core.bytesEq(every, built(fn4)));
@@ -456,23 +448,21 @@ public final class BytesGlobal {
             t2 = "invalid";
         }
         console.log(t + t2.equals(text));
-        {
-            List<List<Integer>> list = List.<List<Integer>>of(List.<Integer>of(192, 175), List.<Integer>of(237, 160, 128), List.<Integer>of(244, 144, 128, 128), List.<Integer>of(226, 130));
-            int length = list.size();
-            int i2 = 0;
-            while (i2 < length) {
-                List<Integer> input = Core.listGet(list, i2);
-                i2 = i2 + 1;
-                byte[] bytes = bad(input);
-                String t3 = toHex(bytes) + ": ";
-                String t4;
-                try {
-                    t4 = stringFromUtf8(bytes);
-                } catch (RuntimeException ignored2) {
-                    t4 = "invalid";
-                }
-                console.log(t3 + t4 + codes(stringFromUtf8Lossy(bytes)));
+        List<List<Integer>> list = List.<List<Integer>>of(List.<Integer>of(192, 175), List.<Integer>of(237, 160, 128), List.<Integer>of(244, 144, 128, 128), List.<Integer>of(226, 130));
+        int length = list.size();
+        int i2 = 0;
+        while (i2 < length) {
+            List<Integer> input = Core.listGet(list, i2);
+            i2 = i2 + 1;
+            byte[] bytes = bad(input);
+            String t3 = toHex(bytes) + ": ";
+            String t4;
+            try {
+                t4 = stringFromUtf8(bytes);
+            } catch (RuntimeException ignored2) {
+                t4 = "invalid";
             }
+            console.log(t3 + t4 + codes(stringFromUtf8Lossy(bytes)));
         }
         String lossy = stringFromUtf8Lossy(bad(List.<Integer>of(225, 128, 226, 240, 145, 146, 241, 191, 65)));
         console.log("lossy:" + codes(lossy));

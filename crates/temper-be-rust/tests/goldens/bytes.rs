@@ -204,15 +204,13 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 temper_core::bytes::builder::append_f32_be(&b, -f64::INFINITY);
                 temper_core::bytes::builder::append_f32_be(&b, f64::NAN);
             }));
-            {
-                let mut i: i32 = 0;
-                while i < temper_core::bytes::len(&f32_s) {
-                    println!(
-                        "{}",
-                        to_hex(temper_core::bytes::slice(&f32_s, i, i.wrapping_add(4)))
-                    );
-                    i = i.wrapping_add(4);
-                }
+            let mut i: i32 = 0;
+            while i < temper_core::bytes::len(&f32_s) {
+                println!(
+                    "{}",
+                    to_hex(temper_core::bytes::slice(&f32_s, i, i.wrapping_add(4)))
+                );
+                i = i.wrapping_add(4);
             }
             println!(
                 "{} {} {} {}",
@@ -243,27 +241,25 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     .unwrap_or_else(|_| Arc::new("invalid".to_string()))
                     == text
             );
-            {
-                let list: temper_core::List<temper_core::List<i32>> = Arc::new(vec![
-                    Arc::new(vec![192, 175]),
-                    Arc::new(vec![237, 160, 128]),
-                    Arc::new(vec![244, 144, 128, 128]),
-                    Arc::new(vec![226, 130]),
-                ]);
-                let length = temper_core::ListedTrait::len(&list);
-                let mut i2: i32 = 0;
-                while i2 < length {
-                    let input: temper_core::List<i32> = temper_core::ListedTrait::get(&list, i2);
-                    i2 = i2.wrapping_add(1);
-                    let bytes = bad(input.clone());
-                    println!(
-                        "{}: {}{}",
-                        to_hex(bytes.clone()),
-                        temper_core::bytes::from_utf8(&bytes)
-                            .unwrap_or_else(|_| Arc::new("invalid".to_string())),
-                        codes(temper_core::bytes::from_utf8_lossy(&bytes))
-                    );
-                }
+            let list: temper_core::List<temper_core::List<i32>> = Arc::new(vec![
+                Arc::new(vec![192, 175]),
+                Arc::new(vec![237, 160, 128]),
+                Arc::new(vec![244, 144, 128, 128]),
+                Arc::new(vec![226, 130]),
+            ]);
+            let length = temper_core::ListedTrait::len(&list);
+            let mut i2: i32 = 0;
+            while i2 < length {
+                let input: temper_core::List<i32> = temper_core::ListedTrait::get(&list, i2);
+                i2 = i2.wrapping_add(1);
+                let bytes = bad(input.clone());
+                println!(
+                    "{}: {}{}",
+                    to_hex(bytes.clone()),
+                    temper_core::bytes::from_utf8(&bytes)
+                        .unwrap_or_else(|_| Arc::new("invalid".to_string())),
+                    codes(temper_core::bytes::from_utf8_lossy(&bytes))
+                );
             }
             let lossy = temper_core::bytes::from_utf8_lossy(&bad(Arc::new(vec![
                 225, 128, 226, 240, 145, 146, 241, 191, 65,
@@ -279,16 +275,14 @@ pub(crate) fn init() -> temper_core::Result<()> {
 
 pub(crate) fn to_hex(b: Arc<[u8]>) -> Arc<String> {
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::bytes::len(&b) {
-            let v = temper_core::bytes::get(&b, i);
-            if v < 16 {
-                temper_core::string::builder::append(&out, Arc::new("0".to_string()));
-            }
-            temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
-            i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    while i < temper_core::bytes::len(&b) {
+        let v = temper_core::bytes::get(&b, i);
+        if v < 16 {
+            temper_core::string::builder::append(&out, Arc::new("0".to_string()));
         }
+        temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
+        i = i.wrapping_add(1);
     }
     temper_core::string::builder::to_string(&out)
 }
@@ -326,16 +320,14 @@ pub(crate) fn largest() -> f64 {
 pub(crate) fn codes(s: impl ToArcString) -> Arc<String> {
     let s = s.to_arc_string();
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: usize = 0usize;
-        while temper_core::string::has_index(&s, i) {
-            let c = temper_core::string::get(&s, i);
-            i = temper_core::string::next(&s, i);
-            temper_core::string::builder::append(
-                &out,
-                Arc::new(format!(" {}", temper_core::int_to_string(c, Some(16)))),
-            );
-        }
+    let mut i: usize = 0usize;
+    while temper_core::string::has_index(&s, i) {
+        let c = temper_core::string::get(&s, i);
+        i = temper_core::string::next(&s, i);
+        temper_core::string::builder::append(
+            &out,
+            Arc::new(format!(" {}", temper_core::int_to_string(c, Some(16)))),
+        );
     }
     temper_core::string::builder::to_string(&out)
 }
