@@ -669,6 +669,10 @@ pub const TABLE: &[(&str, Connection)] = &[
         Connection::Static("Async", "BreakPromise"),
     ),
     (
+        "core.type PromiseBuilder.breakWith()",
+        Connection::Static("Async", "BreakWith"),
+    ),
+    (
         "core.type PromiseBuilder.complete()",
         Connection::Static("Async", "CompletePromise"),
     ),

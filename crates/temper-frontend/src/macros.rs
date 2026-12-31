@@ -1368,6 +1368,7 @@ impl Settle {
         let Some(sig) = self.signature(call, rest) else {
             return self.lib.tree.kind(call) == NodeKind::Error;
         };
+        let is_async = self.async_fns.remove(&call);
         let connected = self.connected.remove(&call);
         let listed = self.connected_lists.remove(&call);
         if connected {
@@ -1378,6 +1379,10 @@ impl Settle {
             self.lib.connected.insert(call, c);
         }
         let Some(body) = sig.body.and_then(|b| self.block_of(b)) else {
+            if is_async {
+                let span = self.lib.tree.span(*name);
+                (self.lib).report(Level::Error, Message::AsyncNeedsBody, span);
+            }
             if connected && sig.body.is_none() {
                 // Backends not listed would have no body to use.
                 if self
@@ -1421,6 +1426,10 @@ impl Settle {
             return true;
         };
         let span = self.lib.tree.span(call);
+        let body = match is_async {
+            true => self.async_body(&sig, body, call),
+            false => body,
+        };
         let Some(f) = self.make_fn(&sig, body, span, call) else {
             self.error(call, Message::MalformedFunction);
             return true;
@@ -2053,6 +2062,14 @@ impl Settle {
         // `@keepTest`, only tests' host code; the `Let` or `Class` it
         // becomes keeps this node's id. And a class's `@data` and `@imu`.
         match (self.lib.name(decorator)).map(|n| self.lib.names.get(n)) {
+            Some("async") => {
+                if !self.is_let_function(target) {
+                    let span = self.lib.tree.span(decorator);
+                    (self.lib).report(Level::Error, Message::AsyncNeedsBody, span);
+                } else {
+                    self.async_fns.insert(call);
+                }
+            }
             Some("keep") => _ = self.lib.kept.insert(call),
             Some("keepTest") => _ = self.lib.kept_for_tests.insert(call),
             Some("data") => _ = self.data_classes.insert(call, decorator),
@@ -2121,6 +2138,18 @@ impl Settle {
             self.become_node(call, target);
         }
         true
+    }
+
+    /// Whether a declaration, decorated or not, is a function's, `let f(…)`.
+    fn is_let_function(&self, node: NodeId) -> bool {
+        let tree = &self.lib.tree;
+        let children = tree.children(node);
+        let callee = children.first().and_then(|&c| self.lib.name(c));
+        match callee.map(|n| self.lib.names.get(n)) {
+            Some("let") => true,
+            Some("@") => children.last().is_some_and(|&t| self.is_let_function(t)),
+            _ => false,
+        }
     }
 
     /// The parts of `if`: condition, then and else, with `else if` as a

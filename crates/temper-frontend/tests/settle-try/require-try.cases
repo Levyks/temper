@@ -317,3 +317,18 @@ test("awaits") {
 line 6: await p: This await may fail with BrokenPromise; write try before it (or handle it with orelse or catch)
 line 7: f(): This call may fail with E; write try before it (or handle it with orelse or catch)
 line 9: try await p: This try marks nothing that propagates, as the orelse around it handles its errors; remove try, or write try (x orelse y) to cover the fallback
+
+=== an async function needs try for what leaves it
+sealed interface E extends Error {}
+class Bad() extends E {}
+let f(): Int throws E { throw new Bad() }
+async let g(p: Promise<Int>): Promise<Int> {
+  await p;
+  f();
+  let x = await p orelse 1;
+  if (x > 1) { throw new Bad() }
+  try f() + try await p
+}
+--- settled
+line 5: await p: This await may fail with BrokenPromise; write try before it (or handle it with orelse or catch)
+line 6: f(): This call may fail with E; write try before it (or handle it with orelse or catch)

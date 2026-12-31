@@ -247,4 +247,15 @@ builder.
       /** Breaks the promise, so [builtin/await] of it throws a [snippet/type/BrokenPromise]. */
       @connected
       public breakPromise(): Void;
+
+      /**
+       * Breaks the promise for `reason`, which is the
+       * [snippet/type/Error/property/cause] of the
+       * [snippet/type/BrokenPromise] that [builtin/await] throws. Where
+       * `reason` is itself a *BrokenPromise* with a cause, as when the
+       * work that was to complete this promise awaited another, that
+       * cause is the reason, however many promises it came through.
+       */
+      @connected
+      public breakWith(reason: Error): Void;
     }

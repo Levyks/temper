@@ -1934,6 +1934,13 @@ impl Settle {
                 }
             }
             // These return `Void` without saying so.
+            // One a macro makes has a type only where it's to be checked, as
+            // what an `async` function's body gives ([`crate::async_fns`]).
+            if let (SymbolKind::Synthetic, Some(_)) = (kind, ty) {
+                let t = self.known_decl_type(node);
+                self.check_value(t, init, Site::Result);
+                self.check_not_void(init, init);
+            }
             let is_void = role == core::ROLE_CONSTRUCTOR || role == core::ROLE_SETTER;
             if is_void && is_fn && core::fn_parts(&self.lib.tree, init).1.is_none() {
                 self.check_no_errors(init);

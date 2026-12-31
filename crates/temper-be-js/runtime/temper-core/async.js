@@ -1,4 +1,4 @@
-import { BrokenPromise, withCause } from "./core.js";
+import { BrokenPromise, errorCause, withCause } from "./core.js";
 
 
 // Launches waiting for their first step, and I/O in flight
@@ -184,6 +184,17 @@ export class PromiseBuilder {
   /** @param {any} [reason] */
   breakPromise(reason = new BrokenPromise()) {
     this.reject(reason);
+  }
+
+  /**
+   * Breaks the promise for `reason`, or for a `BrokenPromise` with a
+   * cause, for that.
+   *
+   * @param {Error} reason
+   */
+  breakWith(reason) {
+    const cause = reason instanceof BrokenPromise ? errorCause(reason) : null;
+    this.reject(cause ?? reason);
   }
 }
 

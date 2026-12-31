@@ -1129,6 +1129,10 @@ function temper.promisebuilder_complete(builder, value) end
 function temper.promisebuilder_breakpromise(builder) end
 
 ---@param builder temper.PromiseBuilder
+---@param reason any
+function temper.promisebuilder_breakwith(builder, reason) end
+
+---@param builder temper.PromiseBuilder
 ---@return temper.Promise
 function temper.promisebuilder_promise(builder) end
 

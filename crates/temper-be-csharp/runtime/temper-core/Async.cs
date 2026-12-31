@@ -29,6 +29,15 @@ namespace TemperLang.Core
             Settle(() => p.TrySetException(reason));
         }
 
+        /// <summary>
+        /// Breaks a promise for <paramref name="reason"/>, or for a
+        /// <see cref="BrokenPromise"/> with a cause, for that.
+        /// </summary>
+        public static void BreakWith<T>(TaskCompletionSource<T> p, Exception reason)
+        {
+            BreakPromise(p, reason is BrokenPromise ? reason.InnerException ?? reason : reason);
+        }
+
         public static void CompletePromise<T>(TaskCompletionSource<T> p, T resolution)
         {
             // The note for BreakPromise above applies here too.

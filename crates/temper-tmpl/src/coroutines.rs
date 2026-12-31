@@ -811,26 +811,30 @@ impl Machine<'_> {
             self.b.replace_with(n, block);
         }
         self.emit(id);
-        // A `throw` or a `panic()` ends the state, as nothing after it
-        // runs, and so does a block that always leaves it.
-        if leaves
-            || matches!(self.p().nodes.get(id), Node::ExprStatement { expr } if matches!(
-                self.p().nodes.get(expr),
-                Node::Throw { .. } | Node::Panic { .. }
-            ))
-        {
+        // Nothing after what always leaves the state runs.
+        if leaves {
             self.end();
         }
         Ok(())
     }
 
-    /// Whether a statement always leaves its state: a block that ends in a
-    /// jump out of it, after which no step to a next state is needed.
+    /// Whether a statement always leaves its state: a jump out of it, a
+    /// `throw`, a `panic()`, a block that ends in one, or an `if` whose
+    /// branches both do. No step to a next state is needed after it.
     fn leaves(&self, id: NodeId) -> bool {
         match self.p().nodes.get(id) {
             Node::Block { stmts } => {
                 (self.p().nodes.list(stmts).last()).is_some_and(|&last| self.leaves(last))
             }
+            Node::If {
+                then,
+                els: Some(els),
+                ..
+            } => self.leaves(then) && self.leaves(els),
+            Node::ExprStatement { expr } => matches!(
+                self.p().nodes.get(expr),
+                Node::Throw { .. } | Node::Panic { .. }
+            ),
             Node::Return { .. } => true,
             Node::Break { label } | Node::Continue { label } => self.loops.contains_key(&label),
             _ => false,

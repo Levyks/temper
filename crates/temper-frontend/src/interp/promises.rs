@@ -158,6 +158,7 @@ impl Interp<'_> {
         let resolution = match (name, args) {
             ("complete", [value]) => State::Complete(value.clone()),
             ("breakPromise", []) => State::Broken(CoreDeclaredError::value("BrokenPromise")),
+            ("breakWith", [reason]) => State::Broken(first_reason(reason)),
             _ => return None,
         };
         self.resolve(promise, resolution);
@@ -171,5 +172,17 @@ impl Interp<'_> {
             self.ready.extend(waiters.drain(..).map(Task::Block));
             *state = resolution;
         }
+    }
+}
+
+/// Why a promise broken with `reason` is broken: for a `BrokenPromise`
+/// with a cause, that cause.
+fn first_reason(reason: &Val) -> Val {
+    match reason {
+        Val::CoreDeclaredError(e) if e.type_name == "BrokenPromise" => match e.cause() {
+            Val::Null => reason.clone(),
+            cause => cause,
+        },
+        _ => reason.clone(),
     }
 }

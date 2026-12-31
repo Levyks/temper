@@ -358,7 +358,7 @@ fn the_fixture_matches_core_temper() {
     // Temper, the error root's `message` and `cause` (declared errors),
     // and the `apply`s of core's `@fun` interfaces, which name callbacks'
     // roles, as `Mapper`.
-    assert_eq!(fixture.len(), 211);
+    assert_eq!(fixture.len(), 212);
     let core = core_members();
     let mut names: Vec<&String> = fixture.keys().collect();
     names.sort();

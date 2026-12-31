@@ -278,6 +278,7 @@ pub const FEATURES: &[(&str, &[&str])] = &[
             "PromiseBuilderNs",
             "complete",
             "breakpromise",
+            "breakwith",
             "getpromise",
             "awake_upon",
             "get_promise_result_sync",

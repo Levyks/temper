@@ -1,4 +1,4 @@
-use super::BrokenPromise;
+use super::{BrokenPromise, Failure};
 use crate::SafeGenerator;
 use std::{
     collections::VecDeque,
@@ -453,7 +453,15 @@ where
     }
 
     pub fn break_promise(&self) {
-        self.resolve(Err(BrokenPromise::new()));
+        self.resolve(Err(crate::failure::failure(BrokenPromise::new())));
+    }
+
+    /// Breaks the promise for `reason`, or for a `BrokenPromise` with a
+    /// cause, for that.
+    pub fn break_with(&self, reason: Arc<dyn Failure>) {
+        let through = reason.is(std::any::TypeId::of::<BrokenPromise>());
+        let cause = through.then(|| reason.cause()).flatten();
+        self.resolve(Err(cause.unwrap_or(reason)));
     }
 
     pub fn complete(&self, value: T) {
@@ -465,7 +473,7 @@ where
     }
 
     /// The first resolution sticks. Later ones change nothing and wake no one.
-    fn resolve(&self, result: Result<T, BrokenPromise>) {
+    fn resolve(&self, result: Settled<T>) {
         let (lock, cvar) = &*self.promise.state;
         let (waiters, wakers) = {
             let mut state = lock.lock().unwrap();
@@ -490,17 +498,21 @@ where
 }
 
 /// What a resolved promise gives: its value, or for a broken one, a new
-/// `BrokenPromise` for each wait, caused by the one that broke it.
-fn outcome<T: Clone>(result: &Result<T, BrokenPromise>) -> Result<T, BrokenPromise> {
+/// `BrokenPromise` for each wait, caused by what broke it.
+fn outcome<T: Clone>(result: &Settled<T>) -> Result<T, BrokenPromise> {
     match result {
         Ok(value) => Ok(value.clone()),
         Err(broken) => Err(crate::with_cause(BrokenPromise::new(), broken.clone())),
     }
 }
 
+/// A resolved promise's value, or what broke it: a `BrokenPromise`, or
+/// the reason given.
+type Settled<T> = Result<T, Arc<dyn Failure>>;
+
 struct PromiseState<T> {
-    /// Once resolved, its value, or the `BrokenPromise` that broke it.
-    result: Option<Result<T, BrokenPromise>>,
+    /// Once resolved.
+    result: Option<Settled<T>>,
     waiters: Vec<Task>,
     /// The tasks of Rust code that `.await`s it ([`Future`]).
     wakers: Vec<Waker>,

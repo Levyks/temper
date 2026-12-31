@@ -313,6 +313,12 @@ impl Translator<'_> {
                 }
                 Ok(())
             }
+            // A handler's lone call, as its `Void` value.
+            Node::CallFunction { .. } | Node::CallMethod { .. } | Node::CallValue { .. } => {
+                let v = self.expr(body, Want::Owned)?;
+                out.push(Stmt::Expr(v));
+                Ok(())
+            }
             _ => self.stmt(body, out),
         }
     }

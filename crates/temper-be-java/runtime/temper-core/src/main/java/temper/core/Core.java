@@ -2099,6 +2099,17 @@ public final class Core {
         }
     }
 
+    /**
+     * Breaks a promise for {@code reason}, or for a {@link BrokenPromise}
+     * with a cause, for that.
+     * @param promise the promise
+     * @param reason why
+     */
+    public static void breakWith(CompletableFuture<?> promise, RuntimeException reason) {
+        Throwable cause = reason instanceof BrokenPromise ? reason.getCause() : null;
+        promise.completeExceptionally(cause != null ? cause : reason);
+    }
+
     private static BrokenPromise brokenPromise(@Nullable Throwable cause) {
         BrokenPromise broken = new BrokenPromise();
         broken.initCause(cause);

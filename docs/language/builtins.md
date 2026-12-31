@@ -86,16 +86,68 @@ See also [issue#38](https://github.com/temperlang/temper/issues/38).
 ### `async { ... }`
 
 The *async* builtin function takes a safe generator block and
-runs it out of band.
+runs it out of band: it starts in a later turn, after the code that
+started it, and pauses at each [`await`](#awaitpromise).
 
-TODO: example
+```temper
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log("second");
+}
+console.log("first"); //!outputs ["first", "second"]
+// ✅
+```
+
+### `async let`
+
+A function declared `async` gives a [*Promise*](types.md) at once. Its
+body runs as an `async` block does, so it may `await`:
+
+```temper
+sealed interface HalfError extends Error {}
+class Odd(public n: Int) extends HalfError {}
+
+async let half(n: Int): Promise<Int> {
+  if (n % 2 != 0) { throw new Odd(n) }
+  n / 2
+}
+
+async let quarter(n: Int): Promise<Int> {
+  try await half(try await half(n))
+}
+
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log("${await quarter(12) orelse -1}"); //!outputs "3"
+  do {
+    await quarter(6);
+  } catch (e) {
+    console.log(e.cause?.message ?? ""); //!outputs "odd (n: 3)"
+  }
+}
+// ✅
+```
+
+Its result type is written `Promise<T>`, and its body's value, or what it
+`return`s, is a `T`, which completes the promise. An error that leaves the
+body, which needs `try` there as in any function, breaks the promise
+instead: whoever awaits it gets a
+[*BrokenPromise*](types.md#class-brokenpromise) whose `cause` is that
+error, also through several `async` functions. A promise is always of
+something, so a function with nothing to give is a `Promise<Empty>`,
+ending in `empty()`.
+
+A class's method may be `async` too, as `public async read(): Promise<Int>
+{ … }`, whatever interface it implements. An interface's method without a
+body isn't: callers see only the promise.
 
 ### `await(promise)`
 
-`await p`, in an `async` block's own body, pauses the block until the
-promise `p` is resolved, and gives its value. For a broken promise, it
-throws a [*BrokenPromise*](types.md#class-brokenpromise), which the block
-handles where it awaits, since an `async` block can't throw:
+`await p`, in the body of an `async` block or function, but not in a
+function inside it nor in a `for (… of …)` loop's body, waits for the
+promise `p` to be resolved, letting other code run meanwhile, and gives
+its value. For a broken promise, it throws a
+[*BrokenPromise*](types.md#class-brokenpromise), whose `cause` says why, if
+anything did. An `async` block can't throw, so it handles it where it
+awaits; in an `async` function it may also propagate, with `try`:
 
 ```temper inert
 async { (): GeneratorResult<Empty> extends GeneratorFn =>

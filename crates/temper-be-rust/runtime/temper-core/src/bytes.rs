@@ -168,7 +168,10 @@ pub fn from_utf8_lossy(bytes: &[u8]) -> Arc<String> {
 
 pub fn from_valid_utf8(bytes: &[u8], begin: i32, end: i32) -> Arc<String> {
     let text = std::str::from_utf8(&bytes[begin as usize..end as usize]);
-    Arc::new(text.expect("core's UTF-8 bodies pass only valid ranges").to_string())
+    Arc::new(
+        text.expect("core's UTF-8 bodies pass only valid ranges")
+            .to_string(),
+    )
 }
 
 pub fn to_utf8(text: impl AsStr) -> Arc<[u8]> {

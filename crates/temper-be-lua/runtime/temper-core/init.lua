@@ -482,7 +482,7 @@ do
     end
 
     -- Settles a pending promise with `value`, or breaks it with `broken`,
-    -- a `BrokenPromise`, the cause of each await's own.
+    -- an error, the cause of each await's own `BrokenPromise`.
     local function settle(promise, broken, value)
         local waiters = promise.waiters
         if waiters == nil then
@@ -534,6 +534,13 @@ do
 
     function temper.promisebuilder_breakpromise(builder)
         settle(builder.promise, temper.BrokenPromise(), nil)
+    end
+
+    -- Breaks it for `reason`, or for a `BrokenPromise` with a cause, for
+    -- that.
+    function temper.promisebuilder_breakwith(builder, reason)
+        local broken = temper.instance_of(reason, temper.BrokenPromise)
+        settle(builder.promise, broken and rawget(reason, "cause") or reason, nil)
     end
 
     function temper.promisebuilder_promise(builder)

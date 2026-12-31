@@ -122,7 +122,10 @@ value above U+10FFFF, or a sequence cut short. Its message is
 *BrokenPromise* is what [snippet/builtin/await] throws for a promise
 that's broken, by [snippet/type/PromiseBuilder/method/breakPromise] or
 by the host, as for a network request that gets no response. It has
-no fields: a broken promise doesn't say why.
+no fields, but one broken with a reason, by
+[snippet/type/PromiseBuilder/method/breakWith] or an error that leaves an
+`async` function's body, has it as its
+[snippet/type/Error/property/cause].
 
     export class BrokenPromise extends CoreError {
       @connected

@@ -559,6 +559,11 @@ impl Settle {
                             Some("operator") => self.operator_flag(*decorator),
                             _ => 0,
                         };
+                        // Passed on to the method, through its other
+                        // decorators.
+                        if text.as_deref() == Some("async") || self.async_fns.remove(&node) {
+                            self.async_fns.insert(*target);
+                        }
                         let overload = (text.as_deref() == Some("overload"))
                             .then(|| self.overload_name(*decorator))
                             .flatten();
@@ -674,11 +679,20 @@ impl Settle {
         }
         let sig = self.signature(node, parts)?;
         let span = self.lib.tree.span(node);
+        let is_async = self.async_fns.remove(&node);
+        if is_async && sig.body.is_none() {
+            let at = self.lib.tree.span(name);
+            self.lib.report(Level::Error, Message::AsyncNeedsBody, at);
+        }
         let f = match sig.body {
             Some(body) => {
                 let Some(block) = self.block_of(body) else {
                     self.error(node, Message::MalformedFunction);
                     return None;
+                };
+                let block = match is_async {
+                    true => self.async_body(&sig, block, node),
+                    false => block,
                 };
                 self.make_fn(&sig, block, span, node)
             }

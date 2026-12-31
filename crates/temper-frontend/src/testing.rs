@@ -36,7 +36,7 @@ use temper_syntax::tree::{NodeId, NodeKind, Span};
 
 /// The builtins whose block arguments are part of the function around
 /// them.
-const FLOW: [&str; 6] = ["if", "while", "for", "do", "when", "orelse"];
+pub(crate) const FLOW: [&str; 6] = ["if", "while", "for", "do", "when", "orelse"];
 
 /// What [`Settle::own_jumps`] finds.
 #[derive(Default)]

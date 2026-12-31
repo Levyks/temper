@@ -583,6 +583,10 @@ pub const TABLE: &[(&str, Connection)] = &[
         Connection::Helper("promisebuilder_breakpromise"),
     ),
     (
+        "core.type PromiseBuilder.breakWith()",
+        Connection::Helper("promisebuilder_breakwith"),
+    ),
+    (
         "core.type PromiseBuilder.complete()",
         Connection::Helper("promisebuilder_complete"),
     ),

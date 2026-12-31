@@ -123,9 +123,9 @@ namespace temper {
             // every registered continuation rather than only the most recent one.
             std::vector<std::function<void()>> continuations;
             R value{};
-            // Once broken, the `BrokenPromise` that broke it, each await's
-            // own's cause.
-            std::shared_ptr<BrokenPromise> broken;
+            // Once broken, what broke it, a `BrokenPromise` or the reason
+            // given: the cause of each await's own `BrokenPromise`.
+            std::shared_ptr<Failure> broken;
             bool ready = false;
 
             // Queues the continuations, and runs them unless a task that's
@@ -196,6 +196,20 @@ namespace temper {
             PromiseState<R>& state = *builder->state;
             if (!state.ready && !state.broken) {
                 state.broken = BrokenPromise::make();
+                state.settle();
+            }
+        }
+
+        // Breaks a promise for `reason`, or for a `BrokenPromise` with a
+        // cause, for that.
+        template<class R>
+        void breakwith(std::shared_ptr<PromiseBuilder<R>> builder, std::shared_ptr<Failure> reason) {
+            PromiseState<R>& state = *builder->state;
+            if (!state.ready && !state.broken) {
+                if (std::dynamic_pointer_cast<BrokenPromise>(reason) && reason->get_cause()) {
+                    reason = reason->get_cause();
+                }
+                state.broken = std::move(reason);
                 state.settle();
             }
         }

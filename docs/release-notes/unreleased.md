@@ -63,6 +63,7 @@
 - [🆕 Enums](#-enums)
 - [JavaScript: host classes that extend an interface](#javascript-host-classes-that-extend-an-interface)
 - [🆕 Tests wait for async work, and may `await`](#-tests-wait-for-async-work-and-may-await)
+- [🆕 `async` functions](#-async-functions)
 
 ## 🆕 `temper bundle`
 
@@ -1709,3 +1710,27 @@ test("reads the reply") {
 A broken promise that no `orelse` handles fails the test, which is why
 the `await` needs `try`, and so does a promise that nothing settles
 ([`std/testing`](../std/testing.md)).
+
+## 🆕 `async` functions
+
+A function or method may be declared `async`: it gives a promise at once,
+and its body may `await`.
+
+```temper inert
+export async let askTwice(port: Port, n: Int): Promise<Int> {
+  let first = try await port.ask(n);
+  try await port.ask(first)
+}
+```
+
+Before, one had to make a `PromiseBuilder`, start an `async` block, and
+complete or break the promise by hand. An error that leaves the body
+breaks the promise, and is the `cause` of the `BrokenPromise` that `await`
+throws. `PromiseBuilder` has `breakWith(reason)` to do that by hand. See
+[`async let`](../language/builtins.md#async-let).
+
+`async` before another word is now a modifier, as `export` is. `async {
+… }` means what it did.
+
+On Rust, an `async` block in a method may now use `this`, which didn't
+compile before.

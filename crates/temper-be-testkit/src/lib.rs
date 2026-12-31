@@ -320,6 +320,8 @@ pub fn without_net(cases: &mut [Case]) {
 /// - `jump-values`: `return`, `break`, and `continue` as values of type
 ///   `Never`.
 /// - `enums`: enums, one imported, with members of their own.
+/// - `async-functions`: `async` functions and methods, and the errors
+///   that break their promises.
 /// - `sealed-whens`: `when`s that cover a sealed interface without
 ///   `else`, as values wherever one is wanted.
 /// - `content-tags`: tagged strings whose contexts are worked out at
@@ -411,7 +413,7 @@ pub fn without_net(cases: &mut [Case]) {
 ///   comparison grows its builder, which panics, so the run fails
 ///   (`expectRunFailure = true`), with the message its ` ```panic `
 ///   block gives ([`check_case`]).
-pub const PROGRAMS: [&str; 54] = [
+pub const PROGRAMS: [&str; 55] = [
     "classes",
     "spreads",
     "nullables",
@@ -427,6 +429,7 @@ pub const PROGRAMS: [&str; 54] = [
     "testing",
     "renamed",
     "async-turns",
+    "async-functions",
     "libraries",
     "errors",
     "triple",

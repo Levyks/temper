@@ -568,6 +568,10 @@ pub const TABLE: &[(&str, Connection)] = &[
         Connection::Translate(break_promise),
     ),
     (
+        "core.type PromiseBuilder.breakWith()",
+        Connection::Translate(break_with),
+    ),
+    (
         "core.type PromiseBuilder.complete()",
         Connection::Translate(complete),
     ),
@@ -885,6 +889,18 @@ fn new_promise_builder(t: &mut Translator<'_>, _: &[NodeId]) -> Result<Expr, Not
 fn complete(t: &mut Translator<'_>, args: &[NodeId]) -> Result<Expr, NotYet> {
     let [b, value] = two(t, args, "complete")?;
     Ok(b.method("complete", vec![value]))
+}
+
+/// `b.breakWith(reason)`.
+fn break_with(t: &mut Translator<'_>, args: &[NodeId]) -> Result<Expr, NotYet> {
+    let [b, reason] = args else {
+        return Err(NotYet {
+            what: "`breakWith` without a reason".into(),
+        });
+    };
+    let b = t.expr(*b)?;
+    let reason = t.expr(*reason)?;
+    Ok(b.method("breakWith", vec![reason]))
 }
 
 /// `b.breakPromise()`.

@@ -211,6 +211,7 @@ impl Settle {
             when_subjects: HashMap::new(),
             auto_eq: HashMap::new(),
             fun_interfaces: HashSet::new(),
+            async_fns: HashSet::new(),
             sealed: HashSet::new(),
             data_classes: HashMap::new(),
             imu: HashSet::new(),
@@ -414,6 +415,9 @@ pub(crate) struct Settle {
     pub(crate) auto_eq: HashMap<NodeId, NodeId>,
     /// Declarations marked `@fun`, until they're interfaces.
     pub(crate) fun_interfaces: HashSet<NodeId>,
+    /// Functions and methods decorated `@async`, until they're lowered
+    /// ([`crate::async_fns`]).
+    pub(crate) async_fns: HashSet<NodeId>,
     /// Declarations marked `sealed`, until they're interfaces.
     pub(crate) sealed: HashSet<NodeId>,
     /// Declarations marked `@data`, with the decorator, until they're
@@ -471,7 +475,8 @@ pub(crate) struct Settle {
     /// The test functions without a result type of their own, whose
     /// errors are what their bodies throw ([`Settle::expand_test`]).
     pub(crate) test_fns: HashSet<NodeId>,
-    /// The `catch`es around the whole bodies of tests that await
+    /// The `catch`es around the whole bodies of `async` functions
+    /// ([`crate::async_fns`]) and of tests that await
     /// ([`Settle::awaiting_test`]): what they take leaves the function, as
     /// written, so it needs `try`.
     pub(crate) async_bodies: HashSet<NodeId>,

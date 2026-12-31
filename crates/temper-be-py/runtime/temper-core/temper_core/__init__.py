@@ -1996,6 +1996,15 @@ def break_promise(p: Future[T], exc: Union[BaseException, None] = None) -> None:
         pass
 
 
+def break_with(p: Future[T], reason: Exception) -> None:
+    """
+    Breaks a promise for `reason`, or for a `BrokenPromise` with a cause,
+    for that.
+    """
+    cause = reason.__cause__ if isinstance(reason, BrokenPromise) else None
+    break_promise(p, reason if cause is None else cause)
+
+
 class NetResponse:
     def __init__(
         self,
