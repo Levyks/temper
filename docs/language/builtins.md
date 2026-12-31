@@ -1558,37 +1558,72 @@ non-comment, non-space token.
 | *anything else*             | Properties | default is bag                              |
 
 ### `enum`
-TODO(issue #859): Fix translation of enum definitions before documenting.
-
-`enum` declarations are like class declarations
+An `enum` declares a class with a fixed set of values, each with a
+`name` and an `ordinal`, its place among them from 0.
 
 ```temper
-enum C { A, B, C; rest }
-// ⏸️
+enum Parity { None, Even, Odd }
+
+let bitsFor(parity: Parity): Int {
+  when (parity) {
+    Parity.None -> 0;
+    else -> 1;
+  }
+}
+
+console.log("${Parity.Even.name} ${Parity.Even.ordinal}"); //!outputs "Even 1"
+console.log("${Parity.Odd == Parity.Even}"); //!outputs "false"
+console.log("${bitsFor(Parity.Odd)}"); //!outputs "1"
+// ✅
 ```
 
-desugars to something like
+After a `;`, an enum may have members of its own, as any class may, and
+like a class, it may extend interfaces.
 
 ```temper
-class C(public let ordinal: Int, public name: String) {
-  public static @enumMember let A = new C(0, "A");
-  public static @enumMember let B = new C(1, "B");
-  public static @enumMember let C = new C(2, "C");
+enum Direction {
+  Up, Down;
+
+  public opposite(): Direction {
+    if (this == Direction.Up) { Direction.Down } else { Direction.Up }
+  }
+}
+
+console.log(Direction.Up.opposite().name); //!outputs "Down"
+// ✅
+```
+
+The declaration of `Direction` means about the same as
+
+```temper
+class Direction {
+  public static let Up: Direction = new Direction(0, "Up");
+  public static let Down: Direction = new Direction(1, "Down");
+  public ordinal: Int;
+  public name: String;
 
   private constructor(ordinal: Int, name: String) {
     this.ordinal = ordinal;
     this.name = name;
   }
 
-  rest
+  @operator("==")
+  public eq(other: Direction): Boolean { ordinal == other.ordinal }
+
+  public opposite(): Direction {
+    if (this == Direction.Up) { Direction.Down } else { Direction.Up }
+  }
 }
-// ⏸️
+// ✅
 ```
 
-Backends should make a best effort to translate classes with
-enum members to their language's idiomatic equivalent.
+so its constructor is private, and no other values can be made. A value
+is only a name: it takes no arguments, and an enum has no type or
+constructor parameters. An enum can't be `@json` yet.
 
-TODO: Document how Temper enum types relate to types per backend.
+Every backend translates an enum as that class, rather than as its
+language's own enums. A `when` over an enum needs an `else`, even with
+a case for each value.
 
 ### `fn`
 The `fn` keyword is used to define function **values** and [Function Types](types.md#function-types).

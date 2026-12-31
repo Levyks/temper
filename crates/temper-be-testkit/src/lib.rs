@@ -319,6 +319,7 @@ pub fn without_net(cases: &mut [Case]) {
 ///   resumes.
 /// - `jump-values`: `return`, `break`, and `continue` as values of type
 ///   `Never`.
+/// - `enums`: enums, one imported, with members of their own.
 /// - `sealed-whens`: `when`s that cover a sealed interface without
 ///   `else`, as values wherever one is wanted.
 /// - `content-tags`: tagged strings whose contexts are worked out at
@@ -410,7 +411,7 @@ pub fn without_net(cases: &mut [Case]) {
 ///   comparison grows its builder, which panics, so the run fails
 ///   (`expectRunFailure = true`), with the message its ` ```panic `
 ///   block gives ([`check_case`]).
-pub const PROGRAMS: [&str; 53] = [
+pub const PROGRAMS: [&str; 54] = [
     "classes",
     "spreads",
     "nullables",
@@ -442,6 +443,7 @@ pub const PROGRAMS: [&str; 53] = [
     "panic-causes",
     "host-error-tests",
     "sealed-whens",
+    "enums",
     "count-errors",
     "declared-errors",
     "host-declared-errors",
@@ -603,11 +605,12 @@ pub fn check_test_parts_apart<'a>(
 /// import such libraries or are imported, in directories of their own:
 /// what [`Case::libraries`] lists. `host-declared-errors` imports
 /// `count-errors`.
-pub const LIBRARIES: [&str; 6] = [
+pub const LIBRARIES: [&str; 7] = [
     "modules",
     "imports-library",
     "defaults",
     "renamed",
+    "enums",
     "count-errors",
     "host-declared-errors",
 ];

@@ -138,7 +138,7 @@ pub(super) fn headers(
                 .is_some_and(|&c| tree.kind(c) == NodeKind::Op(Paren)),
             _ => matches!(
                 text(from),
-                Some("class" | "interface" | "let" | "var" | "fn")
+                Some("class" | "interface" | "enum" | "let" | "var" | "fn")
             ),
         };
         if declares {

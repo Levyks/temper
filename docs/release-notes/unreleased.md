@@ -60,6 +60,7 @@
 - [🆕 `Bytes`, `hex` literals, and `std/binary`](#-bytes-hex-literals-and-stdbinary)
 - [🆕 `panic` takes a message](#-panic-takes-a-message)
 - [🚨Breaking change: `when` covers sealed types](#breaking-change-when-covers-sealed-types)
+- [🆕 Enums](#-enums)
 
 ## 🆕 `temper bundle`
 
@@ -1655,3 +1656,25 @@ that's a function's last expression, without `return`; one with several
 types to a case, as `is A, is B -> …`; one with cases for each subtype
 of a sealed subtype; and one whose subject is nullable, with a case for
 `null`.
+
+## 🆕 Enums
+
+`enum` declares a class with a fixed set of values
+([#50](https://github.com/temperlang/temper/issues/50)), each with a
+`name` and an `ordinal`. An enum may have members of its own after a
+`;`, and may extend interfaces.
+
+```temper
+enum Parity {
+  None, Even, Odd;
+
+  public get checks(): Boolean { this != Parity.None }
+}
+
+console.log("${Parity.Odd.name} ${Parity.Odd.checks}"); //!outputs "Odd true"
+// ✅
+```
+
+Backends translate it as a class, not yet as their languages' enums. See
+[`enum`](../language/builtins.md#enum). `enum` is now a builtin name, as
+`class` is.

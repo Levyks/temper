@@ -1,0 +1,178 @@
+tmpl 1 model 1 library enums 0.0.0
+
+uses `temper-core` 0.0.0-alpha.0.0 {
+  class List<T> extends Listed<T> {
+    connected method get(index: Int32): T;
+  }
+  interface Listed<T~2> {}
+  class Int32 {
+    connected method toString(radix?: Int32): String;
+  }
+  interface Console {
+    connected method log(message: String): Void;
+  }
+  connected fn listedJoin<T~3, E extends Error>(listed: Listed<T~3>, separator: String, stringify: Mapper<T~3, String, E>): String throws E;
+  interface Error {}
+  fun interface Mapper<T~4, R, E~2 extends Error> {
+    method apply(item: T~4): R throws E~2;
+  }
+  class Boolean {
+    connected method toString~2(): String;
+  }
+  connected fn getConsole(name?: String): Console;
+}
+
+module link in "link" {
+  export class LinkStep {
+    static let Wait: LinkStep;
+    static let SendTest: LinkStep;
+    static let Close: LinkStep;
+    let ordinal: Int32;
+    let name: String;
+    private constructor constructor(ordinal~2: Int32, name~2: String): LinkStep {
+      this.ordinal = ordinal~2;
+      this.name = name~2;
+    }
+    auto operator("==") method eq(other: LinkStep): Boolean {
+      return %Int32.eq(this.ordinal, other.ordinal);
+    }
+    get ends(): Boolean {
+      return this.eq(Close);
+    }
+    static fn fromCode(code: Int32): LinkStep? {
+      {
+        if (%Int32.eq(code, 0)) {
+          return (asNullable(Wait)): LinkStep?;
+        } else if (%Int32.eq(code, 1)) {
+          return (asNullable(SendTest)): LinkStep?;
+        } else if (%Int32.eq(code, 2)) {
+          return (asNullable(Close)): LinkStep?;
+        } else {
+          return (null): LinkStep?;
+        }
+      }
+    }
+  }
+
+  init {
+    init Wait = new constructor(0, "Wait");
+    init SendTest = new constructor(1, "SendTest");
+    init Close = new constructor(2, "Close");
+  }
+}
+
+module enums {
+  let ~console: Console;
+
+  export interface Described {
+    abstract method describe(): String;
+  }
+
+  export class Level extends Described {
+    static let Low: Level;
+    static let Middle: Level;
+    static let High: Level;
+    let ordinal~3: Int32;
+    let name~3: String;
+    private constructor constructor~2(ordinal~4: Int32, name~4: String): Level {
+      this.ordinal~3 = ordinal~4;
+      this.name~3 = name~4;
+    }
+    auto operator("==") method eq~2(other~2: Level): Boolean {
+      return %Int32.eq(this.ordinal~3, other~2.ordinal~3);
+    }
+    method next(): Level {
+      {
+        let subject: Level = this;
+        if (subject.eq~2(Low)) {
+          return Middle;
+        } else {
+          return High;
+        }
+      }
+    }
+    method describe~2(): String {
+      return %String.cat("level ", this.name~3);
+    }
+  }
+
+  class Word {
+    static let None: Word;
+    static let Default: Word;
+    static let True: Word;
+    static let Self: Word;
+    let ordinal~5: Int32;
+    let name~5: String;
+    private constructor constructor~3(ordinal~6: Int32, name~6: String): Word {
+      this.ordinal~5 = ordinal~6;
+      this.name~5 = name~6;
+    }
+    auto operator("==") method eq~3(other~3: Word): Boolean {
+      return %Int32.eq(this.ordinal~5, other~3.ordinal~5);
+    }
+  }
+
+  fn say(d: Described): String {
+    return d.describe();
+  }
+
+  fn act(a: LinkStep): String {
+    {
+      if (a.eq(Wait) || a.eq(SendTest)) {
+        return %String.cat("keep ", a.name);
+      } else if (a.eq(Close)) {
+        return "close";
+      } else {
+        (panic()): Void;
+      }
+    }
+  }
+
+  class Side {
+    static let Left: Side;
+    static let Right: Side;
+    let ordinal~7: Int32;
+    let name~7: String;
+    private constructor constructor~4(ordinal~8: Int32, name~8: String): Side {
+      this.ordinal~7 = ordinal~8;
+      this.name~7 = name~8;
+    }
+    auto operator("==") method eq~4(other~4: Side): Boolean {
+      return %Int32.eq(this.ordinal~7, other~4.ordinal~7);
+    }
+  }
+
+  fn local(): String {
+    return %String.cat(%String.cat(Left.name~7, " "), Right.ordinal~7.toString(omitted));
+  }
+
+  let levels: List<Level>;
+
+  let found: LinkStep?;
+
+  let missing: LinkStep?;
+
+  init {
+    init ~console = getConsole(omitted);
+    init Low = new constructor~2(0, "Low");
+    init Middle = new constructor~2(1, "Middle");
+    init High = new constructor~2(2, "High");
+    init None = new constructor~3(0, "None");
+    init Default = new constructor~3(1, "Default");
+    init True = new constructor~3(2, "True");
+    init Self = new constructor~3(3, "Self");
+    init Left = new constructor~4(0, "Left");
+    init Right = new constructor~4(1, "Right");
+    init levels = (list(High, Low)): List<Level>;
+    ~console.log(listedJoin<Level, Never<Error>>((upcast(levels)): Listed<Level>, " ", (fn ~fn(l: Level): String {
+      return %String.cat(%String.cat(l.name~3, "="), l.ordinal~3.toString(omitted));
+    }): Mapper<Level, String, Never<Error>>));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(levels.get(1).eq~2(Low).toString~2(), " "), levels.get(0).eq~2(Low).toString~2()), " "), %Boolean.not(levels.get(0).eq~2(Low)).toString~2()));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(say((upcast(Low)): Described), ", "), say((upcast(Low.next())): Described)), ", "), say((upcast(Middle.next())): Described)));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(act(SendTest), " "), act(Close)), " "), Close.ends().toString~2()), " "), Wait.ends().toString~2()));
+    init found = fromCode(1);
+    init missing = fromCode(9);
+    ~console.log(%String.cat(%String.cat((if (%Boolean.not(isNull(found))) ((nonNull(found)): LinkStep).name else "?"): String, " "), isNull(missing).toString~2()));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(None.name~5, " "), Default.ordinal~5.toString(omitted)), " "), True.eq~3(Self).toString~2()), " "), local()));
+  }
+}

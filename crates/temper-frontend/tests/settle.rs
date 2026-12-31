@@ -2085,6 +2085,12 @@ This paragraph doesn't start with `unnamed`.
 ```temper
 let unnamed = 1;
 let scale(/** How much bigger. */ factor: Int): Int { factor }
+/** Which way. */
+enum Heading {
+  /** The first one. */
+  Up,
+  Down;
+}
 ```
 ";
     let mut library = Library::new();
@@ -2104,6 +2110,10 @@ let scale(/** How much bigger. */ factor: Int): Int { factor }
             .unwrap_or_else(|| panic!("{name}"))
     };
     let point = lib.doc_string(decl("Point")).unwrap();
+    // An enum's, and its first value's.
+    assert_eq!(lib.doc_string(decl("Heading")).unwrap().brief, "Which way.");
+    assert_eq!(lib.doc_string(decl("Up")).unwrap().brief, "The first one.");
+    assert_eq!(lib.doc_string(decl("Down")), None);
     assert_eq!(point.brief, "`Point` is a place on a plane.");
     assert_eq!(
         point.long,

@@ -1,0 +1,12 @@
+{
+    "name": "enums",
+    "type": "module",
+    "exports": {
+        "./link": "./link.js",
+        "./enums": "./enums.js",
+        ".": "./index.js"
+    },
+    "dependencies": {
+        "@temperlang/core": "0.0.0-alpha.0.0"
+    }
+}

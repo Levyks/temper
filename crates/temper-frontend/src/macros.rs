@@ -125,6 +125,7 @@ impl Settle {
             },
             // docs: end
             Macro::Class | Macro::Interface => self.expand_class(call, &args, m),
+            Macro::Enum => self.expand_enum(call, &args),
             Macro::When => self.expand_when(call, &args),
             // docs: if-change(docs/language/builtins.md#op-coalesce)
             Macro::Coalesce => match *args {
@@ -571,7 +572,7 @@ impl Settle {
     }
 
     /// Whether a node is a comment, `/* … */` or `// …`, before expansion.
-    fn is_comment(&self, node: NodeId) -> bool {
+    pub(crate) fn is_comment(&self, node: NodeId) -> bool {
         self.lib.tree.kind(node) == NodeKind::Call
             && self
                 .lib

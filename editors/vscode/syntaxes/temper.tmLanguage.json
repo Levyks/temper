@@ -260,7 +260,7 @@
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(class|interface)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(class|enum|interface)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.type.class.temper"
@@ -302,7 +302,7 @@
         },
         {
           "name": "storage.type.temper",
-          "match": "\\b(?:class|const|fn|get|interface|let|set|var)\\b(?![$])"
+          "match": "\\b(?:class|const|enum|fn|get|interface|let|set|var)\\b(?![$])"
         },
         {
           "name": "storage.modifier.temper",

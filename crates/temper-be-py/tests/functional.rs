@@ -65,7 +65,7 @@ use temper_be_py::{OutFile, PY, translate};
 use temper_be_testkit::{self as kit, Case, Goldens};
 
 /// The shared programs that Python's translation covers so far.
-const PROGRAMS: [&str; 47] = [
+const PROGRAMS: [&str; 48] = [
     "bytes",
     "binary-std",
     "layouts",
@@ -113,6 +113,7 @@ const PROGRAMS: [&str; 47] = [
     "callback-changes",
     "blocks",
     "generic-references",
+    "enums",
 ];
 
 fn cases() -> Vec<Case> {
