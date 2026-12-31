@@ -3564,3 +3564,98 @@ console.log(ys.length.toString());
   #void)
 log 2
 log 1
+
+=== a test that awaits runs in an async block
+let p(): Promise<Int> {
+  let b = new PromiseBuilder<Int>();
+  b.complete(1);
+  b.promise
+}
+test("awaits") {
+  if (await p() == 2) { return; }
+  assert(true);
+}
+--- settled
+(Block
+  (Let
+    ^p
+    (Fn
+      (Call <> Promise Int)
+      (Block
+        (Let ^b (Call new (Call <> PromiseBuilder Int)))
+        (Call (Call . b \complete) 1)
+        (Call . b \promise))))
+  (Let
+    ^test#1
+    (Call
+      new
+      Pair
+      "awaits"
+      (Fn
+        (Let ^test#2 (Error))
+        (Call throws Void Bubble)
+        (Block
+          (Let ^t#1 test#2)
+          (Call (Call . t#1 \beginAwaiting))
+          (Call
+            async
+            (Fn
+              (Call <> GeneratorResult Empty)
+              GeneratorFn
+              (Block
+                (Orelse
+                  (Block
+                    (Block
+                      (If
+                        (Call == (Await @`await p()` (Call p)) 2)
+                        (Block
+                          (Block
+                            (Call (Call . t#1 \endAwaiting) #false)
+                            (Return @`await p()` #void))
+                          #void)
+                        (Block))
+                      (Call
+                        (Call . test#2 \assert)
+                        true
+                        (Fn (Block "expected true")))
+                      #void)
+                    (Call (Call . t#1 \endAwaiting) #false))
+                  (Call (Call . t#1 \endAwaiting) #true)))))))))
+  (Error))
+error `test("awaits") {\n  if (a…ert(true);\n}`: Import of std/testing failed
+error `test("awaits") {\n  if (a…ert(true);\n}`: Test has not been declared
+Failed: Test has not been declared
+
+=== a test whose functions await doesn't await itself
+test("starts a block") {
+  async { (): GeneratorResult<Empty> extends GeneratorFn =>
+    await new PromiseBuilder<Int>().promise orelse 0;
+  }
+}
+--- settled
+(Block
+  (Let
+    ^test#1
+    (Call
+      new
+      Pair
+      "starts a block"
+      (Fn
+        (Let ^test#2 (Error))
+        (Call throws Void Bubble)
+        (Block
+          (Call
+            async
+            (Fn
+              (Call <> GeneratorResult Empty)
+              GeneratorFn
+              (Block
+                (Orelse
+                  (Await @`{ (): GeneratorResult<Em…relse 0;\n  }`
+                    (Call . (Call new (Call <> PromiseBuilder Int)) \promise))
+                  0)
+                #void)))))))
+  (Error))
+error `test("starts a block") {…lse 0;\n  }\n}`: Import of std/testing failed
+error `test("starts a block") {…lse 0;\n  }\n}`: Test has not been declared
+Failed: Test has not been declared

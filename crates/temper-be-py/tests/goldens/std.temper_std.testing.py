@@ -27,14 +27,16 @@ __all__ = (
 
 
 class Test:
-    __slots__ = ('_failed_on_assert', '_passing', '_messages')
+    __slots__ = ('_failed_on_assert', '_passing', '_awaiting', '_messages')
     _failed_on_assert: bool
     _passing: bool
+    _awaiting: bool
     _messages: _MutableSequence[str]
 
     def __init__(self, /) -> None:
         self._failed_on_assert = False
         self._passing = True
+        self._awaiting = False
         self._messages = []
 
     def assert_(self, success: bool, message: _Callable[[], str], /) -> None:
@@ -49,6 +51,7 @@ class Test:
             assert False, str(self.messages_combined())
 
     def soft_fail_to_hard(self, /) -> None:
+        self.finish_awaiting()
         if self.has_unhandled_fail:
             self._failed_on_assert = True
             assert False, str(self.messages_combined())
@@ -67,6 +70,22 @@ class Test:
     @property
     def has_unhandled_fail(self, /) -> bool:
         return not (self._failed_on_assert or self._passing)
+
+    def begin_awaiting(self, /) -> None:
+        self._awaiting = True
+
+    def end_awaiting(self, bubbled: bool, /) -> None:
+        self._awaiting = False
+        if bubbled:
+            if self._failed_on_assert:
+                self._failed_on_assert = False
+            else:
+                self.assert_(False, lambda: 'Bubble')
+
+    def finish_awaiting(self, /) -> None:
+        if self._awaiting:
+            self._awaiting = False
+            self.assert_(False, lambda: 'the test still awaits a promise that nothing settles')
 
     def messages_combined(self, /) -> str | None:
         if not self._messages:
@@ -94,6 +113,7 @@ def process_test_cases(test_cases: _Sequence[_Pair[str, TestFun]], /) -> _Sequen
         except Exception:
             had_bubble = True
         _finish_async_work()
+        test.finish_awaiting()
         messages = test.messages()
         t_1: _Sequence[str]
         if test.passing and not had_bubble:

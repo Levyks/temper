@@ -41,6 +41,7 @@ Backends typically insert calls to this if needed, but you can also call it
 manually at any desired point in your test.
 
       public softFailToHard(): Void throws Bubble {
+        finishAwaiting();
         if (hasUnhandledFail) {
           _failedOnAssert = true;
           bail();
@@ -83,6 +84,37 @@ Additional helper methods to simplify backend code generation in some contexts.
 
       public get hasUnhandledFail(): Boolean { !(_failedOnAssert || _passing) }
 
+A test whose body awaits runs in an `async` block, between these two
+calls, so what stops the body there still fails the test: `endAwaiting`
+is told whether a bubble did, a hard assertion's included, whose message
+is already recorded.
+
+      @connected
+      public beginAwaiting(): Void { _awaiting = true; }
+
+      @connected
+      public endAwaiting(bubbled: Boolean): Void {
+        _awaiting = false;
+        if (bubbled) {
+          if (_failedOnAssert) {
+            // Nothing outside the block saw the assertion's bubble.
+            _failedOnAssert = false;
+          } else {
+            assert(false) { "Bubble" };
+          }
+        }
+      }
+
+Called once the test's async work is done: a body still awaiting then
+never ends, so the test fails rather than pass without its last checks.
+
+      public finishAwaiting(): Void {
+        if (_awaiting) {
+          _awaiting = false;
+          assert(false) { "the test still awaits a promise that nothing settles" };
+        }
+      }
+
 Simple helper to get multiple messages combined for now. We probably want to do
 fancier things in the future, but this can simplify backends for now.
 
@@ -97,6 +129,7 @@ fancier things in the future, but this can simplify backends for now.
 
       private var _failedOnAssert: Boolean = false;
       private var _passing: Boolean = true;
+      private var _awaiting: Boolean = false;
       private _messages: ListBuilder<String> = new ListBuilder<String>();
     }
 
@@ -121,6 +154,7 @@ implementation of testing within the interpreter.
         var hadBubble = false;
         fun(test) orelse do { hadBubble = true };
         finishAsyncWork();
+        test.finishAwaiting();
         // Now get the messages.
         let messages = test.messages();
         let failures: List<TestFailureMessage> = if (test.passing && !hadBubble) {

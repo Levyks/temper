@@ -227,6 +227,7 @@ int main() {
       {"a test case", [] {
         auto test = temper_std::Test::make();
         asserts::aTestCase(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -235,6 +236,7 @@ int main() {
       {"a failing test", [] {
         auto test = temper_std::Test::make();
         asserts::aFailingTest(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -243,6 +245,7 @@ int main() {
       {"exported", [] {
         auto test = temper_std::Test::make();
         asserts::exported(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -251,6 +254,7 @@ int main() {
       {"module values", [] {
         auto test = temper_std::Test::make();
         asserts::moduleValues(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

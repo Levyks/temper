@@ -2707,7 +2707,8 @@ end
 
 function temper.test_asserthard(test, ok, msg)
     if not ok then
-        return temper.test_bail(msg)
+        temper.test_assert(test, ok, msg)
+        return temper.test_bail()
     end
 end
 
@@ -2723,6 +2724,18 @@ function temper.test_failedonassert(test)
 
 end
 
+-- A test whose body awaits runs in an async block, between these two.
+function temper.test_beginawaiting(test)
+    test.awaiting = true
+end
+
+function temper.test_endawaiting(test, bubbled)
+    test.awaiting = false
+    if bubbled and #test.failures == 0 then
+        test.failures[1] = "Bubble"
+    end
+end
+
 -- Use for explicitly coordinating LuaUnit in generated test modules.
 temper.test_failure_prefix = 'temper test FAILURE: '
 
@@ -2735,6 +2748,10 @@ function temper.test(name, cb)
     local ok, err = temper.pcall(function()
         cb(test)
     end)
+    -- The async work has run by now, so a body still awaiting never ends.
+    if test.awaiting then
+        test.failures[#test.failures + 1] = "the test still awaits a promise that nothing settles"
+    end
 
     -- Presume any error/bubble was just a hard assertion by default.
     -- TODO Instead check if failed on assert.
