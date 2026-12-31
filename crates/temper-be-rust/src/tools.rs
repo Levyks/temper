@@ -229,7 +229,12 @@ fn failure(stdout: &str, name: &str) -> String {
         return "failed".to_string();
     };
     let section = &stdout[at + header.len()..];
-    let section = &section[..section.find("\n\n").unwrap_or(section.len())];
+    // Up to the next test's, or the list of failures' names, not the first
+    // blank line: the test may have logged something first, as a module's
+    // top level does in the first test to use it.
+    let end = ["\n---- ", "\n\nfailures:"].map(|next| section.find(next));
+    let end = end.into_iter().flatten().min().unwrap_or(section.len());
+    let section = section[..end].trim_start_matches('\n');
     if let Some((_, rest)) = section.split_once("MessageError(\"")
         && let Some((message, _)) = rest.split_once("\")")
     {
@@ -261,6 +266,21 @@ mod tests {
             "expected 1 + 1 == (3) not (2)"
         );
         assert_eq!(failure(out, "r#mod::tests::c"), "failed");
+        // What the module logs as it loads, in the first test's output,
+        // isn't why the test failed; nor is the next test's failure.
+        let out = "\n---- r#mod::tests::y stdout ----\nx\n\n\
+                   thread 'r#mod::tests::y' (1) panicked at src/mod.rs:68:13:\n\
+                   expected one == (2) not (1)\nnote: run with ...\n\n\n\
+                   ---- r#mod::tests::z stdout ----\nz logs\n\n\n\
+                   ---- r#mod::tests::w stdout ----\n\n\
+                   thread 'r#mod::tests::w' (2) panicked at src/mod.rs:70:1:\nw\n\n\n\
+                   failures:\n    r#mod::tests::y\n";
+        assert_eq!(
+            failure(out, "r#mod::tests::y"),
+            "expected one == (2) not (1)"
+        );
+        assert_eq!(failure(out, "r#mod::tests::z"), "z logs");
+        assert_eq!(failure(out, "r#mod::tests::w"), "w");
     }
     use temper_tmpl::{ConfigValue, Metadata, Tested};
 
