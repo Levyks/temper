@@ -99,6 +99,7 @@ pub const PRINTED: &[&str] = &[
     "bitwiseShrUnsigned32",
     "bitwiseShrUnsigned64",
     "bubble",
+    "dropDeclaredFields",
     "clampInt64",
     "cmpFloat64",
     "cmpInt32",

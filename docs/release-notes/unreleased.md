@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [JavaScript: host classes that extend an interface](#javascript-host-classes-that-extend-an-interface)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,13 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## JavaScript: host classes that extend an interface
+
+A JavaScript class of your own that extends a generated interface
+itself, as `class SerialTransport extends Transport`, now works. Before,
+the fields by which the interface declares its abstract members for
+TypeScript hid the class's methods, so calling one failed with "read is
+not a function". Extending `type(Transport)`, as generated classes do,
+has always worked, and TypeScript accepts only that
+([JavaScript](../backends/README.md#javascript-js)).

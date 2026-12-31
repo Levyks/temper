@@ -1,8 +1,18 @@
-import { requireInstanceOf, requireNotNull, type } from "@temperlang/core";
+import {
+  dropDeclaredFields,
+  requireInstanceOf,
+  requireNotNull,
+  type,
+} from "@temperlang/core";
 
 class Apple extends type() {
   /** @type {string} */
   name = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Fuji extends type(Apple) {

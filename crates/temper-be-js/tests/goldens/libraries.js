@@ -3,6 +3,7 @@ import {
   cmpFloat64,
   cmpString,
   divIntInt,
+  dropDeclaredFields,
   float64ToString,
   listBuilderToList,
   listedGet,
@@ -634,6 +635,11 @@ export class Casing extends type() {
 export class Shape extends type() {
   /** @type {number} */
   size = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Dot extends type(Shape) {
@@ -798,6 +804,11 @@ export class Joiner extends type() {
 export class Shown extends type() {
   /** @type {() => string} */
   toString = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Tag extends type(Shown) {
@@ -941,6 +952,11 @@ export class Bundle extends type() {
 export class Stepper extends type() {
   /** @type {() => readonly T[]} */
   step = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 /** @template T */
@@ -949,6 +965,11 @@ export class Counting extends type(Stepper) {
   count = /** @type {any} */ (undefined);
   /** @type {() => T} */
   made = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 
   /** @returns {readonly T[]} */
   step() {
@@ -986,6 +1007,11 @@ export class Ticks extends type(Counting) {
 export class Sink extends type() {
   /** @type {(e: T) => number} */
   take = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Names extends type(Sink) {
@@ -1005,6 +1031,11 @@ export class Names extends type(Sink) {
 export class Escapes extends type() {
   /** @type {(s: string | null) => string} */
   escape = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 
   /**
    * @param {boolean} b

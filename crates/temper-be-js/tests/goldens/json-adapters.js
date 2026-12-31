@@ -1,4 +1,10 @@
-import { bubble, panic, requireInstanceOf, type } from "@temperlang/core";
+import {
+  bubble,
+  dropDeclaredFields,
+  panic,
+  requireInstanceOf,
+  type,
+} from "@temperlang/core";
 import {
   InterchangeContext,
   JsonAdapter,
@@ -330,6 +336,11 @@ class Shape extends type() {
   /** @type {(p: JsonProducer) => void} */
   encodeToJson = /** @type {any} */ (undefined);
 
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
+
   /**
    * @param {JsonSyntaxTree} t
    * @param {InterchangeContext} ic
@@ -518,6 +529,11 @@ class HelloJsonAdapter extends type(JsonAdapter) {
 class Message extends type() {
   /** @type {(p: JsonProducer) => void} */
   encodeToJson = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 
   /**
    * @param {JsonSyntaxTree} t

@@ -2,6 +2,7 @@ import {
   adaptAwaiter,
   clampInt64,
   cmpFloat64,
+  dropDeclaredFields,
   float64ToString,
   listedFilter,
   listedGet,
@@ -1278,6 +1279,11 @@ class Climber extends type() {
 class Named extends type() {
   /** @type {string} */
   name = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Dog extends type(Named) {

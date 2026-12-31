@@ -1,8 +1,13 @@
-import { type } from "@temperlang/core";
+import { dropDeclaredFields, type } from "@temperlang/core";
 
 class Slappy extends type() {
   /** @type {number} */
   thingums = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Slippy extends type(Slappy) {
@@ -44,6 +49,11 @@ class B extends type(A) {
   a = /** @type {any} */ (undefined);
   /** @type {string} */
   thing = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class C extends type(A) {
@@ -80,6 +90,11 @@ class ASplit extends type() {
 class BSplit extends type(ASplit) {
   /** @type {() => string} */
   a = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class CSplit extends type() {
@@ -113,11 +128,21 @@ class B1Deep extends type(ADeep) {
 class B2Deep extends type(B1Deep) {
   /** @type {() => string} */
   a = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class CDeep extends type(ADeep) {
   /** @type {() => string} */
   a = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class DDeep extends type(B2Deep, CDeep) {

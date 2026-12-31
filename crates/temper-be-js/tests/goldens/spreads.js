@@ -2,6 +2,7 @@ import {
   PromiseBuilder,
   adaptAwaiter,
   bubble,
+  dropDeclaredFields,
   panic,
   runAsync,
   type,
@@ -323,6 +324,11 @@ function rescued(b, n) {
 class Sized extends type() {
   /** @type {() => number} */
   area = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Box extends type(Sized) {

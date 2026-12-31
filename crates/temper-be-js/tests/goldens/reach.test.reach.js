@@ -1,4 +1,4 @@
-import { type } from "@temperlang/core";
+import { dropDeclaredFields, type } from "@temperlang/core";
 import {
   base,
   checked,
@@ -24,6 +24,11 @@ function addArea(shape) {
 class TestShape extends type() {
   /** @type {() => number} */
   area = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class TestSquare extends type(TestShape) {
