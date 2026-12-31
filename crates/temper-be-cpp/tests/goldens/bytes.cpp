@@ -436,7 +436,7 @@ void global_init_init() {
       core::BytesBuilder::appendU32Le(b2, int64_t{16909060});
     };
     core::Console::log(console, bytes::toHex(bytes::built(fn9)));
-    temper_globals::int64Min.value = core::Int64::sub(int64_t{-9223372036854775807}, int64_t{1});
+    temper_globals::int64Min.value = core::Int64::sub(int64_t{-9223372036854775807LL}, int64_t{1});
     auto fn10 = [](std::shared_ptr<std::vector<uint8_t>> b2) -> void {
       core::BytesBuilder::appendI64Be(b2, temper_globals::int64Min.value);
       core::BytesBuilder::appendI64Le(b2, int64_t{9223372036854775807});

@@ -1553,7 +1553,7 @@ void global_init_init() {
     Wide::temper_statics::byteSize.value = 36;
     double two = 2.0;
     double largest = (two - core::Float64::pow(two, -23.0)) * core::Float64::pow(two, 127.0);
-    int64_t int64Min = core::Int64::sub(int64_t{-9223372036854775807}, int64_t{1});
+    int64_t int64Min = core::Int64::sub(int64_t{-9223372036854775807LL}, int64_t{1});
     std::shared_ptr<Wide> wide = Wide::make(int64Min, int64_t{-1}, 0.3333333333333333, 1.5, core::List::make<double>(largest + core::Float64::pow(two, 102.0), -0.0));
     std::shared_ptr<std::vector<uint8_t> const> wideBytes = wide->encode();
     core::Console::log(console, "Wide " + std::to_string(Wide::temper_statics::byteSize.value) + ": " + layouts::hex(wideBytes));
