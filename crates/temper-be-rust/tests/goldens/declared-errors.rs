@@ -134,12 +134,11 @@ pub(crate) fn init() -> temper_core::Result<()> {
                         held2 = Some(lookup(k.clone())?);
                         Ok::<_, NotFound>(())
                     })();
-                    let t2 = if let Some(held2) = held2 {
+                    if let Some(held2) = held2 {
                         held2
                     } else {
                         break;
-                    };
-                    t2
+                    }
                 });
             }
             println!("{total}");
