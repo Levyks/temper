@@ -1548,12 +1548,12 @@ impl Settle {
                 TypeData::Applied { base, .. } => *base,
                 _ => t,
             };
-            if let TypeData::Builtin(i) = *self.typing.types.get(base) {
-                if is_full_type(i) {
-                    let message = Message::IncompatibleUsage(name, owner_text);
-                    self.lib.report(Level::Error, message, span);
-                    return;
-                }
+            if let TypeData::Builtin(i) = *self.typing.types.get(base)
+                && is_full_type(i)
+            {
+                let message = Message::IncompatibleUsage(name, owner_text);
+                self.lib.report(Level::Error, message, span);
+                return;
             }
         }
         if self.lib.tree.data(member) & core::MEMBER_PRIVATE == 0 || classes.contains(&owner) {
@@ -2814,10 +2814,11 @@ impl Settle {
         }
         // Kotlin Temper lets a nullable value be an `AnyValue`. Otherwise
         // a nullable value is nullable whatever it holds, until narrowed.
-        if let TypeData::Nullable(inner) = *self.typing.types.get(s) {
-            if t == ANY_VALUE && !self.is_mismatch(inner, t) {
-                return;
-            }
+        if let TypeData::Nullable(inner) = *self.typing.types.get(s)
+            && t == ANY_VALUE
+            && !self.is_mismatch(inner, t)
+        {
+            return;
         }
         let span = match site {
             Site::Assign(n) | Site::Return(n) => self.lib.tree.span(n),

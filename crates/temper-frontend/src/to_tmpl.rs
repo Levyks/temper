@@ -2196,10 +2196,10 @@ impl Translator<'_> {
             false => None,
         };
         // A `catch (e)` whose `e` nothing reads is an `orelse`.
-        if bound.is_none() {
-            if let Some(bind) = self.catch_binding(fallback) {
-                self.adopted.insert(bind);
-            }
+        if bound.is_none()
+            && let Some(bind) = self.catch_binding(fallback)
+        {
+            self.adopted.insert(bind);
         }
         let caught_held = bound.map(|ty| {
             let holder = self.b.nullable(ty);

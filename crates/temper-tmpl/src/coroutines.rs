@@ -824,13 +824,13 @@ impl Machine<'_> {
         self.emit(id);
         // A `throw` or a `panic()` ends the state, as nothing after it
         // runs.
-        if let Node::ExprStatement { expr } = self.p().nodes.get(id) {
-            if matches!(
+        if let Node::ExprStatement { expr } = self.p().nodes.get(id)
+            && matches!(
                 self.p().nodes.get(expr),
                 Node::Throw { .. } | Node::Panic { .. }
-            ) {
-                self.end();
-            }
+            )
+        {
+            self.end();
         }
         Ok(())
     }

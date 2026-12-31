@@ -92,13 +92,12 @@ impl Translator<'_> {
                 set,
                 ..
             } = m
+                && name == "Message"
             {
-                if name == "Message" {
-                    if set.is_some() || get.as_ref().is_none_or(|g| g.body.is_none()) {
-                        return not_yet("an error's message that isn't a getter");
-                    }
-                    *modifiers = "override ";
+                if set.is_some() || get.as_ref().is_none_or(|g| g.body.is_none()) {
+                    return not_yet("an error's message that isn't a getter");
                 }
+                *modifiers = "override ";
             }
         }
         if abstract_class

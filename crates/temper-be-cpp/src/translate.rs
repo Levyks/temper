@@ -2619,10 +2619,10 @@ impl<'a> Translator<'a> {
                     // A call that can't fail only because an error
                     // parameter is `Never<…>`, its value dropped, is the
                     // call alone, not `*f(…)` ([`Translator::settled`]).
-                    if let Expr::Unary(Unary::Deref, call) = &e {
-                        if call.is_statement() {
-                            e = (**call).clone();
-                        }
+                    if let Expr::Unary(Unary::Deref, call) = &e
+                        && call.is_statement()
+                    {
+                        e = (**call).clone();
                     }
                     if !e.is_statement() {
                         return not_yet(format!(
@@ -3078,10 +3078,10 @@ impl<'a> Translator<'a> {
     pub(crate) fn expr(&mut self, id: NodeId) -> R<Expr> {
         let p = self.p;
         // A failing call computed already, or to compute first.
-        if let Some((call, value)) = &self.substitute {
-            if *call == id {
-                return Ok(value.clone());
-            }
+        if let Some((call, value)) = &self.substitute
+            && *call == id
+        {
+            return Ok(value.clone());
         }
         if self.declared(id).is_some() {
             if self.raw_call == Some(id) {

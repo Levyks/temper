@@ -2563,12 +2563,11 @@ impl<'a> Translator<'a> {
                 // By a nonzero literal, `Float64` division can't fail.
                 if let (Spelling::Helper(_, "float64_div"), [_, Expr::Float(d)]) =
                     (spelling, &args[..])
+                    && *d != 0.0
                 {
-                    if *d != 0.0 {
-                        let d = args.pop().unwrap_or(Expr::None);
-                        let n = args.pop().unwrap_or(Expr::None);
-                        return Ok(Expr::bin(Bin::Div, n, d));
-                    }
+                    let d = args.pop().unwrap_or(Expr::None);
+                    let n = args.pop().unwrap_or(Expr::None);
+                    return Ok(Expr::bin(Bin::Div, n, d));
                 }
                 let helper = match spelling {
                     Spelling::FloatCmp(_) => self.import("temper_core", "float_cmp"),
