@@ -2560,6 +2560,61 @@ module binary in "binary" {
     }
   }
 
+  let signBit32: Int32;
+
+  export fn toUnsigned64(i~27: Int32): Int64 {
+    return %Int64.bitAnd(i~27.toInt64~2(), 4294967295i64);
+  }
+
+  export fn compareUnsigned32(a~5: Int32, b~6: Int32): Int32 {
+    let x~29: Int32 = %Int32.bitXor(a~5, signBit32);
+    let y~3: Int32 = %Int32.bitXor(b~6, signBit32);
+    if (%Int32.lt(x~29, y~3)) {
+      return %Int32.neg(1);
+    } else if (%Int32.gt(x~29, y~3)) {
+      return 1;
+    } else {
+      return 0;
+    }
+  }
+
+  export fn divUnsigned32(a~6: Int32, b~7: Int32): Int32 {
+    if (%Int32.eq(b~7, 0)) {
+      (panic("division by zero")): Void;
+    }
+    if (%Int32.lt(b~7, 0)) {
+      if (%Int32.lt(compareUnsigned32(a~6, b~7), 0)) {
+        return 0;
+      } else {
+        return 1;
+      }
+    } else if (%Int32.ge(a~6, 0)) {
+      return (orelse(%Int32.div(a~6, b~7)^, (panic()): Int32)): Int32;
+    } else {
+      let quotient~3: Int32 = %Int32.shl((orelse(%Int32.div(%Int32.ushr(a~6, 1), b~7)^, (panic()): Int32)): Int32, 1);
+      let rest~3: Int32 = %Int32.sub(a~6, %Int32.mul(quotient~3, b~7));
+      if (%Int32.ge(compareUnsigned32(rest~3, b~7), 0)) {
+        return %Int32.add(quotient~3, 1);
+      } else {
+        return quotient~3;
+      }
+    }
+  }
+
+  export fn remUnsigned32(a~7: Int32, b~8: Int32): Int32 {
+    return %Int32.sub(a~7, %Int32.mul(divUnsigned32(a~7, b~8), b~8));
+  }
+
+  export fn toUnsignedString32(value~17: Int32): String {
+    if (%Int32.ge(value~17, 0)) {
+      return value~17.toString~2(omitted);
+    } else {
+      let quotient~4: Int32 = divUnsigned32(value~17, 10);
+      let digit~4: Int32 = %Int32.sub(value~17, %Int32.mul(quotient~4, 10));
+      return %String.cat(quotient~4.toString~2(omitted), digit~4.toString~2(omitted));
+    }
+  }
+
   init {
     init hexDigits~2 = (list(48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102)): List<Int32>;
     init layout = "layout";
@@ -2579,5 +2634,6 @@ module binary in "binary" {
     init checkedPad = "checkedPad";
     init count~4 = "count";
     init signBit = %Int64.sub(%Int64.neg(9223372036854775807i64), 1i64);
+    init signBit32 = %Int32.sub(%Int32.neg(2147483647), 1);
   }
 }

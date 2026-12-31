@@ -5,7 +5,9 @@ uses `temper-core` 0.0.0-alpha.0.0 {
     connected get length(): Int32;
     connected method get(index: Int32): T;
   }
-  interface Listed<T~2> {}
+  interface Listed<T~2> {
+    connected method join(separator: String, stringify: Mapper<T~2, String>): String;
+  }
   class Bytes {
     connected method slice(begin: Int32, end: Int32): Bytes;
     connected operator("==") method eq(other: Bytes): Boolean;
@@ -35,6 +37,9 @@ uses `temper-core` 0.0.0-alpha.0.0 {
   }
   class Int64 {
     connected method toString~4(radix?: Int32): String;
+  }
+  fun interface Mapper<T~3, R> {
+    method apply(item: T~3): R;
   }
   connected fn getConsole(name?: String): Console;
 }
@@ -66,6 +71,11 @@ uses std 0.0.0-alpha.0.0 {
     fn compareUnsigned(a: Int64, b: Int64): Int32;
     fn divUnsigned(a: Int64, b: Int64): Int64;
     fn remUnsigned(a: Int64, b: Int64): Int64;
+    fn toUnsigned64(i: Int32): Int64;
+    fn compareUnsigned32(a: Int32, b: Int32): Int32;
+    fn divUnsigned32(a: Int32, b: Int32): Int32;
+    fn remUnsigned32(a: Int32, b: Int32): Int32;
+    fn toUnsignedString32(value: Int32): String;
   }
 }
 
@@ -127,6 +137,14 @@ module `binary-std` {
   let byHuge: Int64;
 
   let smallByHuge: Int64;
+
+  let edges: List<Int32>;
+
+  var pairs: Int32;
+
+  var wrong: Int32;
+
+  let shown: String;
 
   init {
     init ~console = getConsole(omitted);
@@ -213,5 +231,47 @@ module `binary-std` {
     init byHuge = divUnsigned(%Int64.neg(1i64), %Int64.neg(2i64));
     init smallByHuge = divUnsigned(5i64, %Int64.neg(2i64));
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(tenth.toString~4(omitted), " "), lastDigit.toString~4(omitted)), " "), byHuge.toString~4(omitted)), " "), smallByHuge.toString~4(omitted)));
+    init edges = (list(0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, %Int32.neg(-2147483648), %Int32.neg(2147483647), %Int32.neg(10), %Int32.neg(2), %Int32.neg(1))): List<Int32>;
+    init pairs = 0;
+    init wrong = 0;
+    {
+      let ~length~4: Int32 = edges.length();
+      var ~i~4: Int32 = 0;
+      ~loop~7: while (%Int32.lt(~i~4, ~length~4)) {
+        let a: Int32 = edges.get(~i~4);
+        ~i~4 = %Int32.add(~i~4, 1);
+        {
+          let ~length~5: Int32 = edges.length();
+          var ~i~5: Int32 = 0;
+          ~loop~8: while (%Int32.lt(~i~5, ~length~5)) {
+            let b~2: Int32 = edges.get(~i~5);
+            ~i~5 = %Int32.add(~i~5, 1);
+            let wideA: Int64 = toUnsigned64(a);
+            let wideB: Int64 = toUnsigned64(b~2);
+            let order: Int32 = (if (%Int64.lt(wideA, wideB)) %Int32.neg(1) else (if (%Int64.gt(wideA, wideB)) 1 else 0): Int32): Int32;
+            if (%Boolean.not(%Int32.eq(compareUnsigned32(a, b~2), order))) {
+              wrong = %Int32.add(wrong, 1);
+            }
+            if (%Boolean.not(%Int32.eq(b~2, 0))) {
+              let quotient: Int32 = divUnsigned32(a, b~2);
+              let rest: Int32 = remUnsigned32(a, b~2);
+              if (%Boolean.not(%Int64.eq(toUnsigned64(quotient), (orelse(%Int64.div(wideA, wideB)^, (panic()): Int64)): Int64))) {
+                wrong = %Int32.add(wrong, 1);
+              }
+              if (%Boolean.not(%Int64.eq(toUnsigned64(rest), (orelse(%Int64.mod(wideA, wideB)^, (panic()): Int64)): Int64))) {
+                wrong = %Int32.add(wrong, 1);
+              }
+            }
+            pairs = %Int32.add(pairs, 1);
+          }
+        }
+      }
+    }
+    ~console.log(%String.cat(%String.cat(%String.cat(pairs.toString~3(omitted), " pairs, "), wrong.toString~3(omitted)), " wrong"));
+    init shown = edges.join(" ", (fn ~fn(n~2: Int32): String {
+      return toUnsignedString32(n~2);
+    }): Mapper<Int32, String>);
+    ~console.log(shown);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(divUnsigned32(%Int32.neg(1), 10).toString~3(omitted), " "), remUnsigned32(%Int32.neg(1), 10).toString~3(omitted)), " "), divUnsigned32(%Int32.neg(1), %Int32.neg(2)).toString~3(omitted)), " "), divUnsigned32(5, %Int32.neg(2)).toString~3(omitted)), " "), toUnsigned64(%Int32.neg(-2147483648)).toString~4(omitted)));
   }
 }

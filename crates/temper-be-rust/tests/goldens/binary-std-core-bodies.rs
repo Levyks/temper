@@ -169,6 +169,78 @@ pub(crate) fn init() -> temper_core::Result<()> {
             let by_huge = temper_std::binary::div_unsigned(-1, -2);
             let small_by_huge = temper_std::binary::div_unsigned(5, -2);
             println!("{tenth} {last_digit} {by_huge} {small_by_huge}");
+            let edges: temper_core::List<i32> = Arc::new(vec![
+                0,
+                1,
+                2,
+                9,
+                10,
+                65535,
+                65536,
+                2147483646,
+                2147483647,
+                (-2147483648i32).wrapping_neg(),
+                -2147483647,
+                -10,
+                -2,
+                -1,
+            ]);
+            let mut pairs: i32 = 0;
+            let mut wrong: i32 = 0;
+            let length3 = temper_core::ListedTrait::len(&edges);
+            let mut i5: i32 = 0;
+            while i5 < length3 {
+                let a = temper_core::ListedTrait::get(&edges, i5);
+                i5 = i5.wrapping_add(1);
+                let length4 = temper_core::ListedTrait::len(&edges);
+                let mut i6: i32 = 0;
+                while i6 < length4 {
+                    let b = temper_core::ListedTrait::get(&edges, i6);
+                    i6 = i6.wrapping_add(1);
+                    let wide_a = temper_std::binary::to_unsigned64(a);
+                    let wide_b = temper_std::binary::to_unsigned64(b);
+                    let order: i32 = if wide_a < wide_b {
+                        -1
+                    } else if wide_a > wide_b {
+                        1
+                    } else {
+                        0
+                    };
+                    if temper_std::binary::compare_unsigned32(a, b) != order {
+                        wrong = wrong.wrapping_add(1);
+                    }
+                    if b != 0 {
+                        let quotient = temper_std::binary::div_unsigned32(a, b);
+                        let rest = temper_std::binary::rem_unsigned32(a, b);
+                        if temper_std::binary::to_unsigned64(quotient)
+                            != temper_core::int64_div(wide_a, wide_b).unwrap_or_else(|_| panic!())
+                        {
+                            wrong = wrong.wrapping_add(1);
+                        }
+                        if temper_std::binary::to_unsigned64(rest)
+                            != temper_core::int64_rem(wide_a, wide_b).unwrap_or_else(|_| panic!())
+                        {
+                            wrong = wrong.wrapping_add(1);
+                        }
+                    }
+                    pairs = pairs.wrapping_add(1);
+                }
+            }
+            println!("{pairs} pairs, {wrong} wrong");
+            let shown = temper_core::listed::join(
+                &edges,
+                Arc::new(" ".to_string()),
+                &(|n: i32| temper_std::binary::to_unsigned_string32(n)),
+            );
+            println!("{shown}");
+            println!(
+                "{} {} {} {} {}",
+                temper_std::binary::div_unsigned32(-1, 10),
+                temper_std::binary::rem_unsigned32(-1, 10),
+                temper_std::binary::div_unsigned32(-1, -2),
+                temper_std::binary::div_unsigned32(5, -2),
+                temper_std::binary::to_unsigned64((-2147483648i32).wrapping_neg())
+            );
             Ok(())
         })
         .clone()

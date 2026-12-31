@@ -6,7 +6,7 @@ appends, UTF-8 round trips and lossy decoding, hex and base64 round
 trips, and exported functions that store or only read the bytes they're
 given. Each returns a value the host checks, so the work isn't skipped.
 
-    let { toHex, fromHex, toBase64, fromBase64 } = import("std/binary");
+    let { toHex, fromHex, toBase64, fromBase64, compareUnsigned32 } = import("std/binary");
 
 The sum of the `Int`s at every 4-byte offset, little endian, wrapping.
 
@@ -28,6 +28,52 @@ The same reads as unsigned, each an `Int64`.
         sum = sum + bytes.getU32Le(i);
       }
       sum
+    }
+
+CRC-32 (IEEE, reflected), a bit at a time, on `Int`s, whose bits are the
+u32's; and the same on `Int64`s, as code would with `getU32Le`'s values.
+Then the largest u32 at every 4-byte offset, little endian, both ways.
+
+    export let crc32Int(bytes: Bytes): Int {
+      var crc = -1;
+      for (var i = 0; i < bytes.length; i += 1) {
+        crc = crc ^ bytes[i];
+        for (var bit = 0; bit < 8; bit += 1) {
+          crc = if ((crc & 1) != 0) { (crc >>> 1) ^ -306674912 } else { crc >>> 1 };
+        }
+      }
+      crc ^ -1
+    }
+
+    export let crc32Int64(bytes: Bytes): Int {
+      var crc = 0xFFFFFFFFi64;
+      for (var i = 0; i < bytes.length; i += 1) {
+        crc = crc ^ bytes[i].toInt64();
+        for (var bit = 0; bit < 8; bit += 1) {
+          crc = if ((crc & 1i64) != 0i64) { (crc >>> 1) ^ 0xEDB88320i64 } else { crc >>> 1 };
+        }
+      }
+      (crc ^ 0xFFFFFFFFi64).toInt32Unsafe()
+    }
+
+    export let maxU32Int(bytes: Bytes): Int {
+      var most = 0;
+      let end = bytes.length - 3;
+      for (var i = 0; i < end; i += 4) {
+        let v = bytes.getI32Le(i);
+        if (compareUnsigned32(v, most) > 0) { most = v; }
+      }
+      most
+    }
+
+    export let maxU32Int64(bytes: Bytes): Int {
+      var most = 0i64;
+      let end = bytes.length - 3;
+      for (var i = 0; i < end; i += 4) {
+        let v = bytes.getU32Le(i);
+        if (v > most) { most = v; }
+      }
+      most.toInt32Unsafe()
     }
 
 The `Float64`s at every 8-byte offset, little endian, added.

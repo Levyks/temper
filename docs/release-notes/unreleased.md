@@ -1084,7 +1084,7 @@ let length = bytes.getU16Be(4);
 
 [`std/binary`](../std/binary.md), a new std module, has a
 `BytesReader`, whose reads bubble on short input, hex, base64, LEB128
-and zigzag varints, and unsigned arithmetic on `Int64`s. It also has
+and zigzag varints, and unsigned arithmetic on `Int`s and `Int64`s. It also has
 layouts: decorators that declare a fixed binary record on a class once,
 from which Temper generates its encoder and decoder.
 

@@ -1,7 +1,7 @@
 # Binary std
 
 `std/binary` (RFC 663): its reader, hex, base64, varints, and unsigned
-`Int64` helpers, against published test vectors: RFC 4648's section 10
+`Int64` and `Int` helpers, against published test vectors: RFC 4648's section 10
 for base16 and base64, Wikipedia's LEB128 example (624485 is `E5 8E
 26`), and Protocol Buffers' (150 is `96 01`, and its zigzag table).
 
@@ -9,7 +9,8 @@ for base16 and base64, Wikipedia's LEB128 example (624485 is `E5 8E
       BytesReader, toHex, fromHex, toBase64, fromBase64, toBase64Url,
       fromBase64Url, appendUleb128, appendZigzag, zigzagEncode,
       zigzagDecode, compareUnsigned, divUnsigned, remUnsigned,
-      toUnsignedString,
+      toUnsignedString, toUnsigned64, compareUnsigned32, divUnsigned32,
+      remUnsigned32, toUnsignedString32,
     } = import("std/binary");
 
     let bytesOf(values: List<Int>): Bytes {
@@ -102,6 +103,33 @@ Unsigned `Int64`s, at 0xFFFFFFFFFFFFFFFF, which is -1.
     let smallByHuge = divUnsigned(5i64, -2i64);
     console.log("${tenth} ${lastDigit} ${byHuge} ${smallByHuge}");
 
+Unsigned `Int`s at the edges of 32 bits: every pair's comparison,
+quotient, and remainder agrees with the same arithmetic on the values
+widened to `Int64`, which holds them all.
+
+    let edges = [0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, -2147483648, -2147483647, -10, -2, -1];
+    var pairs = 0;
+    var wrong = 0;
+    for (let a of edges) {
+      for (let b of edges) {
+        let wideA = toUnsigned64(a);
+        let wideB = toUnsigned64(b);
+        let order = if (wideA < wideB) { -1 } else if (wideA > wideB) { 1 } else { 0 };
+        if (compareUnsigned32(a, b) != order) { wrong += 1; }
+        if (b != 0) {
+          let quotient = divUnsigned32(a, b);
+          let rest = remUnsigned32(a, b);
+          if (toUnsigned64(quotient) != (wideA / wideB orelse panic())) { wrong += 1; }
+          if (toUnsigned64(rest) != (wideA % wideB orelse panic())) { wrong += 1; }
+        }
+        pairs += 1;
+      }
+    }
+    console.log("${pairs} pairs, ${wrong} wrong");
+    let shown = edges.join(" ") { n => toUnsignedString32(n) };
+    console.log(shown);
+    console.log("${divUnsigned32(-1, 10)} ${remUnsigned32(-1, 10)} ${divUnsigned32(-1, -2)} ${divUnsigned32(5, -2)} ${toUnsigned64(-2147483648)}");
+
 ```log
 [] [] true true
 [Zg==] [66] true true
@@ -129,4 +157,7 @@ zigzag: 0 -1 1 -2 2147483647 -2147483648 0
 -1 5 0
 18446744073709551615 1 -1 0
 1844674407370955161 5 1 0
+196 pairs, 0 wrong
+0 1 2 9 10 65535 65536 2147483646 2147483647 2147483648 2147483649 4294967286 4294967294 4294967295
+429496729 5 1 0 2147483648
 ```

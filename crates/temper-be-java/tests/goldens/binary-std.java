@@ -25,25 +25,27 @@ public final class BinaryStdGlobal {
 
     static {
         Console console = Core.getConsole(Logger.getLogger("binary_std"));
-        int n = 0;
-        while (n <= 6) {
-            byte[] bytes = Core.bytesSlice(Core.stringToUtf8("foobar"), 0, n);
-            String base64 = BinaryGlobal.toBase64(bytes);
-            byte[] back;
-            try {
-                back = BinaryGlobal.fromBase64(base64);
-            } catch (RuntimeException ignored) {
-                back = bytesOf(List.<Integer>of(238));
+        {
+            int n = 0;
+            while (n <= 6) {
+                byte[] bytes = Core.bytesSlice(Core.stringToUtf8("foobar"), 0, n);
+                String base64 = BinaryGlobal.toBase64(bytes);
+                byte[] back;
+                try {
+                    back = BinaryGlobal.fromBase64(base64);
+                } catch (RuntimeException ignored) {
+                    back = bytesOf(List.<Integer>of(238));
+                }
+                String digits = BinaryGlobal.toHex(bytes);
+                byte[] again;
+                try {
+                    again = BinaryGlobal.fromHex(digits);
+                } catch (RuntimeException ignored2) {
+                    again = bytesOf(List.<Integer>of(238));
+                }
+                console.log("[" + base64 + "] [" + digits + "] " + Core.bytesEq(back, bytes) + " " + Core.bytesEq(again, bytes));
+                n = n + 1;
             }
-            String digits = BinaryGlobal.toHex(bytes);
-            byte[] again;
-            try {
-                again = BinaryGlobal.fromHex(digits);
-            } catch (RuntimeException ignored2) {
-                again = bytesOf(List.<Integer>of(238));
-            }
-            console.log("[" + base64 + "] [" + digits + "] " + Core.bytesEq(back, bytes) + " " + Core.bytesEq(again, bytes));
-            n = n + 1;
         }
         byte[] foobar = Core.stringToUtf8("foobar");
         byte[] upper;
@@ -217,5 +219,55 @@ public final class BinaryStdGlobal {
         long byHuge = BinaryGlobal.divUnsigned(-1L, -2L);
         long smallByHuge = BinaryGlobal.divUnsigned(5L, -2L);
         console.log(Long.toString(tenth) + " " + Long.toString(lastDigit) + " " + Long.toString(byHuge) + " " + Long.toString(smallByHuge));
+        List<Integer> edges = List.<Integer>of(0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, -2147483648, -2147483647, -10, -2, -1);
+        int pairs = 0;
+        int wrong = 0;
+        int length3 = edges.size();
+        int i5 = 0;
+        while (i5 < length3) {
+            int a = Core.listGet(edges, i5);
+            i5 = i5 + 1;
+            int length4 = edges.size();
+            int i6 = 0;
+            while (i6 < length4) {
+                int b = Core.listGet(edges, i6);
+                i6 = i6 + 1;
+                long wideA = BinaryGlobal.toUnsigned64(a);
+                long wideB = BinaryGlobal.toUnsigned64(b);
+                int order = wideA < wideB ? -1 : wideA > wideB ? 1 : 0;
+                if (BinaryGlobal.compareUnsigned32(a, b) != order) {
+                    wrong = wrong + 1;
+                }
+                if (b != 0) {
+                    int quotient = BinaryGlobal.divUnsigned32(a, b);
+                    int rest = BinaryGlobal.remUnsigned32(a, b);
+                    long t20 = BinaryGlobal.toUnsigned64(quotient);
+                    long t21;
+                    try {
+                        t21 = Core.divIntInt(wideA, wideB);
+                    } catch (RuntimeException ignored21) {
+                        throw new AssertionError("panic");
+                    }
+                    if (t20 != t21) {
+                        wrong = wrong + 1;
+                    }
+                    long t22 = BinaryGlobal.toUnsigned64(rest);
+                    long t23;
+                    try {
+                        t23 = Core.modIntInt(wideA, wideB);
+                    } catch (RuntimeException ignored22) {
+                        throw new AssertionError("panic");
+                    }
+                    if (t22 != t23) {
+                        wrong = wrong + 1;
+                    }
+                }
+                pairs = pairs + 1;
+            }
+        }
+        console.log(pairs + " pairs, " + wrong + " wrong");
+        String shown = Core.listJoinInt(edges, " ", n -> BinaryGlobal.toUnsignedString32(n));
+        console.log(shown);
+        console.log(BinaryGlobal.divUnsigned32(-1, 10) + " " + BinaryGlobal.remUnsigned32(-1, 10) + " " + BinaryGlobal.divUnsigned32(-1, -2) + " " + BinaryGlobal.divUnsigned32(5, -2) + " " + Long.toString(BinaryGlobal.toUnsigned64(-2147483648)));
     }
 }

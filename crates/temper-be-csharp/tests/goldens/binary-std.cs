@@ -26,32 +26,34 @@ public static class BinaryStdGlobal
     static BinaryStdGlobal()
     {
         ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("BinaryStd");
-        int n = 0;
-        while (n <= 6)
         {
-            byte[] bytes = BytesSupport.Slice(BytesSupport.ToUtf8("foobar"), 0, n);
-            string base64 = BinaryGlobal.ToBase64(bytes);
-            byte[] back;
-            try
+            int n = 0;
+            while (n <= 6)
             {
-                back = BinaryGlobal.FromBase64(base64);
+                byte[] bytes = BytesSupport.Slice(BytesSupport.ToUtf8("foobar"), 0, n);
+                string base64 = BinaryGlobal.ToBase64(bytes);
+                byte[] back;
+                try
+                {
+                    back = BinaryGlobal.FromBase64(base64);
+                }
+                catch
+                {
+                    back = BytesOf(Listed.CreateReadOnlyList<int>(238));
+                }
+                string digits = BinaryGlobal.ToHex(bytes);
+                byte[] again;
+                try
+                {
+                    again = BinaryGlobal.FromHex(digits);
+                }
+                catch
+                {
+                    again = BytesOf(Listed.CreateReadOnlyList<int>(238));
+                }
+                console.Log("[" + base64 + "] [" + digits + "] " + (BytesSupport.Eq(back, bytes) ? "true" : "false") + " " + (BytesSupport.Eq(again, bytes) ? "true" : "false"));
+                n = n + 1;
             }
-            catch
-            {
-                back = BytesOf(Listed.CreateReadOnlyList<int>(238));
-            }
-            string digits = BinaryGlobal.ToHex(bytes);
-            byte[] again;
-            try
-            {
-                again = BinaryGlobal.FromHex(digits);
-            }
-            catch
-            {
-                again = BytesOf(Listed.CreateReadOnlyList<int>(238));
-            }
-            console.Log("[" + base64 + "] [" + digits + "] " + (BytesSupport.Eq(back, bytes) ? "true" : "false") + " " + (BytesSupport.Eq(again, bytes) ? "true" : "false"));
-            n = n + 1;
         }
         byte[] foobar = BytesSupport.ToUtf8("foobar");
         byte[] upper;
@@ -282,5 +284,69 @@ public static class BinaryStdGlobal
         long byHuge = BinaryGlobal.DivUnsigned(-1L, -2L);
         long smallByHuge = BinaryGlobal.DivUnsigned(5L, -2L);
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{tenth} {lastDigit} {byHuge} {smallByHuge}"));
+        IReadOnlyList<int> edges = Listed.CreateReadOnlyList<int>(0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, -2147483648, -2147483647, -10, -2, -1);
+        int pairs = 0;
+        int wrong = 0;
+        int length3 = edges.Count;
+        int i5 = 0;
+        while (i5 < length3)
+        {
+            int a = Listed.Get(edges, i5);
+            i5 = i5 + 1;
+            int length4 = edges.Count;
+            int i6 = 0;
+            while (i6 < length4)
+            {
+                int b = Listed.Get(edges, i6);
+                i6 = i6 + 1;
+                long wideA = BinaryGlobal.ToUnsigned64(a);
+                long wideB = BinaryGlobal.ToUnsigned64(b);
+                int order = wideA < wideB ? -1 : wideA > wideB ? 1 : 0;
+                if (BinaryGlobal.CompareUnsigned32(a, b) != order)
+                {
+                    wrong = wrong + 1;
+                }
+                if (b != 0)
+                {
+                    int quotient = BinaryGlobal.DivUnsigned32(a, b);
+                    int rest = BinaryGlobal.RemUnsigned32(a, b);
+                    long unsigned64 = BinaryGlobal.ToUnsigned64(quotient);
+                    long t13;
+                    try
+                    {
+                        t13 = Core.Div(wideA, wideB);
+                    }
+                    catch
+                    {
+                        Environment.FailFast("panic");
+                        throw new InvalidOperationException();
+                    }
+                    if (unsigned64 != t13)
+                    {
+                        wrong = wrong + 1;
+                    }
+                    long int64 = BinaryGlobal.ToUnsigned64(rest);
+                    long t14;
+                    try
+                    {
+                        t14 = Core.Mod(wideA, wideB);
+                    }
+                    catch
+                    {
+                        Environment.FailFast("panic");
+                        throw new InvalidOperationException();
+                    }
+                    if (int64 != t14)
+                    {
+                        wrong = wrong + 1;
+                    }
+                }
+                pairs = pairs + 1;
+            }
+        }
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"{pairs} pairs, {wrong} wrong"));
+        string shown = Listed.Join(edges, " ", (int n) => BinaryGlobal.ToUnsignedString32(n));
+        console.Log(shown);
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"{BinaryGlobal.DivUnsigned32(-1, 10)} {BinaryGlobal.RemUnsigned32(-1, 10)} {BinaryGlobal.DivUnsigned32(-1, -2)} {BinaryGlobal.DivUnsigned32(5, -2)} {BinaryGlobal.ToUnsigned64(-2147483648)}"));
     }
 }

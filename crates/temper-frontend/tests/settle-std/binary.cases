@@ -1,0 +1,16 @@
+# std/binary's unsigned `Int` helpers, with std loaded: input, then
+# diagnostics and what running it logs. The testkit's `binary-std`
+# covers their values on every backend.
+=== a zero divisor panics, as no `orelse` can catch
+let { divUnsigned32 } = import("std/binary");
+console.log(divUnsigned32(-1, 1).toString());
+divUnsigned32(-1, 0) orelse 0;
+--- settled
+log -1
+Panicked: division by zero
+
+=== a remainder by zero panics too
+let { remUnsigned32 } = import("std/binary");
+console.log(remUnsigned32(-1, 0).toString());
+--- settled
+Panicked: division by zero

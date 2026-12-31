@@ -4,7 +4,10 @@ import {
   bytesBuilderToBytes,
   bytesEq,
   bytesSlice,
+  clampInt64,
   listedGet,
+  listedJoin,
+  panic,
   stringToUtf8,
 } from "@temperlang/core";
 import {
@@ -12,15 +15,20 @@ import {
   appendUleb128,
   appendZigzag,
   compareUnsigned,
+  compareUnsigned32,
   divUnsigned,
+  divUnsigned32,
   fromBase64,
   fromBase64Url,
   fromHex,
   remUnsigned,
+  remUnsigned32,
   toBase64,
   toBase64Url,
   toHex,
+  toUnsigned64,
   toUnsignedString,
+  toUnsignedString32,
   zigzagDecode,
   zigzagEncode,
 } from "@temperlang/std/binary";
@@ -41,27 +49,29 @@ function bytesOf(values) {
   return bytesBuilderToBytes(b);
 }
 
-let n = 0;
-while (n <= 6) {
-  const bytes = bytesSlice(stringToUtf8("foobar"), 0, n);
-  const base64 = toBase64(bytes);
-  /** @type {Uint8Array} */
-  let back;
-  try {
-    back = fromBase64(base64);
-  } catch {
-    back = bytesOf(Object.freeze([238]));
+{
+  let n = 0;
+  while (n <= 6) {
+    const bytes = bytesSlice(stringToUtf8("foobar"), 0, n);
+    const base64 = toBase64(bytes);
+    /** @type {Uint8Array} */
+    let back;
+    try {
+      back = fromBase64(base64);
+    } catch {
+      back = bytesOf(Object.freeze([238]));
+    }
+    const digits = toHex(bytes);
+    /** @type {Uint8Array} */
+    let again;
+    try {
+      again = fromHex(digits);
+    } catch {
+      again = bytesOf(Object.freeze([238]));
+    }
+    console.log(`[${base64}] [${digits}] ${bytesEq(back, bytes)} ${bytesEq(again, bytes)}`);
+    n = (n + 1) | 0;
   }
-  const digits = toHex(bytes);
-  /** @type {Uint8Array} */
-  let again;
-  try {
-    again = fromHex(digits);
-  } catch {
-    again = bytesOf(Object.freeze([238]));
-  }
-  console.log(`[${base64}] [${digits}] ${bytesEq(back, bytes)} ${bytesEq(again, bytes)}`);
-  n = (n + 1) | 0;
 }
 const foobar = stringToUtf8("foobar");
 /** @type {Uint8Array} */
@@ -257,3 +267,56 @@ const lastDigit = remUnsigned(-1n, 10n);
 const byHuge = divUnsigned(-1n, -2n);
 const smallByHuge = divUnsigned(5n, -2n);
 console.log(`${tenth.toString()} ${lastDigit.toString()} ${byHuge.toString()} ${smallByHuge.toString()}`);
+/** @type {readonly number[]} */
+const edges = Object.freeze([0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, -2147483648, -2147483647, -10, -2, -1]);
+let pairs = 0;
+let wrong = 0;
+const length3 = edges.length;
+let i5 = 0;
+while (i5 < length3) {
+  const a = listedGet(/** @type {number[]} */ (edges), i5);
+  i5 = (i5 + 1) | 0;
+  const length4 = edges.length;
+  let i6 = 0;
+  while (i6 < length4) {
+    const b = listedGet(/** @type {number[]} */ (edges), i6);
+    i6 = (i6 + 1) | 0;
+    const wideA = toUnsigned64(a);
+    const wideB = toUnsigned64(b);
+    const order = wideA < wideB ? -1 : wideA > wideB ? 1 : 0;
+    if (compareUnsigned32(a, b) !== order) {
+      wrong = (wrong + 1) | 0;
+    }
+    if (b !== 0) {
+      const quotient = divUnsigned32(a, b);
+      const rest = remUnsigned32(a, b);
+      const t$22 = toUnsigned64(quotient);
+      /** @type {bigint} */
+      let t$21;
+      try {
+        t$21 = clampInt64(wideA / wideB);
+      } catch {
+        t$21 = panic();
+      }
+      if (t$22 !== t$21) {
+        wrong = (wrong + 1) | 0;
+      }
+      const t$24 = toUnsigned64(rest);
+      /** @type {bigint} */
+      let t$23;
+      try {
+        t$23 = wideA % wideB;
+      } catch {
+        t$23 = panic();
+      }
+      if (t$24 !== t$23) {
+        wrong = (wrong + 1) | 0;
+      }
+    }
+    pairs = (pairs + 1) | 0;
+  }
+}
+console.log(`${pairs} pairs, ${wrong} wrong`);
+const shown = listedJoin(/** @type {number[]} */ (edges), " ", (n) => toUnsignedString32(n));
+console.log(shown);
+console.log(`${divUnsigned32(-1, 10)} ${remUnsigned32(-1, 10)} ${divUnsigned32(-1, -2)} ${divUnsigned32(5, -2)} ${toUnsigned64(-2147483648).toString()}`);

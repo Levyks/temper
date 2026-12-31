@@ -1,11 +1,15 @@
 from collections.abc import Sequence as _Sequence
 from temper_core import (
     LoggingConsole as _LoggingConsole,
+    arith_int_mod as _arith_int_mod,
     boolean_to_string as _boolean_to_string,
     bytes_builder_append_u8 as _bytes_builder_append_u8,
     bytes_slice as _bytes_slice,
+    int64_div as _int64_div,
     int_add as _int_add,
+    int_negate as _int_negate,
     list_get as _list_get,
+    list_join as _list_join,
     string_to_utf8 as _string_to_utf8,
 )
 from temper_std.binary import (
@@ -13,15 +17,20 @@ from temper_std.binary import (
     append_uleb128 as _append_uleb128,
     append_zigzag as _append_zigzag,
     compare_unsigned as _compare_unsigned,
+    compare_unsigned32 as _compare_unsigned32,
     div_unsigned as _div_unsigned,
+    div_unsigned32 as _div_unsigned32,
     from_base64 as _from_base64,
     from_base64_url as _from_base64_url,
     from_hex as _from_hex,
     rem_unsigned as _rem_unsigned,
+    rem_unsigned32 as _rem_unsigned32,
     to_base64 as _to_base64,
     to_base64_url as _to_base64_url,
     to_hex as _to_hex,
+    to_unsigned64 as _to_unsigned64,
     to_unsigned_string as _to_unsigned_string,
+    to_unsigned_string32 as _to_unsigned_string32,
     zigzag_decode as _zigzag_decode,
     zigzag_encode as _zigzag_encode,
 )
@@ -205,3 +214,45 @@ _last_digit: int = _rem_unsigned(-1, 10)
 _by_huge: int = _div_unsigned(-1, -2)
 _small_by_huge: int = _div_unsigned(5, -2)
 _console.log(f'{str(_tenth)} {str(_last_digit)} {str(_by_huge)} {str(_small_by_huge)}')
+_edges: _Sequence[int] = (0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, _int_negate(-2147483648), -2147483647, -10, -2, -1)
+_pairs: int = 0
+_wrong: int = 0
+_length3 = len(_edges)
+_i5 = 0
+while _i5 < _length3:
+    _a = _list_get(_edges, _i5)
+    _i5 = _int_add(_i5, 1)
+    _length4 = len(_edges)
+    _i6 = 0
+    while _i6 < _length4:
+        _b = _list_get(_edges, _i6)
+        _i6 = _int_add(_i6, 1)
+        _wide_a = _to_unsigned64(_a)
+        _wide_b = _to_unsigned64(_b)
+        _order = -1 if _wide_a < _wide_b else 1 if _wide_a > _wide_b else 0
+        if _compare_unsigned32(_a, _b) != _order:
+            _wrong = _int_add(_wrong, 1)
+        if _b != 0:
+            _quotient = _div_unsigned32(_a, _b)
+            _rest = _rem_unsigned32(_a, _b)
+            _unsigned64 = _to_unsigned64(_quotient)
+            _t_12: int
+            try:
+                _t_12 = _int64_div(_wide_a, _wide_b)
+            except Exception:
+                raise BaseException('panic')
+            if _unsigned64 != _t_12:
+                _wrong = _int_add(_wrong, 1)
+            _int64 = _to_unsigned64(_rest)
+            _t_13: int
+            try:
+                _t_13 = _arith_int_mod(_wide_a, _wide_b)
+            except Exception:
+                raise BaseException('panic')
+            if _int64 != _t_13:
+                _wrong = _int_add(_wrong, 1)
+        _pairs = _int_add(_pairs, 1)
+_console.log(f'{_pairs} pairs, {_wrong} wrong')
+_shown: str = _list_join(_edges, ' ', lambda n: _to_unsigned_string32(n))
+_console.log(_shown)
+_console.log(f'{_div_unsigned32(-1, 10)} {_rem_unsigned32(-1, 10)} {_div_unsigned32(-1, -2)} {_div_unsigned32(5, -2)} {str(_to_unsigned64(_int_negate(-2147483648)))}')
