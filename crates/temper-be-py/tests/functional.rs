@@ -346,6 +346,27 @@ fn pairs_index() {
     assert_eq!(out, "k 1 k 1 ['k', 1] IndexError IndexError\n", "{err}");
 }
 
+/// `tests/host/exit_wait.py`: a wait that `cancellable` abandons, and its
+/// promise, don't keep `await_safe_to_exit` waiting, and everything else
+/// still does. Each wait there has a limit, so a wrong count fails rather
+/// than hangs.
+#[test]
+fn exit_waits_for_what_still_matters() {
+    let Some(python) = python() else {
+        kit::missing("no Python 3.11 or later (set PYTHON to one)");
+        return;
+    };
+    let run = python_command(&python)
+        .arg("-B")
+        .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/host/exit_wait.py"))
+        .env("PYTHONPATH", runtime())
+        .output()
+        .unwrap();
+    let out = kit::printed(&run.stdout);
+    let err = String::from_utf8_lossy(&run.stderr);
+    assert_eq!(out, "ok\n", "{err}");
+}
+
 /// Python 3.11 or later, if there is one.
 fn python() -> Option<String> {
     let candidates = match env::var("PYTHON") {

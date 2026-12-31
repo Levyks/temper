@@ -774,6 +774,10 @@ pub const TABLE: &[(&str, Connection)] = &[
         Connection::Translate(equals),
     ),
     (
+        "std/cancellation.type Waits.follow()",
+        Connection::Runtime("follow_promise"),
+    ),
+    (
         "std/collections.type BitVector.constructor()",
         Connection::Runtime("BitVector"),
     ),
@@ -1094,6 +1098,7 @@ fn equals(mut args: Vec<Option<Expr>>, _: Import) -> Translated {
 /// `@connected` members use their Temper bodies. Which std keys a backend
 /// connects is its own (notes/tmpl/open-questions.md, 48).
 pub const STD: &[&str] = &[
+    "std/cancellation.type Waits.follow()",
     "std/collections.type BitVector",
     "std/collections.type BitVector.constructor()",
     "std/collections.type BitVector.get()",

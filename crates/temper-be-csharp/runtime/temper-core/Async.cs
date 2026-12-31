@@ -441,6 +441,29 @@ namespace TemperLang.Core
             }
         }
 
+        /// <summary>
+        /// Settles <paramref name="result"/> as <paramref name="promise"/>
+        /// does, in the turns an async block that awaits it would take, but
+        /// uncounted by <see cref="WaitUntilSafeToExit"/>: a block that
+        /// awaits <paramref name="result"/> counts itself, and once that is
+        /// settled some other way, nothing waits for
+        /// <paramref name="promise"/>.
+        /// </summary>
+        public static void FollowPromise<T>(Task<T> promise, TaskCompletionSource<T> result)
+        {
+            Schedule(() => promise.ContinueWith(settled => Schedule(() =>
+            {
+                if (settled.Status == TaskStatus.RanToCompletion)
+                {
+                    CompletePromise(result, settled.Result);
+                }
+                else
+                {
+                    BreakWith(result, settled.Exception?.InnerException ?? new BrokenPromise());
+                }
+            }), TaskContinuationOptions.ExecuteSynchronously));
+        }
+
         // A count of pending promises
 #if NET6_0_OR_GREATER
         private static volatile uint unresolvedCount = 0;

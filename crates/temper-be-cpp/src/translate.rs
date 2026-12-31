@@ -1128,8 +1128,12 @@ impl<'a> Translator<'a> {
                         }
                     } else {
                         // A generic method, where it's declared: in the
-                        // header if its class is exported.
-                        let exported = self.exported(decl);
+                        // header if its class is exported, or if a template
+                        // there calls one of the class's.
+                        let exported = self.exported(decl)
+                            || (p.nodes.kids(item).iter())
+                                .filter_map(|&m| node_decl(p.nodes.get(m)))
+                                .any(|d| header_private.contains(&d));
                         for i in class.items {
                             match i {
                                 Item::Function(f) if exported && !f.template.is_empty() => {
@@ -1489,6 +1493,14 @@ impl<'a> Translator<'a> {
                     if !p.decls.type_params(decl).is_empty() || self.exported(decl) =>
                 {
                     stack.push(item)
+                }
+                // Its generic static functions, which one may call.
+                Node::Class { members, .. } | Node::Interface { members, .. } => {
+                    for &m in p.nodes.list(members) {
+                        if let Node::Function { decl, .. } = p.nodes.get(m) {
+                            nodes.insert(decl, m);
+                        }
+                    }
                 }
                 _ => {}
             }

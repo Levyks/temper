@@ -83,9 +83,15 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method set~2(key: K~3, newValue: V~3): Void;
     connected method remove(key: K~3): V~3 throws MissingKey;
   }
+  class PromiseBuilder<R~4> {
+    connected method complete(completion: R~4): Void;
+    connected method breakWith(reason: Error): Void;
+    connected constructor constructor~5(): PromiseBuilder<R~4>;
+    connected get promise(): Promise<R~4>;
+  }
   connected fn listedJoin<T~5, E~2 extends Error>(listed: Listed<T~5>, separator: String, stringify: Mapper<T~5, String, E~2>): String throws E~2;
-  fun interface Mapper<T~6, R~4, E~3 extends Error> {
-    method apply~2(item: T~6): R~4 throws E~3;
+  fun interface Mapper<T~6, R~5, E~3 extends Error> {
+    method apply~2(item: T~6): R~5 throws E~3;
   }
   class String {
     connected static let begin: StringIndex;
@@ -105,7 +111,7 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method prev(index: StringIndex): StringIndex;
   }
   class Pair<K~4, V~4> {
-    connected constructor constructor~5(key: K~4, value: V~4): Pair<K~4, V~4>;
+    connected constructor constructor~6(key: K~4, value: V~4): Pair<K~4, V~4>;
     let key: K~4;
     let value: V~4;
   }
@@ -134,14 +140,8 @@ uses `temper-core` 0.7.0-alpha.0.0 {
   class NoStringIndex extends StringIndexOption {}
   class BytesBuilder {
     connected method appendU8(value: Int32): Void;
-    connected constructor constructor~6(): BytesBuilder;
+    connected constructor constructor~7(): BytesBuilder;
     connected method toBytes(): Bytes;
-  }
-  class PromiseBuilder<R~5> {
-    connected constructor constructor~7(): PromiseBuilder<R~5>;
-    connected method breakWith(reason: Error): Void;
-    connected method complete(completion: R~5): Void;
-    connected get promise(): Promise<R~5>;
   }
   connected fn async(generatorFactory: fn (): SafeGenerator<Empty>): Void;
   interface SafeGenerator<YIELD> extends Generator<YIELD> {}
@@ -576,7 +576,7 @@ module regex in "regex" {
     constructor constructor~27(codePoints~2?: CodePoints?, group~2?: Group?, match~2?: Match?, orObject~2?: Or?): RegexRefs {
       let codePoints~3: CodePoints = (coalesce(codePoints~2, new constructor~11(""))): CodePoints;
       let group~3: Group = (coalesce(group~2, new constructor~25("", "", begin, begin))): Group;
-      let match~3: Match = (coalesce(match~2, new constructor~26(group~3, new constructor~2<String, Group>((list(new constructor~5<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
+      let match~3: Match = (coalesce(match~2, new constructor~26(group~3, new constructor~2<String, Group>((list(new constructor~6<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
       let orObject~3: Or = (coalesce(orObject~2, new constructor~14((list()): List<RegexNode>))): Or;
       this.codePoints = codePoints~3;
       this.group = group~3;
@@ -2384,7 +2384,7 @@ module binary in "binary" {
   }
 
   export fn fromHex(text~13: String): Bytes throws BinaryError {
-    let out~15: BytesBuilder = new constructor~6();
+    let out~15: BytesBuilder = new constructor~7();
     var high: Int32 = %Int32.neg(1);
     var offset~9: Int32 = 0;
     {
@@ -2480,7 +2480,7 @@ module binary in "binary" {
   }
 
   fn decodeBase64(text~14: String, url~7: Boolean): Bytes throws BinaryError {
-    let out~17: BytesBuilder = new constructor~6();
+    let out~17: BytesBuilder = new constructor~7();
     var group~6: Int32 = 0;
     var tail: Int32 = 0;
     var pads: Int32 = 0;
@@ -2877,23 +2877,29 @@ module cancellation in "cancellation" {
     }
   }
 
-  export fn cancellable<T~14>(promise~2: Promise<T~14>, token~4: CancelToken): Promise<T~14> {
-    let result~2: PromiseBuilder<T~14> = new constructor~7<T~14>();
-    var settled: Boolean = false;
-    let registration: CancelRegistration = token~4.onCancel((fn ~fn~4(): Void [result~2, settled] {
-      if (%Boolean.not(settled)) {
-        settled = true;
-        result~2.breakWith((upcast(new constructor~66())): Error);
-      }
+  class Waits {
+    constructor constructor~70(): Waits {}
+    connected static fn follow<T~14>(promise~2: Promise<T~14>, result~2: PromiseBuilder<T~14>): Void {
+      async((fn generator ~fn~4(): SafeGenerator<Empty> [promise~2, result~2] {
+        (catch((value { result~2.complete((await(promise~2)^): T~14); void }): Void, e: BrokenPromise, (value { result~2.breakWith((upcast(e)): Error); void }): Void)): Void;
+      }): fn (): SafeGenerator<Empty>);
+    }
+  }
+
+  export fn cancellable<T~15>(promise~3: Promise<T~15>, token~4: CancelToken): Promise<T~15> {
+    let result~3: PromiseBuilder<T~15> = new constructor~5<T~15>();
+    let registration: CancelRegistration = token~4.onCancel((fn ~fn~5(): Void [result~3] {
+      result~3.breakWith((upcast(new constructor~66())): Error);
     }): CancelCallback);
-    async((fn generator ~fn~5(): SafeGenerator<Empty> [promise~2, result~2, settled, registration] {
-      (catch((value { let value~18: T~14 = (await(promise~2)^): T~14; if (%Boolean.not(settled)) { settled = true; result~2.complete(value~18); } void }): Void, e: BrokenPromise, (value { if (%Boolean.not(settled)) { settled = true; result~2.breakWith((upcast(e)): Error); } void }): Void)): Void;
+    follow<T~15>(promise~3, result~3);
+    async((fn generator ~fn~6(): SafeGenerator<Empty> [result~3, registration] {
+      (orelse((value { (await(result~3.promise())^): T~15; void }): Void, void)): Void;
       registration.remove~2();
     }): fn (): SafeGenerator<Empty>);
-    return result~2.promise();
+    return result~3.promise();
   }
 
   init {
-    init noCallback = (fn ~fn~6(): Void {}): CancelCallback;
+    init noCallback = (fn ~fn~7(): Void {}): CancelCallback;
   }
 }

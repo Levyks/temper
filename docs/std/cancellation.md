@@ -37,9 +37,10 @@ async { (): GeneratorResult<Empty> extends GeneratorFn =>
 | `Cancelled` | The error that says so, under the module's `CancelError` |
 
 `cancellable` ends only the wait: the work that would settle the promise
-goes on, so pass that work the token too, if it takes one, and have it
-settle its promise: until then, a block still waits for it, and so does a
-host that waits for all async work, as Python's `await_safe_to_exit`.
+goes on, so pass that work the token too, if it takes one. It needn't
+settle its promise: Python and C# programs, which wait for all async work
+before they exit, wait for it only until the token is cancelled, unless
+another block still awaits it.
 
 The `BrokenPromise` that `await` throws says why in its `cause`: a
 `Cancelled`, or what broke the promise itself.

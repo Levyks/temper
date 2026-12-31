@@ -8,7 +8,7 @@ from temper_core import (
     adapt_generator_factory as _adapt_generator_factory,
     async_launch as _async_launch,
     break_with as _break_with,
-    complete_promise as _complete_promise,
+    follow_promise as _follow_promise,
     int_add as _int_add,
     list_get as _list_get,
     listed_to_list as _listed_to_list,
@@ -160,27 +160,22 @@ class CancelSource:
         self._state.cancel()
 
 
+class _Waits:  # pyright: ignore[reportUnusedClass]
+    __slots__ = ()
+
+
 def cancellable(promise: _TemperFuture[_T], token: CancelToken, /) -> _TemperFuture[_T]:
     result: _TemperFuture[_T] = _new_unbound_promise()
-    settled = False
     def fn() -> None:
-        nonlocal settled
-        if not settled:
-            settled = True
-            _break_with(result, Cancelled())
+        _break_with(result, Cancelled())
     registration = token.on_cancel(fn)
+    _follow_promise(promise, result)
     @_adapt_generator_factory
     def fn2(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
-        nonlocal settled
         try:
-            value = yield do_await(promise)
-            if not settled:
-                settled = True
-                _complete_promise(result, value)
-        except _BrokenPromise as e:
-            if not settled:
-                settled = True
-                _break_with(result, e)
+            yield do_await(result)
+        except _BrokenPromise:
+            pass
         registration.remove()
     _async_launch(fn2)
     return result
