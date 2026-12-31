@@ -100,6 +100,32 @@ where `breakPromise` gave no reason:
       do { "gave ${await p}" } catch (e) { why(e) }
     }
 
+A body may fail with errors of several libraries, each in a turn of its
+own, and end in a `throw`, whatever its result's type:
+
+    async let search(port: Port, n: Int): Promise<List<Int>> {
+      for (var i = 1; i < 3; i += 1) {
+        let got = try await port.ask(i);
+        if (got == n) { return [i]; }
+      }
+      throw new Negative(-n)
+    }
+
+    let sure(n: Int): List<Int> throws Negative {
+      let ls: List<Int> = do {
+        if (n > 0) { return [n]; }
+        throw new Negative(n)
+      };
+      ls
+    }
+
+    async let found(port: Port, n: Int): Promise<Int> {
+      do { (await search(port, n)).length } catch (e) {
+        let cause = e.cause;
+        when (cause) { is Negative -> cause.n; else -> 0; }
+      }
+    }
+
 One block awaits them all, so what's logged is in order on every
 backend:
 
@@ -120,6 +146,9 @@ backend:
       console.log(await explain(halved(-5)) orelse "?");
       console.log(await explain(broken()) orelse "?");
       console.log(await explain(through()) orelse "?");
+      console.log("found ${await found(doubler, 4) orelse 0}");
+      console.log("found ${await found(doubler, 5) orelse 0}");
+      console.log("sure ${(sure(2) orelse []).length} ${(sure(-2) orelse []).length}");
     }
 
 ```log
@@ -138,4 +167,7 @@ negative -7
 negative -5
 broken promise
 broken promise
+found 1
+found -5
+sure 1 0
 ```

@@ -18,6 +18,10 @@ pub const FILES: &[(&str, &str)] = &[
         include_str!("../../../lib/std/binary/binary.temper.md"),
     ),
     (
+        "cancellation/cancellation.temper.md",
+        include_str!("../../../lib/std/cancellation/cancellation.temper.md"),
+    ),
+    (
         "collections/collections.temper.md",
         include_str!("../../../lib/std/collections/collections.temper.md"),
     ),
@@ -53,7 +57,7 @@ pub const FILES: &[(&str, &str)] = &[
 /// as `collections`' `Queue` and `BitVector` are, and `net`'s
 /// `NetResponse` is a connected interface; its `sendRequest`, a connected
 /// function with no Temper body, is each backend's own.
-pub const MODULES: [&str; 7] = [
+pub const MODULES: [&str; 8] = [
     "testing",
     "regex",
     "json",
@@ -61,6 +65,7 @@ pub const MODULES: [&str; 7] = [
     "net",
     "collections",
     "binary",
+    "cancellation",
 ];
 
 /// Names that were core's and are std's now, or are std's and may be

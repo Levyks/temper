@@ -14,6 +14,7 @@ console.log(new Date(2000, 12, 31).toString()); //!outputs "2000-12-31"
 |---|---|
 | [`std/binary`](binary.md) | Reading and writing binary formats: a reader, hex, base64, varints, and layouts |
 | [`std/collections`](collections.md) | A first-in, first-out `Queue` and a growable `BitVector` |
+| [`std/cancellation`](cancellation.md) | Asking async work to stop |
 | [`std/json`](json.md) | Converting values to and from JSON, with `@json` |
 | [`std/regex`](regex.md) | Regular expressions, from literals or built as data |
 | [`std/temporal`](temporal.md) | Calendar dates |

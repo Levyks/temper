@@ -1,8 +1,9 @@
 from abc import ABCMeta as _ABCMeta, abstractmethod as _abstractmethod
-from collections.abc import Callable as _Callable
+from collections.abc import Callable as _Callable, Sequence as _Sequence
 from concurrent.futures import Future as _Future
 from temper_core import (
     BrokenPromise as _BrokenPromise,
+    CoreError as _CoreError,
     LoggingConsole as _LoggingConsole,
     TemperFuture as _TemperFuture,
     adapt_generator_factory as _adapt_generator_factory,
@@ -14,6 +15,7 @@ from temper_core import (
     int_add as _int_add,
     int_div as _int_div,
     int_mul as _int_mul,
+    int_negate as _int_negate,
     new_unbound_promise as _new_unbound_promise,
 )
 from typing import Any as _Any, Generator as _Generator, TypeVar as _TypeVar
@@ -290,6 +292,45 @@ def _explain(p: _TemperFuture[int], /) -> _TemperFuture[str]:
     return done
 
 
+def _search(port: Port, n: int, /) -> _TemperFuture[_Sequence[int]]:
+    done: _TemperFuture[_Sequence[int]] = _new_unbound_promise()
+    @_adapt_generator_factory
+    def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+        try:
+            i = 1
+            while i < 3:
+                got = yield do_await(port.ask(i))
+                if got == n:
+                    _complete_promise(done, (i,))
+                    return
+                i = _int_add(i, 1)
+            raise Negative(_int_negate(n))
+        except (_CoreError, AskError) as e:
+            _break_with(done, e)
+    _async_launch(fn)
+    return done
+
+
+def _sure(n: int, /) -> _Sequence[int]:
+    if n > 0:
+        return (n,)
+    raise Negative(n)
+
+
+def _found(port: Port, n: int, /) -> _TemperFuture[int]:
+    done: _TemperFuture[int] = _new_unbound_promise()
+    @_adapt_generator_factory
+    def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+        try:
+            value = len((yield do_await(_search(port, n))))
+        except _BrokenPromise as e:
+            cause: Exception | None = _error_cause(e)
+            value = cause.n if cause is not None and isinstance(cause, Negative) else 0
+        _complete_promise(done, value)
+    _async_launch(fn)
+    return done
+
+
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _doubler: Doubler = Doubler()
 
@@ -381,6 +422,30 @@ def _fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any,
     except _BrokenPromise:
         t_13 = '?'
     _console.log(t_13)
+    t_14: int
+    try:
+        t_14 = yield do_await(_found(_doubler, 4))
+    except _BrokenPromise:
+        t_14 = 0
+    _console.log(f'found {t_14}')
+    t_15: int
+    try:
+        t_15 = yield do_await(_found(_doubler, 5))
+    except _BrokenPromise:
+        t_15 = 0
+    _console.log(f'found {t_15}')
+    t_16: _Sequence[int]
+    try:
+        t_16 = _sure(2)
+    except Negative:
+        t_16 = ()
+    string = f'sure {len(t_16)} '
+    t_17: _Sequence[int]
+    try:
+        t_17 = _sure(-2)
+    except Negative:
+        t_17 = ()
+    _console.log(string + str(len(t_17)))
 
 
 _async_launch(_fn)

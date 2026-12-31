@@ -1868,13 +1868,18 @@ impl Translator<'_> {
         }
     }
 
-    /// A `let`'s initializer, if it's of branches that all jump.
+    /// A `let`'s initializer, if it's a `throw`, or a block or branches
+    /// that all jump or throw.
     fn jumping_init(&self, node: FNode) -> Option<FNode> {
         if self.kind(node) != NodeKind::Let {
             return None;
         }
         let init = core::let_parts(&self.s.library.tree, node).2?;
-        (self.branch_jumps(init) && self.never_completes(init)).then_some(init)
+        let written = matches!(
+            self.kind(init),
+            NodeKind::Block | NodeKind::If | NodeKind::Fail
+        );
+        (written && self.never_completes(init)).then_some(init)
     }
 
     /// A block, as a statement's part: a branch or a loop's body.
@@ -2966,6 +2971,9 @@ impl Translator<'_> {
         self.predeclare_functions(&children)?;
         if let Some((&last, rest)) = children.split_last() {
             for &child in rest {
+                if let Some(init) = self.jumping_init(child) {
+                    return self.stmts(init, out);
+                }
                 self.stmt(child, out)?;
                 // Nothing after an error, a call that never returns, or
                 // a jump, runs, and Java and Rust reject it.

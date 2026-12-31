@@ -324,6 +324,67 @@ local function explain(p)
   return temper.promisebuilder_promise(done)
 end
 
+---@param port async-functions.Port
+---@param n integer
+---@return temper.Promise
+local function search(port, n)
+  local done = temper.promisebuilder_constructor()
+  local function fn()
+    local t, t_1, t_2 = temper.catch(function()
+      do
+        local i = 1
+        while i < 3 do
+          local got = port:ask(i):await()
+          if got == n then
+            temper.promisebuilder_complete(done, { i })
+            return nil, "return"
+          end
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+        end
+      end
+      error(Negative(temper.int32_unm(n)))
+    end, temper.CoreError, AskError)
+    if not t then
+      local e = t_1
+      temper.promisebuilder_breakwith(done, e)
+    elseif t_2 == "return" then
+      return
+    end
+  end
+  temper.async(temper.adapt_generator_fn(fn))
+  return temper.promisebuilder_promise(done)
+end
+
+---@param n integer
+---@return integer[]
+local function sure(n)
+  if n > 0 then
+    return { n }
+  end
+  error(Negative(n))
+end
+
+---@param port async-functions.Port
+---@param n integer
+---@return temper.Promise
+local function found(port, n)
+  local done = temper.promisebuilder_constructor()
+  local function fn()
+    ---@type integer
+    local value
+    local t, e = temper.catch(function()
+      value = temper.list_length(search(port, n):await())
+    end, temper.BrokenPromise)
+    if not t then
+      local cause = temper.error_cause(e)
+      value = not temper.is_null(cause) and temper.instance_of(cause --[[@as any]], Negative) and (cause --[[@as async-functions.Negative]]).n or 0
+    end
+    temper.promisebuilder_complete(done, value)
+  end
+  temper.async(temper.adapt_generator_fn(fn))
+  return temper.promisebuilder_promise(done)
+end
+
 doubler = Doubler()
 
 local function fn()
@@ -440,6 +501,38 @@ local function fn()
     t_13 = "?"
   end
   temper.log(t_13)
+  ---@type integer
+  local t_14
+  if not temper.catch(function()
+    t_14 = found(doubler, 4):await()
+  end, temper.BrokenPromise) then
+    t_14 = 0
+  end
+  temper.log("found " .. t_14)
+  ---@type integer
+  local t_15
+  if not temper.catch(function()
+    t_15 = found(doubler, 5):await()
+  end, temper.BrokenPromise) then
+    t_15 = 0
+  end
+  temper.log("found " .. t_15)
+  ---@type integer[]
+  local t_16
+  if not temper.catch(function()
+    t_16 = sure(2)
+  end, Negative) then
+    t_16 = {}
+  end
+  local string_ = "sure " .. temper.list_length(t_16) .. " "
+  ---@type integer[]
+  local t_17
+  if not temper.catch(function()
+    t_17 = sure(-2)
+  end, Negative) then
+    t_17 = {}
+  end
+  temper.log(string_ .. temper.list_length(t_17))
 end
 
 temper.async(temper.adapt_generator_fn(fn))

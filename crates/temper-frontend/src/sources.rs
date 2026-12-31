@@ -352,6 +352,7 @@ mod tests {
             names(&sources, "-std-"),
             [
                 "binary/",
+                "cancellation/",
                 "collections/",
                 "config.temper.md",
                 "json/",

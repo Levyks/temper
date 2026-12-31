@@ -2331,8 +2331,14 @@ impl<'a> Translator<'a> {
     /// interface above it.
     pub(crate) fn upcast(&mut self, id: NodeId, value: NodeId) -> R<Expr> {
         let p = self.p;
-        let to = p.nodes.ty(id);
-        let from = p.nodes.ty(value);
+        // A join of errors is core's `Error` (`Translator::ty`).
+        let root = temper_tmpl::declared_errors::root_type(p);
+        let written = |ty| match p.types.get(ty) {
+            temper_tmpl::TypeData::Join(_) => root.unwrap_or(ty),
+            _ => ty,
+        };
+        let to = written(p.nodes.ty(id));
+        let from = written(p.nodes.ty(value));
         if from == to {
             return self.expr(value, Want::Owned);
         }

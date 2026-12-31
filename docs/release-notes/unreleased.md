@@ -64,6 +64,7 @@
 - [JavaScript: host classes that extend an interface](#javascript-host-classes-that-extend-an-interface)
 - [🆕 Tests wait for async work, and may `await`](#-tests-wait-for-async-work-and-may-await)
 - [🆕 `async` functions](#-async-functions)
+- [🆕 `std/cancellation`](#-stdcancellation)
 
 ## 🆕 `temper bundle`
 
@@ -1734,3 +1735,20 @@ throws. `PromiseBuilder` has `breakWith(reason)` to do that by hand. See
 
 On Rust, an `async` block in a method may now use `this`, which didn't
 compile before.
+
+## 🆕 `std/cancellation`
+
+std has a new module for asking async work to stop
+([`std/cancellation`](../std/cancellation.md)). A `CancelSource` cancels
+its token, which work can look at or be called back by, and
+`cancellable(promise, token)` stops waiting for a promise once the token
+is cancelled:
+
+```temper inert
+let { CancelSource, cancellable } = import("std/cancellation");
+
+let source = new CancelSource();
+let reply = await cancellable(port.read(), source.token) orelse noReply;
+```
+
+What `await` throws then has a `Cancelled` as its `cause`.

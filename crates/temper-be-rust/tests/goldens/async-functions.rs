@@ -49,6 +49,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 let t14: Arc<RwLock<Arc<String>>> = Arc::new(RwLock::new(Arc::new(String::new())));
                 let awaited14: Arc<RwLock<Option<temper_core::Promise<Arc<String>>>>> =
                     Arc::new(RwLock::new(None));
+                let t15: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let awaited15: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
+                let t16: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let awaited16: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
                 temper_core::SafeGenerator::from_fn({
                     let case_index = case_index.clone();
                     let t = t.clone();
@@ -79,6 +85,10 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     let awaited13 = awaited13.clone();
                     let t14 = t14.clone();
                     let awaited14 = awaited14.clone();
+                    let t15 = t15.clone();
+                    let awaited15 = awaited15.clone();
+                    let t16 = t16.clone();
+                    let awaited16 = awaited16.clone();
                     Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
                         let case_index_local = temper_core::read_locked(&case_index);
                         *case_index.write().unwrap() = -1;
@@ -541,7 +551,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
                             }
                             53 => {
                                 println!("{}", temper_core::read_locked(&t14));
-                                return None;
+                                *case_index.write().unwrap() = 58;
                             }
                             54 => {
                                 *awaited14.write().unwrap() = Some(explain(through()));
@@ -568,6 +578,83 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                     };
                                 }
                                 *case_index.write().unwrap() = 53;
+                            }
+                            56 => {
+                                *t15.write().unwrap() = 0;
+                                *case_index.write().unwrap() = 57;
+                            }
+                            57 => {
+                                println!("found {}", temper_core::read_locked(&t15));
+                                *case_index.write().unwrap() = 62;
+                            }
+                            58 => {
+                                *awaited15.write().unwrap() = Some(found(Port::new(doubler()), 4));
+                                *case_index.write().unwrap() = 59;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited15).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            59 => {
+                                if (|| {
+                                    *t15.write().unwrap() = temper_core::read_locked(&awaited15)
+                                        .as_ref()
+                                        .unwrap()
+                                        .get()?;
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })()
+                                .is_err()
+                                {
+                                    {
+                                        *case_index.write().unwrap() = 56;
+                                        continue;
+                                    };
+                                }
+                                *case_index.write().unwrap() = 57;
+                            }
+                            60 => {
+                                *t16.write().unwrap() = 0;
+                                *case_index.write().unwrap() = 61;
+                            }
+                            61 => {
+                                println!("found {}", temper_core::read_locked(&t16));
+                                println!(
+                                    "sure {} {}",
+                                    temper_core::ListedTrait::len(
+                                        &sure(2).unwrap_or_else(|_| Arc::new(vec![])),
+                                    ),
+                                    temper_core::ListedTrait::len(
+                                        &sure(-2).unwrap_or_else(|_| Arc::new(vec![])),
+                                    )
+                                );
+                                return None;
+                            }
+                            62 => {
+                                *awaited16.write().unwrap() = Some(found(Port::new(doubler()), 5));
+                                *case_index.write().unwrap() = 63;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited16).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            63 => {
+                                if (|| {
+                                    *t16.write().unwrap() = temper_core::read_locked(&awaited16)
+                                        .as_ref()
+                                        .unwrap()
+                                        .get()?;
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })()
+                                .is_err()
+                                {
+                                    {
+                                        *case_index.write().unwrap() = 60;
+                                        continue;
+                                    };
+                                }
+                                *case_index.write().unwrap() = 61;
                             }
                             _ => {
                                 return None;
@@ -1417,6 +1504,198 @@ pub(crate) fn explain(p: temper_core::Promise<i32>) -> temper_core::Promise<Arc<
                                     temper_core::read_locked(&awaited).as_ref().unwrap().get()?;
                                 *value.write().unwrap() =
                                     Arc::new(format!("gave {}", temper_core::read_locked(&t)));
+                                Ok::<_, temper_core::BrokenPromise>(())
+                            })() {
+                                *e.write().unwrap() = Some(failure.clone());
+                                *case_index.write().unwrap() = 1;
+                                continue;
+                            }
+                            *case_index.write().unwrap() = 2;
+                        }
+                        _ => {
+                            return None;
+                        }
+                    }
+                })
+            })
+        })
+    });
+    done.promise()
+}
+
+pub(crate) fn search(port: Port, n: i32) -> temper_core::Promise<temper_core::List<i32>> {
+    let done: temper_core::PromiseBuilder<temper_core::List<i32>> =
+        temper_core::PromiseBuilder::new();
+    crate::support::run_async({
+        let port = port.clone();
+        let done = done.clone();
+        Arc::new(move || {
+            let case_index: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+            let i: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+            let got: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+            let e: Arc<RwLock<Option<Arc<dyn temper_core::Failure>>>> = Arc::new(RwLock::new(None));
+            let awaited: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                Arc::new(RwLock::new(None));
+            temper_core::SafeGenerator::from_fn({
+                let port = port.clone();
+                let done = done.clone();
+                let i = i.clone();
+                let got = got.clone();
+                let e = e.clone();
+                let case_index = case_index.clone();
+                let awaited = awaited.clone();
+                Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
+                    let case_index_local = temper_core::read_locked(&case_index);
+                    *case_index.write().unwrap() = -1;
+                    match case_index_local {
+                        0 => {
+                            *i.write().unwrap() = 1;
+                            *case_index.write().unwrap() = 2;
+                        }
+                        1 => {
+                            done.break_with(temper_core::read_locked(&e).unwrap());
+                            *case_index.write().unwrap() = -1;
+                        }
+                        2 => {
+                            if temper_core::read_locked(&i) < 3 {
+                                *case_index.write().unwrap() = 3;
+                            } else {
+                                *case_index.write().unwrap() = 4;
+                            }
+                        }
+                        3 => {
+                            *awaited.write().unwrap() =
+                                Some(port.ask(temper_core::read_locked(&i)));
+                            *case_index.write().unwrap() = 5;
+                            crate::support::awake_upon(
+                                temper_core::read_locked(&awaited).unwrap(),
+                                generator.clone(),
+                            );
+                            return Some(());
+                        }
+                        4 => {
+                            if let Err(failure) =
+                                Err::<(), Negative>(Negative::new(n.wrapping_neg()))
+                            {
+                                *e.write().unwrap() =
+                                    Some(temper_core::failure::failure(failure.clone()));
+                                *case_index.write().unwrap() = 1;
+                                continue;
+                            }
+                        }
+                        5 => {
+                            if let Err(failure) = (|| {
+                                *got.write().unwrap() =
+                                    temper_core::read_locked(&awaited).as_ref().unwrap().get()?;
+                                if temper_core::read_locked(&got) == n {
+                                    *case_index.write().unwrap() = 6;
+                                } else {
+                                    *case_index.write().unwrap() = 7;
+                                }
+                                Ok::<_, temper_core::BrokenPromise>(())
+                            })() {
+                                *e.write().unwrap() =
+                                    Some(temper_core::failure::failure(failure.clone()));
+                                *case_index.write().unwrap() = 1;
+                                continue;
+                            }
+                        }
+                        6 => {
+                            done.complete(Arc::new(vec![temper_core::read_locked(&i)]));
+                            return None;
+                        }
+                        7 => {
+                            *i.write().unwrap() = temper_core::read_locked(&i).wrapping_add(1);
+                            *case_index.write().unwrap() = 2;
+                        }
+                        _ => {
+                            return None;
+                        }
+                    }
+                })
+            })
+        })
+    });
+    done.promise()
+}
+
+pub(crate) fn sure(n: i32) -> Result<temper_core::List<i32>, Negative> {
+    if n > 0 {
+        return Ok(Arc::new(vec![n]));
+    }
+    Err(Negative::new(n))
+}
+
+pub(crate) fn found(port: Port, n: i32) -> temper_core::Promise<i32> {
+    let done: temper_core::PromiseBuilder<i32> = temper_core::PromiseBuilder::new();
+    crate::support::run_async({
+        let port = port.clone();
+        let done = done.clone();
+        Arc::new(move || {
+            let case_index: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+            let value: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+            let cause: Arc<RwLock<Option<Arc<dyn temper_core::Failure>>>> =
+                Arc::new(RwLock::new(None));
+            let e: Arc<RwLock<Option<temper_core::BrokenPromise>>> = Arc::new(RwLock::new(None));
+            let t: Arc<RwLock<Option<temper_core::List<i32>>>> = Arc::new(RwLock::new(None));
+            let awaited: Arc<RwLock<Option<temper_core::Promise<temper_core::List<i32>>>>> =
+                Arc::new(RwLock::new(None));
+            temper_core::SafeGenerator::from_fn({
+                let port = port.clone();
+                let done = done.clone();
+                let value = value.clone();
+                let e = e.clone();
+                let cause = cause.clone();
+                let case_index = case_index.clone();
+                let t = t.clone();
+                let awaited = awaited.clone();
+                Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
+                    let case_index_local = temper_core::read_locked(&case_index);
+                    *case_index.write().unwrap() = -1;
+                    match case_index_local {
+                        0 => {
+                            *awaited.write().unwrap() = Some(search(port.clone(), n));
+                            *case_index.write().unwrap() = 3;
+                            crate::support::awake_upon(
+                                temper_core::read_locked(&awaited).unwrap(),
+                                generator.clone(),
+                            );
+                            return Some(());
+                        }
+                        1 => {
+                            *value.write().unwrap() = {
+                                *cause.write().unwrap() = temper_core::Failure::cause(
+                                    temper_core::read_locked(&e).as_ref().unwrap(),
+                                );
+                                if temper_core::read_locked(&cause).is_some()
+                                    && temper_core::is::<Negative>(
+                                        temper_core::read_locked(&cause).unwrap(),
+                                    )
+                                {
+                                    temper_core::cast::<Negative>(
+                                        temper_core::read_locked(&cause).unwrap(),
+                                    )
+                                    .unwrap()
+                                    .0
+                                    .n
+                                } else {
+                                    0
+                                }
+                            };
+                            *case_index.write().unwrap() = 2;
+                        }
+                        2 => {
+                            done.complete(temper_core::read_locked(&value));
+                            return None;
+                        }
+                        3 => {
+                            if let Err(failure) = (|| {
+                                *t.write().unwrap() = Some(
+                                    temper_core::read_locked(&awaited).as_ref().unwrap().get()?,
+                                );
+                                *value.write().unwrap() = temper_core::ListedTrait::len(
+                                    temper_core::read_locked(&t).as_ref().unwrap(),
+                                );
                                 Ok::<_, temper_core::BrokenPromise>(())
                             })() {
                                 *e.write().unwrap() = Some(failure.clone());

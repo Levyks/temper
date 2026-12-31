@@ -1115,10 +1115,16 @@ impl Machine<'_> {
                     Some(caught) => {
                         let ty = self.p().decls.get(caught).ty;
                         let ty = self.p().types.non_null(ty);
+                        // This state may fail with less than the whole
+                        // body does.
+                        let own = declared_errors::handled_type(self.p(), body).unwrap_or(ty);
                         let failure =
                             self.b
-                                .declare_made(DeclKind::Local, &["failure"], self.step, ty);
-                        let read = self.b.local(failure);
+                                .declare_made(DeclKind::Local, &["failure"], self.step, own);
+                        let mut read = self.b.local(failure);
+                        if own != ty {
+                            read = self.b.upcast(ty, read);
+                        }
                         let read = self.b.as_nullable(read);
                         let keep = self.b.assign(caught, read);
                         let fallback = self.b.block_value(TypeId::VOID, &[keep, set, again], void);

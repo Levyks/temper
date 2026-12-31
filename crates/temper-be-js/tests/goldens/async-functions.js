@@ -1,5 +1,6 @@
 import {
   BrokenPromise,
+  CoreError,
   PromiseBuilder,
   adaptAwaiter,
   dropDeclaredFields,
@@ -303,6 +304,79 @@ function explain(p) {
   return done.promise;
 }
 
+/**
+ * @param {Port} port
+ * @param {number} n
+ * @returns {Promise<readonly number[]>}
+ */
+function search(port, n) {
+  /** @type {import("@temperlang/core/async.js").PromiseBuilder<readonly number[]>} */
+  const done = new PromiseBuilder();
+  /**
+   * @param {(p: Promise<unknown>) => void} doAwait
+   * @returns {Generator<any>}
+   */
+  function* fn(doAwait) {
+    try {
+      let i = 1;
+      while (i < 3) {
+        const got = yield doAwait(port.ask(i));
+        if (got === n) {
+          done.complete(Object.freeze([i]));
+          return;
+        }
+        i = (i + 1) | 0;
+      }
+      throw new Negative(-n | 0);
+    } catch (e) {
+      if (!(e instanceof CoreError || e instanceof AskError)) throw e;
+      done.breakWith(e);
+    }
+  }
+  runAsync(adaptAwaiter(fn));
+  return done.promise;
+}
+
+/**
+ * @param {number} n
+ * @returns {readonly number[]}
+ * @throws {Negative}
+ */
+function sure(n) {
+  if (n > 0) {
+    return Object.freeze([n]);
+  }
+  throw new Negative(n);
+}
+
+/**
+ * @param {Port} port
+ * @param {number} n
+ * @returns {Promise<number>}
+ */
+function found(port, n) {
+  /** @type {import("@temperlang/core/async.js").PromiseBuilder<number>} */
+  const done = new PromiseBuilder();
+  /**
+   * @param {(p: Promise<unknown>) => void} doAwait
+   * @returns {Generator<any>}
+   */
+  function* fn(doAwait) {
+    /** @type {number} */
+    let value;
+    try {
+      value = (yield doAwait(search(port, n))).length;
+    } catch (e) {
+      if (!(e instanceof BrokenPromise)) throw e;
+      const cause = errorCause(/** @type {Error} */ (/** @type {unknown} */ (e)));
+      value = cause != null && cause instanceof Negative ? /** @type {Negative} */ (/** @type {unknown} */ (cause)).n : 0;
+    }
+    done.complete(value);
+  }
+  runAsync(adaptAwaiter(fn));
+  return done.promise;
+}
+
 export class Port extends type() {
   /** @type {(n: number) => Promise<number>} */
   ask = /** @type {any} */ (undefined);
@@ -560,6 +634,42 @@ function* fn(doAwait) {
     t$16 = "?";
   }
   console.log(t$16);
+  /** @type {number} */
+  let t$17;
+  try {
+    t$17 = yield doAwait(found(doubler, 4));
+  } catch (e$) {
+    if (!(e$ instanceof BrokenPromise)) throw e$;
+    t$17 = 0;
+  }
+  console.log(`found ${t$17}`);
+  /** @type {number} */
+  let t$18;
+  try {
+    t$18 = yield doAwait(found(doubler, 5));
+  } catch (e$) {
+    if (!(e$ instanceof BrokenPromise)) throw e$;
+    t$18 = 0;
+  }
+  console.log(`found ${t$18}`);
+  /** @type {readonly number[]} */
+  let t$19;
+  try {
+    t$19 = sure(2);
+  } catch (e$) {
+    if (!(e$ instanceof Negative)) throw e$;
+    t$19 = Object.freeze([]);
+  }
+  const t$21 = t$19.length;
+  /** @type {readonly number[]} */
+  let t$20;
+  try {
+    t$20 = sure(-2);
+  } catch (e$) {
+    if (!(e$ instanceof Negative)) throw e$;
+    t$20 = Object.freeze([]);
+  }
+  console.log(`sure ${t$21} ${t$20.length}`);
 }
 
 runAsync(adaptAwaiter(fn));
