@@ -111,11 +111,12 @@ class in use from several languages.
 
 Classes and interfaces work much as they do in Java, Kotlin, or
 TypeScript. Here, `Rectangle` and `Circle` each implement the `Shape`
-interface's `perimeter` method.
+interface's `perimeter` method. `Shape` is `sealed`, so only this module
+can add more kinds of shape.
 
 <!-- sample: shapes -->
 ```temper
-export interface Shape {
+export sealed interface Shape {
   public perimeter(): Float64;
 }
 
@@ -153,14 +154,13 @@ export let area(shape: Shape): Float64 {
       let { radius } = shape;
       0.5 * tau * radius * radius
     }
-    else -> NaN; // needed until exhaustiveness checks
   }
 }
 // ✅
 ```
 
-The `else` branch is needed for now, because Temper doesn't yet check
-that a `when` covers every case.
+No `else` branch is needed, because `Shape` is `sealed`: Temper knows
+its subtypes and reports a `when` that leaves one out.
 
 ### Test
 

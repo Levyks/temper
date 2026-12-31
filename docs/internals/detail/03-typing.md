@@ -295,6 +295,7 @@ notes/kotlin-differences.md. Topic checks live in their own files:
 [`check_bubbles`](../../../crates/temper-frontend/src/typing/bubbles.rs),
 [`check_rtti`](../../../crates/temper-frontend/src/typing/rtti.rs),
 [`check_fun_interface`](../../../crates/temper-frontend/src/typing/fun_interfaces.rs),
+[`check_when_covers`](../../../crates/temper-frontend/src/typing/sealed.rs),
 and [`check_connected_class`](../../../crates/temper-frontend/src/typing/connected.rs).
 
 **Pros:** users and tests see the same errors from both compilers.
