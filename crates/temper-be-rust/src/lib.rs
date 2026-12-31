@@ -368,6 +368,9 @@ pub fn translate(p: &Program, variant: &Variant) -> Result<Vec<OutFile>, NotYet>
     let parted = temper_tmpl::reach::partition(p, connected::connects_std);
     let p = &parted;
     let names = assign_checked(p, &variant.rules).map_err(NotYet::new)?;
+    // Blocks that scope nothing as their statements, last, after naming
+    // (`temper_tmpl::blocks`).
+    let p = &temper_tmpl::blocks::denest(parted, &names, names::BLOCKS);
     let package = &p.library.name;
     // std's package is `temper-std`, as Kotlin's, in `std/`; a config's
     // `RustConfig` name names another's, in the library's directory
@@ -450,10 +453,10 @@ pub fn translate(p: &Program, variant: &Variant) -> Result<Vec<OutFile>, NotYet>
         if host_dirs.contains(dir) {
             items.push(tree::Item::HostMod);
         }
-        if package == "std" {
-            if let Some(s) = STD_SUPPORT.iter().find(|s| s.module == dir) {
-                items.push(tree::Item::SupportMod(s.public));
-            }
+        if package == "std"
+            && let Some(s) = STD_SUPPORT.iter().find(|s| s.module == dir)
+        {
+            items.push(tree::Item::SupportMod(s.public));
         }
         if let Some((_, own)) = files.iter().find(|(path, _)| path == dir) {
             items.extend(own.iter().cloned());

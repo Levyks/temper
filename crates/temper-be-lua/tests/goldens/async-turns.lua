@@ -34,13 +34,11 @@ end
 ---@return temper.Generator
 local function ticks(n, each)
   local function fn()
-    do
-      local i = 0
-      while i < n do
-        each(i)
-        temper.yield()
-        i = temper.int32_add(i, 1)
-      end
+    local i = 0
+    while i < n do
+      each(i)
+      temper.yield()
+      i = temper.int32_add(i, 1)
     end
   end
   return generated(temper.adapt_generator_fn(fn))
@@ -140,14 +138,12 @@ end
 ---@param items integer[]
 ---@param f fun(arg0: integer)
 local function eachOf(items, f)
-  do
-    local length = temper.list_length(items)
-    local i = 0
-    while i < length do
-      local item = temper.list_get(items, i)
-      i = temper.int32_add(i, 1)
-      f(item)
-    end
+  local length = temper.list_length(items)
+  local i = 0
+  while i < length do
+    local item = temper.list_get(items, i)
+    i = temper.int32_add(i, 1)
+    f(item)
   end
 end
 

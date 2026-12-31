@@ -233,15 +233,13 @@ function looped(ns) {
     return first(10);
   } catch (e) {
     if (!(e instanceof First)) throw e;
-    {
-      const length = ns.length;
-      let i = 0;
-      while (i < length) {
-        const n = listedGet(/** @type {number[]} */ (ns), i);
-        i = (i + 1) | 0;
-        if (n > 12) {
-          throw withCause(new First(n), e);
-        }
+    const length = ns.length;
+    let i = 0;
+    while (i < length) {
+      const n = listedGet(/** @type {number[]} */ (ns), i);
+      i = (i + 1) | 0;
+      if (n > 12) {
+        throw withCause(new First(n), e);
       }
     }
     return 0;

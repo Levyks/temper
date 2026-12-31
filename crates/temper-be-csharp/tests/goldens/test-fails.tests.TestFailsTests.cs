@@ -45,11 +45,9 @@ public class TestFailsTests
         {
             void fn()
             {
-                {
-                    int? actual = Find("one");
-                    int expected = 1;
-                    test.Assert(actual == expected, () => "expected find(\"one\") == (" + expected.ToString(CultureInfo.InvariantCulture) + ") not (" + (actual == null ? "null" : actual.Value.ToString(CultureInfo.InvariantCulture)) + ")");
-                }
+                int? actual = Find("one");
+                int expected = 1;
+                test.Assert(actual == expected, () => "expected find(\"one\") == (" + expected.ToString(CultureInfo.InvariantCulture) + ") not (" + (actual == null ? "null" : actual.Value.ToString(CultureInfo.InvariantCulture)) + ")");
             }
             test.Assert(Tries(fn), () => "expected tries { assert(find(\"one\") == 1); }");
         }
@@ -104,11 +102,9 @@ public class TestFailsTests
                 test.Fail("one not found");
                 throw Core.Panic("panic");
             }
-            {
-                int actual = n.Value + 1;
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected n + 1 == ({expected}) not ({actual})"));
-            }
+            int actual = n.Value + 1;
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected n + 1 == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e3)
         {
@@ -243,11 +239,9 @@ public class TestFailsTests
         global::System.Exception? failure9 = null;
         try
         {
-            {
-                int? actual = Find("one");
-                int expected = 1;
-                test.Assert(actual == expected, () => "expected find(\"one\") == (" + expected.ToString(CultureInfo.InvariantCulture) + ") not (" + (actual == null ? "null" : actual.Value.ToString(CultureInfo.InvariantCulture)) + ")");
-            }
+            int? actual = Find("one");
+            int expected = 1;
+            test.Assert(actual == expected, () => "expected find(\"one\") == (" + expected.ToString(CultureInfo.InvariantCulture) + ") not (" + (actual == null ? "null" : actual.Value.ToString(CultureInfo.InvariantCulture)) + ")");
         }
         catch (global::System.Exception e9)
         {

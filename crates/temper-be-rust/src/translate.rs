@@ -197,6 +197,11 @@ pub struct Translator<'a> {
     constructed: HashSet<DeclId>,
     wrapped: HashSet<DeclId>,
     boxed: HashSet<DeclId>,
+    /// The classes a spread may copy natively (`copyable_classes`), and
+    /// those the module's spreads do, as struct updates, whose structs
+    /// are `Clone` ([`classes`]).
+    copyable: HashSet<DeclId>,
+    updated: HashSet<DeclId>,
     /// Nullable locals bound by `if let Some(x) = &x`, and whether
     /// they're `Copy`, so that `x` there is the value.
     narrowed: HashMap<DeclId, bool>,
@@ -281,6 +286,8 @@ impl<'a> Translator<'a> {
             constructed: HashSet::new(),
             wrapped: HashSet::new(),
             boxed: HashSet::new(),
+            copyable: temper_tmpl::analysis::copyable_classes(p),
+            updated: HashSet::new(),
             narrowed: HashMap::new(),
             subst: HashMap::new(),
             assignments: HashMap::new(),
@@ -845,6 +852,7 @@ impl<'a> Translator<'a> {
         self.constructed.clear();
         self.wrapped.clear();
         self.boxed.clear();
+        self.updated.clear();
         self.plan_accessors(module);
         for &test in &module.tests {
             for d in module_refs(p, test) {
@@ -1488,12 +1496,10 @@ impl<'a> Translator<'a> {
             }),
             Some(Expr::Path(read)),
         ) = (stmts.last(), &tail)
+            && name == read
+            && let Some(Stmt::Let { value, .. }) = stmts.pop()
         {
-            if name == read {
-                if let Some(Stmt::Let { value, .. }) = stmts.pop() {
-                    tail = value;
-                }
-            }
+            tail = value;
         }
         tail = tail.map(tail_returns);
         if let Some(fail) = self.fails {
@@ -1657,60 +1663,63 @@ impl<'a> Translator<'a> {
 
     fn block_into(&mut self, id: NodeId, out: &mut Vec<Stmt>) -> R<()> {
         match self.p.nodes.get(id) {
-            Node::Block { stmts } => {
-                let stmts = self.p.nodes.list(stmts);
-                let groups = self.groups_of(stmts);
-                let grouped: Vec<NodeId> = groups.values().flat_map(|g| g.lets.clone()).collect();
-                let mut i = 0;
-                while i < stmts.len() {
-                    if let Some(group) = groups.get(&stmts[i]) {
-                        self.group(group, &stmts[i + 1..], out)?;
-                        i += 1;
-                        continue;
-                    }
-                    if grouped.contains(&stmts[i]) {
-                        i += 1;
-                        continue;
-                    }
-                    if let Some(&next) = stmts.get(i + 1).filter(|&&n| self.late_init(stmts[i], n))
-                    {
-                        self.late_let(stmts[i], next, out)?;
-                        i += 2;
-                        continue;
-                    }
-                    if let Some(j) = self.late_if_past(stmts, i, &grouped, &groups) {
-                        // The statements between first, which don't use
-                        // the local, as a handler's holders and the handler.
-                        let mut between = Vec::new();
-                        for &s in &stmts[i + 1..j] {
-                            self.stmt(s, &mut between)?;
-                        }
-                        let mut made = Vec::new();
-                        self.late_let(stmts[i], stmts[j], &mut made)?;
-                        if let Some(Stmt::Let { value: None, .. }) = made.first() {
-                            out.push(made.remove(0));
-                        }
-                        out.extend(between);
-                        out.extend(made);
-                        if crate::tree::diverges(out) {
-                            break;
-                        }
-                        i = j + 1;
-                        continue;
-                    }
-                    self.stmt(stmts[i], out)?;
-                    // What follows a `return` or `panic!()`, as a
-                    // connected call may be written, can't run, and rustc
-                    // warns of it (`unreachable_code`).
-                    if crate::tree::diverges(out) {
-                        break;
-                    }
-                    i += 1;
-                }
-                Ok(())
-            }
+            Node::Block { stmts } => self.stmts_into(self.p.nodes.list(stmts), out),
             _ => self.stmt(id, out),
         }
+    }
+
+    /// A block's statements, or a block value's: groups, late-initialized
+    /// locals ([`Translator::late_init`]), and none after one that never
+    /// finishes.
+    fn stmts_into(&mut self, stmts: &[NodeId], out: &mut Vec<Stmt>) -> R<()> {
+        let groups = self.groups_of(stmts);
+        let grouped: Vec<NodeId> = groups.values().flat_map(|g| g.lets.clone()).collect();
+        let mut i = 0;
+        while i < stmts.len() {
+            if let Some(group) = groups.get(&stmts[i]) {
+                self.group(group, &stmts[i + 1..], out)?;
+                i += 1;
+                continue;
+            }
+            if grouped.contains(&stmts[i]) {
+                i += 1;
+                continue;
+            }
+            if let Some(&next) = stmts.get(i + 1).filter(|&&n| self.late_init(stmts[i], n)) {
+                self.late_let(stmts[i], next, out)?;
+                i += 2;
+                continue;
+            }
+            if let Some(j) = self.late_if_past(stmts, i, &grouped, &groups) {
+                // The statements between first, which don't use the
+                // local, as a handler's holders and the handler.
+                let mut between = Vec::new();
+                for &s in &stmts[i + 1..j] {
+                    self.stmt(s, &mut between)?;
+                }
+                let mut made = Vec::new();
+                self.late_let(stmts[i], stmts[j], &mut made)?;
+                if let Some(Stmt::Let { value: None, .. }) = made.first() {
+                    out.push(made.remove(0));
+                }
+                out.extend(between);
+                out.extend(made);
+                if crate::tree::diverges(out) {
+                    break;
+                }
+                i = j + 1;
+                continue;
+            }
+            self.stmt(stmts[i], out)?;
+            // What follows a `return` or `panic!()`, as a
+            // connected call may be written, can't run, and rustc
+            // warns of it (`unreachable_code`).
+            if crate::tree::diverges(out) {
+                break;
+            }
+            i += 1;
+        }
+        Ok(())
     }
 
     /// Whether `next`, right after `stmt`, which declares a local without
@@ -2175,14 +2184,14 @@ impl<'a> Translator<'a> {
                 }
                 // One case is an `if`, as clippy's `single_match` wants,
                 // and which may end a function as its value.
-                if let [(pattern, then)] = &arms[..] {
-                    if !pattern.contains('|') {
-                        let lit = Expr::Lit(pattern.clone());
-                        let cond = Expr::Bin(Bin::Eq, Box::new(scrutinee), Box::new(lit));
-                        let (then, els) = (then.clone(), default);
-                        out.push(Stmt::If { cond, then, els });
-                        return Ok(());
-                    }
+                if let [(pattern, then)] = &arms[..]
+                    && !pattern.contains('|')
+                {
+                    let lit = Expr::Lit(pattern.clone());
+                    let cond = Expr::Bin(Bin::Eq, Box::new(scrutinee), Box::new(lit));
+                    let (then, els) = (then.clone(), default);
+                    out.push(Stmt::If { cond, then, els });
+                    return Ok(());
                 }
                 arms.push(("_".into(), default.unwrap_or_default()));
                 out.push(Stmt::Match { scrutinee, arms });
@@ -2358,11 +2367,11 @@ impl<'a> Translator<'a> {
                 Want::Owned
             };
             // A list for an `impl ToListed` parameter needs no upcast.
-            if let (Some(&t), Node::Upcast { value }) = (params.get(i), self.p.nodes.get(a)) {
-                if self.list_param(t).is_some() {
-                    out.push(self.expr(value, want)?);
-                    continue;
-                }
+            if let (Some(&t), Node::Upcast { value }) = (params.get(i), self.p.nodes.get(a))
+                && self.list_param(t).is_some()
+            {
+                out.push(self.expr(value, want)?);
+                continue;
             }
             let e = self.expr(a, want)?;
             out.push(self.nested_arg(call, params.get(i).copied(), a, e));
@@ -2785,9 +2794,7 @@ impl<'a> Translator<'a> {
                     return Ok(e);
                 }
                 let mut out = Vec::new();
-                for &s in p.nodes.list(stmts) {
-                    self.stmt(s, &mut out)?;
-                }
+                self.stmts_into(p.nodes.list(stmts), &mut out)?;
                 // A value after statements that never finish, as in `do {
                 // panic(); 1 }`, is left out, as rustc warns of it
                 // (`unreachable_code`); the block diverges, so it fits.
@@ -2813,7 +2820,9 @@ impl<'a> Translator<'a> {
                 ..
             } => {
                 let class = p.decls.get(ctor).owner;
-                let call = if is_external(p, ctor) && library_of(p, ctor) == "core"
+                let call = if let Some(base) = self.spread_base(ctor, p.nodes.list(args)) {
+                    self.struct_update(ctor, p.nodes.list(args), base)?
+                } else if is_external(p, ctor) && library_of(p, ctor) == "core"
                     || temper_tmpl::qname::by_connection(p, ctor, crate::connected::connects_std)
                 {
                     self.connected(ctor, p.nodes.list(args), want)?
@@ -2940,10 +2949,10 @@ impl<'a> Translator<'a> {
         let Some(spelling) = ops::spelling(op) else {
             return not_yet("an operator without a spelling");
         };
-        if spelling == Spelling::Unary(Unary::Not) {
-            if let Some(e) = self.is_some(args)? {
-                return Ok(e);
-            }
+        if spelling == Spelling::Unary(Unary::Not)
+            && let Some(e) = self.is_some(args)?
+        {
+            return Ok(e);
         }
         match (spelling, args) {
             (Spelling::Cat, _) => {
@@ -3206,7 +3215,7 @@ fn tail_of(stmts: &mut Vec<Stmt>) -> Option<Expr> {
     // A branch's value, or none for one ending in a panic.
     let branch = |stmts: &mut Vec<Stmt>| match tail_of(stmts) {
         Some(tail) => Some(Some(Box::new(tail))),
-        None => matches!(stmts.last(), Some(Stmt::Expr(e)) if panics(e)).then_some(None),
+        None => crate::tree::diverges(stmts).then_some(None),
     };
     match stmts.last() {
         Some(Stmt::Return(Some(_))) => match stmts.pop() {

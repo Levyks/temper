@@ -272,6 +272,9 @@ pub fn translate_with_lines(
     let parted = temper_tmpl::reach::partition(p, connected::connects_std);
     let p = &parted;
     let names = assign_checked(p, &variant.rules).map_err(|what| NotYet { what })?;
+    // Blocks that scope nothing as their statements, last, after naming
+    // (`temper_tmpl::blocks`).
+    let p = &temper_tmpl::blocks::denest(parted, &names, names::BLOCKS);
     let library = &p.library.name;
     let namespace = names::namespace(library);
     check_modules(p, &names)?;
@@ -372,14 +375,13 @@ fn check_modules(p: &Program, names: &NameMap) -> Result<(), NotYet> {
             });
         }
         for d in module_level(p, module) {
-            if p.decls.get(d).facts.contains(Facts::EXPORTED) {
-                if let Some(other) = exports.insert(names.get(d).to_string(), d) {
-                    if other != d {
-                        return Err(NotYet {
-                            what: format!("two modules exporting {}", names.get(d)),
-                        });
-                    }
-                }
+            if p.decls.get(d).facts.contains(Facts::EXPORTED)
+                && let Some(other) = exports.insert(names.get(d).to_string(), d)
+                && other != d
+            {
+                return Err(NotYet {
+                    what: format!("two modules exporting {}", names.get(d)),
+                });
             }
         }
     }
@@ -560,10 +562,10 @@ fn used_libraries(p: &Program, tests: bool) -> Vec<String> {
             analysis::module_imports(p, module)
         };
         for import in imports {
-            if let Some(library) = translate::external_library(p, import.from) {
-                if !out.contains(&library) {
-                    out.push(library);
-                }
+            if let Some(library) = translate::external_library(p, import.from)
+                && !out.contains(&library)
+            {
+                out.push(library);
             }
         }
     }
@@ -715,7 +717,7 @@ fn cmake_version(version: &str) -> Option<(String, String)> {
     if matches!(version, "0.0.0" | "") {
         return None;
     }
-    let full = temper_tmpl::version::respell(version, Spelling::SemVer);
+    let full = temper_tmpl::spell_version(version, Spelling::SemVer);
     let numbers = match temper_tmpl::version::Version::parse(version) {
         Some(v) => v.spell(Spelling::CMake),
         None => version.split(['-', '+']).next().unwrap_or("").to_string(),

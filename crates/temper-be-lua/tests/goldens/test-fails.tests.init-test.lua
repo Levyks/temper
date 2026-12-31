@@ -56,11 +56,9 @@ Test_ = {}
 function Test_.test_passes_before()
   temper.test("passes before", function(test)
     local function fn()
-      do
-        local actual = find("one")
-        local expected = 1
-        temper.test_assert(test, actual == expected, function() return 'expected find("one") == (' .. expected .. ") not (" .. (temper.is_null(actual) and "null" or tostring(actual --[[@as integer]])) .. ")" end)
-      end
+      local actual = find("one")
+      local expected = 1
+      temper.test_assert(test, actual == expected, function() return 'expected find("one") == (' .. expected .. ") not (" .. (temper.is_null(actual) and "null" or tostring(actual --[[@as integer]])) .. ")" end)
     end
     temper.test_assert(test, tries(fn), function() return 'expected tries { assert(find("one") == 1); }' end)
   end)
@@ -139,11 +137,9 @@ end
 
 function Test_.test_passes_after()
   temper.test("passes after", function(test)
-    do
-      local actual = find("one")
-      local expected = 1
-      temper.test_assert(test, actual == expected, function() return 'expected find("one") == (' .. expected .. ") not (" .. (temper.is_null(actual) and "null" or tostring(actual --[[@as integer]])) .. ")" end)
-    end
+    local actual = find("one")
+    local expected = 1
+    temper.test_assert(test, actual == expected, function() return 'expected find("one") == (' .. expected .. ") not (" .. (temper.is_null(actual) and "null" or tostring(actual --[[@as integer]])) .. ")" end)
   end)
 end
 

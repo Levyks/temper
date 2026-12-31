@@ -5,6 +5,7 @@ from temper_core import (
     ParseError as _ParseError,
     boolean_to_string as _boolean_to_string,
     cast_by_type as _cast_by_type,
+    int_add as _int_add,
 )
 from temper_std.json import (
     InterchangeContext as _InterchangeContext,
@@ -592,6 +593,23 @@ def _round_trip(adapter: _JsonAdapter[_T], value: _T, /) -> None:
     _console.log(text if again == text else f'{text} became {again}')
 
 
+def _shadows_import() -> int:
+    t = 0
+    parse_json2 = 2
+    t = _int_add(t, parse_json2)
+    try:
+        tree = _parse_json('3')
+    except _JsonSyntaxError as failure:
+        raise BaseException('panic') from failure
+    numeric: _JsonNumeric = _cast_by_type(tree, _JsonNumeric)  # type: ignore[type-abstract]
+    t_0: int
+    try:
+        t_0 = numeric.as_int32()
+    except _ParseError:
+        t_0 = -1
+    return _int_add(t, t_0)
+
+
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _round_trip(_Point.json_adapter(), _Point(1, -2))
 _round_trip(_Record.json_adapter(), _Record('Ada', True, 1.5, 123456789012, None, (_Point(3, 4),)))
@@ -629,3 +647,4 @@ try:
 except _JsonError as _e2:
     _t_1 = str(_e2)
 _console.log(_t_1)
+_console.log(f'shadows {_shadows_import()}')

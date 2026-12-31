@@ -343,14 +343,12 @@ pub(crate) fn map_all<
 ) -> Result<temper_core::List<R>, E> {
     let xs = xs.to_list();
     let out: temper_core::ListBuilder<R> = temper_core::listed::new_builder();
-    {
-        let length = temper_core::ListedTrait::len(&xs);
-        let mut i: i32 = 0;
-        while i < length {
-            let x = temper_core::ListedTrait::get(&xs, i);
-            i = i.wrapping_add(1);
-            temper_core::listed::add(&out, f(x.clone())?, None);
-        }
+    let length = temper_core::ListedTrait::len(&xs);
+    let mut i: i32 = 0;
+    while i < length {
+        let x = temper_core::ListedTrait::get(&xs, i);
+        i = i.wrapping_add(1);
+        temper_core::listed::add(&out, f(x.clone())?, None);
     }
     Ok(temper_core::ListedTrait::to_list(&out))
 }
@@ -657,14 +655,12 @@ pub(crate) fn run_steps<E: temper_core::Failure + Clone + Send + Sync + 'static>
 ) -> Result<i32, E> {
     let steps = steps.to_list();
     let mut t: i32 = 0;
-    {
-        let length = temper_core::ListedTrait::len(&steps);
-        let mut i: i32 = 0;
-        while i < length {
-            let s: Step<E> = temper_core::ListedTrait::get(&steps, i);
-            i = i.wrapping_add(1);
-            t = t.wrapping_add(s(x)?);
-        }
+    let length = temper_core::ListedTrait::len(&steps);
+    let mut i: i32 = 0;
+    while i < length {
+        let s: Step<E> = temper_core::ListedTrait::get(&steps, i);
+        i = i.wrapping_add(1);
+        t = t.wrapping_add(s(x)?);
     }
     Ok(t)
 }

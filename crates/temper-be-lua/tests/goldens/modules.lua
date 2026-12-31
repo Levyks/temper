@@ -1,5 +1,4 @@
 local temper = require("temper-core")
-require("modules/state")
 require("modules/parts/regex")
 local greet = require("modules/helpers/deep").greet
 local twice = require("modules/helpers").twice
@@ -10,7 +9,11 @@ local bump = require("modules/helpers").bump
 local Ratio = require("modules/core").Ratio
 local share = require("modules/core").share
 local ratioOf = require("modules/core").ratioOf
+local Spot = require("modules/state").Spot
+local Tag = require("modules/state").Tag
+local Both = require("modules/state").Both
 local describe = require("modules/machine").describe
+local garage = require("modules/garage").garage
 
 ---@type integer
 local base2
@@ -74,24 +77,24 @@ local Plainly = temper.type("modules.Plainly", On)
 ---@class modules.Steps.type: temper.Type
 local Steps = temper.type("modules.Steps")
 
----@class modules.Both: modules.Steps, modules.On
+---@class modules.Paired: modules.Steps, modules.On
 ---@field s string
----@field apply fun(self: modules.Both, f: fun(arg0: string): string): string
+---@field apply fun(self: modules.Paired, f: fun(arg0: string): string): string
 
----@class modules.Both.type: temper.Type
----@operator call: modules.Both
-local Both = temper.type("modules.Both", Steps, On)
+---@class modules.Paired.type: temper.Type
+---@operator call: modules.Paired
+local Paired = temper.type("modules.Paired", Steps, On)
 
----@param this modules.Both
+---@param this modules.Paired
 ---@param s string
-function Both.constructor(this, s)
+function Paired.constructor(this, s)
   this.s = s
 end
 
----@param this modules.Both
+---@param this modules.Paired
 ---@param f fun(arg0: string): string
 ---@return string
-function Both.methods.apply(this, f)
+function Paired.methods.apply(this, f)
   return f(this.s)
 end
 
@@ -145,9 +148,21 @@ local left2 = half
 local right = ratioOf(1, 0)
 temper.log(string_ .. tostring(not temper.is_null(left) and (left --[[@as modules.core.Ratio]]):eq(half)) .. " " .. tostring(not (not temper.is_null(right) and left2:eq(right --[[@as modules.core.Ratio]]))))
 local tripled = function(x) return x .. "t" end
-local paired = Both("a")
+local paired = Paired("a")
 local added = paired:apply(function(x) return x .. "5" end)
 temper.log("paired " .. viaSteps(paired) .. " " .. viaOn(paired, tripled) .. " " .. paired:apply(tripled) .. " " .. added)
+local spread = Spot(1, 2)
+local moved = Spot(spread.x, 5)
+local spread2 = Tag("t")
+local tag = Tag(spread2.name, 3)
+local spread3 = Both(temper.null, "b")
+local both = Both(spread3.first, "c")
+local subject = tag.name
+local subject2 = both.first
+local subject3 = both.second
+local names = (temper.is_null(subject) and "-" or (subject --[[@as string]])) .. " " .. (temper.is_null(subject2) and "-" or (subject2 --[[@as string]])) .. " " .. (temper.is_null(subject3) and "-" or (subject3 --[[@as string]]))
+temper.log("spot " .. moved.x .. " " .. moved.y .. " " .. names .. " " .. tag:with(1))
+temper.log(garage())
 
 return {
   sum = sum,
@@ -157,7 +172,7 @@ return {
   Again = Again,
   Plainly = Plainly,
   Steps = Steps,
-  Both = Both,
+  Paired = Paired,
   viaApplies = viaApplies,
   viaSteps = viaSteps,
   viaOn = viaOn,

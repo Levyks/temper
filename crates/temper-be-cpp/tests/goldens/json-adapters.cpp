@@ -188,6 +188,7 @@ struct Celsius : public std::enable_shared_from_this<Celsius> {
 #include <temper-core/module_init.hpp>
 #include <temper-core/casting.hpp>
 #include <temper-core/boolean.hpp>
+#include <temper-core/int.hpp>
 #include <temper-core/console.hpp>
 #include <temper-core/failure.hpp>
 #include <string>
@@ -632,33 +633,29 @@ core::Expected<std::shared_ptr<Shape>, std::shared_ptr<temper_std::JsonError>> S
 }
 
 core::Expected<std::shared_ptr<Shape>, std::shared_ptr<temper_std::JsonError>> Shape::decodeFromJson(std::shared_ptr<temper_std::JsonSyntaxTree> const & t, std::shared_ptr<temper_std::InterchangeContext> const & ic) {
-  {
-    std::shared_ptr<temper_std::JsonObject> jsonObject;
-    if (dynamic_cast<temper_std::JsonObject const *>(t.get()) != nullptr) {
-      jsonObject = core::checked_cast<temper_std::JsonObject>(t);
-    } else {
-      return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected Shape JSON object")));
-    }
-    std::shared_ptr<temper_std::JsonObject> obj = jsonObject;
-    std::shared_ptr<temper_std::JsonSyntaxTree> valueForRadius = obj->propertyValueOrNull(TEMPER_STR("radius"));
-    {
-      if (valueForRadius != nullptr) {
-        auto decodeFromJsonResult = Circle::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
-        if (!decodeFromJsonResult.has_value()) {
-          return core::unexpected(decodeFromJsonResult.error());
-        }
-        return core::to_base<Shape>(*decodeFromJsonResult);
-      }
-      if (valueForRadius == nullptr) {
-        auto decodeFromJsonResult2 = Rect::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
-        if (!decodeFromJsonResult2.has_value()) {
-          return core::unexpected(decodeFromJsonResult2.error());
-        }
-        return core::to_base<Shape>(*decodeFromJsonResult2);
-      }
-    }
-    return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected one of Shape's JSON shapes")));
+  std::shared_ptr<temper_std::JsonObject> jsonObject;
+  if (dynamic_cast<temper_std::JsonObject const *>(t.get()) != nullptr) {
+    jsonObject = core::checked_cast<temper_std::JsonObject>(t);
+  } else {
+    return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected Shape JSON object")));
   }
+  std::shared_ptr<temper_std::JsonObject> obj = jsonObject;
+  std::shared_ptr<temper_std::JsonSyntaxTree> valueForRadius = obj->propertyValueOrNull(TEMPER_STR("radius"));
+  if (valueForRadius != nullptr) {
+    auto decodeFromJsonResult = Circle::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
+    if (!decodeFromJsonResult.has_value()) {
+      return core::unexpected(decodeFromJsonResult.error());
+    }
+    return core::to_base<Shape>(*decodeFromJsonResult);
+  }
+  if (valueForRadius == nullptr) {
+    auto decodeFromJsonResult2 = Rect::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
+    if (!decodeFromJsonResult2.has_value()) {
+      return core::unexpected(decodeFromJsonResult2.error());
+    }
+    return core::to_base<Shape>(*decodeFromJsonResult2);
+  }
+  return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected one of Shape's JSON shapes")));
 }
 
 std::shared_ptr<temper_std::JsonAdapter<std::shared_ptr<Shape>>> Shape::jsonAdapter() {
@@ -799,35 +796,31 @@ core::Expected<std::shared_ptr<Message>, std::shared_ptr<temper_std::JsonError>>
 }
 
 core::Expected<std::shared_ptr<Message>, std::shared_ptr<temper_std::JsonError>> Message::decodeFromJson(std::shared_ptr<temper_std::JsonSyntaxTree> const & t, std::shared_ptr<temper_std::InterchangeContext> const & ic) {
-  {
-    std::shared_ptr<temper_std::JsonObject> jsonObject;
-    if (dynamic_cast<temper_std::JsonObject const *>(t.get()) != nullptr) {
-      jsonObject = core::checked_cast<temper_std::JsonObject>(t);
-    } else {
-      return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected Message JSON object")));
-    }
-    std::shared_ptr<temper_std::JsonObject> obj = jsonObject;
-    std::shared_ptr<temper_std::JsonSyntaxTree> valueForKind = obj->propertyValueOrNull(TEMPER_STR("kind"));
-    {
-      if (valueForKind != nullptr && dynamic_cast<temper_std::JsonString const *>(valueForKind.get()) != nullptr) {
-        core::Str subject = core::checked_cast<temper_std::JsonString>(valueForKind)->content;
-        if (subject == TEMPER_STR("hello")) {
-          auto decodeFromJsonResult = Hello::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
-          if (!decodeFromJsonResult.has_value()) {
-            return core::unexpected(decodeFromJsonResult.error());
-          }
-          return core::to_base<Message>(*decodeFromJsonResult);
-        } else if (subject == TEMPER_STR("bye")) {
-          auto decodeFromJsonResult2 = Bye::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
-          if (!decodeFromJsonResult2.has_value()) {
-            return core::unexpected(decodeFromJsonResult2.error());
-          }
-          return core::to_base<Message>(*decodeFromJsonResult2);
-        }
-      }
-    }
-    return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected one of Message's JSON shapes")));
+  std::shared_ptr<temper_std::JsonObject> jsonObject;
+  if (dynamic_cast<temper_std::JsonObject const *>(t.get()) != nullptr) {
+    jsonObject = core::checked_cast<temper_std::JsonObject>(t);
+  } else {
+    return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected Message JSON object")));
   }
+  std::shared_ptr<temper_std::JsonObject> obj = jsonObject;
+  std::shared_ptr<temper_std::JsonSyntaxTree> valueForKind = obj->propertyValueOrNull(TEMPER_STR("kind"));
+  if (valueForKind != nullptr && dynamic_cast<temper_std::JsonString const *>(valueForKind.get()) != nullptr) {
+    core::Str subject = core::checked_cast<temper_std::JsonString>(valueForKind)->content;
+    if (subject == TEMPER_STR("hello")) {
+      auto decodeFromJsonResult = Hello::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
+      if (!decodeFromJsonResult.has_value()) {
+        return core::unexpected(decodeFromJsonResult.error());
+      }
+      return core::to_base<Message>(*decodeFromJsonResult);
+    } else if (subject == TEMPER_STR("bye")) {
+      auto decodeFromJsonResult2 = Bye::jsonAdapter()->decodeFromJson(core::to_base<temper_std::JsonSyntaxTree>(obj), ic);
+      if (!decodeFromJsonResult2.has_value()) {
+        return core::unexpected(decodeFromJsonResult2.error());
+      }
+      return core::to_base<Message>(*decodeFromJsonResult2);
+    }
+  }
+  return core::unexpected(temper_std::JsonShapeError::make(TEMPER_STR("expected one of Message's JSON shapes")));
 }
 
 std::shared_ptr<temper_std::JsonAdapter<std::shared_ptr<Message>>> Message::jsonAdapter() {
@@ -912,6 +905,28 @@ static void roundTrip(std::shared_ptr<temper_std::JsonAdapter<T>> const & adapte
   core::Console::log(temper_globals::console.value, again == text ? text : core::Str(text + " became " + again));
 }
 
+static int32_t shadowsImport() {
+  int32_t t = 0;
+  int32_t parseJson2 = 2;
+  t = core::Int::add(t, parseJson2);
+  std::shared_ptr<temper_std::JsonSyntaxTree> tree;
+  auto parseJsonResult = temper_std::parseJson(TEMPER_STR("3"));
+  if (parseJsonResult.has_value()) {
+    tree = *parseJsonResult;
+  } else {
+    core::panic_caused_by(parseJsonResult.error());
+  }
+  std::shared_ptr<temper_std::JsonNumeric> numeric = core::checked_cast<temper_std::JsonNumeric>(tree);
+  int32_t value2;
+  auto asInt32Result = numeric->asInt32();
+  if (asInt32Result.has_value()) {
+    value2 = *asInt32Result;
+  } else {
+    value2 = -1;
+  }
+  return core::Int::add(t, value2);
+}
+
 void global_init_init() {
   core::init_once([] {
     temper_globals::console.construct();
@@ -931,12 +946,10 @@ void global_init_init() {
     } else {
       core::panic_caused_by(decodeResult.error());
     }
-    {
-      if (dynamic_cast<Rect const *>(shape.get()) != nullptr) {
-        core::Console::log(temper_globals::console.value, "rect " + std::to_string(core::checked_cast<Rect>(shape)->width) + "x" + std::to_string(core::checked_cast<Rect>(shape)->height));
-      } else {
-        core::Console::log(temper_globals::console.value, TEMPER_STR("not a rect"));
-      }
+    if (dynamic_cast<Rect const *>(shape.get()) != nullptr) {
+      core::Console::log(temper_globals::console.value, "rect " + std::to_string(core::checked_cast<Rect>(shape)->width) + "x" + std::to_string(core::checked_cast<Rect>(shape)->height));
+    } else {
+      core::Console::log(temper_globals::console.value, TEMPER_STR("not a rect"));
     }
     std::shared_ptr<Record> record;
     auto decodeResult2 = json_adapters::decode<std::shared_ptr<Record>>(Record::jsonAdapter(), TEMPER_STR("{\"name\": \"Bo\", \"is-active\": false, \"score\": 2, \"big\": 7, \"nickname\": \"B\", \"points\": []}"));
@@ -966,6 +979,7 @@ void global_init_init() {
       value3 = e2->get_message();
     }
     core::Console::log(temper_globals::console.value, value3);
+    core::Console::log(temper_globals::console.value, "shadows " + std::to_string(shadowsImport()));
   });
 }
 

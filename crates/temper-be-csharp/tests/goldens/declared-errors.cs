@@ -88,19 +88,17 @@ public static class DeclaredErrorsGlobal
     /// <exception cref="BadSign">Where it fails with BadSign.</exception>
     internal static int Sign(string text)
     {
+        if (text == "+")
         {
-            if (text == "+")
-            {
-                return 1;
-            }
-            else if (text == "-")
-            {
-                return -1;
-            }
-            else
-            {
-                throw new BadSign(text);
-            }
+            return 1;
+        }
+        else if (text == "-")
+        {
+            return -1;
+        }
+        else
+        {
+            throw new BadSign(text);
         }
     }
 
@@ -116,19 +114,17 @@ public static class DeclaredErrorsGlobal
 
     internal static string Describe(SignException e)
     {
+        if (e is EmptyText)
         {
-            if (e is EmptyText)
-            {
-                return "empty";
-            }
-            else if (e is BadSign)
-            {
-                return "bad sign " + ((BadSign)e).Text;
-            }
-            else
-            {
-                throw Core.Panic("panic");
-            }
+            return "empty";
+        }
+        else if (e is BadSign)
+        {
+            return "bad sign " + ((BadSign)e).Text;
+        }
+        else
+        {
+            throw Core.Panic("panic");
         }
     }
 
@@ -355,37 +351,35 @@ public static class DeclaredErrorsGlobal
         subject = subject2 == null ? null : (int?)subject2.Value;
         unready = subject == null ? -1 : subject.Value;
         console.Log(Made("b") + ", " + Made("x") + ", " + unready.ToString(CultureInfo.InvariantCulture));
+        IReadOnlyList<string> list = Listed.CreateReadOnlyList<string>("+", "-", "", "x");
+        int length = list.Count;
+        int i = 0;
+        while (i < length)
         {
-            IReadOnlyList<string> list = Listed.CreateReadOnlyList<string>("+", "-", "", "x");
-            int length = list.Count;
-            int i = 0;
-            while (i < length)
+            string t = Listed.Get(list, i);
+            i = i + 1;
+            int s;
+            SignException? caught = null;
+            int? held = null;
+            try
             {
-                string t = Listed.Get(list, i);
-                i = i + 1;
-                int s;
-                SignException? caught = null;
-                int? held = null;
-                try
-                {
-                    held = ParseSign(t);
-                }
-                catch (SignException failure)
-                {
-                    caught = failure;
-                }
-                if (held == null)
-                {
-                    SignException e3 = caught!;
-                    console.Log(Describe(e3));
-                    continue;
-                }
-                else
-                {
-                    s = held.Value;
-                }
-                console.Log(s.ToString(CultureInfo.InvariantCulture));
+                held = ParseSign(t);
             }
+            catch (SignException failure)
+            {
+                caught = failure;
+            }
+            if (held == null)
+            {
+                SignException e3 = caught!;
+                console.Log(Describe(e3));
+                continue;
+            }
+            else
+            {
+                s = held.Value;
+            }
+            console.Log(s.ToString(CultureInfo.InvariantCulture));
         }
         int code;
         try
@@ -530,34 +524,32 @@ public static class DeclaredErrorsGlobal
         console.Log(@string + t8 + ">");
         console.Log(Pair("a", "z") + " " + Pair("z", "a"));
         int total = 0;
+        IReadOnlyList<string> list2 = Listed.CreateReadOnlyList<string>("a", "b", "c", "a");
+        int length2 = list2.Count;
+        int i2 = 0;
+        while (i2 < length2)
         {
-            IReadOnlyList<string> list2 = Listed.CreateReadOnlyList<string>("a", "b", "c", "a");
-            int length2 = list2.Count;
-            int i2 = 0;
-            while (i2 < length2)
+            string k = Listed.Get(list2, i2);
+            i2 = i2 + 1;
+            int total2 = total;
+            int t2;
+            int? held2 = null;
+            try
             {
-                string k = Listed.Get(list2, i2);
-                i2 = i2 + 1;
-                int total2 = total;
-                int t2;
-                int? held2 = null;
-                try
-                {
-                    held2 = Lookup(k);
-                }
-                catch (NotFound)
-                {
-                }
-                if (held2 == null)
-                {
-                    break;
-                }
-                else
-                {
-                    t2 = held2.Value;
-                }
-                total = total2 + t2;
+                held2 = Lookup(k);
             }
+            catch (NotFound)
+            {
+            }
+            if (held2 == null)
+            {
+                break;
+            }
+            else
+            {
+                t2 = held2.Value;
+            }
+            total = total2 + t2;
         }
         console.Log(total.ToString(CultureInfo.InvariantCulture));
         IReadOnlyDictionary<string, string> digits = Mapped.ConstructMap(Listed.CreateReadOnlyList<KeyValuePair<string, string>>(new KeyValuePair<string, string>("a", "12"), new KeyValuePair<string, string>("b", "x")));
@@ -747,15 +739,13 @@ public static class DeclaredErrorsGlobal
                             caseIndex = 2;
                             break;
                         case 5:
+                            if (e3! is NotFound)
                             {
-                                if (e3! is NotFound)
-                                {
-                                    console.Log("around missing " + ((NotFound)e3!).Key);
-                                }
-                                else
-                                {
-                                    console.Log("around other");
-                                }
+                                console.Log("around missing " + ((NotFound)e3!).Key);
+                            }
+                            else
+                            {
+                                console.Log("around other");
                             }
                             around = -1;
                             caseIndex = 6;

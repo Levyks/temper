@@ -1,7 +1,9 @@
 using Modules.Core;
+using Modules.Garage;
 using Modules.Helpers;
 using Modules.Helpers.Deep;
 using Modules.Machine;
+using Modules.State;
 using System;
 using System.Globalization;
 using TemperLang.Core;
@@ -70,8 +72,23 @@ public static class ModulesGlobal
         Ratio? right = CoreGlobal.RatioOf(1, 0);
         console.Log(@string + ((left == null ? false : left.Eq(half)) ? "true" : "false") + " " + (!(right == null ? false : left2.Eq(right)) ? "true" : "false"));
         Func<string, string> tripled = (string x) => x + "t";
-        Both paired = new Both("a");
+        Paired paired = new Paired("a");
         string added = paired.Apply((string x) => x + "5");
         console.Log("paired " + ViaSteps(paired) + " " + ViaOn(paired, tripled) + " " + paired.Apply(tripled) + " " + added);
+        Spot moved;
+        Spot spread = new Spot(1, 2);
+        moved = new Spot(spread.X, 5);
+        Tag tag;
+        Tag spread2 = new Tag("t");
+        tag = new Tag(spread2.Name, 3);
+        Both<string?> both;
+        Both<string?> spread3 = new Both<string?>(null, "b");
+        both = new Both<string?>(spread3.First, "c");
+        string? subject = tag.Name;
+        string? subject2 = both.First;
+        string? subject3 = both.Second;
+        string names = (subject == null ? "-" : subject) + " " + (subject2 == null ? "-" : subject2) + " " + (subject3 == null ? "-" : subject3);
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"spot {moved.X} {moved.Y} {names} {tag.With(1)}"));
+        console.Log(GarageGlobal.Garage());
     }
 }

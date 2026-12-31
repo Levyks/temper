@@ -144,18 +144,16 @@ mod tests {
             test.fail("one not found");
             panic!();
         }
-        {
-            let actual = n.unwrap().wrapping_add(1);
-            let expected: i32 = 2;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected n + 1 == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = n.unwrap().wrapping_add(1);
+        let expected: i32 = 2;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected n + 1 == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())
@@ -265,23 +263,21 @@ mod tests {
         temper_std::init(None)?;
         let test = temper_std::testing::Test::new();
         let work = temper_core::TestWork::begin(crate::support::config().runner());
-        {
-            let actual = super::find("one");
-            let expected: i32 = 1;
-            test.assert(
-                actual == Some(expected),
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected find(\"one\") == ({expected}) not ({})",
-                        if let Some(actual) = actual {
-                            Arc::new(actual.to_string())
-                        } else {
-                            Arc::new("null".to_string())
-                        }
-                    )))
-                }),
-            );
-        }
+        let actual = super::find("one");
+        let expected: i32 = 1;
+        test.assert(
+            actual == Some(expected),
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected find(\"one\") == ({expected}) not ({})",
+                    if let Some(actual) = actual {
+                        Arc::new(actual.to_string())
+                    } else {
+                        Arc::new("null".to_string())
+                    }
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())

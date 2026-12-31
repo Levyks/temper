@@ -81,11 +81,9 @@ it("passes before", async function () {
   const test = new Test();
   let failure_1;
   try {
-    {
-      const actual = at(Object.freeze([1, 2]), 1);
-      const expected = 2;
-      test.assert(actual === expected, () => `expected at([1, 2], 1) == (${expected}) not (${actual})`);
-    }
+    const actual = at(Object.freeze([1, 2]), 1);
+    const expected = 2;
+    test.assert(actual === expected, () => `expected at([1, 2], 1) == (${expected}) not (${actual})`);
   } catch (e) {
     failure_1 = e;
     throw e;
@@ -131,11 +129,9 @@ it("passes when division by zero or a cast panics", async function () {
     }
     test.assertPanics(fn3);
     squared(new Square());
-    {
-      const actual = divide(-7, 2);
-      const expected = -3;
-      test.assert(actual === expected, () => `expected divide(-7, 2) == (${expected}) not (${actual})`);
-    }
+    const actual = divide(-7, 2);
+    const expected = -3;
+    test.assert(actual === expected, () => `expected divide(-7, 2) == (${expected}) not (${actual})`);
   } catch (e) {
     failure_1 = e;
     throw e;
@@ -346,11 +342,9 @@ it("passes after", async function () {
   const test = new Test();
   let failure_1;
   try {
-    {
-      const actual = lucky(Object.freeze([1, 2]), 0);
-      const expected = 1;
-      test.assert(actual === expected, () => `expected lucky([1, 2], 0) == (${expected}) not (${actual})`);
-    }
+    const actual = lucky(Object.freeze([1, 2]), 0);
+    const expected = 1;
+    test.assert(actual === expected, () => `expected lucky([1, 2], 0) == (${expected}) not (${actual})`);
   } catch (e) {
     failure_1 = e;
     throw e;

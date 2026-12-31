@@ -154,11 +154,9 @@ void failsInALaterTurn(std::shared_ptr<temper_std::Test> const & test) {
 }
 
 void passesAfterALaterTurn(std::shared_ptr<temper_std::Test> const & test) {
-  {
-    int32_t actual = core::Int::add(1, 1);
-    int32_t expected = 2;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected 1 + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = core::Int::add(1, 1);
+  int32_t expected = 2;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected 1 + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 void failsHardInAnAsyncBlock(std::shared_ptr<temper_std::Test> const & test) {
@@ -199,11 +197,9 @@ void diesInAnAsyncBlock(std::shared_ptr<temper_std::Test> const &) {
 }
 
 void passesAfter(std::shared_ptr<temper_std::Test> const & test) {
-  {
-    int32_t actual = core::Int::add(1, 1);
-    int32_t expected = 2;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected 1 + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = core::Int::add(1, 1);
+  int32_t expected = 2;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected 1 + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 void waitsOnNothing(std::shared_ptr<temper_std::Test> const & test) {
@@ -269,11 +265,9 @@ void ownFailureWins(std::shared_ptr<temper_std::Test> const & test) {
   };
   core::async_run(fn2);
   std::shared_ptr<std::vector<int32_t>> ls = core::List::make<int32_t>(1);
-  {
-    int32_t actual = core::List::get<int32_t>(ls, 5);
-    int32_t expected = 1;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected ls[5] == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = core::List::get<int32_t>(ls, 5);
+  int32_t expected = 1;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected ls[5] == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 }  // namespace test_async

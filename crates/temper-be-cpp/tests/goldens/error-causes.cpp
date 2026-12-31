@@ -335,15 +335,13 @@ static core::Expected<int32_t, std::shared_ptr<ErrorCausesError>> looped(std::sh
     return *firstResult;
   } else {
     std::shared_ptr<First> e = firstResult.error();
-    {
-      int32_t length = core::List::length<int32_t>(ns);
-      int32_t i = 0;
-      while (i < length) {
-        int32_t n = core::List::get<int32_t>(ns, i);
-        i = core::Int::add(i, 1);
-        if (n > 12) {
-          return core::unexpected(core::with_cause(First::make(n), e));
-        }
+    int32_t length = core::List::length<int32_t>(ns);
+    int32_t i = 0;
+    while (i < length) {
+      int32_t n = core::List::get<int32_t>(ns, i);
+      i = core::Int::add(i, 1);
+      if (n > 12) {
+        return core::unexpected(core::with_cause(First::make(n), e));
       }
     }
     return 0;

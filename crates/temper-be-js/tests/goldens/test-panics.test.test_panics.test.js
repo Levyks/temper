@@ -30,11 +30,9 @@ it("passes before", async function () {
   const test = new Test();
   let failure;
   try {
-    {
-      const actual = (1 + 1) | 0;
-      const expected = 2;
-      test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
-    }
+    const actual = (1 + 1) | 0;
+    const expected = 2;
+    test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;
@@ -55,11 +53,9 @@ it("panics reading past the end", async function () {
       if (!(e$ instanceof Oops)) throw e$;
       n = -1;
     }
-    {
-      const actual = n;
-      const expected = -1;
-      test.assert(actual === expected, () => `expected n == (${expected}) not (${actual})`);
-    }
+    const actual = n;
+    const expected = -1;
+    test.assert(actual === expected, () => `expected n == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;
@@ -98,11 +94,9 @@ it("passes after", async function () {
   const test = new Test();
   let failure;
   try {
-    {
-      const actual = at(Object.freeze([1, 2]), 1);
-      const expected = 2;
-      test.assert(actual === expected, () => `expected at([1, 2], 1) == (${expected}) not (${actual})`);
-    }
+    const actual = at(Object.freeze([1, 2]), 1);
+    const expected = 2;
+    test.assert(actual === expected, () => `expected at([1, 2], 1) == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;

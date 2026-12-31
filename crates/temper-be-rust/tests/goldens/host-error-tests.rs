@@ -178,13 +178,11 @@ pub(crate) fn stepped(g: temper_core::Generator<i32>) -> Arc<String> {
         failed = true;
     }
     if failed {
-        {
-            let e = caught.clone().unwrap();
-            return Arc::new(format!("{}, caused by an Oops: {}", e.message(), {
-                let it = temper_core::Failure::cause(&e);
-                it.is_some() && temper_core::is::<Oops>(it.clone().unwrap())
-            }));
-        }
+        let e = caught.clone().unwrap();
+        return Arc::new(format!("{}, caused by an Oops: {}", e.message(), {
+            let it = temper_core::Failure::cause(&e);
+            it.is_some() && temper_core::is::<Oops>(it.clone().unwrap())
+        }));
     }
     Arc::new("no error".to_string())
 }

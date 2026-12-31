@@ -26,6 +26,8 @@ use crate::tree::{NodeId, NodeKind, Span, Tree};
 /// It keeps every lexer token, so comments and blank lines are found between
 /// node spans, and the tokens the parser saw, where synthetic ones (inserted
 /// semicolons, call joins, string parentheses, closers) are flagged.
+/// Once [`Parsed::keep_only_source`] frees them, only the source is
+/// left: the tree, tokens, names, and errors read as empty.
 #[derive(Clone, Debug)]
 pub struct Parsed {
     tree: Tree,
@@ -54,6 +56,29 @@ impl Parsed {
 
     pub fn source(&self) -> &str {
         &self.adapted.text[..self.adapted.source_len as usize]
+    }
+
+    /// Frees all but the source, for a file whose tree is built and
+    /// whose tokens, comments, and parse tree no one will read again:
+    /// every other accessor then gives nothing.
+    pub fn keep_only_source(&mut self) {
+        let source_len = self.adapted.source_len;
+        let mut text = std::mem::take(&mut self.adapted.text);
+        text.truncate(source_len as usize);
+        text.shrink_to_fit();
+        *self = Parsed {
+            tree: Tree::default(),
+            root: NodeId(0),
+            lexed: Vec::new(),
+            adapted: Adapted {
+                text,
+                source_len,
+                ..Adapted::default()
+            },
+            names_of_tokens: Vec::new(),
+            names: Names::default(),
+            errors: Vec::new(),
+        };
     }
 
     /// All the lexer's tokens, including comments and space.
@@ -242,6 +267,10 @@ struct Shape {
     open: bool,
     /// For `Paren`, whether it's `mixin(...)`.
     mixin: bool,
+    /// For a `Comma` right inside an open `{`, whether its first operand
+    /// looks like an object property: `{ a: b, `, `{ ...p, `, or `{ a, `.
+    /// Not a declaration like `{ let a: B, ` or one after `;` or `@A`.
+    properties: bool,
 }
 
 struct Parser {
@@ -333,6 +362,7 @@ impl Parser {
             eventual,
             open: self.needs_close(op, children),
             mixin: self.is_mixin(op, children),
+            properties: false,
         }
     }
 
@@ -347,7 +377,21 @@ impl Parser {
             eventual: count + usize::from(!top),
             open: self.element_needs_close(i),
             mixin: self.is_mixin(el.op, &el.children),
+            properties: self.is_property_list(i),
         }
+    }
+
+    fn is_property_list(&self, i: usize) -> bool {
+        let el = &self.stack[i];
+        let in_curly = i > 0
+            && matches!(self.stack[i - 1].op, Operator::Curly | Operator::CurlyGroup)
+            && self.element_needs_close(i - 1);
+        let property = |c: NodeId| match self.tree.op(c) {
+            Some(Operator::LowColon | Operator::Ellipsis) => true,
+            Some(Operator::Leaf) => self.tree.children(c).len() == 1,
+            _ => false,
+        };
+        el.op == Operator::Comma && in_curly && el.children.first().is_some_and(|&c| property(c))
     }
 
     fn at_opt(&self, i: Option<usize>) -> Option<Shape> {
@@ -377,6 +421,7 @@ impl Parser {
             eventual: count,
             open,
             mixin: false,
+            properties: false,
         }
     }
 
@@ -873,6 +918,7 @@ impl Parser {
                 eventual: count,
                 open: self.needs_close(below.op, &below.children[..count]),
                 mixin: self.is_mixin(below.op, &below.children[..count]),
+                properties: false,
             };
             let parent = Shape {
                 op,
@@ -880,6 +926,7 @@ impl Parser {
                 eventual: adopt + 1,
                 open: false,
                 mixin: false,
+                properties: false,
             };
             if can_nest(bracket, Some(without), parent, self.node_shape(sibling)) {
                 adopt += 1;
@@ -1209,13 +1256,14 @@ impl Parser {
             if self.is_chars_leaf(part) {
                 let tokens = self.tree.children(part).to_vec();
                 let mut copy_from = 0;
-                if let (Some(&last), Some(&current)) = (leaf.last(), tokens.first()) {
-                    if hex_like(self, last) && hex_like(self, current) {
-                        // Spanning both parts. Kotlin keeps the first's span.
-                        let joined = self.join_tokens(&[last, current]);
-                        *leaf.last_mut().unwrap() = joined;
-                        copy_from = 1;
-                    }
+                if let (Some(&last), Some(&current)) = (leaf.last(), tokens.first())
+                    && hex_like(self, last)
+                    && hex_like(self, current)
+                {
+                    // Spanning both parts. Kotlin keeps the first's span.
+                    let joined = self.join_tokens(&[last, current]);
+                    *leaf.last_mut().unwrap() = joined;
+                    copy_from = 1;
                 }
                 leaf.extend_from_slice(&tokens[copy_from..]);
             } else if self.is_empty_hole(part) {
@@ -1273,8 +1321,10 @@ fn can_nest(bracket: Option<Shape>, grand: Option<Shape>, parent: Shape, child: 
     if p.info().text == ":" && child.mixin {
         return p == O::SelectivePostColon;
     }
-    // Labels only in blocks and at the top level.
-    if p == O::LowColon && !is_block_like(grand.map(|g| g.op)) {
+    // Labels only in blocks and at the top level, and so properties too,
+    // including later ones: `{ a: b, c: d orelse e }`.
+    let in_properties = grand.is_some_and(|g| g.properties);
+    if p == O::LowColon && !in_properties && !is_block_like(grand.map(|g| g.op)) {
         return false;
     }
     // `label:` but not `let x:`, which becomes a type annotation.

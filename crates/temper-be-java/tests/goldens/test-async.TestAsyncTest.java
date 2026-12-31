@@ -169,11 +169,9 @@ public final class TestAsyncTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = 1 + 1;
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = 1 + 1;
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -252,11 +250,9 @@ public final class TestAsyncTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = 1 + 1;
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = 1 + 1;
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -355,11 +351,9 @@ public final class TestAsyncTest {
             };
             Core.runAsync(fn2);
             List<Integer> ls = List.<Integer>of(1);
-            {
-                int actual = Core.listGet(ls, 5);
-                int expected = 1;
-                test.assert_(actual == expected, () -> "expected ls[5] == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = Core.listGet(ls, 5);
+            int expected = 1;
+            test.assert_(actual == expected, () -> "expected ls[5] == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;

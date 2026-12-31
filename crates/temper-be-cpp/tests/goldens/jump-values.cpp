@@ -73,22 +73,18 @@ static core::NullableParam<int32_t> next(core::NullableParam<int32_t> y) {
 
 static int32_t sumPresent(std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & ys) {
   int32_t sum = 0;
-  {
-    int32_t i = 0;
-    while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
-      int32_t t;
-      core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
-      if (subject == nullptr) {
-        {
-          i = core::Int::add(i, 1);
-          continue;
-        }
-      } else {
-        t = subject.value;
-      }
-      sum = core::Int::add(sum, t);
+  int32_t i = 0;
+  while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
+    int32_t t;
+    core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
+    if (subject == nullptr) {
       i = core::Int::add(i, 1);
+      continue;
+    } else {
+      t = subject.value;
     }
+    sum = core::Int::add(sum, t);
+    i = core::Int::add(i, 1);
   }
   return sum;
 }
@@ -139,20 +135,16 @@ static core::NullableParam<int32_t> after(int32_t i) {
 
 static core::Str stepped() {
   core::Str seen = core::Str();
-  {
-    int32_t i = 0;
-    while (i < 6) {
-      if (i == 1) {
-        {
-          core::NullableParam<int32_t> subject = after(i);
-          i = subject == nullptr ? 9 : subject.value;
-          continue;
-        }
-      }
-      seen = seen + std::to_string(i);
-      core::NullableParam<int32_t> subject2 = after(i);
-      i = subject2 == nullptr ? 9 : subject2.value;
+  int32_t i = 0;
+  while (i < 6) {
+    if (i == 1) {
+      core::NullableParam<int32_t> subject = after(i);
+      i = subject == nullptr ? 9 : subject.value;
+      continue;
     }
+    seen = seen + std::to_string(i);
+    core::NullableParam<int32_t> subject2 = after(i);
+    i = subject2 == nullptr ? 9 : subject2.value;
   }
   return seen;
 }
@@ -238,27 +230,23 @@ static int32_t partly() {
 
 static core::Str doJumps(std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & ys) {
   core::Str seen = core::Str();
-  {
-    int32_t i = 0;
-    while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
-      int32_t v;
-      core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
-      if (subject == nullptr) {
-        seen = seen + "a";
-        if (i == 1) {
-          {
-            i = core::Int::add(i, 1);
-            continue;
-          }
-        }
-        seen = seen + "b";
-        break;
-      } else {
-        v = subject.value;
+  int32_t i = 0;
+  while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
+    int32_t v;
+    core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
+    if (subject == nullptr) {
+      seen = seen + "a";
+      if (i == 1) {
+        i = core::Int::add(i, 1);
+        continue;
       }
-      seen = seen + std::to_string(v);
-      i = core::Int::add(i, 1);
+      seen = seen + "b";
+      break;
+    } else {
+      v = subject.value;
     }
+    seen = seen + std::to_string(v);
+    i = core::Int::add(i, 1);
   }
   return seen;
 }
@@ -286,177 +274,149 @@ static int32_t trio(int32_t a, int32_t b, int32_t c) {
 
 static int32_t ordered(std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & ys) {
   int32_t sum = 0;
-  {
-    int32_t i = 0;
-    while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
-      int32_t int32 = step(core::Int::add(10, i));
-      int32_t value = int32;
-      int32_t t;
-      core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
-      if (subject == nullptr) {
-        step(core::Int::add(20, i));
-        {
-          i = core::Int::add(i, 1);
-          continue;
-        }
-      } else {
-        t = subject.value;
-      }
-      int32_t value2 = t;
-      sum = core::Int::add(sum, trio(value, value2, step(core::Int::add(30, i))));
+  int32_t i = 0;
+  while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
+    int32_t int32 = step(core::Int::add(10, i));
+    int32_t value = int32;
+    int32_t t;
+    core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
+    if (subject == nullptr) {
+      step(core::Int::add(20, i));
       i = core::Int::add(i, 1);
+      continue;
+    } else {
+      t = subject.value;
     }
+    int32_t value2 = t;
+    sum = core::Int::add(sum, trio(value, value2, step(core::Int::add(30, i))));
+    i = core::Int::add(i, 1);
   }
   return sum;
 }
 
 static core::Str nested(std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & xs, std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & ys) {
   core::Str seen = core::Str();
-  {
-    {
-      int32_t i = 0;
-      while (i < core::List::length<core::NullableParam<int32_t>>(xs)) {
-        int32_t v;
-        core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(xs, i);
-        if (subject == nullptr) {
-          core::NullableParam<int32_t> subject2 = core::List::get<core::NullableParam<int32_t>>(ys, i);
-          if (subject2 == nullptr) {
-            break;
-          } else {
-            v = subject2.value;
-          }
-        } else {
-          v = subject.value;
-        }
-        seen = seen + std::to_string(v);
-        i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::List::length<core::NullableParam<int32_t>>(xs)) {
+    int32_t v;
+    core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(xs, i);
+    if (subject == nullptr) {
+      core::NullableParam<int32_t> subject2 = core::List::get<core::NullableParam<int32_t>>(ys, i);
+      if (subject2 == nullptr) {
+        break;
+      } else {
+        v = subject2.value;
       }
+    } else {
+      v = subject.value;
     }
+    seen = seen + std::to_string(v);
+    i = core::Int::add(i, 1);
   }
   return seen;
 }
 
 static core::Str gridded(std::shared_ptr<std::vector<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>> const & rows) {
   core::Str seen = core::Str();
-  {
+  int32_t i = 0;
+  while (i < core::List::length<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows)) {
     {
-      int32_t i = 0;
-      while (i < core::List::length<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows)) {
-        {
-          std::shared_ptr<std::vector<core::NullableParam<int32_t>>> row = core::List::get<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows, i);
-          {
-            int32_t j = 0;
-            while (j < core::List::length<core::NullableParam<int32_t>>(row)) {
-              int32_t v;
-              core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(row, j);
-              if (subject == nullptr) {
-                goto outerEnd;
-              } else {
-                v = subject.value;
-              }
-              int32_t w;
-              core::NullableParam<int32_t> subject2 = v < 0 ? nullptr : core::NullableParam<int32_t>(v);
-              if (subject2 == nullptr) {
-                seen = seen + "-";
-                {
-                  i = core::Int::add(i, 1);
-                  goto outerNext;
-                }
-              } else {
-                w = subject2.value;
-              }
-              seen = seen + std::to_string(w);
-              j = core::Int::add(j, 1);
-            }
-          }
-          seen = seen + "|";
-          i = core::Int::add(i, 1);
+      std::shared_ptr<std::vector<core::NullableParam<int32_t>>> row = core::List::get<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows, i);
+      int32_t j = 0;
+      while (j < core::List::length<core::NullableParam<int32_t>>(row)) {
+        int32_t v;
+        core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(row, j);
+        if (subject == nullptr) {
+          goto outerEnd;
+        } else {
+          v = subject.value;
         }
-        outerNext:;
+        int32_t w;
+        core::NullableParam<int32_t> subject2 = v < 0 ? nullptr : core::NullableParam<int32_t>(v);
+        if (subject2 == nullptr) {
+          seen = seen + "-";
+          i = core::Int::add(i, 1);
+          goto outerNext;
+        } else {
+          w = subject2.value;
+        }
+        seen = seen + std::to_string(w);
+        j = core::Int::add(j, 1);
       }
-      outerEnd:;
+      seen = seen + "|";
+      i = core::Int::add(i, 1);
     }
+    outerNext:;
   }
+  outerEnd:;
   return seen;
 }
 
 static core::Str firstBig(std::shared_ptr<std::vector<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>> const & rows, std::shared_ptr<std::vector<core::NullableParam<int32_t>>> const & keys) {
   core::Str seen = core::Str();
-  {
+  int32_t i = 0;
+  while (i < core::List::length<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows)) {
     {
-      int32_t i = 0;
-      while (i < core::List::length<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows)) {
-        {
-          core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(keys, i);
-          int32_t int32;
-          if (subject == nullptr) {
-            std::shared_ptr<std::vector<core::NullableParam<int32_t>>> row = core::List::get<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows, i);
-            int32_t first = -1;
-            {
-              int32_t j = 0;
-              while (j < core::List::length<core::NullableParam<int32_t>>(row)) {
-                int32_t v;
-                core::NullableParam<int32_t> subject2 = core::List::get<core::NullableParam<int32_t>>(row, j);
-                if (subject2 == nullptr) {
-                  {
-                    i = core::Int::add(i, 1);
-                    goto outerNext;
-                  }
-                } else {
-                  v = subject2.value;
-                }
-                if (v > 5) {
-                  goto outerEnd;
-                }
-                if (v > 2) {
-                  first = v;
-                  break;
-                }
-                j = core::Int::add(j, 1);
-              }
-            }
-            int32 = first;
+      core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(keys, i);
+      int32_t int32;
+      if (subject == nullptr) {
+        std::shared_ptr<std::vector<core::NullableParam<int32_t>>> row = core::List::get<std::shared_ptr<std::vector<core::NullableParam<int32_t>>>>(rows, i);
+        int32_t first = -1;
+        int32_t j = 0;
+        while (j < core::List::length<core::NullableParam<int32_t>>(row)) {
+          int32_t v;
+          core::NullableParam<int32_t> subject2 = core::List::get<core::NullableParam<int32_t>>(row, j);
+          if (subject2 == nullptr) {
+            i = core::Int::add(i, 1);
+            goto outerNext;
           } else {
-            int32 = subject.value;
+            v = subject2.value;
           }
-          int32_t k = int32;
-          seen = seen + std::to_string(k) + ",";
-          i = core::Int::add(i, 1);
+          if (v > 5) {
+            goto outerEnd;
+          }
+          if (v > 2) {
+            first = v;
+            break;
+          }
+          j = core::Int::add(j, 1);
         }
-        outerNext:;
+        int32 = first;
+      } else {
+        int32 = subject.value;
       }
-      outerEnd:;
+      int32_t k = int32;
+      seen = seen + std::to_string(k) + ",";
+      i = core::Int::add(i, 1);
     }
+    outerNext:;
   }
+  outerEnd:;
   return seen;
 }
 
 static core::Str viaOrelse(std::shared_ptr<std::vector<core::Str>> const & words) {
   core::Str seen = core::Str();
-  {
-    int32_t i = 0;
-    while (i < core::List::length<core::Str>(words)) {
-      int32_t n;
-      core::NullableParam<int32_t> held = nullptr;
-      auto parseResult = jump_values::parse(core::List::get<core::Str>(words, i));
-      if (parseResult.has_value()) {
-        held = *parseResult;
-      }
-      if (held == nullptr) {
-        seen = seen + "!";
-        if (i > 2) {
-          break;
-        }
-        {
-          i = core::Int::add(i, 1);
-          continue;
-        }
-      } else {
-        n = held.value;
-      }
-      seen = seen + std::to_string(n);
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < core::List::length<core::Str>(words)) {
+    int32_t n;
+    core::NullableParam<int32_t> held = nullptr;
+    auto parseResult = jump_values::parse(core::List::get<core::Str>(words, i));
+    if (parseResult.has_value()) {
+      held = *parseResult;
     }
+    if (held == nullptr) {
+      seen = seen + "!";
+      if (i > 2) {
+        break;
+      }
+      i = core::Int::add(i, 1);
+      continue;
+    } else {
+      n = held.value;
+    }
+    seen = seen + std::to_string(n);
+    i = core::Int::add(i, 1);
   }
   return seen;
 }
@@ -477,25 +437,21 @@ static core::Str viaIf(int32_t n) {
 
 static core::Str escaped(core::Str const & text) {
   std::shared_ptr<std::ostringstream> out = core::StringBuilder::make();
-  {
-    int32_t i = core::String::begin();
-    while (core::String::hasIndex(text, i)) {
-      core::Str esc;
-      int32_t subject = core::String::get(text, i);
-      if (subject == 60) {
-        esc = TEMPER_STR("&lt;");
-      } else if (subject == 62) {
-        esc = TEMPER_STR("&gt;");
-      } else {
-        core::StringBuilder::appendBetween(out, text, i, core::String::next(text, i));
-        {
-          i = core::String::next(text, i);
-          continue;
-        }
-      }
-      core::StringBuilder::append(out, esc);
+  int32_t i = core::String::begin();
+  while (core::String::hasIndex(text, i)) {
+    core::Str esc;
+    int32_t subject = core::String::get(text, i);
+    if (subject == 60) {
+      esc = TEMPER_STR("&lt;");
+    } else if (subject == 62) {
+      esc = TEMPER_STR("&gt;");
+    } else {
+      core::StringBuilder::appendBetween(out, text, i, core::String::next(text, i));
       i = core::String::next(text, i);
+      continue;
     }
+    core::StringBuilder::append(out, esc);
+    i = core::String::next(text, i);
   }
   return core::StringBuilder::toString(out);
 }

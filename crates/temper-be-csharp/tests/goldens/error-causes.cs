@@ -217,17 +217,15 @@ public static class ErrorCausesGlobal
         }
         catch (global::ErrorCauses.First e)
         {
+            int length = ns.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = ns.Count;
-                int i = 0;
-                while (i < length)
+                int n = Listed.Get(ns, i);
+                i = i + 1;
+                if (n > 12)
                 {
-                    int n = Listed.Get(ns, i);
-                    i = i + 1;
-                    if (n > 12)
-                    {
-                        throw new global::ErrorCauses.First(n, e);
-                    }
+                    throw new global::ErrorCauses.First(n, e);
                 }
             }
             return 0;

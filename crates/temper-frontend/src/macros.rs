@@ -70,6 +70,7 @@ impl Settle {
             Macro::Await => self.expand_pause(call, scope, &args, NodeKind::Await),
             Macro::Break => self.expand_jump(call, scope, &args, true),
             Macro::Continue => self.expand_jump(call, scope, &args, false),
+            // docs: if-change(docs/language/builtins.md#op-assign)
             Macro::Assign => match *args {
                 [target, value] if self.tried_operand(target).is_some() => {
                     self.try_before_assignment(call, "=", None, target, Some(value));
@@ -107,6 +108,7 @@ impl Settle {
                 }
                 _ => false,
             },
+            // docs: next-if-change(docs/language/builtins.md#op-and, #op-or)
             Macro::And | Macro::Or => match *args {
                 [a, b] => {
                     let span = self.lib.tree.span(call);
@@ -121,8 +123,10 @@ impl Settle {
                 }
                 _ => false,
             },
+            // docs: end
             Macro::Class | Macro::Interface => self.expand_class(call, &args, m),
             Macro::When => self.expand_when(call, &args),
+            // docs: if-change(docs/language/builtins.md#op-coalesce)
             Macro::Coalesce => match *args {
                 [a, b] => {
                     let span = self.lib.tree.span(call);
@@ -149,6 +153,7 @@ impl Settle {
                 }
                 _ => false,
             },
+            // docs: end
             // Expanded by `expand_chain_null`, as its callee isn't a name.
             Macro::ChainNull => false,
             // `let { … } = import(…)` is `Settle::import`'s; this is a
@@ -159,6 +164,7 @@ impl Settle {
             },
             Macro::Test => self.expand_test(call, scope, &args),
             Macro::Assert => self.expand_assert(call, scope, &args),
+            // docs: if-change(docs/language/builtins.md#op-orelse)
             Macro::Orelse => match *args {
                 [a, b] => {
                     self.rewrite(call, NodeKind::Orelse, 0, &[a, b]);
@@ -166,6 +172,7 @@ impl Settle {
                 }
                 _ => false,
             },
+            // docs: end
             // `throw x` is a `Fail` with the error.
             Macro::Throw => match *args {
                 [x] => {
@@ -641,6 +648,7 @@ impl Settle {
         };
         let text = self.lib.names.get(name).to_string();
         let span = self.lib.tree.span(call);
+        // docs: if-change(docs/language/builtins.md#op-increment, #op-decrement, #op-assign)
         let simple = match (text.as_str(), operands) {
             ("++" | "_++", [_]) => Some("+"),
             ("--" | "_--", [_]) => Some("-"),
@@ -653,6 +661,7 @@ impl Settle {
             }
             _ => None,
         };
+        // docs: end
         let Some(simple) = simple else {
             let mut children = vec![op];
             children.extend_from_slice(operands);
@@ -1974,10 +1983,12 @@ impl Settle {
         }
         // `@keep`, which keeps a declaration that only host code uses, and
         // `@keepTest`, only tests' host code; the `Let` or `Class` it
-        // becomes keeps this node's id.
+        // becomes keeps this node's id. And a class's `@data` and `@imu`.
         match (self.lib.name(decorator)).map(|n| self.lib.names.get(n)) {
             Some("keep") => _ = self.lib.kept.insert(call),
             Some("keepTest") => _ = self.lib.kept_for_tests.insert(call),
+            Some("data") => _ = self.data_classes.insert(call, decorator),
+            Some("imu") => _ = self.imu.insert(call),
             _ => {}
         }
         if (self.lib.name(decorator)).is_some_and(|n| self.lib.names.get(n) == "json") {
@@ -2160,10 +2171,10 @@ impl Settle {
         let Some(body) = self.block_of(body) else {
             return false;
         };
-        if let [of] = *pairs {
-            if let Some([decl, group]) = self.of_parts(of) {
-                return self.expand_for_of(call, decl, group, body);
-            }
+        if let [of] = *pairs
+            && let Some([decl, group]) = self.of_parts(of)
+        {
+            return self.expand_for_of(call, decl, group, body);
         }
         let (mut init, mut condition, mut next) = (None, None, None);
         for pair in pairs.chunks(2) {

@@ -20,23 +20,21 @@ public static class ErrorsInteropGlobal
     /// <exception cref="SignException">Where it fails with SignException.</exception>
     public static int Sign(string text)
     {
+        if (text == "+")
         {
-            if (text == "+")
-            {
-                return 1;
-            }
-            else if (text == "-")
-            {
-                return -1;
-            }
-            else if (text == "")
-            {
-                throw new EmptyText();
-            }
-            else
-            {
-                throw new BadSign(text);
-            }
+            return 1;
+        }
+        else if (text == "-")
+        {
+            return -1;
+        }
+        else if (text == "")
+        {
+            throw new EmptyText();
+        }
+        else
+        {
+            throw new BadSign(text);
         }
     }
 
@@ -138,19 +136,17 @@ public static class ErrorsInteropGlobal
 
     public static string SignName(SignException e)
     {
+        if (e is BadSign)
         {
-            if (e is BadSign)
-            {
-                return "bad sign";
-            }
-            else if (e is EmptyText)
-            {
-                return "empty text";
-            }
-            else
-            {
-                throw Core.Panic("panic");
-            }
+            return "bad sign";
+        }
+        else if (e is EmptyText)
+        {
+            return "empty text";
+        }
+        else
+        {
+            throw Core.Panic("panic");
         }
     }
 
@@ -168,76 +164,72 @@ public static class ErrorsInteropGlobal
 
     public static string FirstSign(IReadOnlyList<string> texts)
     {
+        int length = texts.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = texts.Count;
-            int i = 0;
-            while (i < length)
+            string t = Listed.Get(texts, i);
+            i = i + 1;
+            int s;
+            SignException? caught = null;
+            int? held = null;
+            try
             {
-                string t = Listed.Get(texts, i);
-                i = i + 1;
-                int s;
-                SignException? caught = null;
-                int? held = null;
-                try
-                {
-                    held = Sign(t);
-                }
-                catch (SignException failure)
-                {
-                    caught = failure;
-                }
-                if (held == null)
-                {
-                    SignException e = caught!;
-                    if (e is BadSign)
-                    {
-                        return "bad " + ((BadSign)e).Text;
-                    }
-                    continue;
-                }
-                else
-                {
-                    s = held.Value;
-                }
-                return s.ToString(CultureInfo.InvariantCulture);
+                held = Sign(t);
             }
+            catch (SignException failure)
+            {
+                caught = failure;
+            }
+            if (held == null)
+            {
+                SignException e = caught!;
+                if (e is BadSign)
+                {
+                    return "bad " + ((BadSign)e).Text;
+                }
+                continue;
+            }
+            else
+            {
+                s = held.Value;
+            }
+            return s.ToString(CultureInfo.InvariantCulture);
         }
         return "none";
     }
 
     public static string FirstMissing(IReadOnlyList<string> keys)
     {
+        int length = keys.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = keys.Count;
-            int i = 0;
-            while (i < length)
+            string k = Listed.Get(keys, i);
+            i = i + 1;
+            int n;
+            NotFound? caught = null;
+            int? held = null;
+            try
             {
-                string k = Listed.Get(keys, i);
-                i = i + 1;
-                int n;
-                NotFound? caught = null;
-                int? held = null;
-                try
-                {
-                    held = Lookup(k);
-                }
-                catch (NotFound failure)
-                {
-                    caught = failure;
-                }
-                if (held == null)
-                {
-                    NotFound e = caught!;
-                    return e.Key;
-                }
-                else
-                {
-                    n = held.Value;
-                }
-                if (n < 0)
-                {
-                    break;
-                }
+                held = Lookup(k);
+            }
+            catch (NotFound failure)
+            {
+                caught = failure;
+            }
+            if (held == null)
+            {
+                NotFound e = caught!;
+                return e.Key;
+            }
+            else
+            {
+                n = held.Value;
+            }
+            if (n < 0)
+            {
+                break;
             }
         }
         return "none";

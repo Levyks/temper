@@ -92,15 +92,13 @@ function upTo(limit) {
    */
   function* fn(doAwait) {
     try {
-      {
-        let i = 1;
-        while (true) {
-          if (i > limit) {
-            throw new TooBig(i);
-          }
-          yield i;
-          i = (i + 1) | 0;
+      let i = 1;
+      while (true) {
+        if (i > limit) {
+          throw new TooBig(i);
         }
+        yield i;
+        i = (i + 1) | 0;
       }
     } catch (caught) {
       if (!(caught instanceof TooBig)) throw caught;
@@ -134,21 +132,19 @@ function squares(limit) {
    */
   function* fn(doAwait) {
     try {
-      {
-        /** @type {number} */
-        let t$0;
-        try {
-          t$0 = checked(50, limit);
-        } catch (e$) {
-          if (!(e$ instanceof TooBig)) throw e$;
-          t$0 = 0;
-        }
-        yield t$0;
-        let i = 1;
-        while (true) {
-          yield checked(Math.imul(i, i), limit);
-          i = (i + 1) | 0;
-        }
+      /** @type {number} */
+      let t$0;
+      try {
+        t$0 = checked(50, limit);
+      } catch (e$) {
+        if (!(e$ instanceof TooBig)) throw e$;
+        t$0 = 0;
+      }
+      yield t$0;
+      let i = 1;
+      while (true) {
+        yield checked(Math.imul(i, i), limit);
+        i = (i + 1) | 0;
       }
     } catch (caught) {
       if (!(caught instanceof TooBig)) throw caught;
@@ -168,12 +164,10 @@ function count(n) {
    * @returns {Generator<any>}
    */
   function* fn(doAwait) {
-    {
-      let i = 1;
-      while (i <= n) {
-        yield i;
-        i = (i + 1) | 0;
-      }
+    let i = 1;
+    while (i <= n) {
+      yield i;
+      i = (i + 1) | 0;
     }
   }
   return safely(adaptAwaiter(fn));
@@ -219,15 +213,13 @@ function doubled(inner) {
    */
   function* fn(doAwait) {
     try {
-      {
-        while (true) {
-          /** @type {IteratorResult<number, void>} */
-          const r = inner.next();
-          if (!r.done) {
-            yield Math.imul(/** @type {IteratorYieldResult<number>} */ (/** @type {unknown} */ (r)).value, 2);
-          } else {
-            break;
-          }
+      while (true) {
+        /** @type {IteratorResult<number, void>} */
+        const r = inner.next();
+        if (!r.done) {
+          yield Math.imul(/** @type {IteratorYieldResult<number>} */ (/** @type {unknown} */ (r)).value, 2);
+        } else {
+          break;
         }
       }
     } catch (caught) {

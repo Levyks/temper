@@ -327,14 +327,12 @@ core::Str BadSign::get_text() const {
 }
 
 static core::Expected<int32_t, std::shared_ptr<BadSign>> sign(core::Str const & text) {
-  {
-    if (text == TEMPER_STR("+")) {
-      return 1;
-    } else if (text == TEMPER_STR("-")) {
-      return -1;
-    } else {
-      return core::unexpected(BadSign::make(text));
-    }
+  if (text == TEMPER_STR("+")) {
+    return 1;
+  } else if (text == TEMPER_STR("-")) {
+    return -1;
+  } else {
+    return core::unexpected(BadSign::make(text));
   }
 }
 
@@ -350,14 +348,12 @@ static core::Expected<int32_t, std::shared_ptr<SignError>> parseSign(core::Str c
 }
 
 static core::Str describe(std::shared_ptr<SignError> const & e) {
-  {
-    if (dynamic_cast<EmptyText const *>(e.get()) != nullptr) {
-      return TEMPER_STR("empty");
-    } else if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
-      return "bad sign " + core::checked_cast<BadSign>(e)->text;
-    } else {
-      core::panic();
-    }
+  if (dynamic_cast<EmptyText const *>(e.get()) != nullptr) {
+    return TEMPER_STR("empty");
+  } else if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
+    return "bad sign " + core::checked_cast<BadSign>(e)->text;
+  } else {
+    core::panic();
   }
 }
 
@@ -749,32 +745,30 @@ void global_init_init() {
     core::NullableParam<int32_t> subject = subject2 == nullptr ? nullptr : core::NullableParam<int32_t>(subject2->value);
     int32_t unready = subject == nullptr ? -1 : subject.value;
     core::Console::log(temper_globals::console.value, declared_errors::made(TEMPER_STR("b")) + ", " + declared_errors::made(TEMPER_STR("x")) + ", " + std::to_string(unready));
-    {
-      std::shared_ptr<std::vector<core::Str>> list = core::List::make<core::Str>(TEMPER_STR("+"), TEMPER_STR("-"), core::Str(), TEMPER_STR("x"));
-      int32_t length = core::List::length<core::Str>(list);
-      int32_t i = 0;
-      while (i < length) {
-        core::Str t = core::List::get<core::Str>(list, i);
-        i = core::Int::add(i, 1);
-        int32_t s;
-        std::shared_ptr<SignError> caught = nullptr;
-        core::NullableParam<int32_t> held = nullptr;
-        auto parseSignResult = declared_errors::parseSign(t);
-        if (parseSignResult.has_value()) {
-          held = *parseSignResult;
-        } else {
-          std::shared_ptr<SignError> failure = parseSignResult.error();
-          caught = failure;
-        }
-        if (held == nullptr) {
-          std::shared_ptr<SignError> e3 = caught;
-          core::Console::log(temper_globals::console.value, declared_errors::describe(e3));
-          continue;
-        } else {
-          s = held.value;
-        }
-        core::Console::log(temper_globals::console.value, std::to_string(s));
+    std::shared_ptr<std::vector<core::Str>> list = core::List::make<core::Str>(TEMPER_STR("+"), TEMPER_STR("-"), core::Str(), TEMPER_STR("x"));
+    int32_t length = core::List::length<core::Str>(list);
+    int32_t i = 0;
+    while (i < length) {
+      core::Str t = core::List::get<core::Str>(list, i);
+      i = core::Int::add(i, 1);
+      int32_t s;
+      std::shared_ptr<SignError> caught = nullptr;
+      core::NullableParam<int32_t> held = nullptr;
+      auto parseSignResult = declared_errors::parseSign(t);
+      if (parseSignResult.has_value()) {
+        held = *parseSignResult;
+      } else {
+        std::shared_ptr<SignError> failure = parseSignResult.error();
+        caught = failure;
       }
+      if (held == nullptr) {
+        std::shared_ptr<SignError> e3 = caught;
+        core::Console::log(temper_globals::console.value, declared_errors::describe(e3));
+        continue;
+      } else {
+        s = held.value;
+      }
+      core::Console::log(temper_globals::console.value, std::to_string(s));
     }
     int32_t code;
     auto parseSignResult2 = declared_errors::parseSign(TEMPER_STR("?"));
@@ -884,27 +878,25 @@ void global_init_init() {
     core::Console::log(temper_globals::console.value, string + value9 + ">");
     core::Console::log(temper_globals::console.value, declared_errors::pair(TEMPER_STR("a"), TEMPER_STR("z")) + " " + declared_errors::pair(TEMPER_STR("z"), TEMPER_STR("a")));
     int32_t total = 0;
-    {
-      std::shared_ptr<std::vector<core::Str>> list2 = core::List::make<core::Str>(TEMPER_STR("a"), TEMPER_STR("b"), TEMPER_STR("c"), TEMPER_STR("a"));
-      int32_t length2 = core::List::length<core::Str>(list2);
-      int32_t i2 = 0;
-      while (i2 < length2) {
-        core::Str k = core::List::get<core::Str>(list2, i2);
-        i2 = core::Int::add(i2, 1);
-        int32_t int32 = total;
-        int32_t t2;
-        core::NullableParam<int32_t> held2 = nullptr;
-        auto lookupResult11 = declared_errors::lookup(k);
-        if (lookupResult11.has_value()) {
-          held2 = *lookupResult11;
-        }
-        if (held2 == nullptr) {
-          break;
-        } else {
-          t2 = held2.value;
-        }
-        total = core::Int::add(int32, t2);
+    std::shared_ptr<std::vector<core::Str>> list2 = core::List::make<core::Str>(TEMPER_STR("a"), TEMPER_STR("b"), TEMPER_STR("c"), TEMPER_STR("a"));
+    int32_t length2 = core::List::length<core::Str>(list2);
+    int32_t i2 = 0;
+    while (i2 < length2) {
+      core::Str k = core::List::get<core::Str>(list2, i2);
+      i2 = core::Int::add(i2, 1);
+      int32_t int32 = total;
+      int32_t t2;
+      core::NullableParam<int32_t> held2 = nullptr;
+      auto lookupResult11 = declared_errors::lookup(k);
+      if (lookupResult11.has_value()) {
+        held2 = *lookupResult11;
       }
+      if (held2 == nullptr) {
+        break;
+      } else {
+        t2 = held2.value;
+      }
+      total = core::Int::add(int32, t2);
     }
     core::Console::log(temper_globals::console.value, std::to_string(total));
     std::shared_ptr<core::Mapped::Ordered<core::Str, core::Str>> digits = core::Map::make<core::Str, core::Str>(core::List::make<std::shared_ptr<core::Pair<core::Str, core::Str>>>(core::PairFactory::make<core::Str, core::Str>(TEMPER_STR("a"), TEMPER_STR("12")), core::PairFactory::make<core::Str, core::Str>(TEMPER_STR("b"), TEMPER_STR("x"))));
@@ -1061,12 +1053,10 @@ void global_init_init() {
               break;
             }
             case 5:
-              {
-                if (dynamic_cast<NotFound const *>((*e14).get()) != nullptr) {
-                  core::Console::log(temper_globals::console.value, "around missing " + core::checked_cast<NotFound>((*e14))->key);
-                } else {
-                  core::Console::log(temper_globals::console.value, TEMPER_STR("around other"));
-                }
+              if (dynamic_cast<NotFound const *>((*e14).get()) != nullptr) {
+                core::Console::log(temper_globals::console.value, "around missing " + core::checked_cast<NotFound>((*e14))->key);
+              } else {
+                core::Console::log(temper_globals::console.value, TEMPER_STR("around other"));
               }
               *around = -1;
               *caseIndex = 6;

@@ -17,23 +17,21 @@ public final class PanicCausesPanicInOrelseWhoseBodyThrowsAndJumpsGlobal {
 
     static int first(List<Integer> ns) {
         int found = 0;
-        {
-            int i = 0;
-            while (i < ns.size()) {
-                int n = Core.listGet(ns, i);
-                try {
-                    if (n <= 0) {
-                        throw new NotPositive(noisy(n));
-                    }
-                    if (found > 0) {
-                        break;
-                    }
-                    found = n;
-                } catch (NotPositive failure) {
-                    throw new AssertionError("panic", failure);
+        int i = 0;
+        while (i < ns.size()) {
+            int n = Core.listGet(ns, i);
+            try {
+                if (n <= 0) {
+                    throw new NotPositive(noisy(n));
                 }
-                i = i + 1;
+                if (found > 0) {
+                    break;
+                }
+                found = n;
+            } catch (NotPositive failure) {
+                throw new AssertionError("panic", failure);
             }
+            i = i + 1;
         }
         return found;
     }

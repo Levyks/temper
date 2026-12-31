@@ -34,13 +34,11 @@ public static class CallbackChangesGlobal
     internal static IList<string> Words(int n)
     {
         IList<string> w = new List<string>();
+        int i = 0;
+        while (i < n)
         {
-            int i = 0;
-            while (i < n)
-            {
-                w.Add("w" + i.ToString(CultureInfo.InvariantCulture));
-                i = i + 1;
-            }
+            w.Add("w" + i.ToString(CultureInfo.InvariantCulture));
+            i = i + 1;
         }
         return w;
     }
@@ -324,9 +322,7 @@ public static class CallbackChangesGlobal
                             }
                             break;
                         case 3:
-                            {
-                                current = Fresh();
-                            }
+                            current = Fresh();
                             caseIndex = 4;
                             break;
                         case 4:

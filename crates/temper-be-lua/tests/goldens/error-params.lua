@@ -203,26 +203,22 @@ local function sortedHere()
 end
 
 local function each()
-  do
-    local length = temper.list_length(ks)
-    local i = 0
-    while i < length do
-      local k = temper.list_get(ks, i)
-      i = temper.int32_add(i, 1)
-      temper.log("each " .. find(k))
-    end
+  local length = temper.list_length(ks)
+  local i = 0
+  while i < length do
+    local k = temper.list_get(ks, i)
+    i = temper.int32_add(i, 1)
+    temper.log("each " .. find(k))
   end
 end
 
 local function codes()
-  do
-    local string_ = "ox"
-    local i = 1
-    while temper.string_hasindex(string_, i) do
-      local c = temper.string_get(string_, i)
-      i = temper.string_next(string_, i)
-      temper.log("code " .. find(c == 111 and "one" or "six"))
-    end
+  local string_ = "ox"
+  local i = 1
+  while temper.string_hasindex(string_, i) do
+    local c = temper.string_get(string_, i)
+    i = temper.string_next(string_, i)
+    temper.log("code " .. find(c == 111 and "one" or "six"))
   end
 end
 

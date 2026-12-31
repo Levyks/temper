@@ -156,15 +156,13 @@ public static class AsyncTurnsGlobal
     /// <param name="f"><c>void Consumer&lt;int&gt;(int item)</c></param>
     public static void EachOf(IReadOnlyList<int> items, Action<int> f)
     {
+        int length = items.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = items.Count;
-            int i = 0;
-            while (i < length)
-            {
-                int item = Listed.Get(items, i);
-                i = i + 1;
-                f(item);
-            }
+            int item = Listed.Get(items, i);
+            i = i + 1;
+            f(item);
         }
     }
 
@@ -245,10 +243,8 @@ public static class AsyncTurnsGlobal
                         case 2:
                             if (n == 1)
                             {
-                                {
-                                    caseIndex = -1;
-                                    continue;
-                                }
+                                caseIndex = -1;
+                                continue;
                             }
                             if (Core.ModSafe(n, 2) == 0)
                             {

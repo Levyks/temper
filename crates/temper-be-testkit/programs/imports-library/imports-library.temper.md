@@ -38,7 +38,7 @@ and in a list, whose types backends write by its name there.
 that library fixed in different forms, joined in one class here, by
 one method, and called through each and the class; `On` again,
 through `modules`' interfaces that extend it, `Again` redeclaring its
-method and `Plainly` not; and `Steps`, whose form `modules`' `Both`
+method and `Plainly` not; and `Steps`, whose form `modules`' `Paired`
 fixed.
 
     let { Again, Applies, On, Plainly, Steps } = import("modules");
@@ -78,6 +78,13 @@ fixed.
     );
     console.log(b.print());
 
+A spread of another library's `@data` class, which C++ builds by its
+`make`, as it does any class of another library's.
+
+    let { Spot } = import("modules/state");
+    let far = { ...new Spot(3, 4), x: 9 };
+    console.log("spot far ${far.x} ${far.y}");
+
 ```log
 hello, helpers from deep
 hello, modules from deep
@@ -89,6 +96,8 @@ calls now 3
 ruled 7
 true true true
 paired a2 at at a5
+spot 1 5 t - c 4
+diesel 2 parts 2 state 3
 both 29
 ratio true true false
 viaRule 5
@@ -100,4 +109,5 @@ steps o2o odo
 renamed 6 5 3
 builtins 4 5 6 6 #4 40 41
 print 7
+spot far 9 4
 ```

@@ -137,24 +137,19 @@ pub(crate) fn next(y: Option<i32>) -> Option<i32> {
 pub(crate) fn sum_present(ys: impl temper_core::ToList<Option<i32>>) -> i32 {
     let ys = ys.to_list();
     let mut sum: i32 = 0;
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::ListedTrait::len(&ys) {
-            sum = sum.wrapping_add({
-                let t: i32;
-                let subject = temper_core::ListedTrait::get(&ys, i);
-                if let Some(subject) = subject {
-                    t = subject;
-                } else {
-                    {
-                        i = i.wrapping_add(1);
-                        continue;
-                    }
-                }
-                t
-            });
-            i = i.wrapping_add(1);
-        }
+    let mut i: i32 = 0;
+    while i < temper_core::ListedTrait::len(&ys) {
+        sum = sum.wrapping_add({
+            let subject = temper_core::ListedTrait::get(&ys, i);
+            let t = if let Some(subject) = subject {
+                subject
+            } else {
+                i = i.wrapping_add(1);
+                continue;
+            };
+            t
+        });
+        i = i.wrapping_add(1);
     }
     sum
 }
@@ -165,17 +160,16 @@ pub(crate) fn sum_until_bad(words: impl temper_core::ToList<Arc<String>>) -> i32
     let mut i: i32 = 0;
     while i < temper_core::ListedTrait::len(&words) {
         sum = sum.wrapping_add({
-            let t: i32;
             let mut held: Option<i32> = None;
             let _ = (|| {
                 held = Some(parse(temper_core::ListedTrait::get(&words, i))?);
                 Ok::<_, temper_core::ParseError>(())
             })();
-            if let Some(held) = held {
-                t = held;
+            let t = if let Some(held) = held {
+                held
             } else {
                 break;
-            }
+            };
             t
         });
         i = i.wrapping_add(1);
@@ -186,17 +180,16 @@ pub(crate) fn sum_until_bad(words: impl temper_core::ToList<Arc<String>>) -> i32
 pub(crate) fn parsed_or(s: impl ToArcString) -> i32 {
     let s = s.to_arc_string();
     {
-        let t: i32;
         let mut held: Option<i32> = None;
         let _ = (|| {
             held = Some(parse(s.clone())?);
             Ok::<_, temper_core::ParseError>(())
         })();
-        if let Some(held) = held {
-            t = held;
+        let t = if let Some(held) = held {
+            held
         } else {
             return -1;
-        }
+        };
         t
     }
 }
@@ -211,24 +204,20 @@ pub(crate) fn after(i: i32) -> Option<i32> {
 
 pub(crate) fn stepped() -> Arc<String> {
     let mut seen = Arc::new(String::new());
-    {
-        let mut i: i32 = 0;
-        while i < 6 {
-            if i == 1 {
-                {
-                    i = {
-                        let subject = after(i);
-                        subject.unwrap_or(9)
-                    };
-                    continue;
-                }
-            }
-            seen = Arc::new(format!("{seen}{i}"));
+    let mut i: i32 = 0;
+    while i < 6 {
+        if i == 1 {
             i = {
                 let subject = after(i);
                 subject.unwrap_or(9)
             };
+            continue;
         }
+        seen = Arc::new(format!("{seen}{i}"));
+        i = {
+            let subject = after(i);
+            subject.unwrap_or(9)
+        };
     }
     seen.clone()
 }
@@ -325,26 +314,22 @@ pub(crate) fn partly() -> i32 {
 pub(crate) fn do_jumps(ys: impl temper_core::ToList<Option<i32>>) -> Arc<String> {
     let ys = ys.to_list();
     let mut seen = Arc::new(String::new());
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::ListedTrait::len(&ys) {
-            let subject = temper_core::ListedTrait::get(&ys, i);
-            let v = if let Some(subject) = subject {
-                subject
-            } else {
-                seen = Arc::new(format!("{seen}a"));
-                if i == 1 {
-                    {
-                        i = i.wrapping_add(1);
-                        continue;
-                    }
-                }
-                seen = Arc::new(format!("{seen}b"));
-                break;
-            };
-            seen = Arc::new(format!("{seen}{v}"));
-            i = i.wrapping_add(1);
-        }
+    let mut i: i32 = 0;
+    while i < temper_core::ListedTrait::len(&ys) {
+        let subject = temper_core::ListedTrait::get(&ys, i);
+        let v = if let Some(subject) = subject {
+            subject
+        } else {
+            seen = Arc::new(format!("{seen}a"));
+            if i == 1 {
+                i = i.wrapping_add(1);
+                continue;
+            }
+            seen = Arc::new(format!("{seen}b"));
+            break;
+        };
+        seen = Arc::new(format!("{seen}{v}"));
+        i = i.wrapping_add(1);
     }
     seen.clone()
 }
@@ -371,29 +356,24 @@ pub(crate) fn trio(a: i32, b: i32, c: i32) -> i32 {
 pub(crate) fn ordered(ys: impl temper_core::ToList<Option<i32>>) -> i32 {
     let ys = ys.to_list();
     let mut sum: i32 = 0;
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::ListedTrait::len(&ys) {
-            sum = sum.wrapping_add(trio(
-                step(10i32.wrapping_add(i)),
-                {
-                    let t: i32;
-                    let subject = temper_core::ListedTrait::get(&ys, i);
-                    if let Some(subject) = subject {
-                        t = subject;
-                    } else {
-                        step(20i32.wrapping_add(i));
-                        {
-                            i = i.wrapping_add(1);
-                            continue;
-                        }
-                    }
-                    t
-                },
-                step(30i32.wrapping_add(i)),
-            ));
-            i = i.wrapping_add(1);
-        }
+    let mut i: i32 = 0;
+    while i < temper_core::ListedTrait::len(&ys) {
+        sum = sum.wrapping_add(trio(
+            step(10i32.wrapping_add(i)),
+            {
+                let subject = temper_core::ListedTrait::get(&ys, i);
+                let t = if let Some(subject) = subject {
+                    subject
+                } else {
+                    step(20i32.wrapping_add(i));
+                    i = i.wrapping_add(1);
+                    continue;
+                };
+                t
+            },
+            step(30i32.wrapping_add(i)),
+        ));
+        i = i.wrapping_add(1);
     }
     sum
 }
@@ -405,25 +385,21 @@ pub(crate) fn nested(
     let xs = xs.to_list();
     let ys = ys.to_list();
     let mut seen = Arc::new(String::new());
-    {
-        {
-            let mut i: i32 = 0;
-            while i < temper_core::ListedTrait::len(&xs) {
-                let subject = temper_core::ListedTrait::get(&xs, i);
-                let v = if let Some(subject) = subject {
-                    subject
-                } else {
-                    let subject2 = temper_core::ListedTrait::get(&ys, i);
-                    if let Some(subject2) = subject2 {
-                        subject2
-                    } else {
-                        break;
-                    }
-                };
-                seen = Arc::new(format!("{seen}{v}"));
-                i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    while i < temper_core::ListedTrait::len(&xs) {
+        let subject = temper_core::ListedTrait::get(&xs, i);
+        let v = if let Some(subject) = subject {
+            subject
+        } else {
+            let subject2 = temper_core::ListedTrait::get(&ys, i);
+            if let Some(subject2) = subject2 {
+                subject2
+            } else {
+                break;
             }
-        }
+        };
+        seen = Arc::new(format!("{seen}{v}"));
+        i = i.wrapping_add(1);
     }
     seen.clone()
 }
@@ -433,38 +409,30 @@ pub(crate) fn gridded(
 ) -> Arc<String> {
     let rows = rows.to_list();
     let mut seen = Arc::new(String::new());
-    {
-        {
-            let mut i: i32 = 0;
-            'outer: while i < temper_core::ListedTrait::len(&rows) {
-                let row: temper_core::List<Option<i32>> = temper_core::ListedTrait::get(&rows, i);
-                {
-                    let mut j: i32 = 0;
-                    while j < temper_core::ListedTrait::len(&row) {
-                        let subject = temper_core::ListedTrait::get(&row, j);
-                        let v = if let Some(subject) = subject {
-                            subject
-                        } else {
-                            break 'outer;
-                        };
-                        let subject = if v < 0 { None } else { Some(v) };
-                        let w = if let Some(subject) = subject {
-                            subject
-                        } else {
-                            seen = Arc::new(format!("{seen}-"));
-                            {
-                                i = i.wrapping_add(1);
-                                continue 'outer;
-                            }
-                        };
-                        seen = Arc::new(format!("{seen}{w}"));
-                        j = j.wrapping_add(1);
-                    }
-                }
-                seen = Arc::new(format!("{seen}|"));
+    let mut i: i32 = 0;
+    'outer: while i < temper_core::ListedTrait::len(&rows) {
+        let row: temper_core::List<Option<i32>> = temper_core::ListedTrait::get(&rows, i);
+        let mut j: i32 = 0;
+        while j < temper_core::ListedTrait::len(&row) {
+            let subject = temper_core::ListedTrait::get(&row, j);
+            let v = if let Some(subject) = subject {
+                subject
+            } else {
+                break 'outer;
+            };
+            let subject = if v < 0 { None } else { Some(v) };
+            let w = if let Some(subject) = subject {
+                subject
+            } else {
+                seen = Arc::new(format!("{seen}-"));
                 i = i.wrapping_add(1);
-            }
+                continue 'outer;
+            };
+            seen = Arc::new(format!("{seen}{w}"));
+            j = j.wrapping_add(1);
         }
+        seen = Arc::new(format!("{seen}|"));
+        i = i.wrapping_add(1);
     }
     seen.clone()
 }
@@ -476,47 +444,38 @@ pub(crate) fn first_big(
     let rows = rows.to_list();
     let keys = keys.to_list();
     let mut seen = Arc::new(String::new());
-    {
-        {
-            let mut i: i32 = 0;
-            'outer: while i < temper_core::ListedTrait::len(&rows) {
-                let k = {
-                    let subject = temper_core::ListedTrait::get(&keys, i);
-                    if let Some(subject) = subject {
-                        subject
+    let mut i: i32 = 0;
+    'outer: while i < temper_core::ListedTrait::len(&rows) {
+        let k = {
+            let subject = temper_core::ListedTrait::get(&keys, i);
+            if let Some(subject) = subject {
+                subject
+            } else {
+                let row: temper_core::List<Option<i32>> = temper_core::ListedTrait::get(&rows, i);
+                let mut first: i32 = -1;
+                let mut j: i32 = 0;
+                while j < temper_core::ListedTrait::len(&row) {
+                    let subject2 = temper_core::ListedTrait::get(&row, j);
+                    let v = if let Some(subject2) = subject2 {
+                        subject2
                     } else {
-                        let row: temper_core::List<Option<i32>> =
-                            temper_core::ListedTrait::get(&rows, i);
-                        let mut first: i32 = -1;
-                        {
-                            let mut j: i32 = 0;
-                            while j < temper_core::ListedTrait::len(&row) {
-                                let subject2 = temper_core::ListedTrait::get(&row, j);
-                                let v = if let Some(subject2) = subject2 {
-                                    subject2
-                                } else {
-                                    {
-                                        i = i.wrapping_add(1);
-                                        continue 'outer;
-                                    }
-                                };
-                                if v > 5 {
-                                    break 'outer;
-                                }
-                                if v > 2 {
-                                    first = v;
-                                    break;
-                                }
-                                j = j.wrapping_add(1);
-                            }
-                        }
-                        first
+                        i = i.wrapping_add(1);
+                        continue 'outer;
+                    };
+                    if v > 5 {
+                        break 'outer;
                     }
-                };
-                seen = Arc::new(format!("{seen}{k},"));
-                i = i.wrapping_add(1);
+                    if v > 2 {
+                        first = v;
+                        break;
+                    }
+                    j = j.wrapping_add(1);
+                }
+                first
             }
-        }
+        };
+        seen = Arc::new(format!("{seen}{k},"));
+        i = i.wrapping_add(1);
     }
     seen.clone()
 }
@@ -524,29 +483,25 @@ pub(crate) fn first_big(
 pub(crate) fn via_orelse(words: impl temper_core::ToList<Arc<String>>) -> Arc<String> {
     let words = words.to_list();
     let mut seen = Arc::new(String::new());
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::ListedTrait::len(&words) {
-            let mut held: Option<i32> = None;
-            let _ = (|| {
-                held = Some(parse(temper_core::ListedTrait::get(&words, i))?);
-                Ok::<_, temper_core::ParseError>(())
-            })();
-            let n = if let Some(held) = held {
-                held
-            } else {
-                seen = Arc::new(format!("{seen}!"));
-                if i > 2 {
-                    break;
-                }
-                {
-                    i = i.wrapping_add(1);
-                    continue;
-                }
-            };
-            seen = Arc::new(format!("{seen}{n}"));
+    let mut i: i32 = 0;
+    while i < temper_core::ListedTrait::len(&words) {
+        let mut held: Option<i32> = None;
+        let _ = (|| {
+            held = Some(parse(temper_core::ListedTrait::get(&words, i))?);
+            Ok::<_, temper_core::ParseError>(())
+        })();
+        let n = if let Some(held) = held {
+            held
+        } else {
+            seen = Arc::new(format!("{seen}!"));
+            if i > 2 {
+                break;
+            }
             i = i.wrapping_add(1);
-        }
+            continue;
+        };
+        seen = Arc::new(format!("{seen}{n}"));
+        i = i.wrapping_add(1);
     }
     seen.clone()
 }
@@ -566,29 +521,25 @@ pub(crate) fn via_if(n: i32) -> Arc<String> {
 pub(crate) fn escaped(text: impl ToArcString) -> Arc<String> {
     let text = text.to_arc_string();
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: usize = 0usize;
-        while temper_core::string::has_index(&text, i) {
-            let subject = temper_core::string::get(&text, i);
-            let esc = if subject == 60 {
-                Arc::new("&lt;".to_string())
-            } else if subject == 62 {
-                Arc::new("&gt;".to_string())
-            } else {
-                temper_core::string::builder::append_between(
-                    &out,
-                    text.clone(),
-                    i,
-                    temper_core::string::next(&text, i),
-                );
-                {
-                    i = temper_core::string::next(&text, i);
-                    continue;
-                }
-            };
-            temper_core::string::builder::append(&out, esc.clone());
+    let mut i: usize = 0usize;
+    while temper_core::string::has_index(&text, i) {
+        let subject = temper_core::string::get(&text, i);
+        let esc = if subject == 60 {
+            Arc::new("&lt;".to_string())
+        } else if subject == 62 {
+            Arc::new("&gt;".to_string())
+        } else {
+            temper_core::string::builder::append_between(
+                &out,
+                text.clone(),
+                i,
+                temper_core::string::next(&text, i),
+            );
             i = temper_core::string::next(&text, i);
-        }
+            continue;
+        };
+        temper_core::string::builder::append(&out, esc.clone());
+        i = temper_core::string::next(&text, i);
     }
     temper_core::string::builder::to_string(&out)
 }

@@ -110,59 +110,55 @@ public final class ErrorsInteropGlobal {
     }
 
     public static String firstSign(List<String> texts) {
-        {
-            int length = texts.size();
-            int i = 0;
-            while (i < length) {
-                String t = Core.listGet(texts, i);
-                i = i + 1;
-                int s;
-                @Nullable SignException caught = null;
-                @Nullable Integer held = null;
-                try {
-                    held = sign(t);
-                } catch (SignException failure) {
-                    caught = failure;
-                }
-                if (held == null) {
-                    SignException e = Core.requireNonNull(caught);
-                    if (e instanceof BadSign) {
-                        return "bad " + ((BadSign) e).text;
-                    }
-                    continue;
-                } else {
-                    s = held;
-                }
-                return Integer.toString(s);
+        int length = texts.size();
+        int i = 0;
+        while (i < length) {
+            String t = Core.listGet(texts, i);
+            i = i + 1;
+            int s;
+            @Nullable SignException caught = null;
+            @Nullable Integer held = null;
+            try {
+                held = sign(t);
+            } catch (SignException failure) {
+                caught = failure;
             }
+            if (held == null) {
+                SignException e = Core.requireNonNull(caught);
+                if (e instanceof BadSign) {
+                    return "bad " + ((BadSign) e).text;
+                }
+                continue;
+            } else {
+                s = held;
+            }
+            return Integer.toString(s);
         }
         return "none";
     }
 
     public static String firstMissing(List<String> keys) {
-        {
-            int length = keys.size();
-            int i = 0;
-            while (i < length) {
-                String k = Core.listGet(keys, i);
-                i = i + 1;
-                int n;
-                @Nullable NotFound caught = null;
-                @Nullable Integer held = null;
-                try {
-                    held = lookup(k);
-                } catch (NotFound failure) {
-                    caught = failure;
-                }
-                if (held == null) {
-                    NotFound e = Core.requireNonNull(caught);
-                    return e.key;
-                } else {
-                    n = held;
-                }
-                if (n < 0) {
-                    break;
-                }
+        int length = keys.size();
+        int i = 0;
+        while (i < length) {
+            String k = Core.listGet(keys, i);
+            i = i + 1;
+            int n;
+            @Nullable NotFound caught = null;
+            @Nullable Integer held = null;
+            try {
+                held = lookup(k);
+            } catch (NotFound failure) {
+                caught = failure;
+            }
+            if (held == null) {
+                NotFound e = Core.requireNonNull(caught);
+                return e.key;
+            } else {
+                n = held;
+            }
+            if (n < 0) {
+                break;
             }
         }
         return "none";

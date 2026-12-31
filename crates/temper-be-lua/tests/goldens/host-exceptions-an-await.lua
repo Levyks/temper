@@ -57,14 +57,12 @@ end
 ---@param e any
 ---@return string
 local function caused(e)
-  do
-    local subject2 = temper.error_cause(e)
-    local subject = temper.is_null(subject2) and temper.null or temper.error_message(subject2 --[[@as any]])
-    if temper.is_null(subject) then
-      return "nothing"
-    else
-      return subject --[[@as string]]
-    end
+  local subject2 = temper.error_cause(e)
+  local subject = temper.is_null(subject2) and temper.null or temper.error_message(subject2 --[[@as any]])
+  if temper.is_null(subject) then
+    return "nothing"
+  else
+    return subject --[[@as string]]
   end
 end
 

@@ -62,12 +62,10 @@ static core::Expected<int32_t, std::shared_ptr<Missing>> more(core::NullablePara
 }
 
 static core::Expected<core::Str, std::shared_ptr<Missing>> something(core::NullableParam<core::Str> x) {
-  {
-    if (x != nullptr) {
-      return x.value;
-    } else {
-      return core::unexpected(Missing::make());
-    }
+  if (x != nullptr) {
+    return x.value;
+  } else {
+    return core::unexpected(Missing::make());
   }
 }
 
@@ -129,31 +127,25 @@ static core::Expected<int32_t, std::shared_ptr<Missing>> firstOver(int32_t n) {
 
 static core::Expected<int32_t, std::shared_ptr<Missing>> sumSkipping(int32_t n) {
   int32_t sum = 0;
-  {
-    int32_t i = 0;
-    while (i < 5) {
-      if (i == n) {
-        {
-          i = core::Int::add(i, 1);
-          continue;
-        }
-      }
-      sum = core::Int::add(sum, i);
+  int32_t i = 0;
+  while (i < 5) {
+    if (i == n) {
       i = core::Int::add(i, 1);
+      continue;
     }
+    sum = core::Int::add(sum, i);
+    i = core::Int::add(i, 1);
   }
   return sum;
 }
 
 static core::Expected<int32_t, std::shared_ptr<Missing>> tenTimes(int32_t n) {
-  {
-    int32_t i = 0;
-    while (i < 9) {
-      if (i == n) {
-        return core::Int::mul(i, 10);
-      }
-      i = core::Int::add(i, 1);
+  int32_t i = 0;
+  while (i < 9) {
+    if (i == n) {
+      return core::Int::mul(i, 10);
     }
+    i = core::Int::add(i, 1);
   }
   return core::unexpected(Missing::make());
 }

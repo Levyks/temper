@@ -32,35 +32,33 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 subject.unwrap_or(-1)
             };
             println!("{}, {}, {unready}", made("b"), made("x"));
-            {
-                let list: temper_core::List<Arc<String>> = Arc::new(vec![
-                    Arc::new("+".to_string()),
-                    Arc::new("-".to_string()),
-                    Arc::new(String::new()),
-                    Arc::new("x".to_string()),
-                ]);
-                let length = temper_core::ListedTrait::len(&list);
-                let mut i: i32 = 0;
-                while i < length {
-                    let t = temper_core::ListedTrait::get(&list, i);
-                    i = i.wrapping_add(1);
-                    let mut caught: Option<SignError> = None;
-                    let mut held: Option<i32> = None;
-                    if let Err(failure) = (|| {
-                        held = Some(parse_sign(t.clone())?);
-                        Ok::<_, SignError>(())
-                    })() {
-                        caught = Some(failure.clone());
-                    }
-                    let s = if let Some(held) = held {
-                        held
-                    } else {
-                        let e3 = caught.clone().unwrap();
-                        println!("{}", describe(e3.clone()));
-                        continue;
-                    };
-                    println!("{s}");
+            let list: temper_core::List<Arc<String>> = Arc::new(vec![
+                Arc::new("+".to_string()),
+                Arc::new("-".to_string()),
+                Arc::new(String::new()),
+                Arc::new("x".to_string()),
+            ]);
+            let length = temper_core::ListedTrait::len(&list);
+            let mut i: i32 = 0;
+            while i < length {
+                let t = temper_core::ListedTrait::get(&list, i);
+                i = i.wrapping_add(1);
+                let mut caught: Option<SignError> = None;
+                let mut held: Option<i32> = None;
+                if let Err(failure) = (|| {
+                    held = Some(parse_sign(t.clone())?);
+                    Ok::<_, SignError>(())
+                })() {
+                    caught = Some(failure.clone());
                 }
+                let s = if let Some(held) = held {
+                    held
+                } else {
+                    let e3 = caught.clone().unwrap();
+                    println!("{}", describe(e3.clone()));
+                    continue;
+                };
+                println!("{s}");
             }
             let code = parse_sign("?").unwrap_or_else(|e4| {
                 if temper_core::is::<EmptyText>(e4.clone()) {
@@ -119,33 +117,30 @@ pub(crate) fn init() -> temper_core::Result<()> {
             );
             println!("{} {}", pair("a", "z"), pair("z", "a"));
             let mut total: i32 = 0;
-            {
-                let list2: temper_core::List<Arc<String>> = Arc::new(vec![
-                    Arc::new("a".to_string()),
-                    Arc::new("b".to_string()),
-                    Arc::new("c".to_string()),
-                    Arc::new("a".to_string()),
-                ]);
-                let length2 = temper_core::ListedTrait::len(&list2);
-                let mut i2: i32 = 0;
-                while i2 < length2 {
-                    let k = temper_core::ListedTrait::get(&list2, i2);
-                    i2 = i2.wrapping_add(1);
-                    total = total.wrapping_add({
-                        let t2: i32;
-                        let mut held2: Option<i32> = None;
-                        let _ = (|| {
-                            held2 = Some(lookup(k.clone())?);
-                            Ok::<_, NotFound>(())
-                        })();
-                        if let Some(held2) = held2 {
-                            t2 = held2;
-                        } else {
-                            break;
-                        }
-                        t2
-                    });
-                }
+            let list2: temper_core::List<Arc<String>> = Arc::new(vec![
+                Arc::new("a".to_string()),
+                Arc::new("b".to_string()),
+                Arc::new("c".to_string()),
+                Arc::new("a".to_string()),
+            ]);
+            let length2 = temper_core::ListedTrait::len(&list2);
+            let mut i2: i32 = 0;
+            while i2 < length2 {
+                let k = temper_core::ListedTrait::get(&list2, i2);
+                i2 = i2.wrapping_add(1);
+                total = total.wrapping_add({
+                    let mut held2: Option<i32> = None;
+                    let _ = (|| {
+                        held2 = Some(lookup(k.clone())?);
+                        Ok::<_, NotFound>(())
+                    })();
+                    let t2 = if let Some(held2) = held2 {
+                        held2
+                    } else {
+                        break;
+                    };
+                    t2
+                });
             }
             println!("{total}");
             let digits: temper_core::Map<Arc<String>, Arc<String>> =
@@ -330,22 +325,20 @@ pub(crate) fn init() -> temper_core::Result<()> {
                             }
                             5 => {
                                 *around.write().unwrap() = {
-                                    {
-                                        if temper_core::is::<NotFound>(
-                                            temper_core::read_locked(&e2).unwrap(),
-                                        ) {
-                                            println!(
-                                                "around missing {}",
-                                                temper_core::cast::<NotFound>(
-                                                    temper_core::read_locked(&e2).unwrap(),
-                                                )
-                                                .unwrap()
-                                                .0
-                                                .key
-                                            );
-                                        } else {
-                                            println!("around other");
-                                        }
+                                    if temper_core::is::<NotFound>(
+                                        temper_core::read_locked(&e2).unwrap(),
+                                    ) {
+                                        println!(
+                                            "around missing {}",
+                                            temper_core::cast::<NotFound>(
+                                                temper_core::read_locked(&e2).unwrap(),
+                                            )
+                                            .unwrap()
+                                            .0
+                                            .key
+                                        );
+                                    } else {
+                                        println!("around other");
                                     }
                                     -1
                                 };

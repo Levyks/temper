@@ -92,15 +92,15 @@ impl Translator<'_> {
     /// A nullable value narrowed to its type.
     pub(crate) fn non_null(&mut self, id: NodeId, value: NodeId, want: Want) -> R<Expr> {
         let ty = self.p.nodes.ty(id);
-        if let Some(local) = self.plain_local(value) {
-            if let Some(&copy) = self.narrowed.get(&local) {
-                // Bound by `if let`: the value, or a reference to it.
-                let name = Expr::path(self.name(local));
-                return Ok(match want {
-                    Want::Owned | Want::IntoArc if !copy => name.method("clone", Vec::new()),
-                    _ => name,
-                });
-            }
+        if let Some(local) = self.plain_local(value)
+            && let Some(&copy) = self.narrowed.get(&local)
+        {
+            // Bound by `if let`: the value, or a reference to it.
+            let name = Expr::path(self.name(local));
+            return Ok(match want {
+                Want::Owned | Want::IntoArc if !copy => name.method("clone", Vec::new()),
+                _ => name,
+            });
         }
         if self.is_copy(ty) {
             return Ok(self
@@ -819,12 +819,12 @@ impl Translator<'_> {
 
     /// `!isNull(x)` as `x.is_some()`.
     pub(crate) fn is_some(&mut self, args: &[NodeId]) -> R<Option<Expr>> {
-        if let [arg] = args {
-            if let Node::IsNull { value } = self.p.nodes.get(*arg) {
-                self.checkable(value)?;
-                let v = self.expr(value, Want::Borrowed)?;
-                return Ok(Some(v.method("is_some", Vec::new())));
-            }
+        if let [arg] = args
+            && let Node::IsNull { value } = self.p.nodes.get(*arg)
+        {
+            self.checkable(value)?;
+            let v = self.expr(value, Want::Borrowed)?;
+            return Ok(Some(v.method("is_some", Vec::new())));
         }
         Ok(None)
     }

@@ -374,10 +374,10 @@ impl Analysis<'_> {
                 shape: self.value_shape(t),
             });
         };
-        if let Target::Symbol(symbol) = target {
-            if let Some(h) = self.namespace_hover(symbol) {
-                return Some(Hover { span, ..h });
-            }
+        if let Target::Symbol(symbol) = target
+            && let Some(h) = self.namespace_hover(symbol)
+        {
+            return Some(Hover { span, ..h });
         }
         let (name, kind, ty, decl) = match target {
             Target::Symbol(symbol) => {
@@ -661,7 +661,7 @@ impl Analysis<'_> {
         let scopes = &self.settled.scopes;
         while let Some(id) = scope {
             let s = scopes.get(id);
-            for &(name, symbol) in s.names.iter().rev() {
+            for (name, symbol) in scopes.listed(id) {
                 let sym = scopes.symbol(symbol);
                 let text = self.settled.library.names.get(name);
                 let visible = sym.visible_at(pos) || id == BUILTINS;
@@ -698,10 +698,10 @@ impl Analysis<'_> {
         if let Some(exports) = self.namespace_completions(file, before, object_end) {
             return Some(exports);
         }
-        if let Some(node) = self.receiver_node(file, object_end) {
-            if let Some(members) = self.members_after(node) {
-                return Some(members);
-            }
+        if let Some(node) = self.receiver_node(file, object_end)
+            && let Some(members) = self.members_after(node)
+        {
+            return Some(members);
         }
         // Code too broken to type: a local's declared type.
         let object = before
@@ -730,11 +730,11 @@ impl Analysis<'_> {
         let scopes = &self.settled.scopes;
         let mut at = self.scope_at(file, pos);
         loop {
-            let s = scopes.get(at?);
-            if let Some(&(_, symbol)) = s.names.iter().rev().find(|(n, _)| *n == name) {
+            let id = at?;
+            if let Some(symbol) = scopes.named(id, name).next() {
                 return Some(symbol);
             }
-            at = s.parent;
+            at = scopes.get(id).parent;
         }
     }
 
@@ -837,8 +837,15 @@ impl Analysis<'_> {
         let library = &self.settled.library;
         let tree = &library.tree;
         match tree.kind(node) {
-            // A builtin's name, as `[]` in `ls[i]`.
+            // A builtin's name, as `[]` in `ls[i]`; not a temporary's use,
+            // as a spread's `spread#1` at `old`, which `old` itself is.
             NodeKind::RightName | NodeKind::BuiltinName => {
+                if library
+                    .name(node)
+                    .is_some_and(|n| library.names.is_temporary(n))
+                {
+                    return None;
+                }
                 self.settled.scopes.resolved(node).map(Target::Symbol)
             }
             NodeKind::LeftName => {

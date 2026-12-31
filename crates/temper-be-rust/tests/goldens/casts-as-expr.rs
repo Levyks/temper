@@ -5,64 +5,60 @@ pub(crate) fn init() -> temper_core::Result<()> {
     static INIT_ONCE: OnceLock<temper_core::Result<()>> = OnceLock::new();
     INIT_ONCE
         .get_or_init(|| {
-            {
-                let mut x = Some(Apple::new(Fuji::new()));
-                println!("{}", x.clone().unwrap().name());
-                println!(
-                    "{}",
+            let mut x = Some(Apple::new(Fuji::new()));
+            println!("{}", x.clone().unwrap().name());
+            println!(
+                "{}",
+                x.clone()
+                    .and_then(temper_core::cast::<Fuji>)
+                    .unwrap()
+                    .name()
+            );
+            x = Some(Apple::new(Gala::new()));
+            println!(
+                "{}",
+                if x.is_some() && temper_core::is::<Fuji>(x.clone().unwrap()) {
                     x.clone()
                         .and_then(temper_core::cast::<Fuji>)
                         .unwrap()
                         .name()
-                );
-                x = Some(Apple::new(Gala::new()));
-                println!(
-                    "{}",
-                    if x.is_some() && temper_core::is::<Fuji>(x.clone().unwrap()) {
-                        x.clone()
-                            .and_then(temper_core::cast::<Fuji>)
-                            .unwrap()
-                            .name()
-                    } else {
-                        Arc::new("Cast failed!".to_string())
-                    }
-                );
-                let y = x.clone().map(|it| it.as_any_value());
-                println!(
-                    "{}",
-                    y.clone()
-                        .and_then(temper_core::cast::<Apple>)
-                        .unwrap()
-                        .name()
-                );
-                println!(
-                    "{}",
-                    y.clone()
-                        .and_then(temper_core::cast::<Gala>)
-                        .unwrap()
-                        .name()
-                );
-                x = None;
-                println!(
-                    "{}",
-                    if x.is_some() {
-                        "Tasty nothing."
-                    } else {
-                        "Was null!"
-                    }
-                );
-            }
+                } else {
+                    Arc::new("Cast failed!".to_string())
+                }
+            );
+            let y = x.clone().map(|it| it.as_any_value());
+            println!(
+                "{}",
+                y.clone()
+                    .and_then(temper_core::cast::<Apple>)
+                    .unwrap()
+                    .name()
+            );
+            println!(
+                "{}",
+                y.clone()
+                    .and_then(temper_core::cast::<Gala>)
+                    .unwrap()
+                    .name()
+            );
+            x = None;
+            println!(
+                "{}",
+                if x.is_some() {
+                    "Tasty nothing."
+                } else {
+                    "Was null!"
+                }
+            );
             THING2
                 .set(Arc::new("two".to_string()).as_any_value())
                 .unwrap_or_else(|_| panic!());
             THING1.set(1.as_any_value()).unwrap_or_else(|_| panic!());
-            {
-                println!("{}", describe(Some(Fuji::new().as_any_value())));
-                println!("{}", describe(Some(Gala::new().as_any_value())));
-                println!("{}", describe(Some(thing2())));
-                println!("{}", describe(Some(thing1())));
-                println!("{}", describe(None));
-            }
+            println!("{}", describe(Some(Fuji::new().as_any_value())));
+            println!("{}", describe(Some(Gala::new().as_any_value())));
+            println!("{}", describe(Some(thing2())));
+            println!("{}", describe(Some(thing1())));
+            println!("{}", describe(None));
             THING0
                 .set(false.as_any_value())
                 .unwrap_or_else(|_| panic!());

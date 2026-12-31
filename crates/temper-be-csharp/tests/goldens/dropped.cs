@@ -22,11 +22,9 @@ public static class DroppedGlobal
         }
         if (b)
         {
+            string? subject = lexer.Scan("y");
+            if (subject == null)
             {
-                string? subject = lexer.Scan("y");
-                if (subject == null)
-                {
-                }
             }
         }
         if (b)

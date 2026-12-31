@@ -74,14 +74,12 @@ std::shared_ptr<core::Promise<int32_t>> hostBroken() {
 }
 
 static core::Str caused(std::shared_ptr<core::Failure> const & e) {
-  {
-    std::shared_ptr<core::Failure> subject2 = e->get_cause();
-    core::NullableParam<core::Str> subject = subject2 == nullptr ? nullptr : core::NullableParam<core::Str>(subject2->get_message());
-    if (subject == nullptr) {
-      return TEMPER_STR("nothing");
-    } else {
-      return subject.value;
-    }
+  std::shared_ptr<core::Failure> subject2 = e->get_cause();
+  core::NullableParam<core::Str> subject = subject2 == nullptr ? nullptr : core::NullableParam<core::Str>(subject2->get_message());
+  if (subject == nullptr) {
+    return TEMPER_STR("nothing");
+  } else {
+    return subject.value;
   }
 }
 

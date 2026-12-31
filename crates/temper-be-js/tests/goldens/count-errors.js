@@ -6,14 +6,12 @@ import { namedErrors } from "@temperlang/core";
  * @throws {BadCount}
  */
 export function parseCount(text) {
-  {
-    if (text === "zero") {
-      return 0;
-    } else if (text === "two") {
-      return 2;
-    } else {
-      throw new BadCount(text);
-    }
+  if (text === "zero") {
+    return 0;
+  } else if (text === "two") {
+    return 2;
+  } else {
+    throw new BadCount(text);
   }
 }
 

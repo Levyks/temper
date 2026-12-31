@@ -411,8 +411,8 @@ struct Start {
 ///
 /// Where each statement and declaration that JS writes starts in its
 /// source, and each declaration's name, in the program as JS translates
-/// it (errors settled, and what nothing reaches left out, as `generate`
-/// does): every statement in a block, those the compiler made (an
+/// it (errors settled, what nothing reaches left out, and blocks
+/// denested, as `generate` does): every statement in a block, those the compiler made (an
 /// implicit `return`) too, every declaration people wrote, and the name
 /// of each function, class, interface, and member, each with a known
 /// span. Left out, as JS writes no code of their own for them:
@@ -428,10 +428,13 @@ struct Start {
 fn statement_starts(p: &Program) -> Vec<Start> {
     use temper_tmpl::schema::Node;
     let settled = temper_tmpl::errors::settle(p, &JS.profile);
-    let p = &temper_tmpl::reach::partition(
+    let parted = temper_tmpl::reach::partition(
         settled.as_ref().unwrap_or(p),
         temper_be_js::connected::connects_std,
     );
+    // Blocks denested as JS writes them, whose own braces aren't written.
+    let names = temper_tmpl::naming::assign_checked(&parted, &JS.rules).unwrap();
+    let p = &temper_tmpl::blocks::denest(parted, &names, temper_be_js::names::BLOCKS);
     let skipped = |d: DeclId| {
         let facts = p.decls.get(d).facts;
         facts.contains(Facts::FUN) || facts.contains(Facts::CONNECTED)
@@ -478,19 +481,18 @@ fn statement_starts(p: &Program) -> Vec<Start> {
                 }
             }
             Node::FunctionLiteral { body, .. } => {
-                if let [only] = p.nodes.kids(body) {
-                    if matches!(p.nodes.get(*only), Node::Return { .. }) {
-                        arrow_bodies.insert(*only);
-                    }
+                if let [only] = p.nodes.kids(body)
+                    && matches!(p.nodes.get(*only), Node::Return { .. })
+                {
+                    arrow_bodies.insert(*only);
                 }
             }
             Node::If { els: Some(els), .. } => {
-                if let Node::Block { stmts } = p.nodes.get(els) {
-                    if let [only] = p.nodes.list(stmts) {
-                        if matches!(p.nodes.get(*only), Node::If { .. }) {
-                            else_ifs.insert(*only);
-                        }
-                    }
+                if let Node::Block { stmts } = p.nodes.get(els)
+                    && let [only] = p.nodes.list(stmts)
+                    && matches!(p.nodes.get(*only), Node::If { .. })
+                {
+                    else_ifs.insert(*only);
                 }
             }
             Node::AbstractMethod { decl, .. } => {
@@ -704,6 +706,7 @@ fn describe(case: &Case, module: &str, map: &Map) -> (String, Vec<String>) {
                     // maps to its value or the statement it's in.
                     let arm = js.starts_with("if (")
                         && (source_line.contains("->")
+                            || temper.contains("when (")
                             || temper.contains("??")
                             || temper.contains("?.")
                             || temper.contains("if (")
@@ -1473,6 +1476,28 @@ fn errors_interop(
     script
 }
 
+/// `tests/host/copies.mjs`, host code that copies `modules`' `@data`
+/// classes with `with(changes)`, beside its package in `root`: with some
+/// properties changed, `undefined` or `null`, and as they are, leaving
+/// the originals. Gives its path, for tsc to check.
+fn host_copies(node: &str, root: &Path, failures: &mut Vec<String>) -> PathBuf {
+    let script = root.join("copies.mjs");
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/host/copies.mjs");
+    fs::copy(source, &script).unwrap();
+    let run = Command::new(node).arg(&script).output().unwrap();
+    kit::check_log(
+        failures,
+        "host copies",
+        &run,
+        &[
+            "with 1 5 2 12".to_string(),
+            "tag null 2 t 3 t 1 3".to_string(),
+            "both null c".to_string(),
+        ],
+    );
+    script
+}
+
 /// Runs a package's tests, as Kotlin's `RunJs` does with Mocha, with
 /// Node's test runner, as `temper test -b js` runs it (`tools.rs`), its
 /// failures, from its JUnit reporter, compared with its
@@ -1609,6 +1634,9 @@ fn runs() {
             }
             if case.key == "errors-interop" {
                 checked.push(errors_interop(&node, &root, &case.expected, &mut failures));
+            }
+            if case.key == "modules" {
+                checked.push(host_copies(&node, &root, &mut failures));
             }
         }
         failures.extend(stack_trace(&node, &out));

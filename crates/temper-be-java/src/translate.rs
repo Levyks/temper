@@ -703,10 +703,10 @@ impl<'a> Translator<'a> {
             None => Vec::new(),
         };
         for &s in &stmts {
-            if let Node::InitLet { target, value } = p.nodes.get(s) {
-                if multi_assign(p, value) {
-                    retried.insert(target);
-                }
+            if let Node::InitLet { target, value } = p.nodes.get(s)
+                && multi_assign(p, value)
+            {
+                retried.insert(target);
             }
         }
         let mut fields = Vec::new();
@@ -1140,19 +1140,11 @@ impl<'a> Translator<'a> {
     fn stmt(&mut self, id: NodeId, out: &mut Vec<Stmt>) -> R<()> {
         let p = self.p;
         match p.nodes.get(id) {
-            // A block inside a block keeps its braces where it declares
-            // locals: they may share names with another block's
-            // (names::RULES).
-            Node::Block { stmts } => {
+            // A block inside a block, which `temper_tmpl::blocks` left
+            // where its locals need its braces.
+            Node::Block { .. } => {
                 let body = self.stmts(id)?;
-                let declares = (p.nodes.list(stmts).iter())
-                    .any(|&s| matches!(p.nodes.get(s), Node::Let { .. }));
-                if declares {
-                    self.emit(out, Stmt::Block(body));
-                } else {
-                    out.append(&mut self.pre);
-                    out.extend(body);
-                }
+                self.emit(out, Stmt::Block(body));
             }
             Node::Let { local, init } if self.is_cell(local) => {
                 if p.decls.get(local).kind == DeclKind::Param {
@@ -2285,11 +2277,11 @@ impl<'a> Translator<'a> {
                 let kids = p.nodes.list(args);
                 let mut args: Vec<Expr> = kids.iter().map(|&a| self.expr(a)).collect::<R<_>>()?;
                 // Two boxes compare by reference: unbox one.
-                if let (Spelling::Bin(Bin::Eq | Bin::Ne), [a, b]) = (spelling, kids) {
-                    if let (Some((_, unbox)), Some(_)) = (unboxed(p, *a), unboxed(p, *b)) {
-                        let a = std::mem::replace(&mut args[0], Expr::Bool(false));
-                        args[0] = a.method(unbox, Vec::new());
-                    }
+                if let (Spelling::Bin(Bin::Eq | Bin::Ne), [a, b]) = (spelling, kids)
+                    && let (Some((_, unbox)), Some(_)) = (unboxed(p, *a), unboxed(p, *b))
+                {
+                    let a = std::mem::replace(&mut args[0], Expr::Bool(false));
+                    args[0] = a.method(unbox, Vec::new());
                 }
                 let mut e = ops::apply(spelling, args);
                 if let Spelling::CodePoints | Spelling::CodePointsWith(_) = spelling {
@@ -2339,12 +2331,11 @@ impl<'a> Translator<'a> {
     fn branch(&mut self, cond: NodeId, branch: NodeId) -> R<Expr> {
         let p = self.p;
         let e = self.expr(branch)?;
-        if let Node::AsNullable { value } = p.nodes.get(branch) {
-            if let Some((class, _)) = boxed(p, p.nodes.ty(value)) {
-                if p.types.is_nullable(p.nodes.ty(cond)) {
-                    return Ok(Expr::name(class).method("valueOf", vec![e]));
-                }
-            }
+        if let Node::AsNullable { value } = p.nodes.get(branch)
+            && let Some((class, _)) = boxed(p, p.nodes.ty(value))
+            && p.types.is_nullable(p.nodes.ty(cond))
+        {
+            return Ok(Expr::name(class).method("valueOf", vec![e]));
         }
         Ok(e)
     }
@@ -2445,10 +2436,10 @@ impl<'a> Translator<'a> {
 fn rename_helper(e: &mut Expr, name: &str) {
     match e {
         Expr::Call(f, _) => {
-            if let Expr::Name(n) = f.as_mut() {
-                if n == ops::COMPARE_CODE_POINTS {
-                    *n = name.to_string();
-                }
+            if let Expr::Name(n) = f.as_mut()
+                && n == ops::COMPARE_CODE_POINTS
+            {
+                *n = name.to_string();
             }
         }
         Expr::Bin(_, a, _) => rename_helper(a, name),

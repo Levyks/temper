@@ -99,12 +99,10 @@ local function stepped(g)
     failed = true
   end
   if failed then
-    do
-      local e = caught --[[@as temper.BrokenGenerator]]
-      local string_ = temper.error_message(e) .. ", caused by an Oops: "
-      local it = temper.error_cause(e)
-      return string_ .. tostring(not temper.is_null(it) and temper.instance_of(it --[[@as any]], tested.Oops))
-    end
+    local e = caught --[[@as temper.BrokenGenerator]]
+    local string_ = temper.error_message(e) .. ", caused by an Oops: "
+    local it = temper.error_cause(e)
+    return string_ .. tostring(not temper.is_null(it) and temper.instance_of(it --[[@as any]], tested.Oops))
   end
   return "no error"
 end

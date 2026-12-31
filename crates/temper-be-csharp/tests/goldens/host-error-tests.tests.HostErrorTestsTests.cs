@@ -152,12 +152,10 @@ public class HostErrorTestsTests
         }
         if (failed)
         {
-            {
-                BrokenGenerator e = caught!;
-                string @string = e.Message + ", caused by an Oops: ";
-                Exception? it = e.InnerException;
-                return @string + (it != null && it is Oops ? "true" : "false");
-            }
+            BrokenGenerator e = caught!;
+            string @string = e.Message + ", caused by an Oops: ";
+            Exception? it = e.InnerException;
+            return @string + (it != null && it is Oops ? "true" : "false");
         }
         return "no error";
     }

@@ -68,16 +68,14 @@ console.log(`ISO 8601: ${d.toISOString().split("T")[0]}`);
 const yonksAgo = dateConstructor(12, 11, 10, InvalidDate);
 console.log(`ISO 8601 yonks: ${yonksAgo.toISOString().split("T")[0]}`);
 console.log(`yonksAgo.year = ${yonksAgo.getUTCFullYear()}`);
-{
-  /** @type {readonly number[]} */
-  const list = Object.freeze([1700, 1800, 1900, 2000, 2100, 2400]);
-  const length = list.length;
-  let i = 0;
-  while (i < length) {
-    const y = listedGet(/** @type {number[]} */ (list), i);
-    i = (i + 1) | 0;
-    console.log(`${y}: Jan 1 weekday ${dateConstructor(y, 1, 1, InvalidDate).getUTCDay() || 7}, Mar 1 weekday ${dateConstructor(y, 3, 1, InvalidDate).getUTCDay() || 7}`);
-  }
+/** @type {readonly number[]} */
+const list = Object.freeze([1700, 1800, 1900, 2000, 2100, 2400]);
+const length = list.length;
+let i = 0;
+while (i < length) {
+  const y = listedGet(/** @type {number[]} */ (list), i);
+  i = (i + 1) | 0;
+  console.log(`${y}: Jan 1 weekday ${dateConstructor(y, 1, 1, InvalidDate).getUTCDay() || 7}, Mar 1 weekday ${dateConstructor(y, 3, 1, InvalidDate).getUTCDay() || 7}`);
 }
 console.log(`${checkDate(2024, 2, 29)} ${checkDate(2023, 2, 29)}`);
 

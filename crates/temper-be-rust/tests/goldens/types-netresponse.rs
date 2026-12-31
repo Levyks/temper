@@ -90,14 +90,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 return Some(());
                             }
                             4 => {
-                                {
-                                    println!(
-                                        "HTTP status was not 200: {}!",
-                                        temper_std::net::NetResponseTrait::status(
-                                            temper_core::read_locked(&resp).as_ref().unwrap(),
-                                        )
-                                    );
-                                }
+                                println!(
+                                    "HTTP status was not 200: {}!",
+                                    temper_std::net::NetResponseTrait::status(
+                                        temper_core::read_locked(&resp).as_ref().unwrap(),
+                                    )
+                                );
                                 *case_index.write().unwrap() = -1;
                             }
                             5 => {

@@ -36,6 +36,7 @@ use crate::core::{self, ROLE_MASK, ROLE_TYPE_PARAM};
 use crate::library::{Level, Message};
 use crate::scope::{ScopeId, SymbolId, SymbolKind};
 use crate::settle::{Fact, Settle};
+use crate::timings::Timer;
 use crate::types::{
     ANY_VALUE, BOOLEAN, ERROR, FLOAT64, INT32, INT64, NEVER, NULL, Param, STRING, TypeData, TypeId,
     Types, UNKNOWN, VOID,
@@ -146,6 +147,10 @@ pub struct Typing {
     /// Temporaries that hold object literals' values, by their `let`s,
     /// with their uses, whose places want what the values' places do.
     literal_temporaries: HashMap<NodeId, NodeId>,
+    /// A spread's reads of its value's properties, `spread#1.a`, which
+    /// copy them ([`Settle::place_spread`]); tmpl marks those passed
+    /// as they are ([`temper_tmpl::Flags::SPREAD_COPY`]).
+    pub(crate) spread_copies: HashSet<NodeId>,
     /// The type parameter of a list literal's signature, `listT` in `<listT
     /// extends AnyValue>(listT, listT) -> List<listT>`, once one needs it.
     list_formal: Option<SymbolId>,
@@ -1089,11 +1094,16 @@ impl Settle {
 
     /// The type a type alias names, as `TestCase` in `export let TestCase
     /// = Pair<TestName, TestFun>` ([`Settle::alias_init`]). Not one that
-    /// names itself, even through others.
+    /// names itself, even through others: `symbol` is where a chain of
+    /// aliases ends ([`crate::scope::Scopes::type_symbol`]), so an alias
+    /// of a name here is in a cycle.
     fn alias_type(&mut self, symbol: SymbolId) -> TypeId {
         let Some(init) = self.alias_init(symbol) else {
             return UNKNOWN;
         };
+        if self.lib.tree.kind(init) == NodeKind::RightName {
+            return UNKNOWN;
+        }
         let decl = self.scopes.symbol(symbol).decl.unwrap();
         if self.typing.aliases.contains(&decl) {
             return UNKNOWN;
@@ -1324,9 +1334,12 @@ impl Settle {
     /// known.
     pub(crate) fn check_types(&mut self) {
         self.typing.checking = true;
+        let timer = Timer::start();
         for root in self.round_roots() {
             self.check(root);
         }
+        timer.stop("check");
+        let timer = Timer::start();
         self.check_fields_first();
         self.check_definite_assignment();
         self.check_exports();
@@ -1342,7 +1355,10 @@ impl Settle {
                 self.check_members_exist(root, scope, &mut Vec::new());
             }
         }
+        timer.stop("later checks");
+        let timer = Timer::start();
         self.type_all_exprs();
+        timer.stop("record types");
     }
 
     /// Types and checks nodes a pass made once typing was done, those
@@ -1777,12 +1793,11 @@ impl Settle {
                 self.check_reference(node);
                 self.check_bare_fn_type(node);
                 self.check_type_args(node);
-                if let [callee, subject, target] = *self.lib.tree.children(node) {
-                    if let Some(Builtin::Function(Function::Is | Function::As)) =
+                if let [callee, subject, target] = *self.lib.tree.children(node)
+                    && let Some(Builtin::Function(Function::Is | Function::As)) =
                         self.scopes.resolved_builtin(callee)
-                    {
-                        self.check_bare_generics(target, Some(subject));
-                    }
+                {
+                    self.check_bare_generics(target, Some(subject));
                 }
                 self.record_trailing_block(node);
                 let args = self
@@ -1808,6 +1823,7 @@ impl Settle {
                 self.check_implied_constructor(node);
                 self.check_fun_interface(node);
                 self.check_connected_class(node);
+                self.check_data_defaults(node);
             }
             (NodeKind::If, Some(condition), _) => {
                 let mut t = self.known_type(condition);
@@ -2125,14 +2141,14 @@ impl Settle {
                 // A function that may be null, as `act(i)` for `act: (fn
                 // (Int): Void)?`, as Kotlin Temper reports it; the
                 // arguments are checked against what it is when not null.
-                if let TypeData::Nullable(inner) = *self.typing.types.get(callee_type) {
-                    if let Some(f) = self.typing.types.as_fn(inner) {
-                        let (to, from) = (self.show(inner), self.show(callee_type));
-                        let span = self.lib.tree.span(callee);
-                        self.lib
-                            .report(Level::Error, Message::ExpectedSubType(to, from), span);
-                        callee_type = f;
-                    }
+                if let TypeData::Nullable(inner) = *self.typing.types.get(callee_type)
+                    && let Some(f) = self.typing.types.as_fn(inner)
+                {
+                    let (to, from) = (self.show(inner), self.show(callee_type));
+                    let span = self.lib.tree.span(callee);
+                    self.lib
+                        .report(Level::Error, Message::ExpectedSubType(to, from), span);
+                    callee_type = f;
                 }
                 match self.typing.types.get(callee_type) {
                     TypeData::Fn { params, .. } => params.clone(),
@@ -2786,7 +2802,14 @@ impl Settle {
         if !self.is_mismatch(s, t) {
             return;
         }
-        if solves_wanted && self.check_generic_wanted(value, t) {
+        // A spread's value is a block whose result is the `new`.
+        let mut results = Vec::new();
+        self.results(value, &mut results);
+        let call = match results[..] {
+            [call] => call,
+            _ => value,
+        };
+        if solves_wanted && self.check_generic_wanted(call, t) {
             return;
         }
         // Kotlin Temper lets a nullable value be an `AnyValue`. Otherwise

@@ -132,11 +132,9 @@ void global_init_init() {}
 namespace test_assert_panics {
 
 void passesBefore(std::shared_ptr<temper_std::Test> const & test) {
-  {
-    int32_t actual = test_assert_panics::at(core::List::make<int32_t>(1, 2), 1);
-    int32_t expected = 2;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected at([1, 2], 1) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = test_assert_panics::at(core::List::make<int32_t>(1, 2), 1);
+  int32_t expected = 2;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected at([1, 2], 1) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 void passesWhenTheBlockPanics(std::shared_ptr<temper_std::Test> const & test) {
@@ -149,11 +147,9 @@ void passesWhenDivisionByZeroOrACastPanics(std::shared_ptr<temper_std::Test> con
   test->assertPanics([]() -> void { remainder(int64_t{1}, int64_t{0}); });
   test->assertPanics([]() -> void { test_assert_panics::squared(core::to_base<Shape>(Circle::make())); });
   test_assert_panics::squared(core::to_base<Shape>(Square::make()));
-  {
-    int32_t actual = divide(-7, 2);
-    int32_t expected = -3;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected divide(-7, 2) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = divide(-7, 2);
+  int32_t expected = -3;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected divide(-7, 2) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 void passesPastAnOrelse(std::shared_ptr<temper_std::Test> const & test) {
@@ -247,15 +243,13 @@ void failsWhenItsBodyThrowsACoreError(std::shared_ptr<temper_std::Test> const &)
 }
 
 void passesAfter(std::shared_ptr<temper_std::Test> const & test) {
-  {
-    auto luckyResult = test_assert_panics::lucky(core::List::make<int32_t>(1, 2), 0);
-    if (!luckyResult.has_value()) {
-      core::uncaught_failure(luckyResult.error());
-    }
-    int32_t actual = *luckyResult;
-    int32_t expected = 1;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected lucky([1, 2], 0) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
+  auto luckyResult = test_assert_panics::lucky(core::List::make<int32_t>(1, 2), 0);
+  if (!luckyResult.has_value()) {
+    core::uncaught_failure(luckyResult.error());
   }
+  int32_t actual = *luckyResult;
+  int32_t expected = 1;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected lucky([1, 2], 0) == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 }  // namespace test_assert_panics

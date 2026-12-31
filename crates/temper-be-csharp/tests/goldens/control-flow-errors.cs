@@ -16,15 +16,13 @@ public static class ErrorsGlobal
     /// <exception cref="Missing">Where it fails with Missing.</exception>
     internal static string Something(string? x)
     {
+        if (x != null)
         {
-            if (x != null)
-            {
-                return x;
-            }
-            else
-            {
-                throw new Missing();
-            }
+            return x;
+        }
+        else
+        {
+            throw new Missing();
         }
     }
 
@@ -98,20 +96,16 @@ public static class ErrorsGlobal
     internal static int SumSkipping(int n)
     {
         int sum = 0;
+        int i = 0;
+        while (i < 5)
         {
-            int i = 0;
-            while (i < 5)
+            if (i == n)
             {
-                if (i == n)
-                {
-                    {
-                        i = i + 1;
-                        continue;
-                    }
-                }
-                sum = sum + i;
                 i = i + 1;
+                continue;
             }
+            sum = sum + i;
+            i = i + 1;
         }
         return sum;
     }
@@ -119,16 +113,14 @@ public static class ErrorsGlobal
     /// <exception cref="Missing">Where it fails with Missing.</exception>
     internal static int TenTimes(int n)
     {
+        int i = 0;
+        while (i < 9)
         {
-            int i = 0;
-            while (i < 9)
+            if (i == n)
             {
-                if (i == n)
-                {
-                    return i * 10;
-                }
-                i = i + 1;
+                return i * 10;
             }
+            i = i + 1;
         }
         throw new Missing();
     }

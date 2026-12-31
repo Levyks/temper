@@ -46,11 +46,9 @@ public class TestAssertPanicsTests
         global::System.Exception? failure1 = null;
         try
         {
-            {
-                int actual = At(Listed.CreateReadOnlyList<int>(1, 2), 1);
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected at([1, 2], 1) == ({expected}) not ({actual})"));
-            }
+            int actual = At(Listed.CreateReadOnlyList<int>(1, 2), 1);
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected at([1, 2], 1) == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e1)
         {
@@ -99,11 +97,9 @@ public class TestAssertPanicsTests
             test.AssertPanics(() => Remainder(1L, 0L));
             test.AssertPanics(() => Squared(new Circle()));
             Squared(new Square());
-            {
-                int actual = Divide(-7, 2);
-                int expected = -3;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected divide(-7, 2) == ({expected}) not ({actual})"));
-            }
+            int actual = Divide(-7, 2);
+            int expected = -3;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected divide(-7, 2) == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e3)
         {
@@ -398,11 +394,9 @@ public class TestAssertPanicsTests
         global::System.Exception? failure15 = null;
         try
         {
-            {
-                int actual = Lucky(Listed.CreateReadOnlyList<int>(1, 2), 0);
-                int expected = 1;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected lucky([1, 2], 0) == ({expected}) not ({actual})"));
-            }
+            int actual = Lucky(Listed.CreateReadOnlyList<int>(1, 2), 0);
+            int expected = 1;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected lucky([1, 2], 0) == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e15)
         {

@@ -91,31 +91,29 @@ core::Expected<int32_t, std::shared_ptr<NotFound>> lookup(core::Str const & key)
 core::Str scan(std::shared_ptr<std::vector<core::Str>> const & keys) {
   global_init_init();
   core::Str out = core::Str();
-  {
-    int32_t length = core::List::length<core::Str>(keys);
-    int32_t i = 0;
-    while (i < length) {
-      core::Str k = core::List::get<core::Str>(keys, i);
-      i = core::Int::add(i, 1);
-      std::shared_ptr<NotFound> e;
-      {
-        if (k == TEMPER_STR("stop")) {
-          break;
-        }
-        auto lookupResult = error_jumps::lookup(k);
-        if (!lookupResult.has_value()) {
-          e = lookupResult.error();
-          goto caught3;
-        }
-        out = out + std::to_string(*lookupResult);
+  int32_t length = core::List::length<core::Str>(keys);
+  int32_t i = 0;
+  while (i < length) {
+    core::Str k = core::List::get<core::Str>(keys, i);
+    i = core::Int::add(i, 1);
+    std::shared_ptr<NotFound> e;
+    {
+      if (k == TEMPER_STR("stop")) {
+        break;
       }
-      goto handled;
-      caught3:;
-      {
-        out = out + "!" + e->key;
+      auto lookupResult = error_jumps::lookup(k);
+      if (!lookupResult.has_value()) {
+        e = lookupResult.error();
+        goto caught3;
       }
-      handled:;
+      out = out + std::to_string(*lookupResult);
     }
+    goto handled;
+    caught3:;
+    {
+      out = out + "!" + e->key;
+    }
+    handled:;
   }
   return out;
 }
@@ -148,48 +146,44 @@ static core::Str noisy(core::Str const & k) {
 
 static core::Str skim(std::shared_ptr<std::vector<core::Str>> const & keys) {
   core::Str out = core::Str();
-  {
-    int32_t i = 0;
-    while (i < core::List::length<core::Str>(keys)) {
-      core::Str k = core::List::get<core::Str>(keys, i);
-      std::shared_ptr<NotFound> failure3;
-      {
-        if (k == TEMPER_STR("z")) {
-          failure3 = NotFound::make(error_jumps::noisy(k));
-          goto caught3;
-        }
-        if (k == TEMPER_STR("stop")) {
-          break;
-        }
-        std::shared_ptr<NotFound> failure4;
-        {
-          if (k == TEMPER_STR("y")) {
-            failure4 = NotFound::make(error_jumps::noisy(k));
-            goto caught4;
-          }
-          if (k == TEMPER_STR("skip")) {
-            {
-              i = core::Int::add(i, 1);
-              continue;
-            }
-          }
-        }
-        goto handled2;
-        caught4:;
-        {
-          out = out + "!";
-        }
-        handled2:;
-        out = out + k;
+  int32_t i = 0;
+  while (i < core::List::length<core::Str>(keys)) {
+    core::Str k = core::List::get<core::Str>(keys, i);
+    std::shared_ptr<NotFound> failure3;
+    {
+      if (k == TEMPER_STR("z")) {
+        failure3 = NotFound::make(error_jumps::noisy(k));
+        goto caught3;
       }
-      goto handled;
-      caught3:;
-      {
-        core::Console::log(temper_globals::console.value, TEMPER_STR("fallback"));
+      if (k == TEMPER_STR("stop")) {
+        break;
       }
-      handled:;
-      i = core::Int::add(i, 1);
+      std::shared_ptr<NotFound> failure4;
+      {
+        if (k == TEMPER_STR("y")) {
+          failure4 = NotFound::make(error_jumps::noisy(k));
+          goto caught4;
+        }
+        if (k == TEMPER_STR("skip")) {
+          i = core::Int::add(i, 1);
+          continue;
+        }
+      }
+      goto handled2;
+      caught4:;
+      {
+        out = out + "!";
+      }
+      handled2:;
+      out = out + k;
     }
+    goto handled;
+    caught3:;
+    {
+      core::Console::log(temper_globals::console.value, TEMPER_STR("fallback"));
+    }
+    handled:;
+    i = core::Int::add(i, 1);
   }
   return out;
 }
@@ -444,8 +438,6 @@ void global_init_init() {
               }
               break;
             case 2: {
-              {
-              }
               *caught2 = nullptr;
               *held = nullptr;
               auto checkedResult5 = checked((*i));
@@ -473,20 +465,14 @@ void global_init_init() {
               *caseIndex = 8;
               return core::ValueResult<int32_t>::make((*v));
             case 6:
-              {
-                *v = (*held).value;
-              }
+              *v = (*held).value;
               *caseIndex = 5;
               break;
             case 7:
               if ((*e)->n == 3) {
-                {
-                  *i = core::Int::add((*i), 1);
-                  {
-                    *caseIndex = 1;
-                    continue;
-                  }
-                }
+                *i = core::Int::add((*i), 1);
+                *caseIndex = 1;
+                continue;
               }
               *caseIndex = 3;
               break;
@@ -842,8 +828,6 @@ void global_init_init() {
               }
               break;
             case 38:
-              {
-              }
               *caught2 = nullptr;
               *held = nullptr;
               *caseIndex = 42;
@@ -905,9 +889,7 @@ void global_init_init() {
               *caseIndex = 37;
               break;
             case 48:
-              {
-                *v = (*held).value;
-              }
+              *v = (*held).value;
               *caseIndex = 47;
               break;
             case 49:
@@ -917,13 +899,9 @@ void global_init_init() {
             case 50:
               *left2 = (*left2) + " !" + std::to_string((*m));
               if ((*m) == 3) {
-                {
-                  *i2 = core::Int::add((*i2), 1);
-                  {
-                    *caseIndex = 37;
-                    continue;
-                  }
-                }
+                *i2 = core::Int::add((*i2), 1);
+                *caseIndex = 37;
+                continue;
               }
               *caseIndex = 39;
               break;

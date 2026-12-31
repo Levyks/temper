@@ -157,12 +157,10 @@ end
 ---@return temper.Generator
 local function count(n)
   local function fn()
-    do
-      local i = 1
-      while i <= n do
-        temper.yield(i)
-        i = temper.int32_add(i, 1)
-      end
+    local i = 1
+    while i <= n do
+      temper.yield(i)
+      i = temper.int32_add(i, 1)
     end
   end
   return safely(temper.adapt_generator_fn(fn))

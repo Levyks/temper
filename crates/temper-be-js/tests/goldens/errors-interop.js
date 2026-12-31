@@ -25,16 +25,14 @@ export function lookup(key) {
  * @throws {SignError}
  */
 export function sign(text) {
-  {
-    if (text === "+") {
-      return 1;
-    } else if (text === "-") {
-      return -1;
-    } else if (text === "") {
-      throw new EmptyText();
-    } else {
-      throw new BadSign(text);
-    }
+  if (text === "+") {
+    return 1;
+  } else if (text === "-") {
+    return -1;
+  } else if (text === "") {
+    throw new EmptyText();
+  } else {
+    throw new BadSign(text);
   }
 }
 
@@ -148,14 +146,12 @@ export function earlyCause(name) {
  * @returns {string}
  */
 export function signName(e) {
-  {
-    if (e instanceof BadSign) {
-      return "bad sign";
-    } else if (e instanceof EmptyText) {
-      return "empty text";
-    } else {
-      panic();
-    }
+  if (e instanceof BadSign) {
+    return "bad sign";
+  } else if (e instanceof EmptyText) {
+    return "empty text";
+  } else {
+    panic();
   }
 }
 
@@ -178,35 +174,33 @@ export function mixed(key, text) {
  * @returns {string}
  */
 export function firstSign(texts) {
-  {
-    const length = texts.length;
-    let i = 0;
-    while (i < length) {
-      const t = listedGet(/** @type {string[]} */ (texts), i);
-      i = (i + 1) | 0;
-      /** @type {number} */
-      let s;
-      /** @type {SignError | null} */
-      let caught = null;
-      /** @type {number | null} */
-      let held = null;
-      try {
-        held = sign(t);
-      } catch (failure) {
-        if (!(failure instanceof SignError)) throw failure;
-        caught = failure;
-      }
-      if (held == null) {
-        const e = /** @type {SignError} */ (caught);
-        if (e instanceof BadSign) {
-          return `bad ${/** @type {BadSign} */ (e).text}`;
-        }
-        continue;
-      } else {
-        s = held;
-      }
-      return s.toString();
+  const length = texts.length;
+  let i = 0;
+  while (i < length) {
+    const t = listedGet(/** @type {string[]} */ (texts), i);
+    i = (i + 1) | 0;
+    /** @type {number} */
+    let s;
+    /** @type {SignError | null} */
+    let caught = null;
+    /** @type {number | null} */
+    let held = null;
+    try {
+      held = sign(t);
+    } catch (failure) {
+      if (!(failure instanceof SignError)) throw failure;
+      caught = failure;
     }
+    if (held == null) {
+      const e = /** @type {SignError} */ (caught);
+      if (e instanceof BadSign) {
+        return `bad ${/** @type {BadSign} */ (e).text}`;
+      }
+      continue;
+    } else {
+      s = held;
+    }
+    return s.toString();
   }
   return "none";
 }
@@ -216,33 +210,31 @@ export function firstSign(texts) {
  * @returns {string}
  */
 export function firstMissing(keys) {
-  {
-    const length = keys.length;
-    let i = 0;
-    while (i < length) {
-      const k = listedGet(/** @type {string[]} */ (keys), i);
-      i = (i + 1) | 0;
-      /** @type {number} */
-      let n;
-      /** @type {NotFound | null} */
-      let caught = null;
-      /** @type {number | null} */
-      let held = null;
-      try {
-        held = lookup(k);
-      } catch (failure) {
-        if (!(failure instanceof NotFound)) throw failure;
-        caught = failure;
-      }
-      if (held == null) {
-        const e = /** @type {NotFound} */ (caught);
-        return e.key;
-      } else {
-        n = held;
-      }
-      if (n < 0) {
-        break;
-      }
+  const length = keys.length;
+  let i = 0;
+  while (i < length) {
+    const k = listedGet(/** @type {string[]} */ (keys), i);
+    i = (i + 1) | 0;
+    /** @type {number} */
+    let n;
+    /** @type {NotFound | null} */
+    let caught = null;
+    /** @type {number | null} */
+    let held = null;
+    try {
+      held = lookup(k);
+    } catch (failure) {
+      if (!(failure instanceof NotFound)) throw failure;
+      caught = failure;
+    }
+    if (held == null) {
+      const e = /** @type {NotFound} */ (caught);
+      return e.key;
+    } else {
+      n = held;
+    }
+    if (n < 0) {
+      break;
     }
   }
   return "none";

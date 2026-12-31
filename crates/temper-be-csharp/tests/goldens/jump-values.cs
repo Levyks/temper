@@ -49,26 +49,22 @@ public static class JumpValuesGlobal
     internal static int SumPresent(IReadOnlyList<int?> ys)
     {
         int sum = 0;
+        int i = 0;
+        while (i < ys.Count)
         {
-            int i = 0;
-            while (i < ys.Count)
+            int t1;
+            int? subject1 = global::TemperLang.Core.Listed.Get(ys, i);
+            if (subject1 == null)
             {
-                int t1;
-                int? subject1 = global::TemperLang.Core.Listed.Get(ys, i);
-                if (subject1 == null)
-                {
-                    {
-                        i = i + 1;
-                        continue;
-                    }
-                }
-                else
-                {
-                    t1 = subject1.Value;
-                }
-                sum = sum + t1;
                 i = i + 1;
+                continue;
             }
+            else
+            {
+                t1 = subject1.Value;
+            }
+            sum = sum + t1;
+            i = i + 1;
         }
         return sum;
     }
@@ -139,22 +135,18 @@ public static class JumpValuesGlobal
     internal static string Stepped()
     {
         string seen = "";
+        int i = 0;
+        while (i < 6)
         {
-            int i = 0;
-            while (i < 6)
+            if (i == 1)
             {
-                if (i == 1)
-                {
-                    {
-                        int? subject = After(i);
-                        i = subject == null ? 9 : subject.Value;
-                        continue;
-                    }
-                }
-                seen = seen + i.ToString(CultureInfo.InvariantCulture);
-                int? subject2 = After(i);
-                i = subject2 == null ? 9 : subject2.Value;
+                int? subject = After(i);
+                i = subject == null ? 9 : subject.Value;
+                continue;
             }
+            seen = seen + i.ToString(CultureInfo.InvariantCulture);
+            int? subject2 = After(i);
+            i = subject2 == null ? 9 : subject2.Value;
         }
         return seen;
     }
@@ -271,32 +263,28 @@ public static class JumpValuesGlobal
     internal static string DoJumps(IReadOnlyList<int?> ys)
     {
         string seen = "";
+        int i = 0;
+        while (i < ys.Count)
         {
-            int i = 0;
-            while (i < ys.Count)
+            int v;
+            int? subject = global::TemperLang.Core.Listed.Get(ys, i);
+            if (subject == null)
             {
-                int v;
-                int? subject = global::TemperLang.Core.Listed.Get(ys, i);
-                if (subject == null)
+                seen = seen + "a";
+                if (i == 1)
                 {
-                    seen = seen + "a";
-                    if (i == 1)
-                    {
-                        {
-                            i = i + 1;
-                            continue;
-                        }
-                    }
-                    seen = seen + "b";
-                    break;
+                    i = i + 1;
+                    continue;
                 }
-                else
-                {
-                    v = subject.Value;
-                }
-                seen = seen + v.ToString(CultureInfo.InvariantCulture);
-                i = i + 1;
+                seen = seen + "b";
+                break;
             }
+            else
+            {
+                v = subject.Value;
+            }
+            seen = seen + v.ToString(CultureInfo.InvariantCulture);
+            i = i + 1;
         }
         return seen;
     }
@@ -333,28 +321,24 @@ public static class JumpValuesGlobal
     internal static int Ordered(IReadOnlyList<int?> ys)
     {
         int sum = 0;
+        int i = 0;
+        while (i < ys.Count)
         {
-            int i = 0;
-            while (i < ys.Count)
+            int step2 = Step(10 + i);
+            int t8;
+            int? subject3 = global::TemperLang.Core.Listed.Get(ys, i);
+            if (subject3 == null)
             {
-                int step2 = Step(10 + i);
-                int t8;
-                int? subject3 = global::TemperLang.Core.Listed.Get(ys, i);
-                if (subject3 == null)
-                {
-                    Step(20 + i);
-                    {
-                        i = i + 1;
-                        continue;
-                    }
-                }
-                else
-                {
-                    t8 = subject3.Value;
-                }
-                sum = sum + Trio(step2, t8, Step(30 + i));
+                Step(20 + i);
                 i = i + 1;
+                continue;
             }
+            else
+            {
+                t8 = subject3.Value;
+            }
+            sum = sum + Trio(step2, t8, Step(30 + i));
+            i = i + 1;
         }
         return sum;
     }
@@ -362,33 +346,29 @@ public static class JumpValuesGlobal
     internal static string Nested(IReadOnlyList<int?> xs, IReadOnlyList<int?> ys)
     {
         string seen = "";
+        int i = 0;
+        while (i < xs.Count)
         {
+            int v;
+            int? subject = global::TemperLang.Core.Listed.Get(xs, i);
+            if (subject == null)
             {
-                int i = 0;
-                while (i < xs.Count)
+                int? subject2 = global::TemperLang.Core.Listed.Get(ys, i);
+                if (subject2 == null)
                 {
-                    int v;
-                    int? subject = global::TemperLang.Core.Listed.Get(xs, i);
-                    if (subject == null)
-                    {
-                        int? subject2 = global::TemperLang.Core.Listed.Get(ys, i);
-                        if (subject2 == null)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            v = subject2.Value;
-                        }
-                    }
-                    else
-                    {
-                        v = subject.Value;
-                    }
-                    seen = seen + v.ToString(CultureInfo.InvariantCulture);
-                    i = i + 1;
+                    break;
+                }
+                else
+                {
+                    v = subject2.Value;
                 }
             }
+            else
+            {
+                v = subject.Value;
+            }
+            seen = seen + v.ToString(CultureInfo.InvariantCulture);
+            i = i + 1;
         }
         return seen;
     }
@@ -396,150 +376,130 @@ public static class JumpValuesGlobal
     internal static string Gridded(IReadOnlyList<IReadOnlyList<int?>> rows)
     {
         string seen = "";
+        int i = 0;
+        while (i < rows.Count)
         {
+            IReadOnlyList<int?> row = global::TemperLang.Core.Listed.Get(rows, i);
+            int j = 0;
+            while (j < row.Count)
             {
-                int i = 0;
-                while (i < rows.Count)
+                int v;
+                int? subject = global::TemperLang.Core.Listed.Get(row, j);
+                if (subject == null)
                 {
-                    IReadOnlyList<int?> row = global::TemperLang.Core.Listed.Get(rows, i);
-                    {
-                        int j = 0;
-                        while (j < row.Count)
-                        {
-                            int v;
-                            int? subject = global::TemperLang.Core.Listed.Get(row, j);
-                            if (subject == null)
-                            {
-                                goto outerEnd;
-                            }
-                            else
-                            {
-                                v = subject.Value;
-                            }
-                            int w;
-                            int? subject2 = v < 0 ? null : (int?)v;
-                            if (subject2 == null)
-                            {
-                                seen = seen + "-";
-                                {
-                                    i = i + 1;
-                                    goto outerNext;
-                                }
-                            }
-                            else
-                            {
-                                w = subject2.Value;
-                            }
-                            seen = seen + w.ToString(CultureInfo.InvariantCulture);
-                            j = j + 1;
-                        }
-                    }
-                    seen = seen + "|";
-                    i = i + 1;
-                    outerNext: ;
+                    goto outerEnd;
                 }
-                outerEnd: ;
+                else
+                {
+                    v = subject.Value;
+                }
+                int w;
+                int? subject2 = v < 0 ? null : (int?)v;
+                if (subject2 == null)
+                {
+                    seen = seen + "-";
+                    i = i + 1;
+                    goto outerNext;
+                }
+                else
+                {
+                    w = subject2.Value;
+                }
+                seen = seen + w.ToString(CultureInfo.InvariantCulture);
+                j = j + 1;
             }
+            seen = seen + "|";
+            i = i + 1;
+            outerNext: ;
         }
+        outerEnd: ;
         return seen;
     }
 
     internal static string FirstBig(IReadOnlyList<IReadOnlyList<int?>> rows, IReadOnlyList<int?> keys)
     {
         string seen = "";
+        int i = 0;
+        while (i < rows.Count)
         {
+            int k;
+            int? subject = global::TemperLang.Core.Listed.Get(keys, i);
+            int int32;
+            if (subject == null)
             {
-                int i = 0;
-                while (i < rows.Count)
+                IReadOnlyList<int?> row = global::TemperLang.Core.Listed.Get(rows, i);
+                int first = -1;
+                int j = 0;
+                while (j < row.Count)
                 {
-                    int k;
-                    int? subject = global::TemperLang.Core.Listed.Get(keys, i);
-                    int int32;
-                    if (subject == null)
+                    int v;
+                    int? subject2 = global::TemperLang.Core.Listed.Get(row, j);
+                    if (subject2 == null)
                     {
-                        IReadOnlyList<int?> row = global::TemperLang.Core.Listed.Get(rows, i);
-                        int first = -1;
-                        {
-                            int j = 0;
-                            while (j < row.Count)
-                            {
-                                int v;
-                                int? subject2 = global::TemperLang.Core.Listed.Get(row, j);
-                                if (subject2 == null)
-                                {
-                                    {
-                                        i = i + 1;
-                                        goto outerNext;
-                                    }
-                                }
-                                else
-                                {
-                                    v = subject2.Value;
-                                }
-                                if (v > 5)
-                                {
-                                    goto outerEnd;
-                                }
-                                if (v > 2)
-                                {
-                                    first = v;
-                                    break;
-                                }
-                                j = j + 1;
-                            }
-                        }
-                        int32 = first;
+                        i = i + 1;
+                        goto outerNext;
                     }
                     else
                     {
-                        int32 = subject.Value;
+                        v = subject2.Value;
                     }
-                    k = int32;
-                    seen = seen + k.ToString(CultureInfo.InvariantCulture) + ",";
-                    i = i + 1;
-                    outerNext: ;
+                    if (v > 5)
+                    {
+                        goto outerEnd;
+                    }
+                    if (v > 2)
+                    {
+                        first = v;
+                        break;
+                    }
+                    j = j + 1;
                 }
-                outerEnd: ;
+                int32 = first;
             }
+            else
+            {
+                int32 = subject.Value;
+            }
+            k = int32;
+            seen = seen + k.ToString(CultureInfo.InvariantCulture) + ",";
+            i = i + 1;
+            outerNext: ;
         }
+        outerEnd: ;
         return seen;
     }
 
     internal static string ViaOrelse(IReadOnlyList<string> words)
     {
         string seen = "";
+        int i = 0;
+        while (i < words.Count)
         {
-            int i = 0;
-            while (i < words.Count)
+            int n;
+            int? held = null;
+            try
             {
-                int n;
-                int? held = null;
-                try
-                {
-                    held = Parse(global::TemperLang.Core.Listed.Get(words, i));
-                }
-                catch (ParseException)
-                {
-                }
-                if (held == null)
-                {
-                    seen = seen + "!";
-                    if (i > 2)
-                    {
-                        break;
-                    }
-                    {
-                        i = i + 1;
-                        continue;
-                    }
-                }
-                else
-                {
-                    n = held.Value;
-                }
-                seen = seen + n.ToString(CultureInfo.InvariantCulture);
-                i = i + 1;
+                held = Parse(global::TemperLang.Core.Listed.Get(words, i));
             }
+            catch (ParseException)
+            {
+            }
+            if (held == null)
+            {
+                seen = seen + "!";
+                if (i > 2)
+                {
+                    break;
+                }
+                i = i + 1;
+                continue;
+            }
+            else
+            {
+                n = held.Value;
+            }
+            seen = seen + n.ToString(CultureInfo.InvariantCulture);
+            i = i + 1;
         }
         return seen;
     }
@@ -567,31 +527,27 @@ public static class JumpValuesGlobal
     internal static string Escaped(string text)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (StringUtil.HasIndex(text, i))
         {
-            int i = 0;
-            while (StringUtil.HasIndex(text, i))
+            string esc;
+            int subject = StringUtil.Get(text, i);
+            if (subject == 60)
             {
-                string esc;
-                int subject = StringUtil.Get(text, i);
-                if (subject == 60)
-                {
-                    esc = "&lt;";
-                }
-                else if (subject == 62)
-                {
-                    esc = "&gt;";
-                }
-                else
-                {
-                    StringUtil.AppendBetween(@out, text, i, StringUtil.Next(text, i));
-                    {
-                        i = StringUtil.Next(text, i);
-                        continue;
-                    }
-                }
-                @out.Append(esc);
-                i = StringUtil.Next(text, i);
+                esc = "&lt;";
             }
+            else if (subject == 62)
+            {
+                esc = "&gt;";
+            }
+            else
+            {
+                StringUtil.AppendBetween(@out, text, i, StringUtil.Next(text, i));
+                i = StringUtil.Next(text, i);
+                continue;
+            }
+            @out.Append(esc);
+            i = StringUtil.Next(text, i);
         }
         return @out.ToString();
     }

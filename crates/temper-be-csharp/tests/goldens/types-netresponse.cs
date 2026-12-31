@@ -69,9 +69,7 @@ public static class NetresponseGlobal
                             global::TemperLang.Core.Async.AwakeUpon(awaited2!, generator);
                             return new ValueResult<Tuple<object?>>(Core.Empty());
                         case 4:
-                            {
-                                console.Log("HTTP status was not 200: " + resp!.Status.ToString(CultureInfo.InvariantCulture) + "!");
-                            }
+                            console.Log("HTTP status was not 200: " + resp!.Status.ToString(CultureInfo.InvariantCulture) + "!");
                             caseIndex = -1;
                             break;
                         case 5:

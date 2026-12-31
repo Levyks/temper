@@ -51,20 +51,18 @@ pub(crate) fn noisy(n: i32) -> i32 {
 pub(crate) fn first(ns: impl temper_core::ToList<i32>) -> i32 {
     let ns = ns.to_list();
     let mut found: i32 = 0;
-    {
-        let mut i: i32 = 0;
-        'outer: while i < temper_core::ListedTrait::len(&ns) {
-            let n = temper_core::ListedTrait::get(&ns, i);
-            if n <= 0 {
-                let failure = NotPositive::new(noisy(n));
-                panic!("panic\ncaused by: {failure}");
-            }
-            if found > 0 {
-                break 'outer;
-            }
-            found = n;
-            i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    'outer: while i < temper_core::ListedTrait::len(&ns) {
+        let n = temper_core::ListedTrait::get(&ns, i);
+        if n <= 0 {
+            let failure = NotPositive::new(noisy(n));
+            panic!("panic\ncaused by: {failure}");
         }
+        if found > 0 {
+            break 'outer;
+        }
+        found = n;
+        i = i.wrapping_add(1);
     }
     found
 }

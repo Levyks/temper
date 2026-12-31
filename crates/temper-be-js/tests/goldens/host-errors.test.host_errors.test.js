@@ -569,19 +569,17 @@ it("generator step", async function () {
      */
     function* fn(doAwait) {
       try {
-        {
-          /** @type {readonly number[]} */
-          const ls = Object.freeze([1]);
-          try {
-            yield listedGet(/** @type {number[]} */ (ls), 0);
-            yield listedGet(/** @type {number[]} */ (ls), 5);
-            throw new Oops();
-          } catch (e$) {
-            if (!(e$ instanceof Oops)) throw e$;
-            yield -1;
-          }
+        /** @type {readonly number[]} */
+        const ls = Object.freeze([1]);
+        try {
+          yield listedGet(/** @type {number[]} */ (ls), 0);
+          yield listedGet(/** @type {number[]} */ (ls), 5);
           throw new Oops();
+        } catch (e$) {
+          if (!(e$ instanceof Oops)) throw e$;
+          yield -1;
         }
+        throw new Oops();
       } catch (caught) {
         if (!(caught instanceof Oops)) throw caught;
         throw withCause(new BrokenGenerator(), caught);

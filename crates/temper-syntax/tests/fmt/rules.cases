@@ -108,10 +108,12 @@ let i = !try f();
 let j = try if (c) { a() } else { b() };
 let k = f() orelse try g();
 
-=== no space around `..` and `::`, after `...`, or before a postfix operator
+=== no space around `..` and `::`, after `...` or another prefix operator (before `{` too), or before a postfix operator
 let r = x  ..  y;
 let t = A :: B;
 f(a, ... b);
+let n = { ... { ...a, w: 7 }, h: 8 };
+let m = - { 1 };
 let u = x !;
 let v: String ? = null;
 i ++;
@@ -119,6 +121,8 @@ i ++;
 let r = x..y;
 let t = A::B;
 f(a, ...b);
+let n = { ...{ ...a, w: 7 }, h: 8 };
+let m = -{ 1 };
 let u = x!;
 let v: String? = null;
 i++;

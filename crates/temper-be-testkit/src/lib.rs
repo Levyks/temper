@@ -391,6 +391,9 @@ pub fn without_net(cases: &mut [Case]) {
 /// - `core-numbers`: core's number members where hosts differ, `succ`,
 ///   `pred`, `signum`, `Float64.near` on NaN and infinities, and
 ///   `reduceFromIndex`.
+/// - `blocks`: blocks that backends may write as their statements, as
+///   one whose local shadows a module-level function called after it,
+///   and locals set by an `if`'s branches after they're declared.
 /// - `callback-changes`: builders added to and spliced into themselves,
 ///   callbacks that change the builder they walk (growing, shrinking,
 ///   clearing, removing before the index, and walking it again), type
@@ -400,8 +403,9 @@ pub fn without_net(cases: &mut [Case]) {
 ///   comparison grows its builder, which panics, so the run fails
 ///   (`expectRunFailure = true`), with the message its ` ```panic `
 ///   block gives ([`check_case`]).
-pub const PROGRAMS: [&str; 46] = [
+pub const PROGRAMS: [&str; 48] = [
     "classes",
+    "spreads",
     "nullables",
     "generics",
     "functions",
@@ -446,6 +450,7 @@ pub const PROGRAMS: [&str; 46] = [
     "generic-null-checks",
     "core-numbers",
     "callback-changes",
+    "blocks",
     "generic-references",
 ];
 
@@ -881,13 +886,13 @@ fn runs(text: &str) -> Vec<(String, String)> {
 /// validated.
 pub fn program(case: &Case) -> Program {
     let key = &case.key;
-    if let [(path, text)] = &case.sources[..] {
-        if path.ends_with(".tmpl") {
-            let program = text::read(text).unwrap_or_else(|e| panic!("{key}: {e}"));
-            let problems = validate(&program, &Profile::full());
-            assert!(problems.is_empty(), "{key}: {problems:#?}");
-            return program;
-        }
+    if let [(path, text)] = &case.sources[..]
+        && path.ends_with(".tmpl")
+    {
+        let program = text::read(text).unwrap_or_else(|e| panic!("{key}: {e}"));
+        let problems = validate(&program, &Profile::full());
+        assert!(problems.is_empty(), "{key}: {problems:#?}");
+        return program;
     }
     let settled = settled(case);
     // Shown only if the test fails: what the frontend loaded and said,

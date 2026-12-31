@@ -68,29 +68,27 @@ static int32_t noisy(int32_t n) {
 
 static int32_t first(std::shared_ptr<std::vector<int32_t>> const & ns) {
   int32_t found = 0;
-  {
-    int32_t i = 0;
-    while (i < core::List::length<int32_t>(ns)) {
-      int32_t n = core::List::get<int32_t>(ns, i);
-      std::shared_ptr<NotPositive> failure;
-      {
-        if (n <= 0) {
-          failure = NotPositive::make(noisy(n));
-          goto caught;
-        }
-        if (found > 0) {
-          break;
-        }
-        found = n;
+  int32_t i = 0;
+  while (i < core::List::length<int32_t>(ns)) {
+    int32_t n = core::List::get<int32_t>(ns, i);
+    std::shared_ptr<NotPositive> failure;
+    {
+      if (n <= 0) {
+        failure = NotPositive::make(noisy(n));
+        goto caught;
       }
-      goto handled;
-      caught:;
-      {
-        core::panic_caused_by(failure);
+      if (found > 0) {
+        break;
       }
-      handled:;
-      i = core::Int::add(i, 1);
+      found = n;
     }
+    goto handled;
+    caught:;
+    {
+      core::panic_caused_by(failure);
+    }
+    handled:;
+    i = core::Int::add(i, 1);
   }
   return found;
 }

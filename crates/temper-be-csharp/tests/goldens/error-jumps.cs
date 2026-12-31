@@ -23,25 +23,23 @@ public static class ErrorJumpsGlobal
     public static string Scan(IReadOnlyList<string> keys)
     {
         string @out = "";
+        int length = keys.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = keys.Count;
-            int i = 0;
-            while (i < length)
+            string k = Listed.Get(keys, i);
+            i = i + 1;
+            try
             {
-                string k = Listed.Get(keys, i);
-                i = i + 1;
-                try
+                if (k == "stop")
                 {
-                    if (k == "stop")
-                    {
-                        break;
-                    }
-                    @out = @out + Lookup(k).ToString(CultureInfo.InvariantCulture);
+                    break;
                 }
-                catch (NotFound e)
-                {
-                    @out = @out + "!" + e.Key;
-                }
+                @out = @out + Lookup(k).ToString(CultureInfo.InvariantCulture);
+            }
+            catch (NotFound e)
+            {
+                @out = @out + "!" + e.Key;
             }
         }
         return @out;
@@ -72,47 +70,43 @@ public static class ErrorJumpsGlobal
     internal static string Skim(IReadOnlyList<string> keys)
     {
         string @out = "";
+        int i = 0;
+        while (i < keys.Count)
         {
-            int i = 0;
-            while (i < keys.Count)
+            string k = Listed.Get(keys, i);
+            try
             {
-                string k = Listed.Get(keys, i);
+                if (k == "z")
+                {
+                    throw new NotFound(Noisy(k));
+                }
+                if (k == "stop")
+                {
+                    break;
+                }
                 try
                 {
-                    if (k == "z")
+                    if (k == "y")
                     {
                         throw new NotFound(Noisy(k));
                     }
-                    if (k == "stop")
+                    if (k == "skip")
                     {
-                        break;
+                        i = i + 1;
+                        continue;
                     }
-                    try
-                    {
-                        if (k == "y")
-                        {
-                            throw new NotFound(Noisy(k));
-                        }
-                        if (k == "skip")
-                        {
-                            {
-                                i = i + 1;
-                                continue;
-                            }
-                        }
-                    }
-                    catch (NotFound)
-                    {
-                        @out = @out + "!";
-                    }
-                    @out = @out + k;
                 }
                 catch (NotFound)
                 {
-                    console.Log("fallback");
+                    @out = @out + "!";
                 }
-                i = i + 1;
+                @out = @out + k;
             }
+            catch (NotFound)
+            {
+                console.Log("fallback");
+            }
+            i = i + 1;
         }
         return @out;
     }
@@ -392,8 +386,6 @@ public static class ErrorJumpsGlobal
                             }
                             break;
                         case 2:
-                            {
-                            }
                             caught = null;
                             held = null;
                             try
@@ -424,21 +416,15 @@ public static class ErrorJumpsGlobal
                             caseIndex = 8;
                             return new ValueResult<int>(v);
                         case 6:
-                            {
-                                v = held!.Value;
-                            }
+                            v = held!.Value;
                             caseIndex = 5;
                             break;
                         case 7:
                             if (e!.N == 3)
                             {
-                                {
-                                    i = i + 1;
-                                    {
-                                        caseIndex = 1;
-                                        continue;
-                                    }
-                                }
+                                i = i + 1;
+                                caseIndex = 1;
+                                continue;
                             }
                             caseIndex = 3;
                             break;
@@ -823,8 +809,6 @@ public static class ErrorJumpsGlobal
                             }
                             break;
                         case 38:
-                            {
-                            }
                             caught = null;
                             held = null;
                             caseIndex = 42;
@@ -890,9 +874,7 @@ public static class ErrorJumpsGlobal
                             caseIndex = 37;
                             break;
                         case 48:
-                            {
-                                v = held!.Value;
-                            }
+                            v = held!.Value;
                             caseIndex = 47;
                             break;
                         case 49:
@@ -903,13 +885,9 @@ public static class ErrorJumpsGlobal
                             left = left + " !" + m.ToString(CultureInfo.InvariantCulture);
                             if (m == 3)
                             {
-                                {
-                                    i2 = i2 + 1;
-                                    {
-                                        caseIndex = 37;
-                                        continue;
-                                    }
-                                }
+                                i2 = i2 + 1;
+                                caseIndex = 37;
+                                continue;
                             }
                             caseIndex = 39;
                             break;

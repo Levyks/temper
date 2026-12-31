@@ -29,14 +29,12 @@ public final class HostExceptionsAnAwaitGlobal {
     }
 
     static String caused(RuntimeException e) {
-        {
-            @Nullable RuntimeException subject2 = Core.errorCause(e);
-            @Nullable String subject = subject2 == null ? null : Core.errorMessage(subject2);
-            if (subject == null) {
-                return "nothing";
-            } else {
-                return subject;
-            }
+        @Nullable RuntimeException subject2 = Core.errorCause(e);
+        @Nullable String subject = subject2 == null ? null : Core.errorMessage(subject2);
+        if (subject == null) {
+            return "nothing";
+        } else {
+            return subject;
         }
     }
 

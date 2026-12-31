@@ -184,18 +184,16 @@ mod tests {
         temper_std::init(None)?;
         let test = temper_std::testing::Test::new();
         let work = temper_core::TestWork::begin(crate::support::config().runner());
-        {
-            let actual = 1i32.wrapping_add(1);
-            let expected: i32 = 2;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected 1 + 1 == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = 1i32.wrapping_add(1);
+        let expected: i32 = 2;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected 1 + 1 == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())
@@ -264,18 +262,16 @@ mod tests {
         temper_std::init(None)?;
         let test = temper_std::testing::Test::new();
         let work = temper_core::TestWork::begin(crate::support::config().runner());
-        {
-            let actual = 1i32.wrapping_add(1);
-            let expected: i32 = 2;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected 1 + 1 == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = 1i32.wrapping_add(1);
+        let expected: i32 = 2;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected 1 + 1 == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())
@@ -392,18 +388,16 @@ mod tests {
             })
         });
         let ls: temper_core::List<i32> = Arc::new(vec![1]);
-        {
-            let actual = temper_core::ListedTrait::get(&ls, 5);
-            let expected: i32 = 1;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected ls[5] == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = temper_core::ListedTrait::get(&ls, 5);
+        let expected: i32 = 1;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected ls[5] == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())

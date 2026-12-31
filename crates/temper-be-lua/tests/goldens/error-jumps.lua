@@ -192,18 +192,16 @@ temper.log(found("x") .. " " .. found("a"))
 temper.log(skim({ "a", "z", "y", "skip", "b", "stop", "c" }))
 
 local function fn()
-  do
-    local i = 1
-    while i < 5 do
-      local t, e = temper.catch(function()
-        temper.yield(temper.int32_mul(i, 10))
-        temper.yield(checked(i))
-      end, TooBig)
-      if not t then
-        temper.yield(temper.int32_unm(e.n))
-      end
-      i = temper.int32_add(i, 1)
+  local i = 1
+  while i < 5 do
+    local t, e = temper.catch(function()
+      temper.yield(temper.int32_mul(i, 10))
+      temper.yield(checked(i))
+    end, TooBig)
+    if not t then
+      temper.yield(temper.int32_unm(e.n))
     end
+    i = temper.int32_add(i, 1)
   end
 end
 

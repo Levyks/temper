@@ -32,15 +32,13 @@ public static class ErrorParamsGlobal
     internal static IReadOnlyList<R> MapAll<T, R>(IReadOnlyList<T> xs, Func<T, R> f)
     {
         IList<R> @out = new List<R>();
+        int length = xs.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = xs.Count;
-            int i = 0;
-            while (i < length)
-            {
-                T x = global::TemperLang.Core.Listed.Get(xs, i);
-                i = i + 1;
-                @out.Add(f(x));
-            }
+            T x = global::TemperLang.Core.Listed.Get(xs, i);
+            i = i + 1;
+            @out.Add(f(x));
         }
         return global::TemperLang.Core.Listed.ToReadOnlyList(@out);
     }
@@ -185,30 +183,26 @@ public static class ErrorParamsGlobal
     /// <exception cref="Missing">Where it fails with Missing.</exception>
     internal static void Each()
     {
+        int length = ks.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = ks.Count;
-            int i = 0;
-            while (i < length)
-            {
-                string k = global::TemperLang.Core.Listed.Get(ks, i);
-                i = i + 1;
-                console.Log("each " + Find(k).ToString(CultureInfo.InvariantCulture));
-            }
+            string k = global::TemperLang.Core.Listed.Get(ks, i);
+            i = i + 1;
+            console.Log("each " + Find(k).ToString(CultureInfo.InvariantCulture));
         }
     }
 
     /// <exception cref="Missing">Where it fails with Missing.</exception>
     internal static void Codes()
     {
+        string @string = "ox";
+        int i = 0;
+        while (StringUtil.HasIndex(@string, i))
         {
-            string @string = "ox";
-            int i = 0;
-            while (StringUtil.HasIndex(@string, i))
-            {
-                int c = StringUtil.Get(@string, i);
-                i = StringUtil.Next(@string, i);
-                console.Log("code " + Find(c == 111 ? "one" : "six").ToString(CultureInfo.InvariantCulture));
-            }
+            int c = StringUtil.Get(@string, i);
+            i = StringUtil.Next(@string, i);
+            console.Log("code " + Find(c == 111 ? "one" : "six").ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -257,15 +251,13 @@ public static class ErrorParamsGlobal
     internal static int RunSteps(IReadOnlyList<Step> steps, int x)
     {
         int t = 0;
+        int length = steps.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = steps.Count;
-            int i = 0;
-            while (i < length)
-            {
-                Step s = global::TemperLang.Core.Listed.Get(steps, i);
-                i = i + 1;
-                t = t + s(x);
-            }
+            Step s = global::TemperLang.Core.Listed.Get(steps, i);
+            i = i + 1;
+            t = t + s(x);
         }
         return t;
     }

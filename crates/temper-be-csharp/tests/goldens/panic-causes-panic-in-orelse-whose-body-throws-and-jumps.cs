@@ -17,29 +17,27 @@ public static class PanicCausesPanicInOrelseWhoseBodyThrowsAndJumpsGlobal
     internal static int First(IReadOnlyList<int> ns)
     {
         int found = 0;
+        int i = 0;
+        while (i < ns.Count)
         {
-            int i = 0;
-            while (i < ns.Count)
+            int n = Listed.Get(ns, i);
+            try
             {
-                int n = Listed.Get(ns, i);
-                try
+                if (n <= 0)
                 {
-                    if (n <= 0)
-                    {
-                        throw new NotPositive(Noisy(n));
-                    }
-                    if (found > 0)
-                    {
-                        break;
-                    }
-                    found = n;
+                    throw new NotPositive(Noisy(n));
                 }
-                catch (NotPositive failure)
+                if (found > 0)
                 {
-                    throw Core.Panic("panic", failure);
+                    break;
                 }
-                i = i + 1;
+                found = n;
             }
+            catch (NotPositive failure)
+            {
+                throw Core.Panic("panic", failure);
+            }
+            i = i + 1;
         }
         return found;
     }

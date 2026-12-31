@@ -14,17 +14,15 @@ interface Shape {
     void encodeToJson(JsonProducer p);
 
     static Shape decodeFromJson(JsonSyntaxTree t, InterchangeContext ic) throws JsonException {
-        {
-            JsonObject obj = t instanceof JsonObject ? (JsonObject) t : Core.throwError(new JsonShapeException("expected Shape JSON object"));
-            @Nullable JsonSyntaxTree valueForRadius = obj.propertyValueOrNull("radius");
-            if (valueForRadius != null) {
-                return Circle.jsonAdapter().decodeFromJson(obj, ic);
-            }
-            if (valueForRadius == null) {
-                return Rect.jsonAdapter().decodeFromJson(obj, ic);
-            }
-            throw new JsonShapeException("expected one of Shape's JSON shapes");
+        JsonObject obj = t instanceof JsonObject ? (JsonObject) t : Core.throwError(new JsonShapeException("expected Shape JSON object"));
+        @Nullable JsonSyntaxTree valueForRadius = obj.propertyValueOrNull("radius");
+        if (valueForRadius != null) {
+            return Circle.jsonAdapter().decodeFromJson(obj, ic);
         }
+        if (valueForRadius == null) {
+            return Rect.jsonAdapter().decodeFromJson(obj, ic);
+        }
+        throw new JsonShapeException("expected one of Shape's JSON shapes");
     }
 
     static JsonAdapter<Shape> jsonAdapter() {

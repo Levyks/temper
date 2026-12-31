@@ -257,30 +257,28 @@ public final class DeclaredErrorsGlobal {
         @Nullable Integer subject = subject2 == null ? null : Integer.valueOf(subject2.value);
         int unready = subject == null ? -1 : subject;
         console.log(made("b") + ", " + made("x") + ", " + unready);
-        {
-            List<String> list = List.<String>of("+", "-", "", "x");
-            int length = list.size();
-            int i = 0;
-            while (i < length) {
-                String t = Core.listGet(list, i);
-                i = i + 1;
-                int s;
-                @Nullable SignException caught = null;
-                @Nullable Integer held = null;
-                try {
-                    held = parseSign(t);
-                } catch (SignException failure) {
-                    caught = failure;
-                }
-                if (held == null) {
-                    SignException e3 = Core.requireNonNull(caught);
-                    console.log(describe(e3));
-                    continue;
-                } else {
-                    s = held;
-                }
-                console.log(Integer.toString(s));
+        List<String> list = List.<String>of("+", "-", "", "x");
+        int length = list.size();
+        int i = 0;
+        while (i < length) {
+            String t = Core.listGet(list, i);
+            i = i + 1;
+            int s;
+            @Nullable SignException caught = null;
+            @Nullable Integer held = null;
+            try {
+                held = parseSign(t);
+            } catch (SignException failure) {
+                caught = failure;
             }
+            if (held == null) {
+                SignException e3 = Core.requireNonNull(caught);
+                console.log(describe(e3));
+                continue;
+            } else {
+                s = held;
+            }
+            console.log(Integer.toString(s));
         }
         int code;
         try {
@@ -372,27 +370,25 @@ public final class DeclaredErrorsGlobal {
         console.log(t10 + t11 + ">");
         console.log(pair("a", "z") + " " + pair("z", "a"));
         int total = 0;
-        {
-            List<String> list2 = List.<String>of("a", "b", "c", "a");
-            int length2 = list2.size();
-            int i2 = 0;
-            while (i2 < length2) {
-                String k = Core.listGet(list2, i2);
-                i2 = i2 + 1;
-                int t12 = total;
-                int t2;
-                @Nullable Integer held2 = null;
-                try {
-                    held2 = lookup(k);
-                } catch (NotFound ignored11) {
-                }
-                if (held2 == null) {
-                    break;
-                } else {
-                    t2 = held2;
-                }
-                total = t12 + t2;
+        List<String> list2 = List.<String>of("a", "b", "c", "a");
+        int length2 = list2.size();
+        int i2 = 0;
+        while (i2 < length2) {
+            String k = Core.listGet(list2, i2);
+            i2 = i2 + 1;
+            int t12 = total;
+            int t2;
+            @Nullable Integer held2 = null;
+            try {
+                held2 = lookup(k);
+            } catch (NotFound ignored11) {
             }
+            if (held2 == null) {
+                break;
+            } else {
+                t2 = held2;
+            }
+            total = t12 + t2;
         }
         console.log(Integer.toString(total));
         Map<String, String> digits = Core.mapConstructor(List.<Entry<String, String>>of(new SimpleImmutableEntry<String, String>("a", "12"), new SimpleImmutableEntry<String, String>("b", "x")));

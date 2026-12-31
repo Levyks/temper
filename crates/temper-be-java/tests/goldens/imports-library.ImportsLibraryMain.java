@@ -13,6 +13,7 @@ public final class ImportsLibraryMain {
             Class.forName("modules.core.CoreGlobal");
             Class.forName("modules.helpers.HelpersGlobal");
             Class.forName("renamed.RenamedGlobal");
+            Class.forName("modules.state.StateGlobal");
             Class.forName("imports_library.ImportsLibraryGlobal");
         } finally {
             Core.endTopLevel();

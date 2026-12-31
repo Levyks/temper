@@ -17,11 +17,9 @@ public final class TestPanicsTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = 1 + 1;
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = 1 + 1;
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected 1 + 1 == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -41,11 +39,9 @@ public final class TestPanicsTest {
             } catch (Oops ignored) {
                 n = -1;
             }
-            {
-                int actual = n;
-                int expected = -1;
-                test.assert_(actual == expected, () -> "expected n == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = n;
+            int expected = -1;
+            test.assert_(actual == expected, () -> "expected n == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -87,11 +83,9 @@ public final class TestPanicsTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = at(List.<Integer>of(1, 2), 1);
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected at([1, 2], 1) == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = at(List.<Integer>of(1, 2), 1);
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected at([1, 2], 1) == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;

@@ -27,19 +27,17 @@ export function hostBroken() {
  * @returns {string}
  */
 export function caused(e) {
+  /** @type {string | null} */
+  let t$0;
   {
-    /** @type {string | null} */
-    let t$0;
-    {
-      const subject2 = errorCause(e);
-      t$0 = subject2 == null ? null : subject2.message;
-    }
-    const subject = t$0;
-    if (subject == null) {
-      return "nothing";
-    } else {
-      return subject;
-    }
+    const subject2 = errorCause(e);
+    t$0 = subject2 == null ? null : subject2.message;
+  }
+  const subject = t$0;
+  if (subject == null) {
+    return "nothing";
+  } else {
+    return subject;
   }
 }
 

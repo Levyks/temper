@@ -129,12 +129,10 @@ public final class HostErrorTestsTest {
             failed = true;
         }
         if (failed) {
-            {
-                BrokenGenerator e = Core.requireNonNull(caught);
-                String t = Core.errorMessage(e) + ", caused by an Oops: ";
-                @Nullable RuntimeException it = Core.errorCause(e);
-                return t + (it != null && it instanceof Oops);
-            }
+            BrokenGenerator e = Core.requireNonNull(caught);
+            String t = Core.errorMessage(e) + ", caused by an Oops: ";
+            @Nullable RuntimeException it = Core.errorCause(e);
+            return t + (it != null && it instanceof Oops);
         }
         return "no error";
     }

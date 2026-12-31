@@ -69,6 +69,7 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method toInt64(radix?: Int32): Int64 throws ParseError;
     connected get end(): StringIndex;
     connected method hasAtLeast(begin: StringIndex, end: StringIndex, minCount: Int32): Boolean;
+    connected method indexOf(target: String, start?: StringIndex): StringIndexOption;
     connected method slice(begin: StringIndex, end: StringIndex): String;
     connected method countBetween(begin: StringIndex, end: StringIndex): Int32;
     connected method prev(index: StringIndex): StringIndex;
@@ -1540,21 +1541,41 @@ module json in "json" {
     }
   }
 
-  fn parseJsonObject(sourceText~5: String, var i~12: StringIndex, out~6: JsonProducer): StringIndexOption {
-    (value { if (%Boolean.not(sourceText~5.hasIndex(i~12)) || %Boolean.not(%Int32.eq(sourceText~5.get~4(i~12), 123))) { expectedTokenError(sourceText~5, i~12, out~6, "'{'"); return (upcast(none)): StringIndexOption; } out~6.startObject(); i~12 = skipJsonSpaces(sourceText~5, sourceText~5.next(i~12)); if (sourceText~5.hasIndex(i~12) && %Boolean.not(%Int32.eq(sourceText~5.get~4(i~12), 125))) { ~loop~17: while (true) { let keyBuffer: StringBuilder = new constructor~3(); let afterKey: StringIndexOption = parseJsonStringTo(sourceText~5, i~12, keyBuffer, out~6); if (%Boolean.not(is(afterKey, StringIndex))) { return (upcast(none)): StringIndexOption; } out~6.objectKey(keyBuffer.toString()); i~12 = skipJsonSpaces(sourceText~5, (as(afterKey)): StringIndex); if (sourceText~5.hasIndex(i~12) && %Int32.eq(sourceText~5.get~4(i~12), 58)) { i~12 = sourceText~5.next(i~12); let afterPropertyValue: StringIndexOption = parseJsonValue(sourceText~5, i~12, out~6); if (%Boolean.not(is(afterPropertyValue, StringIndex))) { return (upcast(none)): StringIndexOption; } i~12 = (as(afterPropertyValue)): StringIndex; } else { expectedTokenError(sourceText~5, i~12, out~6, "':'"); return (upcast(none)): StringIndexOption; } i~12 = skipJsonSpaces(sourceText~5, i~12); if (sourceText~5.hasIndex(i~12) && %Int32.eq(sourceText~5.get~4(i~12), 44)) { i~12 = skipJsonSpaces(sourceText~5, sourceText~5.next(i~12)); continue ~loop~17; } else { break ~loop~17; } } } if (sourceText~5.hasIndex(i~12) && %Int32.eq(sourceText~5.get~4(i~12), 125)) { out~6.endObject(); return (upcast(sourceText~5.next(i~12))): StringIndexOption; } else { expectedTokenError(sourceText~5, i~12, out~6, "'}'"); return (upcast(none)): StringIndexOption; } void }): Void;
-  }
-
-  fn parseJsonArray(sourceText~6: String, var i~13: StringIndex, out~7: JsonProducer): StringIndexOption {
-    (value { if (%Boolean.not(sourceText~6.hasIndex(i~13)) || %Boolean.not(%Int32.eq(sourceText~6.get~4(i~13), 91))) { expectedTokenError(sourceText~6, i~13, out~7, "'['"); return (upcast(none)): StringIndexOption; } out~7.startArray(); i~13 = skipJsonSpaces(sourceText~6, sourceText~6.next(i~13)); if (sourceText~6.hasIndex(i~13) && %Boolean.not(%Int32.eq(sourceText~6.get~4(i~13), 93))) { ~loop~18: while (true) { let afterElementValue: StringIndexOption = parseJsonValue(sourceText~6, i~13, out~7); if (%Boolean.not(is(afterElementValue, StringIndex))) { return (upcast(none)): StringIndexOption; } i~13 = (as(afterElementValue)): StringIndex; i~13 = skipJsonSpaces(sourceText~6, i~13); if (sourceText~6.hasIndex(i~13) && %Int32.eq(sourceText~6.get~4(i~13), 44)) { i~13 = skipJsonSpaces(sourceText~6, sourceText~6.next(i~13)); continue ~loop~18; } else { break ~loop~18; } } } if (sourceText~6.hasIndex(i~13) && %Int32.eq(sourceText~6.get~4(i~13), 93)) { out~7.endArray(); return (upcast(sourceText~6.next(i~13))): StringIndexOption; } else { expectedTokenError(sourceText~6, i~13, out~7, "']'"); return (upcast(none)): StringIndexOption; } void }): Void;
-  }
-
-  fn parseJsonString(sourceText~7: String, var i~14: StringIndex, out~8: JsonProducer): StringIndexOption {
-    let sb~2: StringBuilder = new constructor~3();
-    let after: StringIndexOption = parseJsonStringTo(sourceText~7, i~14, sb~2, out~8);
+  fn parseJsonString(sourceText~5: String, i~12: StringIndex, out~6: JsonProducer, isKey: Boolean): StringIndexOption {
+    var after: StringIndexOption = (upcast(none)): StringIndexOption;
+    var content~13: String = "";
+    if (sourceText~5.hasIndex(i~12) && %Int32.eq(sourceText~5.get~4(i~12), 34)) {
+      let start~2: StringIndex = sourceText~5.next(i~12);
+      let quote: StringIndexOption = sourceText~5.indexOf("\"", start~2);
+      if (is(quote, StringIndex)) {
+        let slice~2: String = sourceText~5.slice(start~2, (downcast(quote)): StringIndex);
+        if (%Boolean.not(is(slice~2.indexOf("\\", omitted), StringIndex))) {
+          content~13 = slice~2;
+          after = (upcast(sourceText~5.next((downcast(quote)): StringIndex))): StringIndexOption;
+        }
+      }
+    }
+    if (%Boolean.not(is(after, StringIndex))) {
+      let sb~2: StringBuilder = new constructor~3();
+      after = parseJsonStringTo(sourceText~5, i~12, sb~2, out~6);
+      content~13 = sb~2.toString();
+    }
     if (is(after, StringIndex)) {
-      out~8.stringValue(sb~2.toString());
+      if (isKey) {
+        out~6.objectKey(content~13);
+      } else {
+        out~6.stringValue(content~13);
+      }
     }
     return after;
+  }
+
+  fn parseJsonObject(sourceText~6: String, var i~13: StringIndex, out~7: JsonProducer): StringIndexOption {
+    (value { if (%Boolean.not(sourceText~6.hasIndex(i~13)) || %Boolean.not(%Int32.eq(sourceText~6.get~4(i~13), 123))) { expectedTokenError(sourceText~6, i~13, out~7, "'{'"); return (upcast(none)): StringIndexOption; } out~7.startObject(); i~13 = skipJsonSpaces(sourceText~6, sourceText~6.next(i~13)); if (sourceText~6.hasIndex(i~13) && %Boolean.not(%Int32.eq(sourceText~6.get~4(i~13), 125))) { ~loop~17: while (true) { let afterKey: StringIndexOption = parseJsonString(sourceText~6, i~13, out~7, true); if (%Boolean.not(is(afterKey, StringIndex))) { return (upcast(none)): StringIndexOption; } i~13 = skipJsonSpaces(sourceText~6, (as(afterKey)): StringIndex); if (sourceText~6.hasIndex(i~13) && %Int32.eq(sourceText~6.get~4(i~13), 58)) { i~13 = sourceText~6.next(i~13); let afterPropertyValue: StringIndexOption = parseJsonValue(sourceText~6, i~13, out~7); if (%Boolean.not(is(afterPropertyValue, StringIndex))) { return (upcast(none)): StringIndexOption; } i~13 = (as(afterPropertyValue)): StringIndex; } else { expectedTokenError(sourceText~6, i~13, out~7, "':'"); return (upcast(none)): StringIndexOption; } i~13 = skipJsonSpaces(sourceText~6, i~13); if (sourceText~6.hasIndex(i~13) && %Int32.eq(sourceText~6.get~4(i~13), 44)) { i~13 = skipJsonSpaces(sourceText~6, sourceText~6.next(i~13)); continue ~loop~17; } else { break ~loop~17; } } } if (sourceText~6.hasIndex(i~13) && %Int32.eq(sourceText~6.get~4(i~13), 125)) { out~7.endObject(); return (upcast(sourceText~6.next(i~13))): StringIndexOption; } else { expectedTokenError(sourceText~6, i~13, out~7, "'}'"); return (upcast(none)): StringIndexOption; } void }): Void;
+  }
+
+  fn parseJsonArray(sourceText~7: String, var i~14: StringIndex, out~8: JsonProducer): StringIndexOption {
+    (value { if (%Boolean.not(sourceText~7.hasIndex(i~14)) || %Boolean.not(%Int32.eq(sourceText~7.get~4(i~14), 91))) { expectedTokenError(sourceText~7, i~14, out~8, "'['"); return (upcast(none)): StringIndexOption; } out~8.startArray(); i~14 = skipJsonSpaces(sourceText~7, sourceText~7.next(i~14)); if (sourceText~7.hasIndex(i~14) && %Boolean.not(%Int32.eq(sourceText~7.get~4(i~14), 93))) { ~loop~18: while (true) { let afterElementValue: StringIndexOption = parseJsonValue(sourceText~7, i~14, out~8); if (%Boolean.not(is(afterElementValue, StringIndex))) { return (upcast(none)): StringIndexOption; } i~14 = (as(afterElementValue)): StringIndex; i~14 = skipJsonSpaces(sourceText~7, i~14); if (sourceText~7.hasIndex(i~14) && %Int32.eq(sourceText~7.get~4(i~14), 44)) { i~14 = skipJsonSpaces(sourceText~7, sourceText~7.next(i~14)); continue ~loop~18; } else { break ~loop~18; } } } if (sourceText~7.hasIndex(i~14) && %Int32.eq(sourceText~7.get~4(i~14), 93)) { out~8.endArray(); return (upcast(sourceText~7.next(i~14))): StringIndexOption; } else { expectedTokenError(sourceText~7, i~14, out~8, "']'"); return (upcast(none)): StringIndexOption; } void }): Void;
   }
 
   fn afterSubstring(string: String, inString: StringIndex, substring: String): StringIndexOption {
@@ -1616,7 +1637,7 @@ module json in "json" {
   let minInt64: Int64;
 
   fn parseJsonNumber(sourceText~10: String, var i~18: StringIndex, out~11: JsonProducer): StringIndexOption {
-    (orelse((value { var isNegative: Boolean = false; let startOfNumber: StringIndex = i~18; if (sourceText~10.hasIndex(i~18) && %Int32.eq(sourceText~10.get~4(i~18), 45)) { isNegative = true; i~18 = sourceText~10.next(i~18); } let digit0~2: Int32 = (if (sourceText~10.hasIndex(i~18)) sourceText~10.get~4(i~18) else %Int32.neg(1)): Int32; if (%Int32.lt(digit0~2, 48) || %Int32.lt(57, digit0~2)) { let error~4: String = (if (%Boolean.not(isNegative) && %Boolean.not(%Int32.eq(digit0~2, 46))) "JSON value" else "digit"): String; expectedTokenError(sourceText~10, i~18, out~11, error~4); return (upcast(none)): StringIndexOption; } i~18 = sourceText~10.next(i~18); var nDigits: Int32 = 1; var tentativeFloat64: Float64 = %Int32.sub(digit0~2, 48).toFloat64~2(); var tentativeInt64: Int64 = %Int32.sub(digit0~2, 48).toInt64~2(); var overflowInt64: Boolean = false; if (%Boolean.not(%Int32.eq(48, digit0~2))) { ~loop~20: while (sourceText~10.hasIndex(i~18)) { let possibleDigit: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit) && %Int32.le(possibleDigit, 57)) { i~18 = sourceText~10.next(i~18); nDigits = %Int32.add(nDigits, 1); let nextDigit: Int32 = %Int32.sub(possibleDigit, 48); tentativeFloat64 = %Float64.add(%Float64.mul(tentativeFloat64, 10.0), nextDigit.toFloat64~2()); let oldInt64: Int64 = tentativeInt64; tentativeInt64 = %Int64.add(%Int64.mul(tentativeInt64, 10i64), nextDigit.toInt64~2()); if (%Int64.lt(tentativeInt64, oldInt64)) { if (%Int64.eq(%Int64.sub(minInt64, oldInt64), %Int64.neg(nextDigit.toInt64~2())) && (isNegative && %Int64.gt(oldInt64, 0i64))) {} else { overflowInt64 = true; } } } else { break ~loop~20; } } } var nDigitsAfterPoint: Int32 = 0; if (sourceText~10.hasIndex(i~18) && %Int32.eq(46, sourceText~10.get~4(i~18))) { i~18 = sourceText~10.next(i~18); let afterPoint: StringIndex = i~18; ~loop~21: while (sourceText~10.hasIndex(i~18)) { let possibleDigit~2: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit~2) && %Int32.le(possibleDigit~2, 57)) { i~18 = sourceText~10.next(i~18); nDigits = %Int32.add(nDigits, 1); nDigitsAfterPoint = %Int32.add(nDigitsAfterPoint, 1); tentativeFloat64 = %Float64.add(%Float64.mul(tentativeFloat64, 10.0), %Int32.sub(possibleDigit~2, 48).toFloat64~2()); } else { break ~loop~21; } } if (((upcast(i~18)): StringIndexOption).eq((upcast(afterPoint)): StringIndexOption)) { expectedTokenError(sourceText~10, i~18, out~11, "digit"); return (upcast(none)): StringIndexOption; } } var nExponentDigits: Int32 = 0; if (sourceText~10.hasIndex(i~18) && %Int32.eq(101, %Int32.bitOr(sourceText~10.get~4(i~18), 32))) { i~18 = sourceText~10.next(i~18); if (%Boolean.not(sourceText~10.hasIndex(i~18))) { expectedTokenError(sourceText~10, i~18, out~11, "sign or digit"); return (upcast(none)): StringIndexOption; } let afterE: Int32 = sourceText~10.get~4(i~18); if (%Int32.eq(afterE, 43) || %Int32.eq(afterE, 45)) { i~18 = sourceText~10.next(i~18); } ~loop~22: while (sourceText~10.hasIndex(i~18)) { let possibleDigit~3: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit~3) && %Int32.le(possibleDigit~3, 57)) { i~18 = sourceText~10.next(i~18); nExponentDigits = %Int32.add(nExponentDigits, 1); } else { break ~loop~22; } } if (%Int32.eq(nExponentDigits, 0)) { expectedTokenError(sourceText~10, i~18, out~11, "exponent digit"); return (upcast(none)): StringIndexOption; } } let afterExponent: StringIndex = i~18; if (%Int32.eq(nExponentDigits, 0) && (%Int32.eq(nDigitsAfterPoint, 0) && %Boolean.not(overflowInt64))) { let value~9: Int64 = (if (isNegative) %Int64.neg(tentativeInt64) else tentativeInt64): Int64; if (%Int64.le(%Int64.neg(2147483648i64), value~9) && %Int64.le(value~9, 2147483647i64)) { out~11.int32Value(value~9.toInt32Unsafe()); } else { out~11.int64Value(value~9); } return (upcast(i~18)): StringIndexOption; } let numericTokenString: String = sourceText~10.slice(startOfNumber, i~18); var doubleValue: Float64 = nan; if (%Boolean.not(%Int32.eq(nExponentDigits, 0)) || %Boolean.not(%Int32.eq(nDigitsAfterPoint, 0))) { doubleValue = (orelse(numericTokenString.toFloat64()^, nan)): Float64; } if (%Boolean.not(%Float64.eq(doubleValue, %Float64.neg(inf))) && (%Boolean.not(%Float64.eq(doubleValue, inf)) && %Boolean.not(%Float64.eq(doubleValue, nan)))) { out~11.float64Value(doubleValue); } else { out~11.numericTokenValue(numericTokenString); } return (upcast(i~18)): StringIndexOption; void }): Void, (panic()): Void)): Void;
+    (orelse((value { var isNegative: Boolean = false; let startOfNumber: StringIndex = i~18; if (sourceText~10.hasIndex(i~18) && %Int32.eq(sourceText~10.get~4(i~18), 45)) { isNegative = true; i~18 = sourceText~10.next(i~18); } let digit0~2: Int32 = (if (sourceText~10.hasIndex(i~18)) sourceText~10.get~4(i~18) else %Int32.neg(1)): Int32; if (%Int32.lt(digit0~2, 48) || %Int32.lt(57, digit0~2)) { let error~4: String = (if (%Boolean.not(isNegative) && %Boolean.not(%Int32.eq(digit0~2, 46))) "JSON value" else "digit"): String; expectedTokenError(sourceText~10, i~18, out~11, error~4); return (upcast(none)): StringIndexOption; } let startOfWhole: StringIndex = i~18; i~18 = sourceText~10.next(i~18); var nDigits: Int32 = 1; var smallInt: Int32 = %Int32.sub(digit0~2, 48); if (%Boolean.not(%Int32.eq(48, digit0~2))) { ~loop~20: while (sourceText~10.hasIndex(i~18)) { let possibleDigit: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit) && %Int32.le(possibleDigit, 57)) { i~18 = sourceText~10.next(i~18); nDigits = %Int32.add(nDigits, 1); if (%Int32.le(nDigits, 9)) { smallInt = %Int32.add(%Int32.mul(smallInt, 10), %Int32.sub(possibleDigit, 48)); } } else { break ~loop~20; } } } let afterWhole: StringIndex = i~18; var nDigitsAfterPoint: Int32 = 0; if (sourceText~10.hasIndex(i~18) && %Int32.eq(46, sourceText~10.get~4(i~18))) { i~18 = sourceText~10.next(i~18); let afterPoint: StringIndex = i~18; ~loop~21: while (sourceText~10.hasIndex(i~18)) { let possibleDigit~2: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit~2) && %Int32.le(possibleDigit~2, 57)) { i~18 = sourceText~10.next(i~18); nDigitsAfterPoint = %Int32.add(nDigitsAfterPoint, 1); } else { break ~loop~21; } } if (((upcast(i~18)): StringIndexOption).eq((upcast(afterPoint)): StringIndexOption)) { expectedTokenError(sourceText~10, i~18, out~11, "digit"); return (upcast(none)): StringIndexOption; } } var nExponentDigits: Int32 = 0; if (sourceText~10.hasIndex(i~18) && %Int32.eq(101, %Int32.bitOr(sourceText~10.get~4(i~18), 32))) { i~18 = sourceText~10.next(i~18); if (%Boolean.not(sourceText~10.hasIndex(i~18))) { expectedTokenError(sourceText~10, i~18, out~11, "sign or digit"); return (upcast(none)): StringIndexOption; } let afterE: Int32 = sourceText~10.get~4(i~18); if (%Int32.eq(afterE, 43) || %Int32.eq(afterE, 45)) { i~18 = sourceText~10.next(i~18); } ~loop~22: while (sourceText~10.hasIndex(i~18)) { let possibleDigit~3: Int32 = sourceText~10.get~4(i~18); if (%Int32.le(48, possibleDigit~3) && %Int32.le(possibleDigit~3, 57)) { i~18 = sourceText~10.next(i~18); nExponentDigits = %Int32.add(nExponentDigits, 1); } else { break ~loop~22; } } if (%Int32.eq(nExponentDigits, 0)) { expectedTokenError(sourceText~10, i~18, out~11, "exponent digit"); return (upcast(none)): StringIndexOption; } } if (%Int32.eq(nExponentDigits, 0) && %Int32.eq(nDigitsAfterPoint, 0)) { if (%Int32.le(nDigits, 9)) { out~11.int32Value((if (isNegative) %Int32.neg(smallInt) else smallInt): Int32); return (upcast(i~18)): StringIndexOption; } var tentativeInt64: Int64 = 0i64; var overflowInt64: Boolean = false; { var k~2: StringIndex = startOfWhole; ~loop~23: while (%Int32.lt(((upcast(k~2)): StringIndexOption).compareTo((upcast(afterWhole)): StringIndexOption), 0)) { let nextDigit: Int32 = %Int32.sub(sourceText~10.get~4(k~2), 48); let oldInt64: Int64 = tentativeInt64; tentativeInt64 = %Int64.add(%Int64.mul(tentativeInt64, 10i64), nextDigit.toInt64~2()); if (%Int64.lt(tentativeInt64, oldInt64)) { if (%Int64.eq(%Int64.sub(minInt64, oldInt64), %Int64.neg(nextDigit.toInt64~2())) && (isNegative && %Int64.gt(oldInt64, 0i64))) {} else { overflowInt64 = true; } } k~2 = sourceText~10.next(k~2); } } if (%Boolean.not(overflowInt64)) { let value~9: Int64 = (if (isNegative) %Int64.neg(tentativeInt64) else tentativeInt64): Int64; if (%Int64.le(%Int64.neg(2147483648i64), value~9) && %Int64.le(value~9, 2147483647i64)) { out~11.int32Value(value~9.toInt32Unsafe()); } else { out~11.int64Value(value~9); } return (upcast(i~18)): StringIndexOption; } } let numericTokenString: String = sourceText~10.slice(startOfNumber, i~18); var doubleValue: Float64 = nan; if (%Boolean.not(%Int32.eq(nExponentDigits, 0)) || %Boolean.not(%Int32.eq(nDigitsAfterPoint, 0))) { doubleValue = (orelse(numericTokenString.toFloat64()^, nan)): Float64; } if (%Boolean.not(%Float64.eq(doubleValue, %Float64.neg(inf))) && (%Boolean.not(%Float64.eq(doubleValue, inf)) && %Boolean.not(%Float64.eq(doubleValue, nan)))) { out~11.float64Value(doubleValue); } else { out~11.numericTokenValue(numericTokenString); } return (upcast(i~18)): StringIndexOption; void }): Void, (panic()): Void)): Void;
   }
 
   fn parseJsonValue(sourceText~11: String, var i~19: StringIndex, out~12: JsonProducer): StringIndexOption {
@@ -1632,7 +1653,7 @@ module json in "json" {
       } else if (%Int32.eq(subject~4, 91)) {
         return parseJsonArray(sourceText~11, i~19, out~12);
       } else if (%Int32.eq(subject~4, 34)) {
-        return parseJsonString(sourceText~11, i~19, out~12);
+        return parseJsonString(sourceText~11, i~19, out~12, false);
       } else if (%Int32.eq(subject~4, 116) || %Int32.eq(subject~4, 102)) {
         return parseJsonBoolean(sourceText~11, i~19, out~12);
       } else if (%Int32.eq(subject~4, 110)) {
@@ -1769,7 +1790,7 @@ module json in "json" {
       {
         let ~length~4: Int32 = x~26.length();
         var ~i~4: Int32 = 0;
-        ~loop~23: while (%Int32.lt(~i~4, ~length~4)) {
+        ~loop~24: while (%Int32.lt(~i~4, ~length~4)) {
           let el: T~8 = x~26.get(~i~4);
           ~i~4 = %Int32.add(~i~4, 1);
           this.adapterForT.encodeToJson(el, p~18);
@@ -1782,7 +1803,7 @@ module json in "json" {
       let elements~3: List<JsonSyntaxTree> = (if (is(t~9, JsonArray)) ((downcast(t~9)): JsonArray).elements else (throw(shapeError("JSON array"))^): List<JsonSyntaxTree>): List<JsonSyntaxTree>;
       let n~4: Int32 = elements~3.length();
       var i~21: Int32 = 0;
-      ~loop~24: while (%Int32.lt(i~21, n~4)) {
+      ~loop~25: while (%Int32.lt(i~21, n~4)) {
         let el~2: JsonSyntaxTree = elements~3.get(i~21);
         i~21 = %Int32.add(i~21, 1);
         b~2.add(this.adapterForT.decodeFromJson(el~2, ic~7)^, omitted);
@@ -1854,7 +1875,7 @@ module temporal in "temporal" {
       decimalIndex = decimal.next(decimalIndex);
     }
     var nNeeded: Int32 = %Int32.sub(minWidth, decimal.countBetween(decimalIndex, decimalEnd));
-    ~loop~25: while (%Int32.gt(nNeeded, 0)) {
+    ~loop~26: while (%Int32.gt(nNeeded, 0)) {
       sb~3.append("0");
       nNeeded = %Int32.sub(nNeeded, 1);
     }
@@ -1920,10 +1941,10 @@ module temporal in "temporal" {
       }
       return (catch((value { let day~3: Int32 = isoString.slice(beforeDay, end~6).toInt32(10)^; let month~3: Int32 = isoString.slice(beforeMonth, afterMonth).toInt32(10)^; let year~4: Int32 = isoString.slice(begin, strIndex).toInt32(10)^; new constructor~50(year~4, month~3, day~3)^ }): Date, ~failure~4: Error, (throw(new constructor~49(), ~failure~4)^): Date)): Date;
     }
-    connected static fn yearsBetween(start~2: Date, end~7: Date): Int32 {
-      let yearDelta: Int32 = %Int32.sub(end~7.year~2, start~2.year~2);
-      let monthDelta: Int32 = %Int32.sub(end~7.month, start~2.month);
-      return %Int32.sub(yearDelta, (if (%Int32.lt(monthDelta, 0) || %Int32.eq(monthDelta, 0) && %Int32.lt(end~7.day, start~2.day)) 1 else 0): Int32);
+    connected static fn yearsBetween(start~3: Date, end~7: Date): Int32 {
+      let yearDelta: Int32 = %Int32.sub(end~7.year~2, start~3.year~2);
+      let monthDelta: Int32 = %Int32.sub(end~7.month, start~3.month);
+      return %Int32.sub(yearDelta, (if (%Int32.lt(monthDelta, 0) || %Int32.eq(monthDelta, 0) && %Int32.lt(end~7.day, start~3.day)) 1 else 0): Int32);
     }
     connected static fn today(): Date;
     connected get dayOfWeek(): Int32 {
@@ -1981,9 +2002,9 @@ module net in "net" {
       this.bodyContent~3 = (null): String?;
       this.bodyMimeType~2 = (null): String?;
     }
-    method post(content~13: String, mimeType: String): Void {
+    method post(content~14: String, mimeType: String): Void {
       this.method~2 = "POST";
-      this.bodyContent~3 = (asNullable(content~13)): String?;
+      this.bodyContent~3 = (asNullable(content~14)): String?;
       this.bodyMimeType~2 = (asNullable(mimeType)): String?;
     }
     method send(): Promise<NetResponse> {
@@ -2029,7 +2050,7 @@ module collections in "collections" {
       this.bits = new constructor<Boolean>();
       {
         var i~22: Int32 = 0;
-        ~loop~26: while (%Int32.lt(i~22, capacity)) {
+        ~loop~27: while (%Int32.lt(i~22, capacity)) {
           this.bits.add(false, omitted);
           i~22 = %Int32.add(i~22, 1);
         }
@@ -2052,7 +2073,7 @@ module collections in "collections" {
         if (%Boolean.not(newValue)) {
           return;
         }
-        ~loop~27: while (%Int32.le(limit~2, index~4)) {
+        ~loop~28: while (%Int32.le(limit~2, index~4)) {
           bits~2.add(false, omitted);
           limit~2 = %Int32.add(limit~2, 1);
         }
