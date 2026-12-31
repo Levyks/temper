@@ -692,8 +692,9 @@ impl Depth {
 
 /// Words that become decorators before another word: `public x` is
 /// `@public x`.
-const MODIFIERS: [&str; 12] = [
+const MODIFIERS: [&str; 13] = [
     "abstract",
+    "async",
     "const",
     "export",
     "final",

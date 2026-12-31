@@ -191,6 +191,7 @@ impl Settle {
             connected_lists: HashMap::new(),
             auto_eq: HashMap::new(),
             fun_interfaces: HashSet::new(),
+            async_fns: HashSet::new(),
             sealed: HashSet::new(),
             data_classes: HashMap::new(),
             imu: HashSet::new(),
@@ -387,6 +388,9 @@ pub(crate) struct Settle {
     pub(crate) auto_eq: HashMap<NodeId, NodeId>,
     /// Declarations marked `@fun`, until they're interfaces.
     pub(crate) fun_interfaces: HashSet<NodeId>,
+    /// Functions and methods decorated `@async`, until they're lowered
+    /// ([`crate::async_fns`]).
+    pub(crate) async_fns: HashSet<NodeId>,
     /// Declarations marked `sealed`, until they're interfaces.
     pub(crate) sealed: HashSet<NodeId>,
     /// Declarations marked `@data`, with the decorator, until they're

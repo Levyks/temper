@@ -86,12 +86,55 @@ See also [issue#38](https://github.com/temperlang/temper/issues/38).
 ### `async { ... }`
 
 The *async* builtin function takes a safe generator block and
-runs it out of band.
+runs it out of band: it starts in a later turn, after the code that
+started it, and pauses at each [`await`](#awaitpromise).
 
-TODO: example
+```temper
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log("second");
+}
+console.log("first"); //!outputs ["first", "second"]
+// ✅
+```
+
+### `async let`
+
+A function declared `async` gives a [*Promise*](types.md) at once. Its
+body runs as an `async` block does, so it may `await`:
+
+```temper
+async let half(n: Int): Promise<Int> {
+  if (n % 2 != 0) { bubble() }
+  n / 2
+}
+
+async let quarter(n: Int): Promise<Int> {
+  await half(await half(n))
+}
+
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log("${await quarter(12) orelse -1}"); //!outputs "3"
+  console.log("${await quarter(6) orelse -1}"); //!outputs "-1"
+}
+// ✅
+```
+
+Its result type is written `Promise<T>`, and its body's value, or what it
+`return`s, is a `T`, which completes the promise. A bubble that leaves
+the body breaks it, without saying why. A promise is always of something,
+so a function with nothing to give is a `Promise<Empty>`, ending in
+`empty()`.
+
+A class's method may be `async` too, as `public async read(): Promise<Int>
+{ … }`, whatever interface it implements. An interface's method without a
+body isn't: callers see only the promise.
 
 ### `await(promise)`
-TODO: document me
+
+`await p` waits for a promise's value, letting other code run meanwhile.
+It bubbles if the promise is broken, so [`orelse`](#op-orelse) handles
+that. It's allowed in the body of an `async` block or function, but not in
+a function inside it, nor in a `for (… of …)` loop's body.
 
 ### <a id="fn-cat"></a>`cat`
 Short for "con**cat**enate", combines multiple strings into one string.

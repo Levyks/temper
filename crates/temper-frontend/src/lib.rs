@@ -35,6 +35,7 @@
 //! - [`to_tmpl`]: a settled library as tmpl, the backend IR.
 //! - `web_client`: HTTP requests for std's `net`, with the `net` feature.
 
+mod async_fns;
 mod autoescape;
 pub mod builtins;
 mod classes;

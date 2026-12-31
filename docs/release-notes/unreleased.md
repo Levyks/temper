@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [🆕 `async` functions](#-async-functions)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,26 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## 🆕 `async` functions
+
+A function or method may be declared `async`: it gives a promise at once,
+and its body may `await`.
+
+```temper inert
+export async let askTwice(port: Port, n: Int): Promise<Int> {
+  let first = await port.ask(n);
+  await port.ask(first)
+}
+```
+
+Before, one had to make a `PromiseBuilder`, start an `async` block, and
+complete or break the promise by hand. A bubble that leaves the body
+breaks the promise. See
+[`async let`](../language/builtins.md#async-let).
+
+`async` before another word is now a modifier, as `export` is. `async {
+… }` means what it did.
+
+On C# and Rust, an `async` block in a method may now use `this` and
+bubble, which didn't compile before.

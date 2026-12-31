@@ -3564,3 +3564,309 @@ console.log(ys.length.toString());
   #void)
 log 2
 log 1
+
+=== an async function's body runs in a later turn, and completes its promise
+async let twice(p: Promise<Int>): Promise<Int> { await p * 2 }
+async let sign(p: Promise<Int>): Promise<String> {
+  let n = await p orelse do { return "broken"; };
+  if (n < 0) { return "-"; }
+  when (n) { 0 -> "0"; else -> "+" }
+}
+class Counter() {
+  public var count: Int = 0;
+  public async next(): Promise<Int> { count += 1; count }
+}
+let settled(n: Int): Promise<Int> {
+  let b = new PromiseBuilder<Int>();
+  b.complete(n);
+  b.promise
+}
+let broken(): Promise<Int> {
+  let b = new PromiseBuilder<Int>();
+  b.breakPromise();
+  b.promise
+}
+let counter = new Counter();
+let next = counter.next();
+console.log("count is still ${counter.count}");
+async { (): GeneratorResult<Empty> extends GeneratorFn =>
+  console.log("${await twice(settled(21)) orelse -1}");
+  console.log("${await twice(broken()) orelse -1}");
+  for (var i = -1; i < 2; i += 1) {
+    console.log(await sign(settled(i)) orelse "?");
+  }
+  console.log(await sign(broken()) orelse "?");
+  console.log("${await next orelse -1}");
+}
+--- settled
+(Block
+  (Let
+    ^twice
+    (Fn
+      (Let ^p (Call <> Promise Int))
+      (Call <> Promise Int)
+      (Block
+        (Let ^done#1 (Call new (Call <> PromiseBuilder Int)))
+        (Call
+          async
+          (Fn
+            (Call <> GeneratorResult Empty)
+            GeneratorFn
+            (Block
+              (Orelse
+                (Block
+                  (Let
+                    ^value#1
+                    Int
+                    (Block
+                      (Call
+                        *
+                        (Await @`async let twice(p: Promi…wait p * 2 }` p)
+                        2)))
+                  (Call (Call . done#1 \complete) value#1))
+                (Call (Call . done#1 \breakPromise))))))
+        (Call . done#1 \promise))))
+  (Let
+    ^sign
+    (Fn
+      (Let ^p~2 (Call <> Promise Int))
+      (Call <> Promise String)
+      (Block
+        (Let ^done#2 (Call new (Call <> PromiseBuilder String)))
+        (Call
+          async
+          (Fn
+            (Call <> GeneratorResult Empty)
+            GeneratorFn
+            (Block
+              (Orelse
+                (Block
+                  (Let
+                    ^value#2
+                    String
+                    (Block
+                      (Let
+                        ^n
+                        (Orelse
+                          (Await @`async let sign(p: Promis…e -> "+" }\n}`
+                            p~2)
+                          (Block
+                            (Call (Call . done#2 \complete) "broken")
+                            (Return @`async let sign(p: Promis…e -> "+" }\n}`
+                              #void)
+                            #void)))
+                      (If
+                        (Call < n 0)
+                        (Block
+                          (Call (Call . done#2 \complete) "-")
+                          (Return @`async let sign(p: Promis…e -> "+" }\n}`
+                            #void)
+                          #void)
+                        (Block))
+                      (Block (If (Call == n 0) "0" "+"))))
+                  (Call (Call . done#2 \complete) value#2))
+                (Call (Call . done#2 \breakPromise))))))
+        (Call . done#2 \promise))))
+  (Class
+    ^Counter
+    (Var ^count Int 0)
+    (Method
+      ^next
+      (Fn
+        (Call <> Promise Int)
+        (Block
+          (Let ^done#3 (Call new (Call <> PromiseBuilder Int)))
+          (Call
+            async
+            (Fn
+              (Call <> GeneratorResult Empty)
+              GeneratorFn
+              (Block
+                (Orelse
+                  (Block
+                    (Let
+                      ^value#3
+                      Int
+                      (Block (Assign count (Call + count 1)) count))
+                    (Call (Call . done#3 \complete) value#3))
+                  (Call (Call . done#3 \breakPromise))))))
+          (Call . done#3 \promise)))))
+  (Let
+    ^settled
+    (Fn
+      (Let ^n~2 Int)
+      (Call <> Promise Int)
+      (Block
+        (Let ^b (Call new (Call <> PromiseBuilder Int)))
+        (Call (Call . b \complete) n~2)
+        (Call . b \promise))))
+  (Let
+    ^broken
+    (Fn
+      (Call <> Promise Int)
+      (Block
+        (Let ^b~2 (Call new (Call <> PromiseBuilder Int)))
+        (Call (Call . b~2 \breakPromise))
+        (Call . b~2 \promise))))
+  (Let ^counter (Call new Counter))
+  (Let ^next~2 (Call (Call . counter \next)))
+  (Call
+    (Call . console \log)
+    (Call cat "count is still " (Call . counter \count)))
+  (Call
+    async
+    (Fn
+      (Call <> GeneratorResult Empty)
+      GeneratorFn
+      (Block
+        (Call
+          (Call . console \log)
+          (Call
+            cat
+            (Orelse
+              (Await @`{ (): GeneratorResult<Em…lse -1}");\n}`
+                (Call twice (Call settled 21)))
+              (Call - 1))))
+        (Call
+          (Call . console \log)
+          (Call
+            cat
+            (Orelse
+              (Await @`{ (): GeneratorResult<Em…lse -1}");\n}`
+                (Call twice (Call broken)))
+              (Call - 1))))
+        (Block
+          (Var ^i (Call - 1))
+          (Loop
+            (If
+              (Call < i 2)
+              (Block
+                (Call
+                  (Call . console \log)
+                  (Orelse
+                    (Await @`{ (): GeneratorResult<Em…lse -1}");\n}`
+                      (Call sign (Call settled i)))
+                    "?"))
+                #void)
+              (Break @`for (var i = -1; i < 2; …se "?");\n  }`))
+            (Assign i (Call + i 1))))
+        (Call
+          (Call . console \log)
+          (Orelse
+            (Await @`{ (): GeneratorResult<Em…lse -1}");\n}`
+              (Call sign (Call broken)))
+            "?"))
+        (Call
+          (Call . console \log)
+          (Call
+            cat
+            (Orelse
+              (Await @`{ (): GeneratorResult<Em…lse -1}");\n}` next~2)
+              (Call - 1))))
+        #void))))
+log count is still 0
+log 42
+log -1
+log -
+log 0
+log +
+log broken
+log 1
+
+=== async functions need a body and a Promise result
+async let a(n: Int) { n }
+async let b(n: Int): Int { n }
+async let c(n: Int): Promise<Int> throws Bubble { n }
+async let d(n: Int): Promise<String> { n }
+async let e(n: Int): Promise<String> { if (n == 1) { return n; } else { "e" } }
+async let f(n: Int): Promise<Int> { return; }
+async let g: Int = 1;
+interface I { public async m(): Promise<Int>; }
+--- settled
+(Block
+  (Let ^a (Fn (Let ^n Int) (Block n)))
+  (Let ^b (Fn (Let ^n~2 Int) Int (Block n~2)))
+  (Let
+    ^c
+    (Fn (Let ^n~3 Int) (Call throws (Call <> Promise Int) Bubble) (Block n~3)))
+  (Let
+    ^d
+    (Fn
+      (Let ^n~4 Int)
+      (Call <> Promise String)
+      (Block
+        (Let ^done#1 (Call new (Call <> PromiseBuilder String)))
+        (Call
+          async
+          (Fn
+            (Call <> GeneratorResult Empty)
+            GeneratorFn
+            (Block
+              (Orelse
+                (Block
+                  (Let ^value#1 String (Block n~4))
+                  (Call (Call . done#1 \complete) value#1))
+                (Call (Call . done#1 \breakPromise))))))
+        (Call . done#1 \promise))))
+  (Let
+    ^e
+    (Fn
+      (Let ^n~5 Int)
+      (Call <> Promise String)
+      (Block
+        (Let ^done#2 (Call new (Call <> PromiseBuilder String)))
+        (Call
+          async
+          (Fn
+            (Call <> GeneratorResult Empty)
+            GeneratorFn
+            (Block
+              (Orelse
+                (Block
+                  (Let
+                    ^value#2
+                    String
+                    (Block
+                      (If
+                        (Call == n~5 1)
+                        (Block
+                          (Call (Call . done#2 \complete) n~5)
+                          (Return @`async let e(n: Int): Pro…se { "e" } }`
+                            #void)
+                          #void)
+                        (Block "e"))))
+                  (Call (Call . done#2 \complete) value#2))
+                (Call (Call . done#2 \breakPromise))))))
+        (Call . done#2 \promise))))
+  (Let
+    ^f
+    (Fn
+      (Let ^n~6 Int)
+      (Call <> Promise Int)
+      (Block
+        (Let ^done#3 (Call new (Call <> PromiseBuilder Int)))
+        (Call
+          async
+          (Fn
+            (Call <> GeneratorResult Empty)
+            GeneratorFn
+            (Block
+              (Orelse
+                (Block
+                  (Call (Call . done#3 \complete) #void)
+                  (Return @`async let f(n: Int): Pro… { return; }` #void)
+                  #void)
+                (Call (Call . done#3 \breakPromise))))))
+        (Call . done#3 \promise))))
+  (Let ^g Int 1)
+  (Interface ^I (Method ^m (Signature (Call <> Promise Int)))))
+error `async let a(n: Int) { n }`: An async function's result type must be written, as Promise<T>
+error `Int`#3: An async function's result type must be Promise<T>, not Int
+error `Promise<Int> throws Bubble`: An async function's result type must be Promise<T>, not Promise<Int> throws Bubble
+error `async`#7: Only a function or method with a body may be async; without one, give it a Promise result and leave out async
+error `m`: Only a function or method with a body may be async; without one, give it a Promise result and leave out async
+error before `{ n }`#1: Explicit return type required
+error `n`#6: Cannot assign to Promise<Int32> from Int32
+error `{ n }`#4: Cannot assign to String from Int32
+error `n`#11: Expected subtype of String, but got Int32
+error `return`#2: Expected subtype of Int32, but got Void
