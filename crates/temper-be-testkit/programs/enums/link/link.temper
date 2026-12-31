@@ -1,0 +1,18 @@
+/** What a link does about a timer that ran out. */
+export enum LinkStep {
+  /** Nothing yet. */
+  Wait,
+  SendTest,
+  Close;
+
+  public get ends(): Boolean { this == LinkStep.Close }
+
+  public static fromCode(code: Int): LinkStep? {
+    when (code) {
+      0 -> LinkStep.Wait;
+      1 -> LinkStep.SendTest;
+      2 -> LinkStep.Close;
+      else -> null;
+    }
+  }
+}

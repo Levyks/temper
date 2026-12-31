@@ -1081,6 +1081,7 @@ const BUILTIN_USES: &[(&str, &str, &str)] = &[
     ("??", "let n: Int? = null; let m = n ?? 1;", "??"),
     ("?.", "let s: String? = null; let l = s?.isEmpty;", "?."),
     ("class", "class C {}", "class"),
+    ("enum", "enum E { A }", "enum"),
     ("interface", "interface I {}", "interface"),
     ("import", "let { x } = import(\"./nope\");", "import"),
     ("test", "test(\"t\") { assert(true); }", "test"),

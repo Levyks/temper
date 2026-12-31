@@ -337,10 +337,12 @@ fn expected_source(generated: &str) -> Option<&'static [&'static str]> {
 }
 
 /// Whether source text is what the compiler made code from, which maps
-/// there whatever it is: an `@auto("==")` class's `eq` and its body, or
-/// what `@json` adds.
+/// there whatever it is: an `@auto("==")` class's `eq` and its body,
+/// what `@json` adds, or an `enum`'s constructor and properties.
 fn synthesized(temper: &str) -> bool {
-    temper.starts_with('@') || temper.starts_with("auto(")
+    ["@", "auto(", "enum ", "export enum "]
+        .iter()
+        .any(|k| temper.starts_with(k))
 }
 
 /// Whether a generated statement is a compiler-made local's declaration

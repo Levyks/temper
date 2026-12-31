@@ -32,6 +32,7 @@ pub const KEYWORDS: &[&str] = &[
     "continue",
     "do",
     "else",
+    "enum",
     "export",
     "extends",
     "false",

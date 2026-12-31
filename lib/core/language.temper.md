@@ -171,6 +171,12 @@ but may not themselves be extended.
     @connected
     export let nym`class`;
 
+`enum` defines a class with a fixed set of values, `enum E { A, B }`, each
+with a `name` and an `ordinal`. Its other members follow a `;`.
+
+    @connected
+    export let nym`enum`;
+
 `interface` defines an abstract `interface` type, which may declare abstract
 properties and methods, but no constructors or backed properties.
 

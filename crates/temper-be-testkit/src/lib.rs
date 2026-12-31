@@ -330,8 +330,9 @@ pub fn without_net(cases: &mut [Case]) {
 /// locals set by an `if`'s branches after they're declared;
 /// `generic-references` generic functions and methods as values, each
 /// specialized to the `@fun` interface its place wants, as hosts'
-/// function values can't be generic.
-pub const PROGRAMS: [&str; 28] = [
+/// function values can't be generic; and `enums` enums, one imported,
+/// with members of their own.
+pub const PROGRAMS: [&str; 29] = [
     "classes",
     "spreads",
     "nullables",
@@ -360,6 +361,7 @@ pub const PROGRAMS: [&str; 28] = [
     "callback-changes",
     "blocks",
     "generic-references",
+    "enums",
 ];
 
 /// The shared programs that run as tests, as a functional test with
@@ -435,7 +437,7 @@ pub fn check_test_parts_apart<'a>(
 
 /// The shared programs that are libraries of several modules, in
 /// directories of their own: what [`Case::libraries`] lists.
-pub const LIBRARIES: [&str; 4] = ["modules", "imports-library", "defaults", "renamed"];
+pub const LIBRARIES: [&str; 5] = ["modules", "imports-library", "defaults", "renamed", "enums"];
 
 /// The shared programs' directory.
 pub fn programs_dir() -> PathBuf {

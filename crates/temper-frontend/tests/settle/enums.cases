@@ -1,0 +1,319 @@
+=== an enum is a class with a value for each name
+enum Color { Red, Green, Blue; public get warm(): Boolean { ordinal == 0 }
+  public static let count: Int = 3; }
+let c: Color = Color.Green;
+let name(c: Color): String { when (c) { Color.Red -> "r"; Color.Green, Color.Blue -> "gb"; else -> "?"; } }
+console.log("${c.name} ${c.ordinal} ${c.warm} ${Color.Red.warm} ${Color.count}");
+console.log("${c == Color.Green} ${c == Color.Red} ${c != Color.Red} ${name(c)} ${name(Color.Red)}");
+--- settled
+(Block
+  (Class
+    ^Color
+    (Let static ^Red Color (Call new Color 0 "Red"))
+    (Let static ^Green Color (Call new Color 1 "Green"))
+    (Let static ^Blue Color (Call new Color 2 "Blue"))
+    (Let ^ordinal Int)
+    (Let ^name String)
+    (Constructor private
+      ^constructor
+      (Fn
+        (Let ^ordinal~2 Int)
+        (Let ^name~2 String)
+        (Block
+          (Assign (Call . this#1 \ordinal) ordinal~2)
+          (Assign (Call . this#1 \name) name~2)
+          #void)))
+    (Method
+      ^eq
+      (Fn
+        (Let ^other Color)
+        Boolean
+        (Block (Call == (Call . this#1 \ordinal) (Call . other \ordinal)))))
+    (Get ^warm (Fn Boolean (Block (Call == ordinal 0))))
+    (Let static ^count Int 3))
+  (Let ^c Color (Call . Color \Green))
+  (Let
+    ^name~3
+    (Fn
+      (Let ^c~2 Color)
+      String
+      (Block
+        (Block
+          (If
+            (Call == c~2 (Call . Color \Red))
+            "r"
+            (If
+              (If
+                (Call == c~2 (Call . Color \Green))
+                #true
+                (Call == c~2 (Call . Color \Blue)))
+              "gb"
+              "?"))))))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call . c \name)
+      " "
+      (Call . c \ordinal)
+      " "
+      (Call . c \warm)
+      " "
+      (Call . (Call . Color \Red) \warm)
+      " "
+      (Call . Color \count)))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call == c (Call . Color \Green))
+      " "
+      (Call == c (Call . Color \Red))
+      " "
+      (Call != c (Call . Color \Red))
+      " "
+      (Call name~3 c)
+      " "
+      (Call name~3 (Call . Color \Red))))
+  #void)
+log Green 1 false true 3
+log true false true gb r
+
+=== one value, a trailing comma, extends, and docs
+interface Labeled { public get label(): String; }
+enum One { A }
+/** What to do. */
+enum Two extends Labeled {
+  /** The first. */
+  A,
+  B,;
+  public get label(): String { "<${name}>" }
+}
+enum Three { A, B, }
+let labeled: Labeled = Two.B;
+console.log("${One.A.name} ${labeled.label} ${Three.B.ordinal}");
+--- settled
+(Block
+  (Interface ^Labeled (Get ^label (Signature String)))
+  (Class
+    ^One
+    (Let static ^A One (Call new One 0 "A"))
+    (Let ^ordinal Int)
+    (Let ^name String)
+    (Constructor private
+      ^constructor
+      (Fn
+        (Let ^ordinal~2 Int)
+        (Let ^name~2 String)
+        (Block
+          (Assign (Call . this#1 \ordinal) ordinal~2)
+          (Assign (Call . this#1 \name) name~2)
+          #void)))
+    (Method
+      ^eq
+      (Fn
+        (Let ^other One)
+        Boolean
+        (Block (Call == (Call . this#1 \ordinal) (Call . other \ordinal))))))
+  (Class
+    ^Two
+    Labeled
+    (Let static ^A~2 Two (Call new Two 0 "A"))
+    (Let static ^B Two (Call new Two 1 "B"))
+    (Let ^ordinal~3 Int)
+    (Let ^name~3 String)
+    (Constructor private
+      ^constructor~2
+      (Fn
+        (Let ^ordinal~4 Int)
+        (Let ^name~4 String)
+        (Block
+          (Assign (Call . this#2 \ordinal) ordinal~4)
+          (Assign (Call . this#2 \name) name~4)
+          #void)))
+    (Method
+      ^eq~2
+      (Fn
+        (Let ^other~2 Two)
+        Boolean
+        (Block (Call == (Call . this#2 \ordinal) (Call . other~2 \ordinal)))))
+    (Get ^label~2 (Fn String (Block (Call cat "<" name~3 ">")))))
+  (Class
+    ^Three
+    (Let static ^A~3 Three (Call new Three 0 "A"))
+    (Let static ^B~2 Three (Call new Three 1 "B"))
+    (Let ^ordinal~5 Int)
+    (Let ^name~5 String)
+    (Constructor private
+      ^constructor~3
+      (Fn
+        (Let ^ordinal~6 Int)
+        (Let ^name~6 String)
+        (Block
+          (Assign (Call . this#3 \ordinal) ordinal~6)
+          (Assign (Call . this#3 \name) name~6)
+          #void)))
+    (Method
+      ^eq~3
+      (Fn
+        (Let ^other~3 Three)
+        Boolean
+        (Block (Call == (Call . this#3 \ordinal) (Call . other~3 \ordinal))))))
+  (Let ^labeled Labeled (Call . Two \B))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call . (Call . One \A) \name)
+      " "
+      (Call . labeled \label)
+      " "
+      (Call . (Call . Three \B) \ordinal)))
+  #void)
+log A <B> 1
+
+=== its own `==`, and names in scope that hide core's
+class Int {}
+enum E { A, B; @operator("==") public eq(other: E): Boolean { true } }
+console.log("${E.A == E.B} ${E.A.name}");
+--- settled
+(Block
+  (Class ^Int~2)
+  (Class
+    ^E
+    (Let static ^A E (Call new E 0 "A"))
+    (Let static ^B E (Call new E 1 "B"))
+    (Let ^ordinal Int)
+    (Let ^name String)
+    (Constructor private
+      ^constructor
+      (Fn
+        (Let ^ordinal~2 Int)
+        (Let ^name~2 String)
+        (Block
+          (Assign (Call . this#1 \ordinal) ordinal~2)
+          (Assign (Call . this#1 \name) name~2)
+          #void)))
+    (Method ^eq (Fn (Let ^other E) Boolean (Block true))))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call == (Call . E \A) (Call . E \B))
+      " "
+      (Call . (Call . E \A) \name)))
+  #void)
+log true A
+
+=== error: no other values can be made
+enum E { A }
+let e = new E(1, "B");
+--- settled
+(Block
+  (Class
+    ^E
+    (Let static ^A E (Call new E 0 "A"))
+    (Let ^ordinal Int)
+    (Let ^name String)
+    (Constructor private
+      ^constructor
+      (Fn
+        (Let ^ordinal~2 Int)
+        (Let ^name~2 String)
+        (Block
+          (Assign (Call . this#1 \ordinal) ordinal~2)
+          (Assign (Call . this#1 \name) name~2)
+          #void)))
+    (Method
+      ^eq
+      (Fn
+        (Let ^other E)
+        Boolean
+        (Block (Call == (Call . this#1 \ordinal) (Call . other \ordinal))))))
+  (Let ^e (Call new E 1 "B"))
+  #void)
+error `E`#2: E is not a concrete type with a public constructor
+Failed: E is not a concrete type with a public constructor
+
+=== error: values that aren't names, no values, parameters, and @json
+enum E { A = 1, B(2), C }
+enum F {}
+enum G { public f(): Int { 1 } }
+enum H(x: Int) { A }
+enum I<T> { A }
+@json enum J { A }
+enum K { A, A }
+--- settled
+(Block
+  (Class
+    ^E
+    (Let static ^C E (Call new E 0 "C"))
+    (Let ^ordinal Int)
+    (Let ^name String)
+    (Constructor private
+      ^constructor
+      (Fn
+        (Let ^ordinal~2 Int)
+        (Let ^name~2 String)
+        (Block
+          (Assign (Call . this#1 \ordinal) ordinal~2)
+          (Assign (Call . this#1 \name) name~2)
+          #void)))
+    (Method
+      ^eq
+      (Fn
+        (Let ^other E)
+        Boolean
+        (Block (Call == (Call . this#1 \ordinal) (Call . other \ordinal))))))
+  (Error)
+  (Class
+    ^G
+    (Let ^ordinal~3 Int)
+    (Let ^name~3 String)
+    (Constructor private
+      ^constructor~2
+      (Fn
+        (Let ^ordinal~4 Int)
+        (Let ^name~4 String)
+        (Block
+          (Assign (Call . this#2 \ordinal) ordinal~4)
+          (Assign (Call . this#2 \name) name~4)
+          #void)))
+    (Method
+      ^eq~2
+      (Fn
+        (Let ^other~2 G)
+        Boolean
+        (Block (Call == (Call . this#2 \ordinal) (Call . other~2 \ordinal))))))
+  (Error)
+  (Error)
+  (Error)
+  (Class
+    ^K
+    (Let static ^A K (Call new K 0 "A"))
+    (Let ^ordinal~5 Int)
+    (Let ^name~5 String)
+    (Constructor private
+      ^constructor~3
+      (Fn
+        (Let ^ordinal~6 Int)
+        (Let ^name~6 String)
+        (Block
+          (Assign (Call . this#3 \ordinal) ordinal~6)
+          (Assign (Call . this#3 \name) name~6)
+          #void)))
+    (Method
+      ^eq~3
+      (Fn
+        (Let ^other~3 K)
+        Boolean
+        (Block (Call == (Call . this#3 \ordinal) (Call . other~3 \ordinal)))))))
+error `A = 1`: An enum's value is only a name, as `A`; its other members go after a `;`
+error `B(2)`: An enum's value is only a name, as `A`; its other members go after a `;`
+error `enum F {}`: An enum's body starts with its values, as `enum C { A, B }`
+error `public f(): Int { 1 }`: An enum's value is only a name, as `A`; its other members go after a `;`
+error `enum H(x: Int) { A }`: An enum has no type or constructor parameters
+error `enum I<T> { A }`: An enum has no type or constructor parameters
+error `@json enum J { A }`: @json doesn't apply to enums yet
+error `A`#6: The enum already has a value A
+Failed: An enum's body starts with its values, as `enum C { A, B }`
