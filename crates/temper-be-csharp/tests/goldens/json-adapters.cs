@@ -45,6 +45,33 @@ public static class JsonAdaptersGlobal
         console.Log(again == text ? text : text + " became " + again);
     }
 
+    internal static int ShadowsImport()
+    {
+        int t = 0;
+        int parseJson = 2;
+        t = t + parseJson;
+        IJsonSyntaxTree tree;
+        try
+        {
+            tree = JsonGlobal.ParseJson("3");
+        }
+        catch (JsonSyntaxException failure)
+        {
+            throw Core.Panic("panic", failure);
+        }
+        IJsonNumeric numeric = Core.Cast<IJsonNumeric>(tree);
+        int t1;
+        try
+        {
+            t1 = numeric.AsInt32();
+        }
+        catch (ParseException)
+        {
+            t1 = -1;
+        }
+        return t + t1;
+    }
+
     static JsonAdaptersGlobal()
     {
         console = Support.Logging.LoggingConsoleFactory.CreateConsole("JsonAdapters");
@@ -64,15 +91,13 @@ public static class JsonAdaptersGlobal
         {
             throw Core.Panic("panic", failure);
         }
+        if (shape is Rect)
         {
-            if (shape is Rect)
-            {
-                console.Log(string.Create(CultureInfo.InvariantCulture, $"rect {((Rect)shape).Width}x{((Rect)shape).Height}"));
-            }
-            else
-            {
-                console.Log("not a rect");
-            }
+            console.Log(string.Create(CultureInfo.InvariantCulture, $"rect {((Rect)shape).Width}x{((Rect)shape).Height}"));
+        }
+        else
+        {
+            console.Log("not a rect");
         }
         Record record;
         try
@@ -86,27 +111,28 @@ public static class JsonAdaptersGlobal
         string @string = record.Name + " " + (record.Active ? "true" : "false") + " ";
         string? subject1 = record.Nickname;
         console.Log(@string + (subject1 == null ? "none" : subject1) + " " + record.Points.Count.ToString(CultureInfo.InvariantCulture));
-        string t2;
-        try
-        {
-            Decode(Point.JsonAdapter(), "{\"x\": 1}");
-            t2 = "decoded";
-        }
-        catch (JsonException e)
-        {
-            t2 = e.Message;
-        }
-        console.Log(t2);
         string t3;
         try
         {
-            Decode(IMessage.JsonAdapter(), "{\"kind\": \"what\", \"text\": \"?\"}");
+            Decode(Point.JsonAdapter(), "{\"x\": 1}");
             t3 = "decoded";
+        }
+        catch (JsonException e)
+        {
+            t3 = e.Message;
+        }
+        console.Log(t3);
+        string t4;
+        try
+        {
+            Decode(IMessage.JsonAdapter(), "{\"kind\": \"what\", \"text\": \"?\"}");
+            t4 = "decoded";
         }
         catch (JsonException e2)
         {
-            t3 = e2.Message;
+            t4 = e2.Message;
         }
-        console.Log(t3);
+        console.Log(t4);
+        console.Log("shadows " + ShadowsImport().ToString(CultureInfo.InvariantCulture));
     }
 }

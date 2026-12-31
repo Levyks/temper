@@ -119,12 +119,10 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 *case_index.write().unwrap() = 2;
                             }
                             5 => {
-                                {
-                                    println!(
-                                        "no response from port 1: {}",
-                                        temper_core::read_locked(&e).as_ref().unwrap().message()
-                                    );
-                                };
+                                println!(
+                                    "no response from port 1: {}",
+                                    temper_core::read_locked(&e).as_ref().unwrap().message()
+                                );
                                 *case_index.write().unwrap() = -1;
                             }
                             6 => {

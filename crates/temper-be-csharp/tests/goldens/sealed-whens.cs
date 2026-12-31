@@ -44,30 +44,28 @@ public static class SealedWhensGlobal
 
     internal static string Pair(IShape s, IShape t)
     {
+        if (s is Dot)
         {
-            if (s is Dot)
+            if (t is Dot)
             {
-                if (t is Dot)
-                {
-                    return "dd";
-                }
-                else if (t is Line)
-                {
-                    return "dl";
-                }
-                else
-                {
-                    throw Core.Panic("panic");
-                }
+                return "dd";
             }
-            else if (s is Line)
+            else if (t is Line)
             {
-                return "l";
+                return "dl";
             }
             else
             {
                 throw Core.Panic("panic");
             }
+        }
+        else if (s is Line)
+        {
+            return "l";
+        }
+        else
+        {
+            throw Core.Panic("panic");
         }
     }
 
@@ -102,19 +100,17 @@ public static class SealedWhensGlobal
         }
         if (s.Size > 1)
         {
+            if (s is Dot)
             {
-                if (s is Dot)
-                {
-                    return 10;
-                }
-                else if (s is Line)
-                {
-                    return 20;
-                }
-                else
-                {
-                    throw Core.Panic("panic");
-                }
+                return 10;
+            }
+            else if (s is Line)
+            {
+                return 20;
+            }
+            else
+            {
+                throw Core.Panic("panic");
             }
         }
         else

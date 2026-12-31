@@ -92,11 +92,9 @@ it("passes after a later turn", async function () {
   const test = new Test();
   let failure;
   try {
-    {
-      const actual = (1 + 1) | 0;
-      const expected = 2;
-      test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
-    }
+    const actual = (1 + 1) | 0;
+    const expected = 2;
+    test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;
@@ -149,11 +147,9 @@ it("passes after", async function () {
   const test = new Test();
   let failure;
   try {
-    {
-      const actual = (1 + 1) | 0;
-      const expected = 2;
-      test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
-    }
+    const actual = (1 + 1) | 0;
+    const expected = 2;
+    test.assert(actual === expected, () => `expected 1 + 1 == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;
@@ -207,11 +203,9 @@ it("own failure wins", async function () {
     runAsync(adaptAwaiter(fn2));
     /** @type {readonly number[]} */
     const ls = Object.freeze([1]);
-    {
-      const actual = listedGet(/** @type {number[]} */ (ls), 5);
-      const expected = 1;
-      test.assert(actual === expected, () => `expected ls[5] == (${expected}) not (${actual})`);
-    }
+    const actual = listedGet(/** @type {number[]} */ (ls), 5);
+    const expected = 1;
+    test.assert(actual === expected, () => `expected ls[5] == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;

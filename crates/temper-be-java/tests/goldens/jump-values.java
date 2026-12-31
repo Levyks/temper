@@ -41,21 +41,19 @@ public final class JumpValuesGlobal {
 
     static int sumPresent(List<@Nullable Integer> ys) {
         int sum = 0;
-        {
-            int i = 0;
-            while (i < ys.size()) {
-                int t2 = sum;
-                int t;
-                @Nullable Integer subject = Core.listGet(ys, i);
-                if (subject == null) {
-                    i = i + 1;
-                    continue;
-                } else {
-                    t = subject;
-                }
-                sum = t2 + t;
+        int i = 0;
+        while (i < ys.size()) {
+            int t2 = sum;
+            int t;
+            @Nullable Integer subject = Core.listGet(ys, i);
+            if (subject == null) {
                 i = i + 1;
+                continue;
+            } else {
+                t = subject;
             }
+            sum = t2 + t;
+            i = i + 1;
         }
         return sum;
     }
@@ -107,18 +105,16 @@ public final class JumpValuesGlobal {
 
     static String stepped() {
         String seen = "";
-        {
-            int i = 0;
-            while (i < 6) {
-                if (i == 1) {
-                    @Nullable Integer subject = after(i);
-                    i = subject == null ? 9 : subject;
-                    continue;
-                }
-                seen = seen + i;
-                @Nullable Integer subject2 = after(i);
-                i = subject2 == null ? 9 : subject2;
+        int i = 0;
+        while (i < 6) {
+            if (i == 1) {
+                @Nullable Integer subject = after(i);
+                i = subject == null ? 9 : subject;
+                continue;
             }
+            seen = seen + i;
+            @Nullable Integer subject2 = after(i);
+            i = subject2 == null ? 9 : subject2;
         }
         return seen;
     }
@@ -204,25 +200,23 @@ public final class JumpValuesGlobal {
 
     static String doJumps(List<@Nullable Integer> ys) {
         String seen = "";
-        {
-            int i = 0;
-            while (i < ys.size()) {
-                int v;
-                @Nullable Integer subject = Core.listGet(ys, i);
-                if (subject == null) {
-                    seen = seen + "a";
-                    if (i == 1) {
-                        i = i + 1;
-                        continue;
-                    }
-                    seen = seen + "b";
-                    break;
-                } else {
-                    v = subject;
+        int i = 0;
+        while (i < ys.size()) {
+            int v;
+            @Nullable Integer subject = Core.listGet(ys, i);
+            if (subject == null) {
+                seen = seen + "a";
+                if (i == 1) {
+                    i = i + 1;
+                    continue;
                 }
-                seen = seen + v;
-                i = i + 1;
+                seen = seen + "b";
+                break;
+            } else {
+                v = subject;
             }
+            seen = seen + v;
+            i = i + 1;
         }
         return seen;
     }
@@ -249,153 +243,139 @@ public final class JumpValuesGlobal {
 
     static int ordered(List<@Nullable Integer> ys) {
         int sum = 0;
-        {
-            int i = 0;
-            while (i < ys.size()) {
-                int t2 = sum;
-                int t3 = step(10 + i);
-                int t;
-                @Nullable Integer subject = Core.listGet(ys, i);
-                if (subject == null) {
-                    step(20 + i);
-                    i = i + 1;
-                    continue;
-                } else {
-                    t = subject;
-                }
-                sum = t2 + trio(t3, t, step(30 + i));
+        int i = 0;
+        while (i < ys.size()) {
+            int t2 = sum;
+            int t3 = step(10 + i);
+            int t;
+            @Nullable Integer subject = Core.listGet(ys, i);
+            if (subject == null) {
+                step(20 + i);
                 i = i + 1;
+                continue;
+            } else {
+                t = subject;
             }
+            sum = t2 + trio(t3, t, step(30 + i));
+            i = i + 1;
         }
         return sum;
     }
 
     static String nested(List<@Nullable Integer> xs, List<@Nullable Integer> ys) {
         String seen = "";
-        {
-            int i = 0;
-            while (i < xs.size()) {
-                int v;
-                @Nullable Integer subject = Core.listGet(xs, i);
-                if (subject == null) {
-                    @Nullable Integer subject2 = Core.listGet(ys, i);
-                    if (subject2 == null) {
-                        break;
-                    } else {
-                        v = subject2;
-                    }
+        int i = 0;
+        while (i < xs.size()) {
+            int v;
+            @Nullable Integer subject = Core.listGet(xs, i);
+            if (subject == null) {
+                @Nullable Integer subject2 = Core.listGet(ys, i);
+                if (subject2 == null) {
+                    break;
                 } else {
-                    v = subject;
+                    v = subject2;
                 }
-                seen = seen + v;
-                i = i + 1;
+            } else {
+                v = subject;
             }
+            seen = seen + v;
+            i = i + 1;
         }
         return seen;
     }
 
     static String gridded(List<List<@Nullable Integer>> rows) {
         String seen = "";
-        {
-            int i = 0;
-            outer: while (i < rows.size()) {
-                List<@Nullable Integer> row = Core.listGet(rows, i);
-                {
-                    int j = 0;
-                    while (j < row.size()) {
-                        int v;
-                        @Nullable Integer subject = Core.listGet(row, j);
-                        if (subject == null) {
-                            break outer;
-                        } else {
-                            v = subject;
-                        }
-                        int w;
-                        @Nullable Integer subject2 = v < 0 ? null : Integer.valueOf(v);
-                        if (subject2 == null) {
-                            seen = seen + "-";
-                            i = i + 1;
-                            continue outer;
-                        } else {
-                            w = subject2;
-                        }
-                        seen = seen + w;
-                        j = j + 1;
-                    }
+        int i = 0;
+        outer: while (i < rows.size()) {
+            List<@Nullable Integer> row = Core.listGet(rows, i);
+            int j = 0;
+            while (j < row.size()) {
+                int v;
+                @Nullable Integer subject = Core.listGet(row, j);
+                if (subject == null) {
+                    break outer;
+                } else {
+                    v = subject;
                 }
-                seen = seen + "|";
-                i = i + 1;
+                int w;
+                @Nullable Integer subject2 = v < 0 ? null : Integer.valueOf(v);
+                if (subject2 == null) {
+                    seen = seen + "-";
+                    i = i + 1;
+                    continue outer;
+                } else {
+                    w = subject2;
+                }
+                seen = seen + w;
+                j = j + 1;
             }
+            seen = seen + "|";
+            i = i + 1;
         }
         return seen;
     }
 
     static String firstBig(List<List<@Nullable Integer>> rows, List<@Nullable Integer> keys) {
         String seen = "";
-        {
-            int i = 0;
-            outer: while (i < rows.size()) {
-                @Nullable Integer subject = Core.listGet(keys, i);
-                int k;
-                if (subject == null) {
-                    List<@Nullable Integer> row = Core.listGet(rows, i);
-                    int first = -1;
-                    {
-                        int j = 0;
-                        while (j < row.size()) {
-                            int v;
-                            @Nullable Integer subject2 = Core.listGet(row, j);
-                            if (subject2 == null) {
-                                i = i + 1;
-                                continue outer;
-                            } else {
-                                v = subject2;
-                            }
-                            if (v > 5) {
-                                break outer;
-                            }
-                            if (v > 2) {
-                                first = v;
-                                break;
-                            }
-                            j = j + 1;
-                        }
+        int i = 0;
+        outer: while (i < rows.size()) {
+            @Nullable Integer subject = Core.listGet(keys, i);
+            int k;
+            if (subject == null) {
+                List<@Nullable Integer> row = Core.listGet(rows, i);
+                int first = -1;
+                int j = 0;
+                while (j < row.size()) {
+                    int v;
+                    @Nullable Integer subject2 = Core.listGet(row, j);
+                    if (subject2 == null) {
+                        i = i + 1;
+                        continue outer;
+                    } else {
+                        v = subject2;
                     }
-                    k = first;
-                } else {
-                    k = subject;
+                    if (v > 5) {
+                        break outer;
+                    }
+                    if (v > 2) {
+                        first = v;
+                        break;
+                    }
+                    j = j + 1;
                 }
-                seen = seen + k + ",";
-                i = i + 1;
+                k = first;
+            } else {
+                k = subject;
             }
+            seen = seen + k + ",";
+            i = i + 1;
         }
         return seen;
     }
 
     static String viaOrelse(List<String> words) {
         String seen = "";
-        {
-            int i = 0;
-            while (i < words.size()) {
-                int n;
-                @Nullable Integer held = null;
-                try {
-                    held = parse(Core.listGet(words, i));
-                } catch (ParseError ignored) {
-                }
-                if (held == null) {
-                    seen = seen + "!";
-                    if (i > 2) {
-                        break;
-                    }
-                    i = i + 1;
-                    continue;
-                } else {
-                    n = held;
-                }
-                seen = seen + n;
-                i = i + 1;
+        int i = 0;
+        while (i < words.size()) {
+            int n;
+            @Nullable Integer held = null;
+            try {
+                held = parse(Core.listGet(words, i));
+            } catch (ParseError ignored) {
             }
+            if (held == null) {
+                seen = seen + "!";
+                if (i > 2) {
+                    break;
+                }
+                i = i + 1;
+                continue;
+            } else {
+                n = held;
+            }
+            seen = seen + n;
+            i = i + 1;
         }
         return seen;
     }
@@ -415,23 +395,21 @@ public final class JumpValuesGlobal {
 
     static String escaped(String text) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (Core.stringHasIndex(text, i)) {
-                String esc;
-                int subject = Core.stringGet(text, i);
-                if (subject == 60) {
-                    esc = "&lt;";
-                } else if (subject == 62) {
-                    esc = "&gt;";
-                } else {
-                    Core.stringBuilderAppendBetween(out, text, i, Core.stringNext(text, i));
-                    i = Core.stringNext(text, i);
-                    continue;
-                }
-                out.append(esc);
+        int i = 0;
+        while (Core.stringHasIndex(text, i)) {
+            String esc;
+            int subject = Core.stringGet(text, i);
+            if (subject == 60) {
+                esc = "&lt;";
+            } else if (subject == 62) {
+                esc = "&gt;";
+            } else {
+                Core.stringBuilderAppendBetween(out, text, i, Core.stringNext(text, i));
                 i = Core.stringNext(text, i);
+                continue;
             }
+            out.append(esc);
+            i = Core.stringNext(text, i);
         }
         return out.toString();
     }

@@ -34,11 +34,9 @@ public final class TestAssertPanicsTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = at(List.<Integer>of(1, 2), 1);
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected at([1, 2], 1) == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = at(List.<Integer>of(1, 2), 1);
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected at([1, 2], 1) == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -71,11 +69,9 @@ public final class TestAssertPanicsTest {
             test.assertPanics(() -> remainder(1L, 0L));
             test.assertPanics(() -> squared(new Circle()));
             squared(new Square());
-            {
-                int actual = divide(-7, 2);
-                int expected = -3;
-                test.assert_(actual == expected, () -> "expected divide(-7, 2) == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = divide(-7, 2);
+            int expected = -3;
+            test.assert_(actual == expected, () -> "expected divide(-7, 2) == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -283,11 +279,9 @@ public final class TestAssertPanicsTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                int actual = lucky(List.<Integer>of(1, 2), 0);
-                int expected = 1;
-                test.assert_(actual == expected, () -> "expected lucky([1, 2], 0) == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = lucky(List.<Integer>of(1, 2), 0);
+            int expected = 1;
+            test.assert_(actual == expected, () -> "expected lucky([1, 2], 0) == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;

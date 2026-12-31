@@ -84,24 +84,22 @@ void global_init_init() {
     std::shared_ptr<temper_std::Date> yonksAgo = *dateResult2;
     core::Console::log(console, "ISO 8601 yonks: " + core::Date::toString(yonksAgo));
     core::Console::log(console, "yonksAgo.year = " + std::to_string(yonksAgo->year));
-    {
-      std::shared_ptr<std::vector<int32_t>> list = core::List::make<int32_t>(1700, 1800, 1900, 2000, 2100, 2400);
-      int32_t length = core::List::length<int32_t>(list);
-      int32_t i = 0;
-      while (i < length) {
-        int32_t y = core::List::get<int32_t>(list, i);
-        i = core::Int::add(i, 1);
-        auto dateResult3 = temper_std::Date::make(y, 1, 1);
-        if (!dateResult3.has_value()) {
-          core::uncaught_failure(dateResult3.error());
-        }
-        int32_t int32 = ((core::Date::getDayOfWeek(*dateResult3) + 6) % 7) + 1;
-        auto dateResult4 = temper_std::Date::make(y, 3, 1);
-        if (!dateResult4.has_value()) {
-          core::uncaught_failure(dateResult4.error());
-        }
-        core::Console::log(console, std::to_string(y) + ": Jan 1 weekday " + std::to_string(int32) + ", Mar 1 weekday " + std::to_string(((core::Date::getDayOfWeek(*dateResult4) + 6) % 7) + 1));
+    std::shared_ptr<std::vector<int32_t>> list = core::List::make<int32_t>(1700, 1800, 1900, 2000, 2100, 2400);
+    int32_t length = core::List::length<int32_t>(list);
+    int32_t i = 0;
+    while (i < length) {
+      int32_t y = core::List::get<int32_t>(list, i);
+      i = core::Int::add(i, 1);
+      auto dateResult3 = temper_std::Date::make(y, 1, 1);
+      if (!dateResult3.has_value()) {
+        core::uncaught_failure(dateResult3.error());
       }
+      int32_t int32 = ((core::Date::getDayOfWeek(*dateResult3) + 6) % 7) + 1;
+      auto dateResult4 = temper_std::Date::make(y, 3, 1);
+      if (!dateResult4.has_value()) {
+        core::uncaught_failure(dateResult4.error());
+      }
+      core::Console::log(console, std::to_string(y) + ": Jan 1 weekday " + std::to_string(int32) + ", Mar 1 weekday " + std::to_string(((core::Date::getDayOfWeek(*dateResult4) + 6) % 7) + 1));
     }
     core::Str string = checkDate(2024, 2, 29);
     core::Console::log(console, string + " " + checkDate(2023, 2, 29));

@@ -5,10 +5,13 @@ import java.util.logging.Logger;
 import temper.core.Core;
 import temper.core.Core.Console;
 import temper.core.Nullable;
+import temper.core.ParseError;
 import temper.std.json.JsonAdapter;
 import temper.std.json.JsonException;
 import temper.std.json.JsonGlobal;
+import temper.std.json.JsonNumeric;
 import temper.std.json.JsonSyntaxException;
+import temper.std.json.JsonSyntaxTree;
 import temper.std.json.JsonTextProducer;
 import temper.std.json.NullInterchangeContext;
 
@@ -41,6 +44,27 @@ public final class JsonAdaptersGlobal {
         }
         String again = encode(adapter, back);
         console.log(again.equals(text) ? text : text + " became " + again);
+    }
+
+    static int shadowsImport() {
+        int t = 0;
+        int parseJson2 = 2;
+        t = t + parseJson2;
+        JsonSyntaxTree tree;
+        try {
+            tree = JsonGlobal.parseJson("3");
+        } catch (JsonSyntaxException failure) {
+            throw new AssertionError("panic", failure);
+        }
+        JsonNumeric numeric = Core.cast(JsonNumeric.class, tree);
+        int t2 = t;
+        int t3;
+        try {
+            t3 = numeric.asInt32();
+        } catch (ParseError ignored) {
+            t3 = -1;
+        }
+        return t2 + t3;
     }
 
     static {
@@ -88,5 +112,6 @@ public final class JsonAdaptersGlobal {
             t3 = Core.errorMessage(e2);
         }
         console.log(t3);
+        console.log("shadows " + shadowsImport());
     }
 }

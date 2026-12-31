@@ -49,7 +49,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
             );
             let tripled: Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send + Sync> =
                 Arc::new(move |x: Arc<String>| Ok(Arc::new(format!("{x}t"))));
-            let paired = Both::new("a");
+            let paired = Paired::new("a");
             let added = paired.apply(Arc::new(move |x: Arc<String>| Arc::new(format!("{x}5"))));
             println!(
                 "paired {} {} {} {added}",
@@ -60,6 +60,40 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     Arc::new(move |a0: Arc<String>| temper_core::into_ok(f(a0)))
                 })
             );
+            let moved = {
+                let spread = crate::state::Spot::new(1, 2);
+                crate::state::Spot::new(spread.x(), 5)
+            };
+            let tag = {
+                let spread2 = crate::state::Tag::new(Some("t"), None);
+                crate::state::Tag::new(spread2.name(), Some(3))
+            };
+            let both: crate::state::Both<Option<Arc<String>>> = {
+                let spread3: crate::state::Both<Option<Arc<String>>> =
+                    crate::state::Both::new(None, Some(Arc::new("b".to_string())));
+                crate::state::Both::new(spread3.first(), Some(Arc::new("c".to_string())))
+            };
+            let names = Arc::new(format!(
+                "{} {} {}",
+                {
+                    let subject = tag.name();
+                    subject.clone().unwrap_or_else(|| Arc::new("-".to_string()))
+                },
+                {
+                    let subject2 = both.first();
+                    subject2
+                        .clone()
+                        .unwrap_or_else(|| Arc::new("-".to_string()))
+                },
+                {
+                    let subject3 = both.second();
+                    subject3
+                        .clone()
+                        .unwrap_or_else(|| Arc::new("-".to_string()))
+                }
+            ));
+            println!("spot {} {} {names} {}", moved.x(), moved.y(), tag.with(1));
+            println!("{}", crate::garage::garage());
             Ok(())
         })
         .clone()
@@ -319,17 +353,17 @@ impl std::ops::Deref for Steps {
     }
 }
 
-struct BothStruct {
+struct PairedStruct {
     s: Arc<String>,
 }
 
 #[derive(Clone)]
-pub struct Both(Arc<BothStruct>);
+pub struct Paired(Arc<PairedStruct>);
 
-impl Both {
-    pub fn new(s: impl ToArcString) -> Both {
+impl Paired {
+    pub fn new(s: impl ToArcString) -> Paired {
         let s = s.to_arc_string();
-        Both(Arc::new(BothStruct { s }))
+        Paired(Arc::new(PairedStruct { s }))
     }
 
     pub fn apply(&self, f: Arc<dyn Fn(Arc<String>) -> Arc<String> + Send + Sync>) -> Arc<String> {
@@ -345,7 +379,7 @@ impl Both {
     }
 }
 
-impl StepsTrait for Both {
+impl StepsTrait for Paired {
     fn clone_boxed(&self) -> Steps {
         Steps::new(self.clone())
     }
@@ -355,7 +389,7 @@ impl StepsTrait for Both {
     }
 }
 
-impl OnTrait<Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send + Sync>> for Both {
+impl OnTrait<Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send + Sync>> for Paired {
     fn clone_boxed(
         &self,
     ) -> On<Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send + Sync>> {
@@ -371,7 +405,7 @@ impl OnTrait<Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send +
 }
 
 temper_core::impl_any_value_trait!(
-    Both,
+    Paired,
     [Steps, On<Arc<dyn Fn(Arc<String>) -> Result<Arc<String>, Infallible> + Send + Sync>>]
 );
 

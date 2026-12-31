@@ -124,18 +124,16 @@ static core::Expected<int32_t, std::shared_ptr<Missing>> find(core::Str const & 
 template <class T, class R, class E>
 static core::Expected<std::shared_ptr<std::vector<R>>, E> mapAll(std::shared_ptr<std::vector<T>> const & xs, std::function<core::Expected<R, E>(T)> const & f) {
   std::shared_ptr<std::vector<R>> out = core::ListBuilder::make<R>();
-  {
-    int32_t length = core::List::length<T>(xs);
-    int32_t i = 0;
-    while (i < length) {
-      T x = core::List::get<T>(xs, i);
-      i = core::Int::add(i, 1);
-      auto result = f(x);
-      if (!result.has_value()) {
-        return core::unexpected(result.error());
-      }
-      core::ListBuilder::add<R>(out, *result);
+  int32_t length = core::List::length<T>(xs);
+  int32_t i = 0;
+  while (i < length) {
+    T x = core::List::get<T>(xs, i);
+    i = core::Int::add(i, 1);
+    auto result = f(x);
+    if (!result.has_value()) {
+      return core::unexpected(result.error());
     }
+    core::ListBuilder::add<R>(out, *result);
   }
   return core::List::toList<R>(out);
 }
@@ -331,35 +329,31 @@ static core::Expected<void, std::shared_ptr<Missing>> sortedHere() {
 }
 
 static core::Expected<void, std::shared_ptr<Missing>> each() {
-  {
-    int32_t length = core::List::length<core::Str>(temper_globals::ks.value);
-    int32_t i = 0;
-    while (i < length) {
-      core::Str k = core::List::get<core::Str>(temper_globals::ks.value, i);
-      i = core::Int::add(i, 1);
-      auto findResult = error_params::find(k);
-      if (!findResult.has_value()) {
-        return core::unexpected(findResult.error());
-      }
-      core::Console::log(temper_globals::console.value, "each " + std::to_string(*findResult));
+  int32_t length = core::List::length<core::Str>(temper_globals::ks.value);
+  int32_t i = 0;
+  while (i < length) {
+    core::Str k = core::List::get<core::Str>(temper_globals::ks.value, i);
+    i = core::Int::add(i, 1);
+    auto findResult = error_params::find(k);
+    if (!findResult.has_value()) {
+      return core::unexpected(findResult.error());
     }
+    core::Console::log(temper_globals::console.value, "each " + std::to_string(*findResult));
   }
   return {};
 }
 
 static core::Expected<void, std::shared_ptr<Missing>> codes() {
-  {
-    core::Str string = TEMPER_STR("ox");
-    int32_t i = core::String::begin();
-    while (core::String::hasIndex(string, i)) {
-      int32_t c = core::String::get(string, i);
-      i = core::String::next(string, i);
-      auto findResult = error_params::find(c == 111 ? TEMPER_STR("one") : TEMPER_STR("six"));
-      if (!findResult.has_value()) {
-        return core::unexpected(findResult.error());
-      }
-      core::Console::log(temper_globals::console.value, "code " + std::to_string(*findResult));
+  core::Str string = TEMPER_STR("ox");
+  int32_t i = core::String::begin();
+  while (core::String::hasIndex(string, i)) {
+    int32_t c = core::String::get(string, i);
+    i = core::String::next(string, i);
+    auto findResult = error_params::find(c == 111 ? TEMPER_STR("one") : TEMPER_STR("six"));
+    if (!findResult.has_value()) {
+      return core::unexpected(findResult.error());
     }
+    core::Console::log(temper_globals::console.value, "code " + std::to_string(*findResult));
   }
   return {};
 }
@@ -431,18 +425,16 @@ static core::Expected<int32_t, std::shared_ptr<Missing>> upToTwo(int32_t n) {
 template <class E>
 static core::Expected<int32_t, E> runSteps(std::shared_ptr<std::vector<Step<E>>> const & steps, int32_t x) {
   int32_t t = 0;
-  {
-    int32_t length = core::List::length<Step<E>>(steps);
-    int32_t i = 0;
-    while (i < length) {
-      Step<E> s = core::List::get<Step<E>>(steps, i);
-      i = core::Int::add(i, 1);
-      auto result = s(x);
-      if (!result.has_value()) {
-        return core::unexpected(result.error());
-      }
-      t = core::Int::add(t, *result);
+  int32_t length = core::List::length<Step<E>>(steps);
+  int32_t i = 0;
+  while (i < length) {
+    Step<E> s = core::List::get<Step<E>>(steps, i);
+    i = core::Int::add(i, 1);
+    auto result = s(x);
+    if (!result.has_value()) {
+      return core::unexpected(result.error());
     }
+    t = core::Int::add(t, *result);
   }
   return t;
 }

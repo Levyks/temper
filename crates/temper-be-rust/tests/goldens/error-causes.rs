@@ -73,14 +73,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 *case_index.write().unwrap() = -1;
                             }
                             1 => {
-                                {
-                                    report(
-                                        "yielded",
-                                        temper_core::failure::failure(
-                                            temper_core::read_locked(&e2).unwrap(),
-                                        ),
-                                    );
-                                };
+                                report(
+                                    "yielded",
+                                    temper_core::failure::failure(
+                                        temper_core::read_locked(&e2).unwrap(),
+                                    ),
+                                );
                                 *case_index.write().unwrap() = -1;
                             }
                             2 => {
@@ -449,15 +447,13 @@ pub(crate) fn looped(ns: impl temper_core::ToList<i32>) -> Result<i32, ErrorCaus
     let ns = ns.to_list();
     Ok(first(10).or_else(|e| {
         (|| {
-            {
-                let length = temper_core::ListedTrait::len(&ns);
-                let mut i: i32 = 0;
-                while i < length {
-                    let n = temper_core::ListedTrait::get(&ns, i);
-                    i = i.wrapping_add(1);
-                    if n > 12 {
-                        return Err(temper_core::with_cause(First::new(n), e.clone()));
-                    }
+            let length = temper_core::ListedTrait::len(&ns);
+            let mut i: i32 = 0;
+            while i < length {
+                let n = temper_core::ListedTrait::get(&ns, i);
+                i = i.wrapping_add(1);
+                if n > 12 {
+                    return Err(temper_core::with_cause(First::new(n), e.clone()));
                 }
             }
             Ok::<_, First>(0)

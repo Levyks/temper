@@ -105,14 +105,12 @@ function made(key) {
  * @throws {BadSign}
  */
 function sign(text) {
-  {
-    if (text === "+") {
-      return 1;
-    } else if (text === "-") {
-      return -1;
-    } else {
-      throw new BadSign(text);
-    }
+  if (text === "+") {
+    return 1;
+  } else if (text === "-") {
+    return -1;
+  } else {
+    throw new BadSign(text);
   }
 }
 
@@ -133,14 +131,12 @@ function parseSign(text) {
  * @returns {string}
  */
 function describe(e) {
-  {
-    if (e instanceof EmptyText) {
-      return "empty";
-    } else if (e instanceof BadSign) {
-      return `bad sign ${/** @type {BadSign} */ (e).text}`;
-    } else {
-      panic();
-    }
+  if (e instanceof EmptyText) {
+    return "empty";
+  } else if (e instanceof BadSign) {
+    return `bad sign ${/** @type {BadSign} */ (e).text}`;
+  } else {
+    panic();
   }
 }
 
@@ -840,35 +836,33 @@ let t$0;
 }
 const unready = t$0 ?? -1;
 console.log(`${made("b")}, ${made("x")}, ${unready}`);
-{
-  /** @type {readonly string[]} */
-  const list = Object.freeze(["+", "-", "", "x"]);
-  const length = list.length;
-  let i = 0;
-  while (i < length) {
-    const t = listedGet(/** @type {string[]} */ (list), i);
-    i = (i + 1) | 0;
-    /** @type {number} */
-    let s;
-    /** @type {SignError | null} */
-    let caught = null;
-    /** @type {number | null} */
-    let held = null;
-    try {
-      held = parseSign(t);
-    } catch (failure) {
-      if (!(failure instanceof SignError)) throw failure;
-      caught = failure;
-    }
-    if (held == null) {
-      const e3 = /** @type {SignError} */ (caught);
-      console.log(describe(e3));
-      continue;
-    } else {
-      s = held;
-    }
-    console.log(s.toString());
+/** @type {readonly string[]} */
+const list = Object.freeze(["+", "-", "", "x"]);
+const length = list.length;
+let i = 0;
+while (i < length) {
+  const t = listedGet(/** @type {string[]} */ (list), i);
+  i = (i + 1) | 0;
+  /** @type {number} */
+  let s;
+  /** @type {SignError | null} */
+  let caught = null;
+  /** @type {number | null} */
+  let held = null;
+  try {
+    held = parseSign(t);
+  } catch (failure) {
+    if (!(failure instanceof SignError)) throw failure;
+    caught = failure;
   }
+  if (held == null) {
+    const e3 = /** @type {SignError} */ (caught);
+    console.log(describe(e3));
+    continue;
+  } else {
+    s = held;
+  }
+  console.log(s.toString());
 }
 /** @type {number} */
 let code;
@@ -984,36 +978,34 @@ try {
 console.log(`${called} ${calledOrElse} ${empty_} ${argued} ${summed} <${t$8}>`);
 console.log(`${pair("a", "z")} ${pair("z", "a")}`);
 let total = 0;
-{
-  /** @type {readonly string[]} */
-  const list2 = Object.freeze(["a", "b", "c", "a"]);
-  const length2 = list2.length;
-  let i2 = 0;
-  while (i2 < length2) {
-    const k = listedGet(/** @type {string[]} */ (list2), i2);
-    i2 = (i2 + 1) | 0;
-    const t$10 = total;
+/** @type {readonly string[]} */
+const list2 = Object.freeze(["a", "b", "c", "a"]);
+const length2 = list2.length;
+let i2 = 0;
+while (i2 < length2) {
+  const k = listedGet(/** @type {string[]} */ (list2), i2);
+  i2 = (i2 + 1) | 0;
+  const t$10 = total;
+  /** @type {number} */
+  let t$9;
+  {
     /** @type {number} */
-    let t$9;
-    {
-      /** @type {number} */
-      let t2;
-      /** @type {number | null} */
-      let held2 = null;
-      try {
-        held2 = lookup(k);
-      } catch (e$) {
-        if (!(e$ instanceof NotFound)) throw e$;
-      }
-      if (held2 == null) {
-        break;
-      } else {
-        t2 = held2;
-      }
-      t$9 = t2;
+    let t2;
+    /** @type {number | null} */
+    let held2 = null;
+    try {
+      held2 = lookup(k);
+    } catch (e$) {
+      if (!(e$ instanceof NotFound)) throw e$;
     }
-    total = (t$10 + t$9) | 0;
+    if (held2 == null) {
+      break;
+    } else {
+      t2 = held2;
+    }
+    t$9 = t2;
   }
+  total = (t$10 + t$9) | 0;
 }
 console.log(total.toString());
 /** @type {Map<string, string>} */
@@ -1158,12 +1150,10 @@ function* fn4(doAwait) {
     around = lookup(`r${a}`);
   } catch (e3) {
     if (!(e3 instanceof CoreError || e3 instanceof DeclaredErrorsError)) throw e3;
-    {
-      if (e3 instanceof NotFound) {
-        console.log(`around missing ${/** @type {NotFound} */ (/** @type {unknown} */ (e3)).key}`);
-      } else {
-        console.log("around other");
-      }
+    if (e3 instanceof NotFound) {
+      console.log(`around missing ${/** @type {NotFound} */ (/** @type {unknown} */ (e3)).key}`);
+    } else {
+      console.log("around other");
     }
     around = -1;
   }

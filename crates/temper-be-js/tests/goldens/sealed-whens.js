@@ -27,20 +27,18 @@ function named(s) {
  * @returns {string}
  */
 function pair(s, t) {
-  {
-    if (s instanceof Dot) {
-      if (t instanceof Dot) {
-        return "dd";
-      } else if (t instanceof Line) {
-        return "dl";
-      } else {
-        panic();
-      }
-    } else if (s instanceof Line) {
-      return "l";
+  if (s instanceof Dot) {
+    if (t instanceof Dot) {
+      return "dd";
+    } else if (t instanceof Line) {
+      return "dl";
     } else {
       panic();
     }
+  } else if (s instanceof Line) {
+    return "l";
+  } else {
+    panic();
   }
 }
 
@@ -62,14 +60,12 @@ function code(s, early) {
     return s instanceof Dot ? 1 : s instanceof Line ? 2 : panic();
   }
   if (s.size > 1) {
-    {
-      if (s instanceof Dot) {
-        return 10;
-      } else if (s instanceof Line) {
-        return 20;
-      } else {
-        panic();
-      }
+    if (s instanceof Dot) {
+      return 10;
+    } else if (s instanceof Line) {
+      return 20;
+    } else {
+      panic();
     }
   } else {
     return doubled(s instanceof Dot ? 3 : s instanceof Line ? 4 : panic());
@@ -119,14 +115,12 @@ class Namer extends type() {
    * @returns {string}
    */
   name(s) {
-    {
-      if (s instanceof Dot) {
-        return "a dot";
-      } else if (s instanceof Line) {
-        return "a line";
-      } else {
-        panic();
-      }
+    if (s instanceof Dot) {
+      return "a dot";
+    } else if (s instanceof Line) {
+      return "a line";
+    } else {
+      panic();
     }
   }
 }

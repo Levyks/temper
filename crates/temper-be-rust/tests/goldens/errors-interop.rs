@@ -299,63 +299,59 @@ pub fn mixed(key: impl ToArcString, text: impl ToArcString) -> i32 {
 
 pub fn first_sign(texts: impl temper_core::ToList<Arc<String>>) -> Arc<String> {
     let texts = texts.to_list();
-    {
-        let length = temper_core::ListedTrait::len(&texts);
-        let mut i: i32 = 0;
-        while i < length {
-            let t = temper_core::ListedTrait::get(&texts, i);
-            i = i.wrapping_add(1);
-            let mut caught: Option<SignError> = None;
-            let mut held: Option<i32> = None;
-            if let Err(failure) = (|| {
-                held = Some(sign(t.clone())?);
-                Ok::<_, SignError>(())
-            })() {
-                caught = Some(failure.clone());
-            }
-            let s = if let Some(held) = held {
-                held
-            } else {
-                let e = caught.clone().unwrap();
-                if temper_core::is::<BadSign>(e.clone()) {
-                    return Arc::new(format!(
-                        "bad {}",
-                        temper_core::cast::<BadSign>(e.clone()).unwrap().0.text
-                    ));
-                }
-                continue;
-            };
-            return Arc::new(s.to_string());
+    let length = temper_core::ListedTrait::len(&texts);
+    let mut i: i32 = 0;
+    while i < length {
+        let t = temper_core::ListedTrait::get(&texts, i);
+        i = i.wrapping_add(1);
+        let mut caught: Option<SignError> = None;
+        let mut held: Option<i32> = None;
+        if let Err(failure) = (|| {
+            held = Some(sign(t.clone())?);
+            Ok::<_, SignError>(())
+        })() {
+            caught = Some(failure.clone());
         }
+        let s = if let Some(held) = held {
+            held
+        } else {
+            let e = caught.clone().unwrap();
+            if temper_core::is::<BadSign>(e.clone()) {
+                return Arc::new(format!(
+                    "bad {}",
+                    temper_core::cast::<BadSign>(e.clone()).unwrap().0.text
+                ));
+            }
+            continue;
+        };
+        return Arc::new(s.to_string());
     }
     Arc::new("none".to_string())
 }
 
 pub fn first_missing(keys: impl temper_core::ToList<Arc<String>>) -> Arc<String> {
     let keys = keys.to_list();
-    {
-        let length = temper_core::ListedTrait::len(&keys);
-        let mut i: i32 = 0;
-        while i < length {
-            let k = temper_core::ListedTrait::get(&keys, i);
-            i = i.wrapping_add(1);
-            let mut caught: Option<NotFound> = None;
-            let mut held: Option<i32> = None;
-            if let Err(failure) = (|| {
-                held = Some(lookup(k.clone())?);
-                Ok::<_, NotFound>(())
-            })() {
-                caught = Some(failure.clone());
-            }
-            let n = if let Some(held) = held {
-                held
-            } else {
-                let e = caught.clone().unwrap();
-                return e.0.key.clone();
-            };
-            if n < 0 {
-                break;
-            }
+    let length = temper_core::ListedTrait::len(&keys);
+    let mut i: i32 = 0;
+    while i < length {
+        let k = temper_core::ListedTrait::get(&keys, i);
+        i = i.wrapping_add(1);
+        let mut caught: Option<NotFound> = None;
+        let mut held: Option<i32> = None;
+        if let Err(failure) = (|| {
+            held = Some(lookup(k.clone())?);
+            Ok::<_, NotFound>(())
+        })() {
+            caught = Some(failure.clone());
+        }
+        let n = if let Some(held) = held {
+            held
+        } else {
+            let e = caught.clone().unwrap();
+            return e.0.key.clone();
+        };
+        if n < 0 {
+            break;
         }
     }
     Arc::new("none".to_string())

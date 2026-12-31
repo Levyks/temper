@@ -41,11 +41,9 @@ Test_ = {}
 
 function Test_.test_passes_before()
   temper.test("passes before", function(test)
-    do
-      local actual = temper.int32_add(1, 1)
-      local expected = 2
-      temper.test_assert(test, actual == expected, function() return "expected 1 + 1 == (" .. expected .. ") not (" .. actual .. ")" end)
-    end
+    local actual = temper.int32_add(1, 1)
+    local expected = 2
+    temper.test_assert(test, actual == expected, function() return "expected 1 + 1 == (" .. expected .. ") not (" .. actual .. ")" end)
   end)
 end
 
@@ -80,11 +78,9 @@ end
 
 function Test_.test_passes_after()
   temper.test("passes after", function(test)
-    do
-      local actual = at({ 1, 2 }, 1)
-      local expected = 2
-      temper.test_assert(test, actual == expected, function() return "expected at([1, 2], 1) == (" .. expected .. ") not (" .. actual .. ")" end)
-    end
+    local actual = at({ 1, 2 }, 1)
+    local expected = 2
+    temper.test_assert(test, actual == expected, function() return "expected at([1, 2], 1) == (" .. expected .. ") not (" .. actual .. ")" end)
   end)
 end
 

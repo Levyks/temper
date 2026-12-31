@@ -29,21 +29,19 @@ export function lookup(key) {
  */
 export function scan(keys) {
   let out = "";
-  {
-    const length = keys.length;
-    let i = 0;
-    while (i < length) {
-      const k = listedGet(/** @type {string[]} */ (keys), i);
-      i = (i + 1) | 0;
-      try {
-        if (k === "stop") {
-          break;
-        }
-        out = `${out}${lookup(k)}`;
-      } catch (e) {
-        if (!(e instanceof NotFound)) throw e;
-        out = `${out}!${e.key}`;
+  const length = keys.length;
+  let i = 0;
+  while (i < length) {
+    const k = listedGet(/** @type {string[]} */ (keys), i);
+    i = (i + 1) | 0;
+    try {
+      if (k === "stop") {
+        break;
       }
+      out = `${out}${lookup(k)}`;
+    } catch (e) {
+      if (!(e instanceof NotFound)) throw e;
+      out = `${out}!${e.key}`;
     }
   }
   return out;
@@ -80,38 +78,34 @@ function noisy(k) {
  */
 function skim(keys) {
   let out = "";
-  {
-    let i = 0;
-    while (i < keys.length) {
-      const k = listedGet(/** @type {string[]} */ (keys), i);
+  let i = 0;
+  while (i < keys.length) {
+    const k = listedGet(/** @type {string[]} */ (keys), i);
+    try {
+      if (k === "z") {
+        throw new NotFound(noisy(k));
+      }
+      if (k === "stop") {
+        break;
+      }
       try {
-        if (k === "z") {
+        if (k === "y") {
           throw new NotFound(noisy(k));
         }
-        if (k === "stop") {
-          break;
+        if (k === "skip") {
+          i = (i + 1) | 0;
+          continue;
         }
-        try {
-          if (k === "y") {
-            throw new NotFound(noisy(k));
-          }
-          if (k === "skip") {
-            {
-              i = (i + 1) | 0;
-              continue;
-            }
-          }
-        } catch (e$) {
-          if (!(e$ instanceof NotFound)) throw e$;
-          out = `${out}!`;
-        }
-        out = out + k;
       } catch (e$) {
         if (!(e$ instanceof NotFound)) throw e$;
-        console.log("fallback");
+        out = `${out}!`;
       }
-      i = (i + 1) | 0;
+      out = out + k;
+    } catch (e$) {
+      if (!(e$ instanceof NotFound)) throw e$;
+      console.log("fallback");
     }
+    i = (i + 1) | 0;
   }
   return out;
 }
@@ -210,18 +204,16 @@ console.log(skim(Object.freeze(["a", "z", "y", "skip", "b", "stop", "c"])));
  * @returns {Generator<any>}
  */
 function* fn(doAwait) {
-  {
-    let i = 1;
-    while (i < 5) {
-      try {
-        yield Math.imul(i, 10);
-        yield checked(i);
-      } catch (e) {
-        if (!(e instanceof TooBig)) throw e;
-        yield -e.n | 0;
-      }
-      i = (i + 1) | 0;
+  let i = 1;
+  while (i < 5) {
+    try {
+      yield Math.imul(i, 10);
+      yield checked(i);
+    } catch (e) {
+      if (!(e instanceof TooBig)) throw e;
+      yield -e.n | 0;
     }
+    i = (i + 1) | 0;
   }
 }
 
@@ -260,23 +252,21 @@ console.log(listedJoin(/** @type {string[]} */ (taken), " ", (s) => s));
  */
 function* fn3(doAwait) {
   try {
-    {
+    try {
+      yield 1;
       try {
-        yield 1;
-        try {
-          yield checked(5);
-        } catch (e) {
-          if (!(e instanceof TooBig)) throw e;
-          yield -e.n | 0;
-          yield checked((e.n + 1) | 0);
-        }
-        yield 99;
-      } catch (e2) {
-        if (!(e2 instanceof TooBig)) throw e2;
-        yield Math.imul(e2.n, 100);
+        yield checked(5);
+      } catch (e) {
+        if (!(e instanceof TooBig)) throw e;
+        yield -e.n | 0;
+        yield checked((e.n + 1) | 0);
       }
-      yield checked(7);
+      yield 99;
+    } catch (e2) {
+      if (!(e2 instanceof TooBig)) throw e2;
+      yield Math.imul(e2.n, 100);
     }
+    yield checked(7);
   } catch (caught) {
     if (!(caught instanceof TooBig)) throw caught;
     throw withCause(new BrokenGenerator(), caught);
@@ -348,10 +338,8 @@ function* fn5(doAwait) {
         const e = /** @type {TooBig} */ (caught);
         yield -e.n | 0;
         if (e.n === 3) {
-          {
-            i = (i + 1) | 0;
-            continue;
-          }
+          i = (i + 1) | 0;
+          continue;
         }
         break;
       } else {
@@ -478,10 +466,8 @@ function* fn7(doAwait) {
           got = 0;
         }
         if (got === 2) {
-          {
-            i = (i + 1) | 0;
-            continue;
-          }
+          i = (i + 1) | 0;
+          continue;
         }
         if (got === 4) {
           break;
@@ -539,10 +525,8 @@ function* fn7(doAwait) {
         }
         left = `${left} !${m}`;
         if (m === 3) {
-          {
-            i = (i + 1) | 0;
-            continue;
-          }
+          i = (i + 1) | 0;
+          continue;
         }
         break;
       } else {

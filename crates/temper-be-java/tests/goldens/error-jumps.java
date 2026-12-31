@@ -32,20 +32,18 @@ public final class ErrorJumpsGlobal {
 
     public static String scan(List<String> keys) {
         String out = "";
-        {
-            int length = keys.size();
-            int i = 0;
-            while (i < length) {
-                String k = Core.listGet(keys, i);
-                i = i + 1;
-                try {
-                    if (k.equals("stop")) {
-                        break;
-                    }
-                    out = out + lookup(k);
-                } catch (NotFound e) {
-                    out = out + "!" + e.key;
+        int length = keys.size();
+        int i = 0;
+        while (i < length) {
+            String k = Core.listGet(keys, i);
+            i = i + 1;
+            try {
+                if (k.equals("stop")) {
+                    break;
                 }
+                out = out + lookup(k);
+            } catch (NotFound e) {
+                out = out + "!" + e.key;
             }
         }
         return out;
@@ -69,34 +67,32 @@ public final class ErrorJumpsGlobal {
 
     static String skim(List<String> keys) {
         String out = "";
-        {
-            int i = 0;
-            while (i < keys.size()) {
-                String k = Core.listGet(keys, i);
+        int i = 0;
+        while (i < keys.size()) {
+            String k = Core.listGet(keys, i);
+            try {
+                if (k.equals("z")) {
+                    throw new NotFound(noisy(k));
+                }
+                if (k.equals("stop")) {
+                    break;
+                }
                 try {
-                    if (k.equals("z")) {
+                    if (k.equals("y")) {
                         throw new NotFound(noisy(k));
                     }
-                    if (k.equals("stop")) {
-                        break;
+                    if (k.equals("skip")) {
+                        i = i + 1;
+                        continue;
                     }
-                    try {
-                        if (k.equals("y")) {
-                            throw new NotFound(noisy(k));
-                        }
-                        if (k.equals("skip")) {
-                            i = i + 1;
-                            continue;
-                        }
-                    } catch (NotFound ignored) {
-                        out = out + "!";
-                    }
-                    out = out + k;
-                } catch (NotFound ignored2) {
-                    console.log("fallback");
+                } catch (NotFound ignored) {
+                    out = out + "!";
                 }
-                i = i + 1;
+                out = out + k;
+            } catch (NotFound ignored2) {
+                console.log("fallback");
             }
+            i = i + 1;
         }
         return out;
     }

@@ -1,6 +1,6 @@
 # Modules
 
-A library of eight modules: this one, `helpers`, and `helpers/deep`,
+A library of nine modules: this one, `helpers`, and `helpers/deep`,
 which `helpers` imports too, and which run in that order, each after
 those it imports; `core`, whose C# namespace would hide the runtime's
 class `Core`; `client`, which imports this one, as a library's tests
@@ -9,15 +9,18 @@ may, so this one can't run it first; and `machine`, which uses
 module. C# namespaces would hide those classes there (`State` is a
 namespace too, and `Parts` one above `parts/regex`'s), and both regex
 modules' classes of functions are `RegexGlobal`. This module's own
-`Engine` shares its name with `state`'s, which C++ keeps apart.
+`Engine` shares its name with `state`'s, which C++ keeps apart. The
+ninth, `garage`, imports all of `state` with `let { ... }`, but
+declares its own sealed `Engine` in a file read after it and imports
+`core`'s `Ratio` as `Parts`: its explicit names beat the wildcard's.
 
 Imports name functions, a `let`, and a `var`, which an import copies
 when it runs, as the interpreter and Kotlin's backends read it, so
-later writes don't show here; an alias; a module's own declaration
-with an imported one's name; and an instance extension, which
-`n.doubled()` calls.
+later writes don't show here; an alias, which lets a module declare
+its own name as another module exports; and an instance extension,
+which `n.doubled()` calls.
 
-    let { twice as double, base, bump, calls, intDoubled } = import("./helpers");
+    let { twice as double, bump, calls, intDoubled } = import("./helpers");
     let { greet } = import("./helpers/deep");
     let { share } = import("./core");
     let { describe } = import("./machine");
@@ -89,7 +92,7 @@ role that can't fail as a plain function, but a type parameter's value
 as the role. `Applies`'s method is plain; `On`'s, generic, isn't,
 nor are those of `Again` and `Plainly`, which extend it, redeclaring its
 method or not; `imports-library`'s classes join them, which are fixed
-here before. `Both` joins `Steps` and `On` here, which can't
+here before. `Paired` joins `Steps` and `On` here, which can't
 change `Steps`, as `imports-library`'s `OnlySteps` extends it alone.
 Of strings, as Java's `IntUnaryOperator` for a `Mapper<Int, Int>`
 can't override a generic method's `Function` yet.
@@ -101,7 +104,7 @@ can't override a generic method's `Function` yet.
     }
     export interface Plainly extends On<Mapper<String, String>> {}
     export interface Steps { apply(f: Mapper<String, String>): String; }
-    export class Both(public s: String) extends Steps, On<Mapper<String, String>> {
+    export class Paired(public s: String) extends Steps, On<Mapper<String, String>> {
       public apply(f: Mapper<String, String>): String { f(s) }
     }
     export let viaApplies(a: Applies): String { a.apply { (x: String): String => "${x}1" } }
@@ -111,10 +114,35 @@ can't override a generic method's `Function` yet.
     export let viaPlainly(a: Plainly): String { a.apply { (x: String): String => "${x}4" } }
 
     let tripled: Mapper<String, String> = fn (x: String): String { "${x}t" };
-    let paired = new Both("a");
+    let paired = new Paired("a");
     let added = paired.apply { (x: String): String => "${x}5" };
     console.log("paired ${viaSteps(paired)} ${viaOn(paired, tripled)} ${paired.apply(tripled)} ${added}");
 
 ```log
 paired a2 at at a5
+```
+
+A spread of `state`'s `@data` classes, which Rust builds by their
+constructors, as their structs are private to `state`, and C++ copies.
+Host code copies them too (be-java's and be-js's `tests/host`).
+
+    let { Spot, Tag, Both } = import("./state");
+    let moved = { ...new Spot(1, 2), y: 5 };
+    let tag = { ...new Tag("t"), size: 3 };
+    let both: Both<String?> = { ...new Both<String?>(null, "b"), second: "c" };
+    let names = "${tag.name ?? "-"} ${both.first ?? "-"} ${both.second ?? "-"}";
+    console.log("spot ${moved.x} ${moved.y} ${names} ${tag.with(1)}");
+
+```log
+spot 1 5 t - c 4
+```
+
+`garage`'s `Engine` and `Parts` are its own and `core`'s, though it
+imports all of `state`'s exports too.
+
+    let { garage } = import("./garage");
+    console.log(garage());
+
+```log
+diesel 2 parts 2 state 3
 ```

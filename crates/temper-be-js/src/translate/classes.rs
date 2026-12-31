@@ -36,6 +36,9 @@
 //! the runtime's `name`; a root, or another sealed error
 //! interface, is a class that's never made itself; and `message` is a
 //! getter over `Error`'s, read when asked.
+//!
+//! A `@data` class with a factory, `static new(props)`, has
+//! `with(changes)` too ([`Translator::with_copy`]), a spread's host form.
 
 use super::*;
 use crate::names;
@@ -72,10 +75,10 @@ impl Translator<'_> {
         }
         for &t in p.decls.supers(decl) {
             let up = nominal_decl(p, t).and_then(|up| self.class_nodes.get(&up).copied());
-            if let Some(node) = up {
-                if self.home_is_here(node) {
-                    self.class_after_supers(node, done, body)?;
-                }
+            if let Some(node) = up
+                && self.home_is_here(node)
+            {
+                self.class_after_supers(node, done, body)?;
             }
         }
         if temper_tmpl::host::uses_host(p, decl, super::NAMES) {
@@ -413,12 +416,12 @@ impl Translator<'_> {
     fn forwarded(&self, class: DeclId) -> Vec<DeclId> {
         let p = self.p;
         let mut own: HashSet<String> = HashSet::new();
-        if let Some(&node) = self.class_nodes.get(&class) {
-            if let Node::Class { members, .. } = p.nodes.get(node) {
-                for &m in p.nodes.list(members) {
-                    if let Node::Field { decl } | Node::Method { decl, .. } = p.nodes.get(m) {
-                        own.insert(self.name(decl));
-                    }
+        if let Some(&node) = self.class_nodes.get(&class)
+            && let Node::Class { members, .. } = p.nodes.get(node)
+        {
+            for &m in p.nodes.list(members) {
+                if let Node::Field { decl } | Node::Method { decl, .. } = p.nodes.get(m) {
+                    own.insert(self.name(decl));
                 }
             }
         }
@@ -809,6 +812,7 @@ impl Translator<'_> {
                         }
                         if !self.hidden(decl) {
                             constructor.extend(self.factory(class, kids)?);
+                            constructor.extend(self.with_copy(class, members, decl, kids)?);
                         }
                         constructor.push(member);
                     } else {
@@ -857,18 +861,8 @@ impl Translator<'_> {
         let mut args = Vec::new();
         let mut types = Vec::new();
         for &param in params {
-            let Node::Param { decl } = p.nodes.get(param) else {
-                return not_yet("a constructor's parameter");
-            };
+            let (decl, key) = self.prop_key(param)?;
             let d = p.decls.get(decl);
-            let source = p.name(decl);
-            let key = if !source.is_empty()
-                && (source.chars().enumerate()).all(|(i, c)| (names::RULES.identifier)(c, i == 0))
-            {
-                source.to_string()
-            } else {
-                self.name(decl)
-            };
             let optional = if d.facts.contains(Facts::OPTIONAL) {
                 "?"
             } else {
@@ -877,20 +871,12 @@ impl Translator<'_> {
             types.push(format!("{key}{optional}: {}", self.ty(d.ty)?));
             args.push(props.clone().member(key));
         }
-        let name = self.name(class);
+        let (name, result) = self.own_type(class);
         // A generic class's factory is generic itself, since a static
         // member can't name the class's type parameters.
         let mut ps: Vec<(String, String)> = (self.templates(class)?.into_iter())
             .map(|t| ("@template".to_string(), t))
             .collect();
-        let uses: Vec<String> = (temper_tmpl::declared_errors::unchecked_type_params(p, class)
-            .iter())
-        .map(|&t| p.name(t).to_string())
-        .collect();
-        let result = match uses.as_slice() {
-            [] => name.clone(),
-            _ => format!("{name}<{}>", uses.join(", ")),
-        };
         ps.push(("props".into(), format!("{{ {} }}", types.join(", "))));
         Ok(Some(Member::Method {
             span: Span::UNKNOWN,
@@ -900,6 +886,97 @@ impl Translator<'_> {
             name_span: Span::UNKNOWN,
             source_name: String::new(),
             params: ps,
+            result: Some(result),
+            body: vec![Stmt::Return(Some(Expr::New(
+                Box::new(Expr::name(name)),
+                args,
+            )))],
+        }))
+    }
+
+    /// A class's name, and its type as its own members name it: `C`, or
+    /// for a generic one, `C<T>`.
+    fn own_type(&self, class: DeclId) -> (String, String) {
+        let p = self.p;
+        let name = self.name(class);
+        let uses: Vec<&str> = (temper_tmpl::declared_errors::unchecked_type_params(p, class)
+            .iter())
+        .map(|&t| p.name(t))
+        .collect();
+        let ty = match uses.as_slice() {
+            [] => name.clone(),
+            _ => format!("{name}<{}>", uses.join(", ")),
+        };
+        (name, ty)
+    }
+
+    /// A constructor parameter's declaration, and its key in a factory's
+    /// `props`: its source name, where that's a JS name, else its own.
+    fn prop_key(&self, param: NodeId) -> R<(DeclId, String)> {
+        let p = self.p;
+        let Node::Param { decl } = p.nodes.get(param) else {
+            return not_yet("a constructor's parameter");
+        };
+        let source = p.name(decl);
+        let key = if !source.is_empty()
+            && (source.chars().enumerate()).all(|(i, c)| (names::RULES.identifier)(c, i == 0))
+        {
+            source.to_string()
+        } else {
+            self.name(decl)
+        };
+        Ok((decl, key))
+    }
+
+    /// A `@data` class's copy, a spread's host form, beside its factory
+    /// (two or more parameters): `with(changes)`, which makes the class
+    /// again from `changes`, keyed as the factory's `props`, and the
+    /// object's properties for the keys left out or `undefined`: `new
+    /// C(changes.a === undefined ? this.a : changes.a, …)`. A `null`
+    /// given is passed on, as a spread's is, so it's null where the
+    /// property can hold null. Provisional: host-facing forms are to be
+    /// revisited (RFC 676). A member of the class named `with` is
+    /// `with_`, as `with` is a reserved word (`names::KEYWORDS`), so
+    /// they don't clash; were reserved member names left unescaped, it
+    /// would.
+    fn with_copy(
+        &mut self,
+        class: DeclId,
+        members: temper_tmpl::Kids,
+        ctor: DeclId,
+        params: temper_tmpl::Kids,
+    ) -> R<Option<Member>> {
+        let p = self.p;
+        let params = p.nodes.list(params);
+        let fields = temper_tmpl::analysis::spread_fields(p, p.nodes.list(members), ctor);
+        let (true, Some(fields)) = (p.decls.get(class).facts.contains(Facts::DATA), fields) else {
+            return Ok(None);
+        };
+        if params.len() < 2 {
+            return Ok(None);
+        }
+        let changes = Expr::name("changes");
+        let mut args = Vec::new();
+        let mut types = Vec::new();
+        for (&param, field) in params.iter().zip(fields) {
+            let (decl, key) = self.prop_key(param)?;
+            types.push(format!("{key}?: {}", self.ty(p.decls.get(decl).ty)?));
+            let given = changes.clone().member(key);
+            args.push(Expr::Cond {
+                cond: Box::new(Expr::bin(Bin::Eq, given.clone(), Expr::Undefined)),
+                then: Box::new(Expr::This.member(self.name(field))),
+                els: Box::new(given),
+            });
+        }
+        let (name, result) = self.own_type(class);
+        Ok(Some(Member::Method {
+            span: Span::UNKNOWN,
+            is_static: false,
+            kind: MethodKind::Method,
+            name: "with".into(),
+            name_span: Span::UNKNOWN,
+            source_name: String::new(),
+            params: vec![("changes".into(), format!("{{ {} }}", types.join(", ")))],
             result: Some(result),
             body: vec![Stmt::Return(Some(Expr::New(
                 Box::new(Expr::name(name)),

@@ -5,6 +5,8 @@ namespace Jumps;
 
 public static class JumpsGlobal
 {
+    internal static readonly ILoggingConsole console;
+
     internal static int Search(int n)
     {
         int found = -1;
@@ -73,11 +75,38 @@ public static class JumpsGlobal
         return total;
     }
 
+    internal static int Pick(int n)
+    {
+        int r = 0;
+        switch (n)
+        {
+            case 1:
+                {
+                    int c = 3;
+                    console.Log(c.ToString(CultureInfo.InvariantCulture));
+                    r = c;
+                    break;
+                }
+            case 2:
+                {
+                    int c = 4;
+                    console.Log(c.ToString(CultureInfo.InvariantCulture));
+                    r = c;
+                    break;
+                }
+            default:
+                break;
+        }
+        return r;
+    }
+
     static JumpsGlobal()
     {
-        ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("Jumps");
+        console = Support.Logging.LoggingConsoleFactory.CreateConsole("Jumps");
         console.Log(Search(5).ToString(CultureInfo.InvariantCulture));
         console.Log(Odds(9).ToString(CultureInfo.InvariantCulture));
         console.Log(Tally().ToString(CultureInfo.InvariantCulture));
+        int sum = Pick(1) + Pick(2) + Pick(3);
+        console.Log(sum.ToString(CultureInfo.InvariantCulture));
     }
 }

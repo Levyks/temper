@@ -23,18 +23,16 @@ public static class HostExceptionsAnAwaitGlobal
 
     internal static string Caused(Exception e)
     {
+        string? subject;
+        Exception? subject2 = e.InnerException;
+        subject = subject2 == null ? null : subject2.Message;
+        if (subject == null)
         {
-            string? subject;
-            Exception? subject2 = e.InnerException;
-            subject = subject2 == null ? null : subject2.Message;
-            if (subject == null)
-            {
-                return "nothing";
-            }
-            else
-            {
-                return subject;
-            }
+            return "nothing";
+        }
+        else
+        {
+            return subject;
         }
     }
 

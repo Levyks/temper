@@ -50,12 +50,16 @@ use crate::manifest::Writer;
 use crate::{checked, interface, sources_prefix, translate, uses_std};
 use std::io::Write;
 use std::path::Path;
+use temper_bundle::Files;
 use temper_frontend::ignore::IgnoreFile;
+use temper_frontend::library_cache::LibraryCache;
 use temper_frontend::library_tests::{Reported, libraries_to_test, problem};
 use temper_frontend::log::{LogFormat, record};
-use temper_frontend::project::{LibrarySources, library_of, load_library};
-use temper_frontend::settle::settle;
+use temper_frontend::project::{LibrarySources, library_of};
+use temper_frontend::settle::Settled;
 use temper_frontend::sources::Sources;
+use temper_frontend::stdlib::StdProgramError;
+use temper_frontend::timings;
 use temper_frontend::to_tmpl::gaps;
 use temper_os::path::slashed_path;
 use temper_tmpl::Tested;
@@ -93,6 +97,10 @@ pub struct Options<'a> {
     /// any code, so everything builds afresh (`--clean`), not only what
     /// changed.
     pub clean: bool,
+    /// Keeps what's written for every library, in [`Built::written`], as
+    /// `temper bundle` needs it. (What's read is kept by the sources:
+    /// [`Sources::keeping_reads`].)
+    pub keep_written: bool,
 }
 
 impl Options<'_> {
@@ -119,6 +127,15 @@ pub struct Built {
     pub metadata: Vec<(String, temper_tmpl::Metadata)>,
     /// The libraries each library that reached tmpl uses, by its name.
     pub uses: Vec<(String, Vec<String>)>,
+    /// Each library that reached tmpl, with its root and the files of its
+    /// that were read, as read: its config, its sources, its host code,
+    /// and its ignore files, by their paths from its root. Empty unless
+    /// `sources` keeps what's read ([`Sources::keeping_reads`]).
+    pub read: Vec<(String, String, Files)>,
+    /// What was written for each library and backend, by paths from the
+    /// library's directory in `temper.out/BACKEND`, as written; empty
+    /// without [`Options::keep_written`].
+    pub written: Vec<(String, &'static str, Files)>,
 }
 
 impl Built {
@@ -178,9 +195,22 @@ pub fn build(
     let mut programs = Vec::new();
     let mut tests = Vec::new();
     let mut reported = Reported::new(options.hints);
+    let mut cache = LibraryCache::new();
     for library in &libraries {
         let name = &library.config.name;
-        match program(sources, library, &libraries, options, &mut reported, err) {
+        let _name = timings::library(name);
+        let built = cache.with_settled(sources, library, &libraries, |settled| {
+            program(
+                sources,
+                settled,
+                library,
+                &libraries,
+                options,
+                &mut reported,
+                err,
+            )
+        });
+        match built.map_err(|e| (e, 0)).and_then(|built| built) {
             Ok(program) => {
                 let count = program.modules.iter().map(|m| m.tests.len()).sum();
                 tests.push((name.clone(), count));
@@ -200,9 +230,13 @@ pub fn build(
     // std, as a library of its own, named by each backend before the
     // libraries that use it.
     let std = match programs.iter().any(|(_, p)| uses_std(p)) {
-        true => match temper_frontend::stdlib::program(sources) {
+        true => match temper_frontend::stdlib::program_in(&mut cache, sources, &libraries) {
             Ok(std) => Some(std),
-            Err(why) => {
+            Err(StdProgramError::Unreadable(why)) => {
+                problem(options.log, err, "LibraryUnreadable", &why, &[]);
+                None
+            }
+            Err(StdProgramError::NotYet(why)) => {
                 let text = format!("std: {why}");
                 problem(
                     options.log,
@@ -216,6 +250,9 @@ pub fn build(
         },
         false => None,
     };
+    let mut written = Written::new(options.keep_written);
+    // Translating needs only the programs.
+    drop(cache);
     for &backend in backends {
         let dir = temper_out.join(backend.name);
         // Before any code's written, so no generated file goes with them.
@@ -226,6 +263,8 @@ pub fn build(
         }
         let mut writer = Writer::open(&dir);
         let mut interfaces: Vec<Interface> = Vec::new();
+        // Timed as std's, but for each library's below ([`timings`]).
+        let _std = timings::library("std");
         if let Some(std) = &std {
             interfaces.push(interface(std, backend));
         }
@@ -249,6 +288,7 @@ pub fn build(
         for &i in &order {
             let (library, program) = &mut programs[i];
             let name = &library.config.name;
+            let _name = timings::library(name);
             program.interfaces = interfaces.clone();
             interfaces.push(interface(program, backend));
             // Source maps and `#line`s lead back to the sources' directory.
@@ -260,8 +300,11 @@ pub fn build(
                 prefix: Some(&maps),
                 dev: options.dev,
             };
-            let result =
-                translate(program, backend, links).and_then(|files| writer.library(name, &files));
+            let result = translate(program, backend, links).and_then(|files| {
+                writer.library(name, &files)?;
+                written.add(name, backend.name, &files);
+                Ok(())
+            });
             if result.is_ok() && options.verbose {
                 let _ = writeln!(out, "Wrote {}", slashed_path(&dir.join(name)));
             }
@@ -318,12 +361,15 @@ pub fn build(
     let metadata = (libraries.iter())
         .map(|l| (l.config.name.clone(), l.config.metadata()))
         .collect();
+    let read = read_by_library(&sources.snapshot(), &libraries, &programs);
     Some(Built {
         results,
         tests,
         errors,
         metadata,
         uses,
+        read,
+        written: written.into_vec(),
     })
 }
 
@@ -362,34 +408,34 @@ fn dependency_order(programs: &[(&LibrarySources, Program)]) -> Vec<usize> {
     order
 }
 
-/// A library's program in tmpl, with its config's version, or why there
-/// isn't one: what tmpl doesn't cover yet. Its diagnostics go to `err`,
-/// those not yet reported, as those of a library it imports may have
-/// been, counted in `reported` under the library they're in; its errors
-/// become tmpl's `Error`s, which fail where they run.
+/// A settled library's program in tmpl, with its config's version, or
+/// why there isn't one: what tmpl doesn't cover yet. Its diagnostics go
+/// to `err`, those not yet reported, as those of a library it imports
+/// may have been, counted in `reported` under the library they're in;
+/// its errors become tmpl's `Error`s, which fail where they run.
 fn program(
     sources: &Sources,
+    settled: &Settled,
     library: &LibrarySources,
     all: &[LibrarySources],
     options: Options,
     reported: &mut Reported,
     err: &mut dyn Write,
 ) -> Result<Program, (String, usize)> {
-    let settled = settle(load_library(sources, library, all).map_err(|e| (e, 0))?);
     // Its tests, which count where it fails, as not run.
     let count = settled.modules.iter().map(|m| m.test_cases.len()).sum();
-    let diagnostics = reported.new_diagnostics(&settled, library, all, options.log);
+    let diagnostics = reported.new_diagnostics(settled, library, all, options.log);
     let _ = err.write_all(diagnostics.as_bytes());
     // The libraries it imports, named when it fails, which may be why.
-    let used: Vec<&str> = (settled.library.modules.iter())
-        .filter_map(|m| library_of(all, &m.dir))
+    let used: Vec<&str> = (settled.modules.iter())
+        .filter_map(|m| library_of(all, &settled.library.modules[m.id.0 as usize].dir))
         .filter(|l| l.root != library.root)
         .map(|l| l.config.name.as_str())
         .collect();
-    let translated = checked(&settled, &library.config.name);
+    let translated = checked(settled, &library.config.name);
     // With `--verbose`, every gap, not only the first.
     if translated.is_err() && options.verbose {
-        for gap in gaps(&settled, &library.config.name) {
+        for gap in gaps(settled, &library.config.name) {
             let text = format!("{}: {gap}", library.config.name);
             let values = [library.config.name.as_str().into(), gap.to_string().into()];
             problem(options.log, err, "NotYetInTmpl", &text, &values);
@@ -439,6 +485,74 @@ fn program(
     Ok(program)
 }
 
+/// Where what's written is kept, for `temper bundle`, or nowhere: every
+/// library's files for every backend are offered as written, and
+/// offering where nothing's kept does nothing, so what's kept is all
+/// that was written.
+struct Written(Option<Vec<(String, &'static str, Files)>>);
+
+impl Written {
+    fn new(keep: bool) -> Written {
+        Written(keep.then(Vec::new))
+    }
+
+    /// A library's files, by paths that start with its directory's
+    /// name, as [`translate`] gives them; kept by paths from it.
+    fn add(&mut self, library: &str, backend: &'static str, files: &[(String, String)]) {
+        if let Some(kept) = &mut self.0 {
+            let files: Files = (files.iter())
+                .map(|(path, text)| {
+                    let rest = path.split_once('/').map_or(path.as_str(), |(_, r)| r);
+                    (rest.to_string(), text.as_bytes().to_vec())
+                })
+                .collect();
+            kept.push((library.to_string(), backend, files));
+        }
+    }
+
+    fn into_vec(self) -> Vec<(String, &'static str, Files)> {
+        self.0.unwrap_or_default()
+    }
+}
+
+/// The files read, from [`Sources::snapshot`], of each library that
+/// reached tmpl, by its name and root: those whose directory it holds
+/// and no library inside it does.
+fn read_by_library(
+    snapshot: &std::collections::BTreeMap<String, String>,
+    libraries: &[LibrarySources],
+    programs: &[(&LibrarySources, Program)],
+) -> Vec<(String, String, Files)> {
+    let mut read: Vec<(String, String, Files)> = (programs.iter())
+        .map(|(l, _)| (l.config.name.clone(), l.root.clone(), Files::new()))
+        .collect();
+    for (path, text) in snapshot {
+        let dir = path.rsplit_once('/').map_or("", |(dir, _)| dir);
+        let Some(owner) = library_of(libraries, dir) else {
+            continue;
+        };
+        if let Some((_, root, files)) = read.iter_mut().find(|(_, r, _)| *r == owner.root) {
+            files.insert(under(root, path), text.as_bytes().to_vec());
+        }
+    }
+    read.retain(|(_, _, files)| !files.is_empty());
+    read
+}
+
+/// `path` from `root`, `/`-separated, without `.` components: by whole
+/// components, so a root of `.` doesn't take the dot off `.temperignore`,
+/// and `./a` and `a` are one file.
+fn under(root: &str, path: &str) -> String {
+    let rel = Path::new(path)
+        .strip_prefix(root)
+        .unwrap_or(Path::new(path));
+    let parts: Vec<String> = (rel.components())
+        .filter(|c| !matches!(c, std::path::Component::CurDir))
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    parts.join("/")
+}
+
 /// Writes a backend's runtime as `temper-core` in its directory, as
 /// Kotlin does, naming the build's version.
 fn write_runtime(writer: &mut Writer, backend: &temper_tmpl::Backend) -> Result<(), String> {
@@ -449,4 +563,18 @@ fn write_runtime(writer: &mut Writer, backend: &temper_tmpl::Backend) -> Result<
         .map(|(p, t)| (format!("temper-core/{p}"), t))
         .collect();
     writer.library("temper-core", &pairs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::under;
+
+    #[test]
+    fn paths_from_the_root_by_whole_components() {
+        assert_eq!(under(".", ".temperignore"), ".temperignore");
+        assert_eq!(under(".", "./.temperignore"), ".temperignore");
+        assert_eq!(under("src", "src/.temperignore"), ".temperignore");
+        assert_eq!(under("src", "src/lib/a.temper.md"), "lib/a.temper.md");
+        assert_eq!(under("/w/src", "/w/src/./a.temper.md"), "a.temper.md");
+    }
 }

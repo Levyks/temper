@@ -159,16 +159,14 @@ core::Expected<int32_t, std::shared_ptr<NotFound>> lookup(core::Str const & key)
 
 core::Expected<int32_t, std::shared_ptr<SignError>> sign(core::Str const & text) {
   global_init_init();
-  {
-    if (text == TEMPER_STR("+")) {
-      return 1;
-    } else if (text == TEMPER_STR("-")) {
-      return -1;
-    } else if (text == core::Str()) {
-      return core::unexpected(EmptyText::make());
-    } else {
-      return core::unexpected(BadSign::make(text));
-    }
+  if (text == TEMPER_STR("+")) {
+    return 1;
+  } else if (text == TEMPER_STR("-")) {
+    return -1;
+  } else if (text == core::Str()) {
+    return core::unexpected(EmptyText::make());
+  } else {
+    return core::unexpected(BadSign::make(text));
   }
 }
 
@@ -256,14 +254,12 @@ core::Str earlyCause(core::Str const & name) {
 
 core::Str signName(std::shared_ptr<SignError> const & e) {
   global_init_init();
-  {
-    if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
-      return TEMPER_STR("bad sign");
-    } else if (dynamic_cast<EmptyText const *>(e.get()) != nullptr) {
-      return TEMPER_STR("empty text");
-    } else {
-      core::panic();
-    }
+  if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
+    return TEMPER_STR("bad sign");
+  } else if (dynamic_cast<EmptyText const *>(e.get()) != nullptr) {
+    return TEMPER_STR("empty text");
+  } else {
+    core::panic();
   }
 }
 
@@ -290,64 +286,60 @@ int32_t mixed(core::Str const & key, core::Str const & text) {
 
 core::Str firstSign(std::shared_ptr<std::vector<core::Str>> const & texts) {
   global_init_init();
-  {
-    int32_t length = core::List::length<core::Str>(texts);
-    int32_t i = 0;
-    while (i < length) {
-      core::Str t = core::List::get<core::Str>(texts, i);
-      i = core::Int::add(i, 1);
-      int32_t s;
-      std::shared_ptr<SignError> caught = nullptr;
-      core::NullableParam<int32_t> held = nullptr;
-      auto signResult = errors_interop::sign(t);
-      if (signResult.has_value()) {
-        held = *signResult;
-      } else {
-        std::shared_ptr<SignError> failure = signResult.error();
-        caught = failure;
-      }
-      if (held == nullptr) {
-        std::shared_ptr<SignError> e = caught;
-        if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
-          return "bad " + core::checked_cast<BadSign>(e)->text;
-        }
-        continue;
-      } else {
-        s = held.value;
-      }
-      return std::to_string(s);
+  int32_t length = core::List::length<core::Str>(texts);
+  int32_t i = 0;
+  while (i < length) {
+    core::Str t = core::List::get<core::Str>(texts, i);
+    i = core::Int::add(i, 1);
+    int32_t s;
+    std::shared_ptr<SignError> caught = nullptr;
+    core::NullableParam<int32_t> held = nullptr;
+    auto signResult = errors_interop::sign(t);
+    if (signResult.has_value()) {
+      held = *signResult;
+    } else {
+      std::shared_ptr<SignError> failure = signResult.error();
+      caught = failure;
     }
+    if (held == nullptr) {
+      std::shared_ptr<SignError> e = caught;
+      if (dynamic_cast<BadSign const *>(e.get()) != nullptr) {
+        return "bad " + core::checked_cast<BadSign>(e)->text;
+      }
+      continue;
+    } else {
+      s = held.value;
+    }
+    return std::to_string(s);
   }
   return TEMPER_STR("none");
 }
 
 core::Str firstMissing(std::shared_ptr<std::vector<core::Str>> const & keys) {
   global_init_init();
-  {
-    int32_t length = core::List::length<core::Str>(keys);
-    int32_t i = 0;
-    while (i < length) {
-      core::Str k = core::List::get<core::Str>(keys, i);
-      i = core::Int::add(i, 1);
-      int32_t n;
-      std::shared_ptr<NotFound> caught = nullptr;
-      core::NullableParam<int32_t> held = nullptr;
-      auto lookupResult = errors_interop::lookup(k);
-      if (lookupResult.has_value()) {
-        held = *lookupResult;
-      } else {
-        std::shared_ptr<NotFound> failure = lookupResult.error();
-        caught = failure;
-      }
-      if (held == nullptr) {
-        std::shared_ptr<NotFound> e = caught;
-        return e->key;
-      } else {
-        n = held.value;
-      }
-      if (n < 0) {
-        break;
-      }
+  int32_t length = core::List::length<core::Str>(keys);
+  int32_t i = 0;
+  while (i < length) {
+    core::Str k = core::List::get<core::Str>(keys, i);
+    i = core::Int::add(i, 1);
+    int32_t n;
+    std::shared_ptr<NotFound> caught = nullptr;
+    core::NullableParam<int32_t> held = nullptr;
+    auto lookupResult = errors_interop::lookup(k);
+    if (lookupResult.has_value()) {
+      held = *lookupResult;
+    } else {
+      std::shared_ptr<NotFound> failure = lookupResult.error();
+      caught = failure;
+    }
+    if (held == nullptr) {
+      std::shared_ptr<NotFound> e = caught;
+      return e->key;
+    } else {
+      n = held.value;
+    }
+    if (n < 0) {
+      break;
     }
   }
   return TEMPER_STR("none");

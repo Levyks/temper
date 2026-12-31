@@ -54,6 +54,8 @@ This repository is Temper's compiler, written in Rust. Start with:
 | `temper-lsp` | The language server, `temper lsp` |
 | `tempest` | The command-line tool, `temper`: argument parsing and output |
 | `temper-wasm` | The compiler for the browser, the base of the playground |
+| `temper-file-names` | Which file names a library and its bundle may hold, so a bundle unpacks safely, and builds, everywhere (`docs/tools/cli.md#file-names`) |
+| `temper-semver` | Semantic versions as libraries give them, and [bump specifiers](../tools/cli.md#bump-specifiers), which change them |
 | `temper-os` | The OS calls std lacks, behind safe functions: the only crate with unsafe code; and paths as messages print them |
 
 Also: `lib/std/` and `lib/core/` (Temper's std library and core, in
@@ -65,7 +67,7 @@ language's runtime in `runtime/`.
 
 ## Building
 
-You need [Rust](https://rustup.rs/) 1.85.0 or later (the workspace's
+You need [Rust](https://rustup.rs/) 1.100.0 or later (the workspace's
 `rust-version`, which CI uses) and, for the scripts,
 [uv](https://docs.astral.sh/uv/), which runs them on Python 3.11 or
 later.
@@ -105,7 +107,7 @@ For the docs:
 CI runs formatting, clippy, the link check, every crate's tests with
 each language's toolchain (`temper test -b` on small fixture libraries
 for every backend among them), the wasm build, and the functional
-tests, all on Rust 1.85.0. A nightly job tests C++ on more compilers
+tests, all on Rust 1.100.0. A nightly job tests C++ on more compilers
 and under sanitizers, and runs real libraries' tests on every backend,
 with Java's null checks, and type-checks their generated Python against
 a ratchet of allowed errors

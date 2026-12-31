@@ -26,11 +26,9 @@ public class TestPanicsTests
         global::System.Exception? failure1 = null;
         try
         {
-            {
-                int actual = unchecked(1 + 1);
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
-            }
+            int actual = unchecked(1 + 1);
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e1)
         {
@@ -59,11 +57,9 @@ public class TestPanicsTests
             {
                 n = -1;
             }
-            {
-                int actual = n;
-                int expected = -1;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected n == ({expected}) not ({actual})"));
-            }
+            int actual = n;
+            int expected = -1;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected n == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e2)
         {
@@ -123,11 +119,9 @@ public class TestPanicsTests
         global::System.Exception? failure5 = null;
         try
         {
-            {
-                int actual = At(Listed.CreateReadOnlyList<int>(1, 2), 1);
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected at([1, 2], 1) == ({expected}) not ({actual})"));
-            }
+            int actual = At(Listed.CreateReadOnlyList<int>(1, 2), 1);
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected at([1, 2], 1) == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e5)
         {

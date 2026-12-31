@@ -65,8 +65,9 @@ use temper_be_py::{OutFile, PY, translate};
 use temper_be_testkit::{self as kit, Case, Goldens};
 
 /// The shared programs that Python's translation covers so far.
-const PROGRAMS: [&str; 40] = [
+const PROGRAMS: [&str; 42] = [
     "classes",
+    "spreads",
     "nullables",
     "generics",
     "functions",
@@ -105,6 +106,7 @@ const PROGRAMS: [&str; 40] = [
     "generic-null-checks",
     "core-numbers",
     "callback-changes",
+    "blocks",
     "generic-references",
 ];
 
@@ -510,10 +512,10 @@ fn run_batch(python: &str, batch: &[Logged], failures: &mut Vec<String>) {
         }
     }
     // The last case's lines are complete only if the runner finished.
-    if !out.status.success() {
-        if let Some(key) = current {
-            logged.insert(key, None);
-        }
+    if !out.status.success()
+        && let Some(key) = current
+    {
+        logged.insert(key, None);
     }
     let mut alone = Vec::new();
     for case in batch {

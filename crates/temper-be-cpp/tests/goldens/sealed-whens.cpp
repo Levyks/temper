@@ -89,20 +89,18 @@ static core::Str named(std::shared_ptr<Shape> const & s) {
 }
 
 static core::Str pair(std::shared_ptr<Shape> const & s, std::shared_ptr<Shape> const & t) {
-  {
-    if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
-      if (dynamic_cast<Dot const *>(t.get()) != nullptr) {
-        return TEMPER_STR("dd");
-      } else if (dynamic_cast<Line const *>(t.get()) != nullptr) {
-        return TEMPER_STR("dl");
-      } else {
-        core::panic();
-      }
-    } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
-      return TEMPER_STR("l");
+  if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
+    if (dynamic_cast<Dot const *>(t.get()) != nullptr) {
+      return TEMPER_STR("dd");
+    } else if (dynamic_cast<Line const *>(t.get()) != nullptr) {
+      return TEMPER_STR("dl");
     } else {
       core::panic();
     }
+  } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
+    return TEMPER_STR("l");
+  } else {
+    core::panic();
   }
 }
 
@@ -115,14 +113,12 @@ static int32_t code(std::shared_ptr<Shape> const & s, bool early) {
     return dynamic_cast<Dot const *>(s.get()) != nullptr ? 1 : dynamic_cast<Line const *>(s.get()) != nullptr ? 2 : core::panic<int32_t>();
   }
   if (s->get_size() > 1) {
-    {
-      if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
-        return 10;
-      } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
-        return 20;
-      } else {
-        core::panic();
-      }
+    if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
+      return 10;
+    } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
+      return 20;
+    } else {
+      core::panic();
     }
   } else {
     return doubled(dynamic_cast<Dot const *>(s.get()) != nullptr ? 3 : dynamic_cast<Line const *>(s.get()) != nullptr ? 4 : core::panic<int32_t>());
@@ -135,14 +131,12 @@ std::shared_ptr<Namer> Namer::make() {
 }
 
 core::Str Namer::name(std::shared_ptr<Shape> const & s) const {
-  {
-    if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
-      return TEMPER_STR("a dot");
-    } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
-      return TEMPER_STR("a line");
-    } else {
-      core::panic();
-    }
+  if (dynamic_cast<Dot const *>(s.get()) != nullptr) {
+    return TEMPER_STR("a dot");
+  } else if (dynamic_cast<Line const *>(s.get()) != nullptr) {
+    return TEMPER_STR("a line");
+  } else {
+    core::panic();
   }
 }
 

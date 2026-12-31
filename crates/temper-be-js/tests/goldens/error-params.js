@@ -54,14 +54,12 @@ function find(key) {
 function mapAll(xs, f) {
   /** @type {R[]} */
   const out = [];
-  {
-    const length = xs.length;
-    let i = 0;
-    while (i < length) {
-      const x = listedGet(/** @type {T[]} */ (xs), i);
-      i = (i + 1) | 0;
-      out.push(f(x));
-    }
+  const length = xs.length;
+  let i = 0;
+  while (i < length) {
+    const x = listedGet(/** @type {T[]} */ (xs), i);
+    i = (i + 1) | 0;
+    out.push(f(x));
   }
   return listBuilderToList(out);
 }
@@ -210,27 +208,23 @@ function sortedHere() {
 
 /** @throws {Missing} */
 function each() {
-  {
-    const length = ks.length;
-    let i = 0;
-    while (i < length) {
-      const k = listedGet(/** @type {string[]} */ (ks), i);
-      i = (i + 1) | 0;
-      console.log(`each ${find(k)}`);
-    }
+  const length = ks.length;
+  let i = 0;
+  while (i < length) {
+    const k = listedGet(/** @type {string[]} */ (ks), i);
+    i = (i + 1) | 0;
+    console.log(`each ${find(k)}`);
   }
 }
 
 /** @throws {Missing} */
 function codes() {
-  {
-    const string = "ox";
-    let i = 0;
-    while (string.length > i) {
-      const c = stringGet(string, i);
-      i = stringNext(string, i);
-      console.log(`code ${find(c === 111 ? "one" : "six")}`);
-    }
+  const string = "ox";
+  let i = 0;
+  while (string.length > i) {
+    const c = stringGet(string, i);
+    i = stringNext(string, i);
+    console.log(`code ${find(c === 111 ? "one" : "six")}`);
   }
 }
 
@@ -311,15 +305,13 @@ function upToTwo(n) {
  */
 function runSteps(steps, x) {
   let t = 0;
-  {
-    const length = steps.length;
-    let i = 0;
-    while (i < length) {
-      /** @type {Step} */
-      const s = listedGet(/** @type {Step[]} */ (steps), i);
-      i = (i + 1) | 0;
-      t = (t + s(x)) | 0;
-    }
+  const length = steps.length;
+  let i = 0;
+  while (i < length) {
+    /** @type {Step} */
+    const s = listedGet(/** @type {Step[]} */ (steps), i);
+    i = (i + 1) | 0;
+    t = (t + s(x)) | 0;
   }
   return t;
 }

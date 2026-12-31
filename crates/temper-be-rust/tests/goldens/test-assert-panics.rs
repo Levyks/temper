@@ -172,18 +172,16 @@ mod tests {
         temper_std::init(None)?;
         let test = temper_std::testing::Test::new();
         let work = temper_core::TestWork::begin(crate::support::config().runner());
-        {
-            let actual = super::at(Arc::new(vec![1, 2]), 1);
-            let expected: i32 = 2;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected at([1, 2], 1) == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = super::at(Arc::new(vec![1, 2]), 1);
+        let expected: i32 = 2;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected at([1, 2], 1) == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())
@@ -237,18 +235,16 @@ mod tests {
             None::<Arc<String>>,
         );
         super::squared(super::Shape::new(super::Square::new()));
-        {
-            let actual = super::divide(-7, 2);
-            let expected: i32 = -3;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected divide(-7, 2) == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = super::divide(-7, 2);
+        let expected: i32 = -3;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected divide(-7, 2) == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())
@@ -476,18 +472,16 @@ mod tests {
         temper_std::init(None)?;
         let test = temper_std::testing::Test::new();
         let work = temper_core::TestWork::begin(crate::support::config().runner());
-        {
-            let actual = super::lucky(Arc::new(vec![1, 2]), 0)?;
-            let expected: i32 = 1;
-            test.assert(
-                actual == expected,
-                Arc::new(move || {
-                    Ok(Arc::new(format!(
-                        "expected lucky([1, 2], 0) == ({expected}) not ({actual})"
-                    )))
-                }),
-            );
-        }
+        let actual = super::lucky(Arc::new(vec![1, 2]), 0)?;
+        let expected: i32 = 1;
+        test.assert(
+            actual == expected,
+            Arc::new(move || {
+                Ok(Arc::new(format!(
+                    "expected lucky([1, 2], 0) == ({expected}) not ({actual})"
+                )))
+            }),
+        );
         work.finish();
         test.soft_fail_to_hard();
         Ok(())

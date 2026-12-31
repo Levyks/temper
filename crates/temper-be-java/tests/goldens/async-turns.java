@@ -145,14 +145,12 @@ public final class AsyncTurnsGlobal {
     }
 
     public static void eachOf(List<Integer> items, IntConsumer f) {
-        {
-            int length = items.size();
-            int i = 0;
-            while (i < length) {
-                int item = Core.listGet(items, i);
-                i = i + 1;
-                f.accept(item);
-            }
+        int length = items.size();
+        int i = 0;
+        while (i < length) {
+            int item = Core.listGet(items, i);
+            i = i + 1;
+            f.accept(item);
         }
     }
 

@@ -44,27 +44,23 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 )
             );
             let mut total: i32 = 0;
-            {
-                let length = temper_core::ListedTrait::len(&ns());
-                let mut i2: i32 = 0;
-                while i2 < length {
-                    let n = temper_core::ListedTrait::get(&ns(), i2);
-                    i2 = i2.wrapping_add(1);
-                    total = total.wrapping_add(n);
-                }
+            let length = temper_core::ListedTrait::len(&ns());
+            let mut i2: i32 = 0;
+            while i2 < length {
+                let n = temper_core::ListedTrait::get(&ns(), i2);
+                i2 = i2.wrapping_add(1);
+                total = total.wrapping_add(n);
             }
             println!("total {total}");
             let button = Button::new("hits", make_counter(0));
             button.press();
             println!("{}", button.press());
             let makers: temper_core::ListBuilder<Counter> = temper_core::listed::new_builder();
-            {
-                let mut i: i32 = 0;
-                while i < 3 {
-                    let k = i.wrapping_mul(10);
-                    temper_core::listed::add(&makers, Arc::new(move || k), None);
-                    i = i.wrapping_add(1);
-                }
+            let mut i: i32 = 0;
+            while i < 3 {
+                let k = i.wrapping_mul(10);
+                temper_core::listed::add(&makers, Arc::new(move || k), None);
+                i = i.wrapping_add(1);
             }
             println!(
                 "{}",
@@ -490,24 +486,20 @@ pub(crate) fn init() -> temper_core::Result<()> {
             temper_core::into_ok(short_cut(-1));
             temper_core::into_ok(short_cut(100));
             temper_core::into_ok(branched_last(1000));
-            {
-                let list: temper_core::List<i32> = Arc::new(vec![1, 2]);
-                let length2 = temper_core::ListedTrait::len(&list);
-                let mut i3: i32 = 0;
-                while i3 < length2 {
-                    let _n2 = temper_core::ListedTrait::get(&list, i3);
-                    i3 = i3.wrapping_add(1);
-                }
+            let list: temper_core::List<i32> = Arc::new(vec![1, 2]);
+            let length2 = temper_core::ListedTrait::len(&list);
+            let mut i3: i32 = 0;
+            while i3 < length2 {
+                let _n2 = temper_core::ListedTrait::get(&list, i3);
+                i3 = i3.wrapping_add(1);
             }
-            {
-                let list2: temper_core::List<i32> = Arc::new(vec![20000, 0]);
-                let length3 = temper_core::ListedTrait::len(&list2);
-                let mut i4: i32 = 0;
-                while i4 < length3 {
-                    let n3 = temper_core::ListedTrait::get(&list2, i4);
-                    i4 = i4.wrapping_add(1);
-                    bumped_by(n3);
-                }
+            let list2: temper_core::List<i32> = Arc::new(vec![20000, 0]);
+            let length3 = temper_core::ListedTrait::len(&list2);
+            let mut i4: i32 = 0;
+            while i4 < length3 {
+                let n3 = temper_core::ListedTrait::get(&list2, i4);
+                i4 = i4.wrapping_add(1);
+                bumped_by(n3);
             }
             println!("voided {}", voided());
             let any_positive = temper_core::fun_any_value(positive.clone());
@@ -649,17 +641,15 @@ pub(crate) fn drive(
 pub(crate) fn sum_from(xs: impl temper_core::ToList<i32>, least: i32) -> i32 {
     let xs = xs.to_list();
     let mut sum: i32 = 0;
-    {
-        let length = temper_core::ListedTrait::len(&xs);
-        let mut i: i32 = 0;
-        while i < length {
-            let x = temper_core::ListedTrait::get(&xs, i);
-            i = i.wrapping_add(1);
-            if x < least {
-                continue;
-            }
-            sum = sum.wrapping_add(x);
+    let length = temper_core::ListedTrait::len(&xs);
+    let mut i: i32 = 0;
+    while i < length {
+        let x = temper_core::ListedTrait::get(&xs, i);
+        i = i.wrapping_add(1);
+        if x < least {
+            continue;
         }
+        sum = sum.wrapping_add(x);
     }
     sum
 }
@@ -668,18 +658,16 @@ pub(crate) fn doubles(s: impl ToArcString) -> i32 {
     let s = s.to_arc_string();
     let mut n: i32 = 0;
     let end = s.len();
-    {
-        let mut i: usize = 0usize;
-        let mut prev = i;
-        while (Some(i).cmp(&Some(end)) as i32) < 0 {
-            if (Some(prev).cmp(&Some(i)) as i32) < 0
-                && temper_core::string::get(&s, prev) == temper_core::string::get(&s, i)
-            {
-                n = n.wrapping_add(1);
-            }
-            prev = i;
-            i = temper_core::string::next(&s, i);
+    let mut i: usize = 0usize;
+    let mut prev = i;
+    while (Some(i).cmp(&Some(end)) as i32) < 0 {
+        if (Some(prev).cmp(&Some(i)) as i32) < 0
+            && temper_core::string::get(&s, prev) == temper_core::string::get(&s, i)
+        {
+            n = n.wrapping_add(1);
         }
+        prev = i;
+        i = temper_core::string::next(&s, i);
     }
     n
 }
@@ -809,12 +797,10 @@ pub(crate) fn string_padded(
     let fill = fill.map(|x| x.to_arc_string());
     let fill = fill.unwrap_or_else(|| Arc::new(".".to_string()));
     let mut out = s.clone();
-    {
-        let mut i: i32 = 0;
-        while i < n {
-            out = Arc::new(format!("{out}{fill}"));
-            i = i.wrapping_add(1);
-        }
+    let mut i: i32 = 0;
+    while i < n {
+        out = Arc::new(format!("{out}{fill}"));
+        i = i.wrapping_add(1);
     }
     out.clone()
 }
@@ -1023,14 +1009,12 @@ pub(crate) fn primitive_roles() {
         })
     };
     let floats: temper_core::List<f64> = Arc::new(vec![0.5, 1.5, 2.0]);
-    {
-        let length = temper_core::ListedTrait::len(&ns());
-        let mut i: i32 = 0;
-        while i < length {
-            let item = temper_core::ListedTrait::get(&ns(), i);
-            i = i.wrapping_add(1);
-            temper_core::into_ok(count(item));
-        }
+    let length = temper_core::ListedTrait::len(&ns());
+    let mut i: i32 = 0;
+    while i < length {
+        let item = temper_core::ListedTrait::get(&ns(), i);
+        i = i.wrapping_add(1);
+        temper_core::into_ok(count(item));
     }
     temper_core::into_ok(temper_core::mapped::try_for_each::<_, _, Infallible>(
         &named(),
@@ -1707,32 +1691,26 @@ pub(crate) fn specialized() {
             Ok(())
         })
     };
-    {
-        let length = temper_core::ListedTrait::len(&halves);
-        let mut i: i32 = 0;
-        while i < length {
-            let item = temper_core::ListedTrait::get(&halves, i);
-            i = i.wrapping_add(1);
-            temper_core::into_ok(sink_d(item));
-        }
+    let length = temper_core::ListedTrait::len(&halves);
+    let mut i: i32 = 0;
+    while i < length {
+        let item = temper_core::ListedTrait::get(&halves, i);
+        i = i.wrapping_add(1);
+        temper_core::into_ok(sink_d(item));
     }
-    {
-        let length = temper_core::ListedTrait::len(&counts);
-        let mut i: i32 = 0;
-        while i < length {
-            let item = temper_core::ListedTrait::get(&counts, i);
-            i = i.wrapping_add(1);
-            temper_core::into_ok(sink_i(item));
-        }
+    let length = temper_core::ListedTrait::len(&counts);
+    let mut i: i32 = 0;
+    while i < length {
+        let item = temper_core::ListedTrait::get(&counts, i);
+        i = i.wrapping_add(1);
+        temper_core::into_ok(sink_i(item));
     }
-    {
-        let length = temper_core::ListedTrait::len(&longs);
-        let mut i: i32 = 0;
-        while i < length {
-            let item = temper_core::ListedTrait::get(&longs, i);
-            i = i.wrapping_add(1);
-            temper_core::into_ok(sink_l(item));
-        }
+    let length = temper_core::ListedTrait::len(&longs);
+    let mut i: i32 = 0;
+    while i < length {
+        let item = temper_core::ListedTrait::get(&longs, i);
+        i = i.wrapping_add(1);
+        temper_core::into_ok(sink_l(item));
     }
     temper_core::into_ok(temper_core::mapped::try_for_each::<_, _, Infallible>(
         &by_float,

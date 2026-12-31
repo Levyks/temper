@@ -52,14 +52,12 @@ core::Str BadCount::get_text() const {
 }
 
 core::Expected<int32_t, std::shared_ptr<BadCount>> parseCount(core::Str const & text) {
-  {
-    if (text == TEMPER_STR("zero")) {
-      return 0;
-    } else if (text == TEMPER_STR("two")) {
-      return 2;
-    } else {
-      return core::unexpected(BadCount::make(text));
-    }
+  if (text == TEMPER_STR("zero")) {
+    return 0;
+  } else if (text == TEMPER_STR("two")) {
+    return 2;
+  } else {
+    return core::unexpected(BadCount::make(text));
   }
 }
 

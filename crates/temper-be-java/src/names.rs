@@ -156,6 +156,11 @@ const THROWABLE_MEMBERS: &[&str] = &[
     "suppressed",
 ];
 
+/// How blocks denest after naming (`temper_tmpl::blocks`): a Java
+/// block's locals may not be declared twice in it or shadow another's,
+/// so one joins its parent's where its names let it.
+pub const BLOCKS: temper_tmpl::blocks::Rules = temper_tmpl::blocks::Rules::UniqueNames;
+
 /// A library's package, as Kotlin's `safeIdentifier` makes it from the
 /// library's name: `-` and `#` become `_`, other characters that can't be
 /// in a name `$` and their hex code, and a keyword takes `_`

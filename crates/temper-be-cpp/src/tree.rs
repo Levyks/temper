@@ -109,7 +109,7 @@ pub enum Unary {
     Not,
     Neg,
     BitNot,
-    /// `*result`: an `Expected`'s value.
+    /// `*p`, the object a pointer points to, or an `Expected`'s value.
     Deref,
 }
 
@@ -910,8 +910,8 @@ fn stmt(out: &mut Printed, s: &Stmt, depth: usize) {
     indent(out, depth);
     // A group of statements as a lambda called at once ([`group_runs`]),
     // over lines.
-    if let Stmt::Expr(Expr::Call(f, args)) = s {
-        if let (
+    if let Stmt::Expr(Expr::Call(f, args)) = s
+        && let (
             Expr::Lambda {
                 captures,
                 params,
@@ -920,18 +920,16 @@ fn stmt(out: &mut Printed, s: &Stmt, depth: usize) {
             },
             [],
         ) = (&**f, &args[..])
-        {
-            if captures == "&" {
-                out.push_str(&lambda_head(captures, params, result));
-                out.push(' ');
-                body(out, stmts, depth);
-                out.push_str(
-                    "();
+        && captures == "&"
+    {
+        out.push_str(&lambda_head(captures, params, result));
+        out.push(' ');
+        body(out, stmts, depth);
+        out.push_str(
+            "();
 ",
-                );
-                return;
-            }
-        }
+        );
+        return;
     }
     match s {
         Stmt::LambdaLocal {

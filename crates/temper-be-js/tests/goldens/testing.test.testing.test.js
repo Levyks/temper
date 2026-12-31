@@ -40,12 +40,10 @@ it("locals a test assigns", async function () {
   let failure;
   try {
     let n = 0;
-    {
-      let i = 0;
-      while (i < 3) {
-        n = (n + twice(i)) | 0;
-        i = (i + 1) | 0;
-      }
+    let i = 0;
+    while (i < 3) {
+      n = (n + twice(i)) | 0;
+      i = (i + 1) | 0;
     }
     runs = n;
   } catch (e) {

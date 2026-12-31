@@ -134,3 +134,8 @@ pub const RULES: NamingRules = NamingRules {
     // member named so is `cause_`.
     error_member_reserved: &["cause"],
 };
+
+/// How blocks denest after naming (`temper_tmpl::blocks`): a block that
+/// declares locals stays `do … end`, which frees their slots toward
+/// Lua's 200 alive at once, but where it's its parent's only statement.
+pub const BLOCKS: temper_tmpl::blocks::Rules = temper_tmpl::blocks::Rules::KeepLets;

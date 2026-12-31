@@ -178,11 +178,9 @@ public class TestAsyncTests
         global::System.Exception? failure4 = null;
         try
         {
-            {
-                int actual = unchecked(1 + 1);
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
-            }
+            int actual = unchecked(1 + 1);
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e4)
         {
@@ -277,11 +275,9 @@ public class TestAsyncTests
         global::System.Exception? failure7 = null;
         try
         {
-            {
-                int actual = unchecked(1 + 1);
-                int expected = 2;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
-            }
+            int actual = unchecked(1 + 1);
+            int expected = 2;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected 1 + 1 == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e7)
         {
@@ -387,11 +383,9 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn2);
             IReadOnlyList<int> ls = Listed.CreateReadOnlyList<int>(1);
-            {
-                int actual = Listed.Get(ls, 5);
-                int expected = 1;
-                test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected ls[5] == ({expected}) not ({actual})"));
-            }
+            int actual = Listed.Get(ls, 5);
+            int expected = 1;
+            test.Assert(actual == expected, () => string.Create(CultureInfo.InvariantCulture, $"expected ls[5] == ({expected}) not ({actual})"));
         }
         catch (global::System.Exception e9)
         {

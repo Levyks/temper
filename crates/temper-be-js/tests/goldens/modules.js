@@ -1,8 +1,10 @@
 import { type } from "@temperlang/core";
 import { Ratio, ratioOf, share } from "./core.js";
+import { garage } from "./garage.js";
 import { applied, base, bump, calls, intDoubled, twice } from "./helpers.js";
 import { greet } from "./helpers/deep.js";
 import { describe } from "./machine.js";
+import { Both, Spot, Tag } from "./state.js";
 
 /**
  * @param {number} n
@@ -111,7 +113,7 @@ export class Steps extends type() {
   apply = /** @type {any} */ (undefined);
 }
 
-export class Both extends type(Steps, On) {
+export class Paired extends type(Steps, On) {
   /** @type {string} */
   #s;
 
@@ -163,6 +165,32 @@ let t$1;
 console.log(`${half.eq(new Ratio(2, 4))} ${t$0} ${!t$1}`);
 /** @type {(arg0: string) => string} */
 const tripled = (x) => `${x}t`;
-const paired = new Both("a");
+const paired = new Paired("a");
 const added = paired.apply((x) => `${x}5`);
 console.log(`paired ${viaSteps(paired)} ${viaOn(paired, tripled)} ${paired.apply(tripled)} ${added}`);
+/** @type {Spot} */
+let t$2;
+{
+  const spread = new Spot(1, 2);
+  t$2 = new Spot(spread.x, 5);
+}
+const moved = t$2;
+/** @type {Tag} */
+let t$3;
+{
+  const spread2 = new Tag("t");
+  t$3 = new Tag(spread2.name, 3);
+}
+const tag = t$3;
+/** @type {Both<string | null>} */
+let t$4;
+{
+  /** @type {Both<string | null>} */
+  const spread3 = new Both(null, "b");
+  t$4 = new Both(spread3.first, "c");
+}
+/** @type {Both<string | null>} */
+const both = t$4;
+const names = `${tag.name ?? "-"} ${both.first ?? "-"} ${both.second ?? "-"}`;
+console.log(`spot ${moved.x} ${moved.y} ${names} ${tag.with_(1)}`);
+console.log(garage());

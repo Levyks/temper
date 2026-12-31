@@ -73,10 +73,10 @@ pub fn lower_in(l: &mut Lowering, strategy: CoroutineStrategy) -> Result<(), Str
     for m in &p.modules {
         for root in m.roots() {
             post_order(p, root, &mut |id| {
-                if let Node::FunctionLiteral { decl, .. } = p.nodes.get(id) {
-                    if p.decls.get(decl).facts.contains(Facts::GENERATOR) {
-                        literals.push(id);
-                    }
+                if let Node::FunctionLiteral { decl, .. } = p.nodes.get(id)
+                    && p.decls.get(decl).facts.contains(Facts::GENERATOR)
+                {
+                    literals.push(id);
                 }
             });
         }
@@ -498,10 +498,10 @@ impl Machine<'_> {
             }
             let mut reads = Vec::new();
             walk(self.p(), literal, &mut |id| {
-                if let Node::Local { local } = self.p().nodes.get(id) {
-                    if renamed.contains_key(&local) {
-                        reads.push((id, local));
-                    }
+                if let Node::Local { local } = self.p().nodes.get(id)
+                    && renamed.contains_key(&local)
+                {
+                    reads.push((id, local));
                 }
             });
             for (id, local) in reads {

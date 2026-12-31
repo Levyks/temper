@@ -60,7 +60,7 @@ passing 2
 
 More shapes host code calls with its own functions, as each language
 writes them: a nullable role, a `Comparator`, a generic `Mapper`, a role
-that Temper makes and host code calls, one that may bubble, whose `orelse`
+that Temper makes and host code calls, one that may fail, whose `orelse`
 also catches what a host's function throws, as its own failure, and one
 of 17 parameters, past C#'s `Func`, which C# declares as a `delegate`
 and Rust lays out on many lines.

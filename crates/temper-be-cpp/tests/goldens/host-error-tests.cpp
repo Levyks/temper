@@ -218,13 +218,11 @@ static core::Str stepped(std::shared_ptr<core::Generator<int32_t>> const & g) {
     failed = true;
   }
   if (failed) {
-    {
-      std::shared_ptr<core::BrokenGenerator> e = caught;
-      core::Str string = e->get_message() + ", caused by an Oops: ";
-      core::Str value = string;
-      std::shared_ptr<core::Failure> it = e->get_cause();
-      return value + core::Boolean::toString(it != nullptr && dynamic_cast<Oops const *>(it.get()) != nullptr);
-    }
+    std::shared_ptr<core::BrokenGenerator> e = caught;
+    core::Str string = e->get_message() + ", caused by an Oops: ";
+    core::Str value = string;
+    std::shared_ptr<core::Failure> it = e->get_cause();
+    return value + core::Boolean::toString(it != nullptr && dynamic_cast<Oops const *>(it.get()) != nullptr);
   }
   return TEMPER_STR("no error");
 }

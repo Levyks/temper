@@ -15,7 +15,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use temper_tmpl::files::write_if_changed;
-use temper_tmpl::tools::{output, program, step, tool, tool_output};
+use temper_tmpl::tools::{output, program, step, tool, tool_failed};
 use temper_tmpl::{TestResults, Tested, Tools};
 
 pub const TOOLS: Tools = Tools {
@@ -193,7 +193,7 @@ fn test(dir: &Path, library: &Tested, all: &[Tested]) -> TestResults {
     let run = output(&mut test, "cargo")?;
     let results = results(&String::from_utf8_lossy(&run.stdout));
     if results.is_empty() {
-        return Err(format!("no test results\n{}", tool_output(&run)));
+        return Err(tool_failed("no test results", &run));
     }
     Ok(results)
 }
@@ -230,17 +230,17 @@ fn failure(stdout: &str, name: &str) -> String {
     };
     let section = &stdout[at + header.len()..];
     let section = &section[..section.find("\n\n").unwrap_or(section.len())];
-    if let Some((_, rest)) = section.split_once("MessageError(\"") {
-        if let Some((message, _)) = rest.split_once("\")") {
-            return message.replace("\\\"", "\"");
-        }
+    if let Some((_, rest)) = section.split_once("MessageError(\"")
+        && let Some((message, _)) = rest.split_once("\")")
+    {
+        return message.replace("\\\"", "\"");
     }
     let mut lines = section.lines();
     while let Some(line) = lines.next() {
-        if line.contains(" panicked at ") {
-            if let Some(message) = lines.next() {
-                return message.to_string();
-            }
+        if line.contains(" panicked at ")
+            && let Some(message) = lines.next()
+        {
+            return message.to_string();
         }
     }
     section.lines().next().unwrap_or("failed").to_string()

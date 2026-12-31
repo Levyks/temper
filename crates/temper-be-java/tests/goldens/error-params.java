@@ -40,14 +40,12 @@ public final class ErrorParamsGlobal {
 
     static <T extends @Nullable Object, R extends @Nullable Object> List<R> mapAll(List<T> xs, Function<T, R> f) {
         List<R> out = new ArrayList<>();
-        {
-            int length = xs.size();
-            int i = 0;
-            while (i < length) {
-                T x = Core.listGet(xs, i);
-                i = i + 1;
-                out.add(f.apply(x));
-            }
+        int length = xs.size();
+        int i = 0;
+        while (i < length) {
+            T x = Core.listGet(xs, i);
+            i = i + 1;
+            out.add(f.apply(x));
         }
         return Core.listCopyOf(out);
     }
@@ -135,26 +133,22 @@ public final class ErrorParamsGlobal {
     }
 
     static void each() throws Missing {
-        {
-            int length = ks.size();
-            int i = 0;
-            while (i < length) {
-                String k = Core.listGet(ks, i);
-                i = i + 1;
-                console.log("each " + find(k));
-            }
+        int length = ks.size();
+        int i = 0;
+        while (i < length) {
+            String k = Core.listGet(ks, i);
+            i = i + 1;
+            console.log("each " + find(k));
         }
     }
 
     static void codes() throws Missing {
-        {
-            String string = "ox";
-            int i = 0;
-            while (Core.stringHasIndex(string, i)) {
-                int c = Core.stringGet(string, i);
-                i = Core.stringNext(string, i);
-                console.log("code " + find(c == 111 ? "one" : "six"));
-            }
+        String string = "ox";
+        int i = 0;
+        while (Core.stringHasIndex(string, i)) {
+            int c = Core.stringGet(string, i);
+            i = Core.stringNext(string, i);
+            console.log("code " + find(c == 111 ? "one" : "six"));
         }
     }
 
@@ -189,14 +183,12 @@ public final class ErrorParamsGlobal {
 
     static int runSteps(List<Step> steps, int x) {
         int t = 0;
-        {
-            int length = steps.size();
-            int i = 0;
-            while (i < length) {
-                Step s = Core.listGet(steps, i);
-                i = i + 1;
-                t = t + s.apply(x);
-            }
+        int length = steps.size();
+        int i = 0;
+        while (i < length) {
+            Step s = Core.listGet(steps, i);
+            i = i + 1;
+            t = t + s.apply(x);
         }
         return t;
     }

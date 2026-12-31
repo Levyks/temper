@@ -10,15 +10,11 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 panic!()
             };
             println!("Checkpoint 1");
-            {
-                let _a2: i32 = 1;
-                yay();
-            };
+            let _a2: i32 = 1;
+            yay();
             println!("Checkpoint 2");
-            {
-                let a3: i32 = 1;
-                panic!();
-            }
+            let a3: i32 = 1;
+            panic!();
         })
         .clone()
 }

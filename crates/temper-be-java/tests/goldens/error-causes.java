@@ -155,15 +155,13 @@ public final class ErrorCausesGlobal {
         try {
             return first(10);
         } catch (First e) {
-            {
-                int length = ns.size();
-                int i = 0;
-                while (i < length) {
-                    int n = Core.listGet(ns, i);
-                    i = i + 1;
-                    if (n > 12) {
-                        throw Core.withCause(new First(n), e);
-                    }
+            int length = ns.size();
+            int i = 0;
+            while (i < length) {
+                int n = Core.listGet(ns, i);
+                i = i + 1;
+                if (n > 12) {
+                    throw Core.withCause(new First(n), e);
                 }
             }
             return 0;

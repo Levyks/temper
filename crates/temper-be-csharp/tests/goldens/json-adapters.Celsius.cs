@@ -28,16 +28,16 @@ internal class Celsius
     /// <exception cref="JsonException">Where it fails with JsonException.</exception>
     public static Celsius DecodeFromJson(IJsonSyntaxTree t, IInterchangeContext ic)
     {
-        int t1;
+        int t2;
         try
         {
-            t1 = Core.Cast<IJsonNumeric>(t).AsInt32();
+            t2 = Core.Cast<IJsonNumeric>(t).AsInt32();
         }
         catch (ParseException failure)
         {
             throw new JsonShapeException("expected degrees", failure);
         }
-        return new Celsius(t1);
+        return new Celsius(t2);
     }
 
     public static IJsonAdapter<Celsius> JsonAdapter()

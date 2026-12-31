@@ -96,11 +96,9 @@ namespace test_fails {
 
 void passesBefore(std::shared_ptr<temper_std::Test> const & test) {
   auto fn = [=]() -> core::Expected<void, std::shared_ptr<Oops>> {
-    {
-      core::NullableParam<int32_t> actual = test_fails::find(TEMPER_STR("one"));
-      int32_t expected = 1;
-      test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected find(\"one\") == (" + std::to_string(expected) + ") not (" + (actual == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(actual.value))) + ")"; });
-    }
+    core::NullableParam<int32_t> actual = test_fails::find(TEMPER_STR("one"));
+    int32_t expected = 1;
+    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected find(\"one\") == (" + std::to_string(expected) + ") not (" + (actual == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(actual.value))) + ")"; });
     return {};
   };
   test->assert_(test_fails::tries(fn), []() -> core::Expected<core::Str, core::Never> { return TEMPER_STR("expected tries { assert(find(\"one\") == 1); }"); });
@@ -122,11 +120,9 @@ void narrowsAfterFail(std::shared_ptr<temper_std::Test> const & test) {
     test->fail(TEMPER_STR("one not found"));
     core::panic();
   }
-  {
-    int32_t actual = core::Int::add(n.value, 1);
-    int32_t expected = 2;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected n + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
-  }
+  int32_t actual = core::Int::add(n.value, 1);
+  int32_t expected = 2;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected n + 1 == (" + std::to_string(expected) + ") not (" + std::to_string(actual) + ")"; });
 }
 
 void failsBeforeNarrowing(std::shared_ptr<temper_std::Test> const & test) {
@@ -172,11 +168,9 @@ void hardensSoftFailuresPastAnOrelse(std::shared_ptr<temper_std::Test> const & t
 }
 
 void passesAfter(std::shared_ptr<temper_std::Test> const & test) {
-  {
-    core::NullableParam<int32_t> actual = test_fails::find(TEMPER_STR("one"));
-    int32_t expected = 1;
-    test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected find(\"one\") == (" + std::to_string(expected) + ") not (" + (actual == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(actual.value))) + ")"; });
-  }
+  core::NullableParam<int32_t> actual = test_fails::find(TEMPER_STR("one"));
+  int32_t expected = 1;
+  test->assert_(actual == expected, [=]() -> core::Expected<core::Str, core::Never> { return "expected find(\"one\") == (" + std::to_string(expected) + ") not (" + (actual == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(actual.value))) + ")"; });
 }
 
 }  // namespace test_fails

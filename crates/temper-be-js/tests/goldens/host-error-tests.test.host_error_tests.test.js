@@ -99,18 +99,16 @@ function steps(host) {
    */
   function* fn(doAwait) {
     try {
-      {
-        try {
-          yield 0;
-          if (host) {
-            hostFails(1);
-          }
-        } catch (e$) {
-          if (!(e$ instanceof Oops)) throw e$;
-          yield -1;
+      try {
+        yield 0;
+        if (host) {
+          hostFails(1);
         }
-        throw new Oops();
+      } catch (e$) {
+        if (!(e$ instanceof Oops)) throw e$;
+        yield -1;
       }
+      throw new Oops();
     } catch (caught) {
       if (!(caught instanceof Oops)) throw caught;
       throw withCause(new BrokenGenerator(), caught);
@@ -140,16 +138,14 @@ function stepped(g) {
     failed = true;
   }
   if (failed) {
+    const e = /** @type {BrokenGenerator} */ (caught);
+    /** @type {boolean} */
+    let t$0;
     {
-      const e = /** @type {BrokenGenerator} */ (caught);
-      /** @type {boolean} */
-      let t$0;
-      {
-        const it_ = errorCause(/** @type {Error} */ (/** @type {unknown} */ (e)));
-        t$0 = it_ != null && it_ instanceof Oops;
-      }
-      return `${/** @type {Error} */ (/** @type {unknown} */ (e)).message}, caused by an Oops: ${t$0}`;
+      const it_ = errorCause(/** @type {Error} */ (/** @type {unknown} */ (e)));
+      t$0 = it_ != null && it_ instanceof Oops;
     }
+    return `${/** @type {Error} */ (/** @type {unknown} */ (e)).message}, caused by an Oops: ${t$0}`;
   }
   return "no error";
 }

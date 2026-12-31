@@ -89,9 +89,7 @@ void global_init_init() {
               core::awake_upon((*awaited2), generator);
               return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
             case 4:
-              {
-                core::Console::log(temper_globals::console.value, "HTTP status was not 200: " + std::to_string((*resp)->get_status()) + "!");
-              }
+              core::Console::log(temper_globals::console.value, "HTTP status was not 200: " + std::to_string((*resp)->get_status()) + "!");
               *caseIndex = -1;
               break;
             case 5: {

@@ -57,6 +57,26 @@ function tally() {
   return total;
 }
 
+/**
+ * @param {number} n
+ * @returns {number}
+ */
+function pick(n) {
+  let r = 0;
+  if (n === 1) {
+    const c = 3;
+    console.log(c.toString());
+    r = c;
+  } else if (n === 2) {
+    const c = 4;
+    console.log(c.toString());
+    r = c;
+  }
+  return r;
+}
+
 console.log(search(5).toString());
 console.log(odds(9).toString());
 console.log(tally().toString());
+const sum = (((pick(1) + pick(2)) | 0) + pick(3)) | 0;
+console.log(sum.toString());

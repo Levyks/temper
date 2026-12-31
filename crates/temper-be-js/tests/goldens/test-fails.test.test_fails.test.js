@@ -50,11 +50,9 @@ it("passes before", async function () {
   try {
     /** @throws {Oops} */
     function fn() {
-      {
-        const actual = find("one");
-        const expected = 1;
-        test.assert(actual === expected, () => `expected find("one") == (${expected}) not (${actual == null ? "null" : actual.toString()})`);
-      }
+      const actual = find("one");
+      const expected = 1;
+      test.assert(actual === expected, () => `expected find("one") == (${expected}) not (${actual == null ? "null" : actual.toString()})`);
     }
     test.assert(tries(fn), () => 'expected tries { assert(find("one") == 1); }');
   } catch (e) {
@@ -91,11 +89,9 @@ it("narrows after fail", async function () {
     if (n == null) {
       test.fail("one not found");
     }
-    {
-      const actual = (n + 1) | 0;
-      const expected = 2;
-      test.assert(actual === expected, () => `expected n + 1 == (${expected}) not (${actual})`);
-    }
+    const actual = (n + 1) | 0;
+    const expected = 2;
+    test.assert(actual === expected, () => `expected n + 1 == (${expected}) not (${actual})`);
   } catch (e) {
     failure = e;
     throw e;
@@ -191,11 +187,9 @@ it("passes after", async function () {
   const test = new Test();
   let failure;
   try {
-    {
-      const actual = find("one");
-      const expected = 1;
-      test.assert(actual === expected, () => `expected find("one") == (${expected}) not (${actual == null ? "null" : actual.toString()})`);
-    }
+    const actual = find("one");
+    const expected = 1;
+    test.assert(actual === expected, () => `expected find("one") == (${expected}) not (${actual == null ? "null" : actual.toString()})`);
   } catch (e) {
     failure = e;
     throw e;

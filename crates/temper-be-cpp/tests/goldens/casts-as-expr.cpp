@@ -108,12 +108,10 @@ static core::Str describe(std::shared_ptr<core::AnyValueBase> const & v) {
   if (v != nullptr && dynamic_cast<Fuji const *>(v.get()) != nullptr) {
     return "Fuji " + core::checked_cast<Fuji>(v)->get_name();
   }
-  {
-    if (v != nullptr && dynamic_cast<Apple const *>(v.get()) != nullptr) {
-      return core::checked_cast<Apple>(v)->get_name();
-    } else {
-      return TEMPER_STR("other");
-    }
+  if (v != nullptr && dynamic_cast<Apple const *>(v.get()) != nullptr) {
+    return core::checked_cast<Apple>(v)->get_name();
+  } else {
+    return TEMPER_STR("other");
   }
 }
 
@@ -124,28 +122,24 @@ void global_init_init() {
     temper_globals::thing0.construct();
     temper_globals::thing3.construct();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
-    {
-      std::shared_ptr<Apple> x;
-      x = core::to_base<Apple>(Fuji::make());
-      core::Console::log(console, core::checked_cast<Apple>(x)->get_name());
-      core::Console::log(console, core::checked_cast<Fuji>(x)->get_name());
-      x = core::to_base<Apple>(Gala::make());
-      core::Console::log(console, x != nullptr && dynamic_cast<Fuji const *>(x.get()) != nullptr ? core::checked_cast<Fuji>(x)->get_name() : TEMPER_STR("Cast failed!"));
-      std::shared_ptr<core::AnyValueBase> y = x;
-      core::Console::log(console, core::checked_cast<Apple>(y)->get_name());
-      core::Console::log(console, core::checked_cast<Gala>(y)->get_name());
-      x = nullptr;
-      core::Console::log(console, x != nullptr ? TEMPER_STR("Tasty nothing.") : TEMPER_STR("Was null!"));
-    }
+    std::shared_ptr<Apple> x;
+    x = core::to_base<Apple>(Fuji::make());
+    core::Console::log(console, core::checked_cast<Apple>(x)->get_name());
+    core::Console::log(console, core::checked_cast<Fuji>(x)->get_name());
+    x = core::to_base<Apple>(Gala::make());
+    core::Console::log(console, x != nullptr && dynamic_cast<Fuji const *>(x.get()) != nullptr ? core::checked_cast<Fuji>(x)->get_name() : TEMPER_STR("Cast failed!"));
+    std::shared_ptr<core::AnyValueBase> y = x;
+    core::Console::log(console, core::checked_cast<Apple>(y)->get_name());
+    core::Console::log(console, core::checked_cast<Gala>(y)->get_name());
+    x = nullptr;
+    core::Console::log(console, x != nullptr ? TEMPER_STR("Tasty nothing.") : TEMPER_STR("Was null!"));
     temper_globals::thing2.value = core::any_box(TEMPER_STR("two"));
     temper_globals::thing1.value = core::any_box(1);
-    {
-      core::Console::log(console, as_expr::describe(core::to_base<core::AnyValueBase>(Fuji::make())));
-      core::Console::log(console, as_expr::describe(core::to_base<core::AnyValueBase>(Gala::make())));
-      core::Console::log(console, as_expr::describe(temper_globals::thing2.value));
-      core::Console::log(console, as_expr::describe(temper_globals::thing1.value));
-      core::Console::log(console, as_expr::describe(nullptr));
-    }
+    core::Console::log(console, as_expr::describe(core::to_base<core::AnyValueBase>(Fuji::make())));
+    core::Console::log(console, as_expr::describe(core::to_base<core::AnyValueBase>(Gala::make())));
+    core::Console::log(console, as_expr::describe(temper_globals::thing2.value));
+    core::Console::log(console, as_expr::describe(temper_globals::thing1.value));
+    core::Console::log(console, as_expr::describe(nullptr));
     temper_globals::thing0.value = core::any_box(false);
     temper_globals::thing3.value = core::any_box(3.14);
   });

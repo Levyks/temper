@@ -30,11 +30,9 @@ public final class TestFailsTest {
         Throwable failure = null;
         try {
             Attempt fn = () -> {
-                {
-                    @Nullable Integer actual = find("one");
-                    int expected = 1;
-                    test.assert_(Objects.equals(actual, expected), () -> "expected find(\"one\") == (" + expected + ") not (" + (actual == null ? "null" : Integer.toString(actual)) + ")");
-                }
+                @Nullable Integer actual = find("one");
+                int expected = 1;
+                test.assert_(Objects.equals(actual, expected), () -> "expected find(\"one\") == (" + expected + ") not (" + (actual == null ? "null" : Integer.toString(actual)) + ")");
             };
             test.assert_(tries(fn), () -> "expected tries { assert(find(\"one\") == 1); }");
         } catch (Throwable e) {
@@ -75,11 +73,9 @@ public final class TestFailsTest {
                 test.fail("one not found");
                 throw new AssertionError("panic");
             }
-            {
-                int actual = n + 1;
-                int expected = 2;
-                test.assert_(actual == expected, () -> "expected n + 1 == (" + expected + ") not (" + actual + ")");
-            }
+            int actual = n + 1;
+            int expected = 2;
+            test.assert_(actual == expected, () -> "expected n + 1 == (" + expected + ") not (" + actual + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;
@@ -177,11 +173,9 @@ public final class TestFailsTest {
         Test test = new Test();
         Throwable failure = null;
         try {
-            {
-                @Nullable Integer actual = find("one");
-                int expected = 1;
-                test.assert_(Objects.equals(actual, expected), () -> "expected find(\"one\") == (" + expected + ") not (" + (actual == null ? "null" : Integer.toString(actual)) + ")");
-            }
+            @Nullable Integer actual = find("one");
+            int expected = 1;
+            test.assert_(Objects.equals(actual, expected), () -> "expected find(\"one\") == (" + expected + ") not (" + (actual == null ? "null" : Integer.toString(actual)) + ")");
         } catch (Throwable e) {
             failure = e;
             throw e;

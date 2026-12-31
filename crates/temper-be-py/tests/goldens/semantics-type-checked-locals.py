@@ -57,7 +57,7 @@ try:
 except _Oops:
     _yay()
 _console.log('Checkpoint 1')
-_a2 = 1  # pyright: ignore[reportUnusedVariable]
+_a2 = 1
 _yay()
 _console.log('Checkpoint 2')
 _a3 = 1
@@ -71,7 +71,7 @@ if _a3 == 1:
 else:
     _meh()
 _console.log('Checkpoint 3')
-_a4 = 1  # pyright: ignore[reportUnusedVariable]
+_a4 = 1
 _a4 = 2
 _yay()
 _console.log('Checkpoint 4')

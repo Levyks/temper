@@ -15,24 +15,22 @@ function noisy(n) {
  */
 function first(ns) {
   let found = 0;
-  {
-    let i = 0;
-    while (i < ns.length) {
-      const n = listedGet(/** @type {number[]} */ (ns), i);
-      try {
-        if (n <= 0) {
-          throw new NotPositive(noisy(n));
-        }
-        if (found > 0) {
-          break;
-        }
-        found = n;
-      } catch (failure) {
-        if (!(failure instanceof NotPositive)) throw failure;
-        panic("panic", failure);
+  let i = 0;
+  while (i < ns.length) {
+    const n = listedGet(/** @type {number[]} */ (ns), i);
+    try {
+      if (n <= 0) {
+        throw new NotPositive(noisy(n));
       }
-      i = (i + 1) | 0;
+      if (found > 0) {
+        break;
+      }
+      found = n;
+    } catch (failure) {
+      if (!(failure instanceof NotPositive)) throw failure;
+      panic("panic", failure);
     }
+    i = (i + 1) | 0;
   }
   return found;
 }

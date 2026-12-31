@@ -305,7 +305,6 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 }
                             }
                             2 => {
-                                {}
                                 *caught.write().unwrap() = None;
                                 *held.write().unwrap() = None;
                                 if let Err(failure) = (|| {
@@ -343,21 +342,15 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 return Ok(Some(temper_core::read_locked(&v)));
                             }
                             6 => {
-                                {
-                                    *v.write().unwrap() = temper_core::read_locked(&held).unwrap();
-                                }
+                                *v.write().unwrap() = temper_core::read_locked(&held).unwrap();
                                 *case_index.write().unwrap() = 5;
                             }
                             7 => {
                                 if temper_core::read_locked(&e).as_ref().unwrap().0.n == 3 {
-                                    {
-                                        *i.write().unwrap() =
-                                            temper_core::read_locked(&i).wrapping_add(1);
-                                        {
-                                            *case_index.write().unwrap() = 1;
-                                            continue;
-                                        }
-                                    }
+                                    *i.write().unwrap() =
+                                        temper_core::read_locked(&i).wrapping_add(1);
+                                    *case_index.write().unwrap() = 1;
+                                    continue;
                                 }
                                 *case_index.write().unwrap() = 3;
                             }
@@ -882,7 +875,6 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 }
                             }
                             38 => {
-                                {}
                                 *caught.write().unwrap() = None;
                                 *held.write().unwrap() = None;
                                 *case_index.write().unwrap() = 42;
@@ -892,10 +884,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 return None;
                             }
                             40 => {
-                                {
-                                    *caught.write().unwrap() =
-                                        Some(temper_core::read_locked(&failure).unwrap());
-                                };
+                                *caught.write().unwrap() =
+                                    Some(temper_core::read_locked(&failure).unwrap());
                                 *case_index.write().unwrap() = 41;
                             }
                             41 => {
@@ -964,9 +954,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                 *case_index.write().unwrap() = 37;
                             }
                             48 => {
-                                {
-                                    *v.write().unwrap() = temper_core::read_locked(&held).unwrap();
-                                }
+                                *v.write().unwrap() = temper_core::read_locked(&held).unwrap();
                                 *case_index.write().unwrap() = 47;
                             }
                             49 => {
@@ -980,14 +968,10 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                     temper_core::read_locked(&m)
                                 ));
                                 if temper_core::read_locked(&m) == 3 {
-                                    {
-                                        *i2.write().unwrap() =
-                                            temper_core::read_locked(&i2).wrapping_add(1);
-                                        {
-                                            *case_index.write().unwrap() = 37;
-                                            continue;
-                                        }
-                                    }
+                                    *i2.write().unwrap() =
+                                        temper_core::read_locked(&i2).wrapping_add(1);
+                                    *case_index.write().unwrap() = 37;
+                                    continue;
                                 }
                                 *case_index.write().unwrap() = 39;
                             }
@@ -1082,32 +1066,30 @@ pub fn lookup(key: impl ToArcString) -> Result<i32, NotFound> {
 pub fn scan(keys: impl temper_core::ToList<Arc<String>>) -> Arc<String> {
     let keys = keys.to_list();
     let mut out = Arc::new(String::new());
-    {
-        let length = temper_core::ListedTrait::len(&keys);
-        let mut i: i32 = 0;
-        'outer: while i < length {
-            let k = temper_core::ListedTrait::get(&keys, i);
-            i = i.wrapping_add(1);
-            'ok: {
-                let e: NotFound;
-                'catch: {
-                    if k.as_str() == "stop" {
-                        break 'outer;
-                    }
-                    out = Arc::new(format!(
-                        "{out}{}",
-                        match lookup(k.clone()) {
-                            Ok(v) => v,
-                            Err(failure3) => {
-                                e = Into::into(failure3);
-                                break 'catch;
-                            }
-                        }
-                    ));
-                    break 'ok;
+    let length = temper_core::ListedTrait::len(&keys);
+    let mut i: i32 = 0;
+    'outer: while i < length {
+        let k = temper_core::ListedTrait::get(&keys, i);
+        i = i.wrapping_add(1);
+        'ok: {
+            let e: NotFound;
+            'catch: {
+                if k.as_str() == "stop" {
+                    break 'outer;
                 }
-                out = Arc::new(format!("{out}!{}", e.0.key));
+                out = Arc::new(format!(
+                    "{out}{}",
+                    match lookup(k.clone()) {
+                        Ok(v) => v,
+                        Err(failure3) => {
+                            e = Into::into(failure3);
+                            break 'catch;
+                        }
+                    }
+                ));
+                break 'ok;
             }
+            out = Arc::new(format!("{out}!{}", e.0.key));
         }
     }
     out.clone()
@@ -1141,44 +1123,40 @@ pub(crate) fn noisy(k: impl ToArcString) -> Arc<String> {
 pub(crate) fn skim(keys: impl temper_core::ToList<Arc<String>>) -> Arc<String> {
     let keys = keys.to_list();
     let mut out = Arc::new(String::new());
-    {
-        let mut i: i32 = 0;
-        'outer: while i < temper_core::ListedTrait::len(&keys) {
-            let k = temper_core::ListedTrait::get(&keys, i);
-            'ok: {
-                'orelse: {
-                    if k.as_str() == "z" {
-                        let _ = NotFound::new(noisy(k.clone()));
-                        break 'orelse;
-                    }
-                    if k.as_str() == "stop" {
-                        break 'outer;
-                    }
-                    'ok2: {
-                        'orelse2: {
-                            if k.as_str() == "y" {
-                                let _ = NotFound::new(noisy(k.clone()));
-                                break 'orelse2;
-                            }
-                            if k.as_str() == "skip" {
-                                {
-                                    i = i.wrapping_add(1);
-                                    continue 'outer;
-                                }
-                            }
-                            break 'ok2;
-                        }
-                        {
-                            out = Arc::new(format!("{out}!"));
-                        };
-                    }
-                    out = Arc::new(format!("{out}{k}"));
-                    break 'ok;
+    let mut i: i32 = 0;
+    'outer: while i < temper_core::ListedTrait::len(&keys) {
+        let k = temper_core::ListedTrait::get(&keys, i);
+        'ok: {
+            'orelse: {
+                if k.as_str() == "z" {
+                    let _ = NotFound::new(noisy(k.clone()));
+                    break 'orelse;
                 }
-                println!("fallback");
+                if k.as_str() == "stop" {
+                    break 'outer;
+                }
+                'ok2: {
+                    'orelse2: {
+                        if k.as_str() == "y" {
+                            let _ = NotFound::new(noisy(k.clone()));
+                            break 'orelse2;
+                        }
+                        if k.as_str() == "skip" {
+                            i = i.wrapping_add(1);
+                            continue 'outer;
+                        }
+                        break 'ok2;
+                    }
+                    {
+                        out = Arc::new(format!("{out}!"));
+                    };
+                }
+                out = Arc::new(format!("{out}{k}"));
+                break 'ok;
             }
-            i = i.wrapping_add(1);
+            println!("fallback");
         }
+        i = i.wrapping_add(1);
     }
     out.clone()
 }
