@@ -109,13 +109,13 @@ def _stepped() -> str:
 
 
 def _paired(y: int | None, /) -> int:
-    t_0 = _step(1)
+    step = _step(1)
     t: int
     if y is None:
         return -2
     else:
         t = y
-    return _pair(t_0, t)
+    return _pair(step, t)
 
 
 def _listed(y: int | None, z: int | None, /) -> _Sequence[int]:
@@ -200,16 +200,16 @@ def _do_jumps(ys: _Sequence[int | None], /) -> str:
 
 
 def _do_return(y: int | None, z: int, /) -> str:
-    t_0: int
+    int32: int
     if y is None:
         if z > 0:
             if z > 5:
                 return 'big'
             return 'pos'
-        t_0 = 0
+        int32 = 0
     else:
-        t_0 = y
-    v = t_0
+        int32 = y
+    v = int32
     return f'v{v}'
 
 
@@ -221,7 +221,7 @@ def _ordered(ys: _Sequence[int | None], /) -> int:
     sum = 0
     i = 0
     while i < len(ys):
-        t_0 = _step(_int_add(10, i))
+        step = _step(_int_add(10, i))
         t: int
         subject: int | None = _list_get(ys, i)
         if subject is None:
@@ -230,7 +230,7 @@ def _ordered(ys: _Sequence[int | None], /) -> int:
             continue
         else:
             t = subject
-        sum = _int_add(sum, _trio(t_0, t, _step(_int_add(30, i))))
+        sum = _int_add(sum, _trio(step, t, _step(_int_add(30, i))))
         i = _int_add(i, 1)
     return sum
 
@@ -290,8 +290,9 @@ def _first_big(rows: _Sequence[_Sequence[int | None]], keys: _Sequence[int | Non
     with _LabelPair() as outer_1:
         while i < len(rows):
             with outer_1.continuing:
-                t_0: int
-                if (subject := _list_get(keys, i)) is None:
+                subject: int | None = _list_get(keys, i)
+                int32: int
+                if subject is None:
                     row = _list_get(rows, i)
                     first = -1
                     j = 0
@@ -309,10 +310,10 @@ def _first_big(rows: _Sequence[_Sequence[int | None]], keys: _Sequence[int | Non
                             first = v
                             break
                         j = _int_add(j, 1)
-                    t_0 = first
+                    int32 = first
                 else:
-                    t_0 = subject
-                k = t_0
+                    int32 = subject
+                k = int32
                 seen = f'{seen}{k},'
                 i = _int_add(i, 1)
     return seen
@@ -342,14 +343,14 @@ def _via_orelse(words: _Sequence[str], /) -> str:
 
 
 def _via_if(n: int, /) -> str:
-    t_0: str
+    string: str
     if n > 0:
-        t_0 = 'pos'
+        string = 'pos'
     else:
         if n < -5:
             return 'low'
-        t_0 = 'neg'
-    s = t_0
+        string = 'neg'
+    s = string
     return f's={s}'
 
 
@@ -374,7 +375,8 @@ def _escaped(text: str, /) -> str:
 
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _steps: int = 0
-_console.log(f"{'null' if (_part := _next(1)) is None else str(_part)} {'null' if (_part2 := _next(None)) is None else str(_part2)}")
+_string = f"{'null' if (_part := _next(1)) is None else str(_part)} "
+_console.log(_string + ('null' if (_part2 := _next(None)) is None else str(_part2)))
 _console.log(f"{_sum_present((1, None, 3))} {_sum_until_bad(('1', '2', 'x', '4'))}")
 _console.log(f"{_parsed_or('12')} {_parsed_or('x')} {_stepped()}")
 _console.log(f'{_paired(3)} {_paired(None)}')

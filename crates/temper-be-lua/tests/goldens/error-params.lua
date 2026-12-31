@@ -63,7 +63,7 @@ local function mapAll(xs, f)
     local i = 0
     while i < length do
       local x = temper.list_get(xs, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       temper.listbuilder_add(out, f(x))
     end
   end
@@ -207,7 +207,7 @@ local function each()
   local i = 0
   while i < length do
     local k = temper.list_get(ks, i)
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     temper.log("each " .. find(k))
   end
 end
@@ -272,7 +272,7 @@ local function upToTwo(n)
   if n > 2 then
     error(Missing(tostring(n)))
   end
-  return temper.int32_add(n, 1)
+  return n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1
 end
 
 ---@alias error-params.Step fun(x: integer): integer
@@ -289,7 +289,7 @@ local function runSteps(steps, x)
     local i = 0
     while i < length do
       local s = temper.list_get(steps, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       t = temper.int32_add(t, s(x))
     end
   end
@@ -312,7 +312,7 @@ end
 ---@param n integer
 ---@return integer
 local function plusOne(n)
-  return temper.int32_add(n, 1)
+  return n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1
 end
 
 ---@param text string
@@ -334,7 +334,7 @@ local function bracketed(m)
 end
 
 local doubled = mapAll({ 1, 2, 3 }, function(n) return temper.int32_mul(n, 2) end)
-local safe = function(n) return temper.int32_add(n, 1) end
+local safe = function(n) return n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1 end
 temper.log(temper.listed_join(doubled, ",", function(n) return tostring(n) end) .. " " .. safe(1))
 ---@type integer[]
 local named
@@ -387,7 +387,7 @@ if not t_4 then
   t_3 = "missing " .. e2.key
 end
 temper.log(t_3)
-temper.log(temper.listed_join(temper.listed_sorted({ 3, 1, 2 }, function(a, b) return temper.int32_sub(a, b) end), ",", function(n) return tostring(n) end))
+temper.log(temper.listed_join(temper.listed_sorted({ 3, 1, 2 }, function(a, b) return a - b < -2147483648 and a - b + 4294967296 or (a - b > 2147483647 and a - b - 4294967296 or a - b) end), ",", function(n) return tostring(n) end))
 ks = { "one", "two", "six" }
 m = temper.map_constructor({ temper.pair_constructor("one", 1), temper.pair_constructor("six", 2) })
 local safeBuilt = temper.list_tolistbuilder(temper.mapped_tolistwith(m, function(k, v) return temper.int32_mul(v, 10) end))
@@ -434,6 +434,7 @@ if not temper.catch(function()
 end, Missing) then
   t_7 = -2
 end
+local string_ = t_7 .. " "
 ---@type integer
 local t_8
 if not temper.catch(function()
@@ -441,7 +442,7 @@ if not temper.catch(function()
 end, Missing) then
   t_8 = -3
 end
-temper.log(t_7 .. " " .. t_8 .. " " .. temper.listed_join(safeBuilt, ",", function(n) return tostring(n) end))
+temper.log(string_ .. t_8 .. " " .. temper.listed_join(safeBuilt, ",", function(n) return tostring(n) end))
 local held = Holder(function(k) return 4 end, "four")
 ---@type error-params.Holder|temper.Null
 local heldTwo
@@ -459,10 +460,11 @@ if not t_9 then
   temper.log("missing " .. e3.key)
   heldSix = temper.null
 end
-local string_ = held.n .. " "
+local string_2 = held.n .. " "
 local subject = temper.is_null(heldTwo) and temper.null or (heldTwo --[[@as error-params.Holder]]).n
+local value = string_2 .. (temper.is_null(subject) and -1 or (subject --[[@as integer]])) .. " "
 local subject2 = temper.is_null(heldSix) and temper.null or (heldSix --[[@as error-params.Holder]]).n
-temper.log(string_ .. (temper.is_null(subject) and -1 or (subject --[[@as integer]])) .. " " .. (temper.is_null(subject2) and -1 or (subject2 --[[@as integer]])))
+temper.log(value .. (temper.is_null(subject2) and -1 or (subject2 --[[@as integer]])))
 local bumped = temper.listed_map({ 1, 2 }, safe)
 local twice = mapTwice({ 1, 2 }, safe)
 ---@type integer[]

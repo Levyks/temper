@@ -110,6 +110,7 @@ const NAMESPACES: &[(&str, &str)] = &[
         "Microsoft.VisualStudio.TestTools.UnitTesting",
     ),
     ("Async", "TemperLang.Core"),
+    ("BytesSupport", "TemperLang.Core"),
     ("Core", "TemperLang.Core"),
     ("CultureInfo", "System.Globalization"),
     ("Enumerable", "System.Linq"),
@@ -2475,13 +2476,18 @@ impl<'a> Translator<'a> {
                 }
                 return self.sink(value, place, out);
             }
-            Node::Panic { cause } => {
+            Node::Panic { .. } => {
+                let (message, cause) = p.nodes.panic_parts(id);
+                let message = match message {
+                    Some(message) => self.value_after(message, out)?,
+                    None => Expr::Str("panic".into()),
+                };
                 let cause = cause.map(|c| self.expr(c)).transpose()?;
-                out.extend(self.panic(cause));
+                out.extend(self.panic(message, cause));
                 return Ok(());
             }
             Node::Error { .. } if matches!(place, Sink::Drop) => {
-                out.extend(self.panic(None));
+                out.extend(self.panic(Expr::Str("panic".into()), None));
                 return Ok(());
             }
             // `void`, as an `orelse`'s fallback, does nothing, as does any
@@ -2558,11 +2564,8 @@ impl<'a> Translator<'a> {
     /// which no handler catches, as it's no error; Kotlin's threw what
     /// an `orelse` caught. `orelse panic()`'s has the error it handles as
     /// its cause, the inner exception.
-    fn panic(&mut self, cause: Option<Expr>) -> Vec<Stmt> {
-        let args = [Expr::Str("panic".into())]
-            .into_iter()
-            .chain(cause)
-            .collect();
+    fn panic(&mut self, message: Expr, cause: Option<Expr>) -> Vec<Stmt> {
+        let args = [message].into_iter().chain(cause).collect();
         vec![Stmt::Throw(Some(self.class("Core").method("Panic", args)))]
     }
 
@@ -2571,7 +2574,8 @@ impl<'a> Translator<'a> {
         let mut n = 1;
         loop {
             let name = format!("{base}{n}");
-            if !self.whole.taken.contains(&name) && self.taken.insert(name.clone()) {
+            let bare = name.trim_start_matches('@').to_string();
+            if !self.whole.taken.contains(&bare) && self.taken.insert(bare) {
                 return name;
             }
             n += 1;
@@ -2807,7 +2811,9 @@ impl<'a> Translator<'a> {
             }
             Node::Return { value } => match value.map(|v| (v, p.nodes.get(v))) {
                 None | Some((_, Node::VoidLit {})) => out.push(Stmt::Return(None)),
-                Some((_, Node::Error { .. })) => out.extend(self.panic(None)),
+                Some((_, Node::Error { .. })) => {
+                    out.extend(self.panic(Expr::Str("panic".into()), None))
+                }
                 Some((v, _)) => {
                     let e = self.expr(v)?;
                     out.push(Stmt::Return(Some(e)));
@@ -2815,7 +2821,7 @@ impl<'a> Translator<'a> {
             },
             Node::ExprStatement { expr } => {
                 if let Node::Error { .. } = p.nodes.get(expr) {
-                    out.extend(self.panic(None));
+                    out.extend(self.panic(Expr::Str("panic".into()), None));
                     return Ok(());
                 }
                 let expr = unconverted(p, expr);
@@ -3132,6 +3138,10 @@ impl<'a> Translator<'a> {
             Node::Int64Lit { value } => Expr::Long(value),
             Node::Float64Lit { value } => Expr::Float(value),
             Node::StringLit { value } => Expr::Str(p.strings.get(value).to_string()),
+            Node::BytesLit { hex } => {
+                let hex = Expr::Str(p.strings.get(hex).to_string());
+                self.class("Convert").method("FromHexString", vec![hex])
+            }
             Node::TypeValue { of } => Expr::name(match p.types.get(of) {
                 TypeData::Scalar(s) => match s {
                     Scalar::Void => "typeof(void)",
@@ -3674,8 +3684,9 @@ impl<'a> Translator<'a> {
                 Scalar::Boolean | Scalar::Int32 | Scalar::Int64 | Scalar::Float64
             ),
             // String indices are ints; std's `Date` a `DateTime`.
-            TypeData::Nominal { decl, .. } => connected::lookup_type(&self.qname(decl))
-                .is_some_and(|c| c.namespace.is_empty() || c.name == "DateTime"),
+            TypeData::Nominal { decl, .. } => {
+                connected::lookup_type(&self.qname(decl)).is_some_and(|c| c.value)
+            }
             _ => false,
         }
     }

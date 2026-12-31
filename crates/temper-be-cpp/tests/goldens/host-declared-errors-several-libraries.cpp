@@ -203,16 +203,15 @@ void global_init_init() {
     } else {
       std::shared_ptr<Unreadable> e = readingResult.error();
       core::Str string = e->get_message() + ", caused by ";
-      core::Str value2 = string;
       std::shared_ptr<core::Failure> subject2 = e->get_cause();
       core::NullableParam<core::Str> subject = subject2 == nullptr ? nullptr : core::NullableParam<core::Str>(subject2->get_message());
-      core::Console::log(temper_globals::console.value, value2 + (subject == nullptr ? TEMPER_STR("nothing") : subject.value));
+      core::Console::log(temper_globals::console.value, string + (subject == nullptr ? TEMPER_STR("nothing") : subject.value));
       r = 0;
     }
-    int32_t value3 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("two"));
-    int32_t value4 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("zero"));
-    int32_t value5 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("x"));
-    core::Console::log(temper_globals::console.value, std::to_string(r) + " " + std::to_string(value3) + " " + std::to_string(value4) + " " + std::to_string(value5) + " " + std::to_string(host_declared_errors_several_libraries::ratio(TEMPER_STR("z"), TEMPER_STR("two"))));
+    int32_t value2 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("two"));
+    int32_t value3 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("zero"));
+    int32_t value4 = host_declared_errors_several_libraries::ratio(TEMPER_STR("a"), TEMPER_STR("x"));
+    core::Console::log(temper_globals::console.value, std::to_string(r) + " " + std::to_string(value2) + " " + std::to_string(value3) + " " + std::to_string(value4) + " " + std::to_string(host_declared_errors_several_libraries::ratio(TEMPER_STR("z"), TEMPER_STR("two"))));
     auto parseCountResult = count_errors::parseCount(TEMPER_STR("x"));
     if (!parseCountResult.has_value()) {
       core::uncaught_failure(parseCountResult.error());

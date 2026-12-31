@@ -34,6 +34,7 @@ impl Unlucky {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("unlucky".to_string())
     }

@@ -70,12 +70,12 @@ namespace temper {
         }
 
         // `orelse panic()`'s panic, in place of the failure it handles,
-        // which stays its cause: `panic`, then `caused by: …` lines, the
+        // which stays its cause: `panic`, or its own message, then `caused by: …` lines, the
         // failure's and its causes'. C++ exceptions have no cause, so the
         // message says it.
         template<class F>
-        [[noreturn]] void panic_caused_by(const F& failure) {
-            panic("panic\ncaused by: " + failure_report(*failure));
+        [[noreturn]] void panic_caused_by(const F& failure, const std::string& message = "panic") {
+            panic(message + "\ncaused by: " + failure_report(*failure));
         }
 
         // A failure nothing handled at a module's top level, thrown out of
@@ -142,6 +142,18 @@ namespace temper {
 
             Str get_message() const override {
                 return Str("invalid code point");
+            }
+        };
+
+        // What making a string from bytes gives for bytes that aren't
+        // valid UTF-8.
+        struct InvalidUtf8 : public virtual CoreError {
+            static std::shared_ptr<InvalidUtf8> make() {
+                return std::make_shared<InvalidUtf8>();
+            }
+
+            Str get_message() const override {
+                return Str("invalid utf8");
             }
         };
 

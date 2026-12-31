@@ -81,7 +81,7 @@ end
 local function countBelow(s)
   local i = 0
   while i < parsed(s) do
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
   return i
 end
@@ -91,7 +91,7 @@ end
 local function firstOver(n)
   local i = 0
   while i < 9 do
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     if i > n then
       break
     end
@@ -108,11 +108,11 @@ local function sumSkipping(n)
     while i < 5 do
       repeat
         if i == n then
-          i = temper.int32_add(i, 1)
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
           break
         end
-        sum = temper.int32_add(sum, i)
-        i = temper.int32_add(i, 1)
+        sum = sum + i < -2147483648 and sum + i + 4294967296 or (sum + i > 2147483647 and sum + i - 4294967296 or sum + i)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
     end
   end
@@ -128,7 +128,7 @@ local function tenTimes(n)
       if i == n then
         return temper.int32_mul(i, 10)
       end
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   error(Missing())
@@ -150,6 +150,7 @@ local function viaOrElse(n)
   end, Missing) then
     t_1 = -1
   end
+  local value = t_1 .. " "
   ---@type integer
   local t_2
   if not temper.catch(function()
@@ -157,6 +158,7 @@ local function viaOrElse(n)
   end, Missing) then
     t_2 = -1
   end
+  local string_ = value .. t_2 .. " "
   ---@type integer
   local t_3
   if not temper.catch(function()
@@ -164,7 +166,7 @@ local function viaOrElse(n)
   end, Missing) then
     t_3 = -1
   end
-  return t_1 .. " " .. t_2 .. " " .. t_3
+  return string_ .. t_3
 end
 
 ---@return integer
@@ -277,6 +279,7 @@ if not temper.catch(function()
 end, Missing) then
   t_2 = -1
 end
+local string_ = t_2 .. " "
 ---@type integer|temper.Null
 local t_3
 if not temper.catch(function()
@@ -284,13 +287,14 @@ if not temper.catch(function()
 end, Missing) then
   t_3 = temper.null
 end
-temper.log(t_2 .. " " .. tostring(isNone(t_3)))
+temper.log(string_ .. tostring(isNone(t_3)))
 temper.log(viaOrElse(2))
 temper.log(viaOrElse(12))
-local string_ = pick(true) .. " "
+local string_2 = pick(true) .. " "
 local subject = named(true)
+local value = string_2 .. (temper.is_null(subject) and "-" or (subject --[[@as string]])) .. " "
 local subject2 = named(false)
-temper.log(string_ .. (temper.is_null(subject) and "-" or (subject --[[@as string]])) .. " " .. (temper.is_null(subject2) and "null" or (subject2 --[[@as string]])))
+temper.log(value .. (temper.is_null(subject2) and "null" or (subject2 --[[@as string]])))
 ---@type integer
 local t_4
 if not temper.catch(function()
@@ -298,6 +302,7 @@ if not temper.catch(function()
 end, Missing) then
   t_4 = -1
 end
+local string_4 = t_4 .. " "
 ---@type integer
 local t_5
 if not temper.catch(function()
@@ -305,6 +310,7 @@ if not temper.catch(function()
 end, Missing) then
   t_5 = -1
 end
+local string_3 = string_4 .. t_5 .. " "
 ---@type integer
 local t_6
 if not temper.catch(function()
@@ -312,7 +318,7 @@ if not temper.catch(function()
 end, Missing) then
   t_6 = -1
 end
-temper.log(t_4 .. " " .. t_5 .. " " .. t_6)
+temper.log(string_3 .. t_6)
 temper.log(chosen(true) .. " " .. shout("hey"))
 branch(0, 2)
 branch(2, 0)

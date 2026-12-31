@@ -65,7 +65,12 @@ use temper_be_py::{OutFile, PY, translate};
 use temper_be_testkit::{self as kit, Case, Goldens};
 
 /// The shared programs that Python's translation covers so far.
-const PROGRAMS: [&str; 42] = [
+const PROGRAMS: [&str; 47] = [
+    "bytes",
+    "binary-std",
+    "layouts",
+    "bytes-host",
+    "bytes-matrix",
     "classes",
     "spreads",
     "nullables",
@@ -894,6 +899,7 @@ fn runs() {
         // logs, for `host_interop`.
         let mut interop = None;
         let mut own = Vec::new();
+        let mut bytes_host = None;
         for case in kit::with_split_programs(cases()) {
             let path = &case.key;
             let root = out.join(path);
@@ -928,6 +934,9 @@ fn runs() {
             }
             if let Some(at) = INTEROP.iter().position(|&k| k == case.key) {
                 own.push((at, project.clone(), case.expected.clone()));
+            }
+            if case.key == "bytes-host" {
+                bytes_host = Some((projects.clone(), case.expected.clone()));
             }
             let tests = project.join("tests");
             if tests.exists() {
@@ -993,6 +1002,9 @@ fn runs() {
             };
             let logs = [&logged[..], &params[..], &failing[..]];
             host_interop(&python, checkers, &out, &projects, logs, &mut failures);
+        }
+        if let Some((projects, logged)) = bytes_host {
+            host_bytes(&python, &projects, &logged, &mut failures);
         }
         check_types(
             &out,
@@ -1115,6 +1127,34 @@ fn host_interop(
         )
         .collect();
     kit::check_log(failures, "host interop", &run, &expected);
+}
+
+fn host_bytes(python: &str, projects: &[PathBuf], logged: &[String], failures: &mut Vec<String>) {
+    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/host/host_bytes.py");
+    let run = python_command(python)
+        .arg("-B")
+        .arg(&script)
+        .env("PYTHONPATH", env::join_paths(projects).unwrap())
+        .output()
+        .unwrap();
+    let expected: Vec<String> = (logged.iter().cloned())
+        .chain(
+            [
+                "keep 010203",
+                "keep_maybe 090203",
+                "Box 090903",
+                "held bytes bytes None",
+                "Box.bytes bytes",
+                "same True",
+                "decoded 'hi hi' 'invalid hi\\ufffd'",
+                "keep_all 06,07",
+                "Packet.payload 090909",
+                "Sink bytes 090203",
+            ]
+            .map(String::from),
+        )
+        .collect();
+    kit::check_log(failures, "host bytes", &run, &expected);
 }
 
 /// std's modules that build as a library of its own

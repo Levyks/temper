@@ -634,10 +634,11 @@ void global_init_init() {
     std::shared_ptr<Mark> mark = Mark::make(nullptr);
     std::shared_ptr<Mark> bigger = std::make_shared<Mark>(*mark);
     bigger->size = 3;
-    core::Str string = std::to_string(turned->level) + " ";
+    core::Str string2 = std::to_string(turned->level) + " ";
     core::NullableParam<core::Str> subject = turned->note;
+    core::Str string = string2 + (subject == nullptr ? TEMPER_STR("-") : subject.value) + " " + std::to_string(turned->twice) + " ";
     core::NullableParam<core::Str> subject2 = bigger->note;
-    core::Console::log(temper_globals::console.value, string + (subject == nullptr ? TEMPER_STR("-") : subject.value) + " " + std::to_string(turned->twice) + " " + (subject2 == nullptr ? TEMPER_STR("-") : subject2.value) + " " + std::to_string(bigger->size));
+    core::Console::log(temper_globals::console.value, string + (subject2 == nullptr ? TEMPER_STR("-") : subject2.value) + " " + std::to_string(bigger->size));
     Counted::temper_statics::zero.value = 0;
     Counted::temper_statics::label.value = TEMPER_STR("c");
     std::shared_ptr<Counted> spread2 = Counted::one();
@@ -666,7 +667,7 @@ void global_init_init() {
       value4 = -1;
     }
     caught->h = value4;
-    core::Str string2 = caught->toString() + " ";
+    core::Str string3 = caught->toString() + " ";
     core::Str value5;
     auto sizedResult = spreads::sized(temper_globals::a.value, 4);
     if (sizedResult.has_value()) {
@@ -674,7 +675,7 @@ void global_init_init() {
     } else {
       value5 = TEMPER_STR("-");
     }
-    core::Console::log(temper_globals::console.value, string2 + value5);
+    core::Console::log(temper_globals::console.value, string3 + value5);
     core::Str value6;
     auto sizedResult2 = spreads::sized(temper_globals::a.value, -1);
     if (sizedResult2.has_value()) {

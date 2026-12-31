@@ -3,7 +3,7 @@ local temper = require("temper-core")
 ---@param x integer
 ---@return integer
 local function good(x)
-  return temper.int32_add(x, 1)
+  return x + 1 > 2147483647 and x + 1 - 4294967296 or x + 1
 end
 
 ---@param x any

@@ -10,7 +10,7 @@ local function shadowed()
   local t = 0
   do
     local helper2 = 5
-    t = temper.int32_add(t, helper2)
+    t = t + helper2 < -2147483648 and t + helper2 + 4294967296 or (t + helper2 > 2147483647 and t + helper2 - 4294967296 or t + helper2)
   end
   return temper.int32_add(t, helper())
 end
@@ -20,7 +20,7 @@ local function redeclared()
   local s = ""
   do
     local x = 1
-    s = s .. temper.int32_add(x, 1)
+    s = s .. (x + 1 > 2147483647 and x + 1 - 4294967296 or x + 1)
   end
   do
     local x = "a"
@@ -41,7 +41,7 @@ local function chain(n)
   else
     d = 12
   end
-  return temper.int32_add(d, n)
+  return d + n < -2147483648 and d + n + 4294967296 or (d + n > 2147483647 and d + n - 4294967296 or d + n)
 end
 
 ---@param n integer
@@ -54,7 +54,7 @@ local function again(n)
   else
     d = temper.int32_unm(n)
   end
-  d = temper.int32_add(d, 1)
+  d = d + 1 > 2147483647 and d + 1 - 4294967296 or d + 1
   return d
 end
 
@@ -66,7 +66,7 @@ local function partial(n)
   local d
   if n > 0 then
     d = n
-    total = temper.int32_add(total, d)
+    total = total + d < -2147483648 and total + d + 4294967296 or (total + d > 2147483647 and total + d - 4294967296 or total + d)
   else
     temper.log("none")
   end

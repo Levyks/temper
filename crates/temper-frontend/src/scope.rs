@@ -206,6 +206,7 @@ impl Scopes {
             Function::Angle,
             Function::List,
             Function::Caught,
+            Function::FromValidUtf8,
         ] {
             let builtin = Builtin::Function(function);
             let name = names.intern(builtin.name());

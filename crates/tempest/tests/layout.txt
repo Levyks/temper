@@ -5,6 +5,7 @@
 cpp * temper-core/any_value.hpp
 cpp * temper-core/base_types.hpp
 cpp * temper-core/boolean.hpp
+cpp * temper-core/bytes.hpp
 cpp * temper-core/casting.hpp
 cpp * temper-core/compare.hpp
 cpp * temper-core/console.hpp
@@ -165,6 +166,7 @@ cpp types/string/is-empty is-empty/init.cpp
 cpp types/string/is-empty is-empty/init.hpp
 cpp types/string/is-empty is-empty/main.cpp
 csharp * temper-core/Async.cs
+csharp * temper-core/Bytes.cs
 csharp * temper-core/Core.cs
 csharp * temper-core/Failure.cs
 csharp * temper-core/Float64.cs
@@ -413,6 +415,7 @@ java * temper-core/src/main/java/temper/core/Core.java
 java * temper-core/src/main/java/temper/core/CoreException.java
 java * temper-core/src/main/java/temper/core/Generator.java
 java * temper-core/src/main/java/temper/core/InvalidCodePoint.java
+java * temper-core/src/main/java/temper/core/InvalidUtf8.java
 java * temper-core/src/main/java/temper/core/LateInit.java
 java * temper-core/src/main/java/temper/core/MissingKey.java
 java * temper-core/src/main/java/temper/core/NonNull.java
@@ -655,6 +658,7 @@ java types/string/is-empty meta name is-empty
 java types/string/is-empty meta version 0.0.1
 js * temper-core/async.js
 js * temper-core/bitvector.js
+js * temper-core/bytes.js
 js * temper-core/check-type.js
 js * temper-core/core.js
 js * temper-core/date.js
@@ -1164,6 +1168,7 @@ py types/string/is-empty meta name is-empty
 py types/string/is-empty meta version 0.0.1
 rust * temper-core/Cargo.lock
 rust * temper-core/Cargo.toml
+rust * temper-core/src/bytes.rs
 rust * temper-core/src/failure.rs
 rust * temper-core/src/float64.rs
 rust * temper-core/src/generator.rs

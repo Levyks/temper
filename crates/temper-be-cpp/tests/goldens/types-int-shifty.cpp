@@ -23,7 +23,6 @@ void global_init_init();
 #include <temper-core/string_builder.hpp>
 #include <cstdint>
 #include <memory>
-#include <sstream>
 #include <string>
 
 namespace shifty {
@@ -37,7 +36,7 @@ static core::GlobalSlot<std::shared_ptr<core::Console::Type>> console;
 }  // namespace temper_globals
 
 static core::Str insertUnderscores(core::Str const & hexString) {
-  std::shared_ptr<std::ostringstream> sb = core::StringBuilder::make();
+  std::shared_ptr<std::string> sb = core::StringBuilder::make();
   int32_t idx = core::String::begin();
   int32_t end = core::String::end(hexString);
   if (core::Compare::cmp(idx, end) < 0) {
@@ -168,7 +167,7 @@ void global_init_init() {
     and64(int64_t{3}, int64_t{1});
     and64(int64_t{2}, int64_t{3});
     and64(int64_t{-2}, int64_t{7});
-    and64(int64_t{297421889964898413}, int64_t{-3505189831424144594});
+    and64(int64_t{297421889964898413}, int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("or32"));
     or32(0, 0);
     or32(0, 1);
@@ -186,7 +185,7 @@ void global_init_init() {
     or64(int64_t{3}, int64_t{1});
     or64(int64_t{2}, int64_t{3});
     or64(int64_t{-2}, int64_t{7});
-    or64(int64_t{297421889964898413}, int64_t{-3505189831424144594});
+    or64(int64_t{297421889964898413}, int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("bComp32"));
     bComp32(0);
     bComp32(1);
@@ -202,7 +201,7 @@ void global_init_init() {
     bComp64(int64_t{2});
     bComp64(int64_t{-2});
     bComp64(int64_t{297421889964898413});
-    bComp64(int64_t{-3505189831424144594});
+    bComp64(int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("shl32"));
     shl32(5, 0);
     shl32(5, 1);

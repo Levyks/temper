@@ -33,16 +33,16 @@ pub fn good(x: i32) -> i32 {
     x.wrapping_add(1)
 }
 
-pub(crate) fn mismatched(x: i32) -> i32 {
+pub(crate) fn mismatched(_x: i32) -> i32 {
     panic!();
 }
 
-pub(crate) fn misspelled(s: impl ToArcString) -> i32 {
-    let s = s.to_arc_string();
+pub(crate) fn misspelled(_s: impl ToArcString) -> i32 {
+    let _s = _s.to_arc_string();
     panic!()
 }
 
-pub(crate) fn unknown_type(x: temper_core::AnyValue) -> i32 {
+pub(crate) fn unknown_type(_x: temper_core::AnyValue) -> i32 {
     1
 }
 
@@ -50,7 +50,7 @@ pub(crate) fn after_unclosed(x: i32) -> i32 {
     x.wrapping_mul(3)
 }
 
-pub(crate) fn stored(x: i32) -> Arc<String> {
+pub(crate) fn stored(_x: i32) -> Arc<String> {
     panic!();
 }
 

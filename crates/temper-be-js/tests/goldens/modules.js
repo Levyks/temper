@@ -149,6 +149,7 @@ console.log(`calls ${calls2}`);
 console.log(`calls now ${bump()}`);
 console.log(`ruled ${ruled(4)}`);
 const half = new Ratio(1, 2);
+const t$1 = half.eq(new Ratio(2, 4));
 /** @type {boolean} */
 let t$0;
 {
@@ -156,41 +157,41 @@ let t$0;
   t$0 = left == null ? false : left.eq(half);
 }
 /** @type {boolean} */
-let t$1;
+let t$2;
 {
   const left2 = half;
   const right = ratioOf(1, 0);
-  t$1 = right == null ? false : left2.eq(right);
+  t$2 = right == null ? false : left2.eq(right);
 }
-console.log(`${half.eq(new Ratio(2, 4))} ${t$0} ${!t$1}`);
+console.log(`${t$1} ${t$0} ${!t$2}`);
 /** @type {(arg0: string) => string} */
 const tripled = (x) => `${x}t`;
 const paired = new Paired("a");
 const added = paired.apply((x) => `${x}5`);
 console.log(`paired ${viaSteps(paired)} ${viaOn(paired, tripled)} ${paired.apply(tripled)} ${added}`);
 /** @type {Spot} */
-let t$2;
-{
-  const spread = new Spot(1, 2);
-  t$2 = new Spot(spread.x, 5);
-}
-const moved = t$2;
-/** @type {Tag} */
 let t$3;
 {
-  const spread2 = new Tag("t");
-  t$3 = new Tag(spread2.name, 3);
+  const spread = new Spot(1, 2);
+  t$3 = new Spot(spread.x, 5);
 }
-const tag = t$3;
-/** @type {Both<string | null>} */
+const moved = t$3;
+/** @type {Tag} */
 let t$4;
+{
+  const spread2 = new Tag("t");
+  t$4 = new Tag(spread2.name, 3);
+}
+const tag = t$4;
+/** @type {Both<string | null>} */
+let t$5;
 {
   /** @type {Both<string | null>} */
   const spread3 = new Both(null, "b");
-  t$4 = new Both(spread3.first, "c");
+  t$5 = new Both(spread3.first, "c");
 }
 /** @type {Both<string | null>} */
-const both = t$4;
+const both = t$5;
 const names = `${tag.name ?? "-"} ${both.first ?? "-"} ${both.second ?? "-"}`;
 console.log(`spot ${moved.x} ${moved.y} ${names} ${tag.with_(1)}`);
 console.log(garage());

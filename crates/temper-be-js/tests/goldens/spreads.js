@@ -762,7 +762,6 @@ try {
   if (!(e$ instanceof SizeError)) throw e$;
   t$17 = 0;
 }
-const t$19 = t$17;
 /** @type {number} */
 let t$18;
 try {
@@ -771,16 +770,17 @@ try {
   if (!(e$ instanceof SizeError)) throw e$;
   t$18 = -1;
 }
-const caught = new Box(t$19, t$18, a.label);
+const caught = new Box(t$17, t$18, a.label);
+const t$20 = caught.toString();
 /** @type {string} */
-let t$20;
+let t$19;
 try {
-  t$20 = sized(a, 4).toString();
+  t$19 = sized(a, 4).toString();
 } catch (e$) {
   if (!(e$ instanceof SizeError)) throw e$;
-  t$20 = "-";
+  t$19 = "-";
 }
-console.log(`${caught.toString()} ${t$20}`);
+console.log(`${t$20} ${t$19}`);
 /** @type {string} */
 let t$21;
 try {

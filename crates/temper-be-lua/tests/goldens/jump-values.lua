@@ -6,7 +6,7 @@ local steps
 ---@param n integer
 ---@return integer
 local function step(n)
-  steps = temper.int32_add(steps, 1)
+  steps = steps + 1 > 2147483647 and steps + 1 - 4294967296 or steps + 1
   temper.log("step " .. n)
   return n
 end
@@ -34,7 +34,7 @@ local function next_(y)
   else
     x = y --[[@as integer]]
   end
-  return temper.int32_add(x, 1)
+  return x + 1 > 2147483647 and x + 1 - 4294967296 or x + 1
 end
 
 ---@param ys (integer|temper.Null)[]
@@ -49,13 +49,13 @@ local function sumPresent(ys)
         local t
         local subject = temper.list_get(ys, i)
         if temper.is_null(subject) then
-          i = temper.int32_add(i, 1)
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
           break
         else
           t = subject --[[@as integer]]
         end
-        sum = temper.int32_add(sum, t)
-        i = temper.int32_add(i, 1)
+        sum = sum + t < -2147483648 and sum + t + 4294967296 or (sum + t > 2147483647 and sum + t - 4294967296 or sum + t)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
     end
   end
@@ -81,8 +81,8 @@ local function sumUntilBad(words)
     else
       t = held --[[@as integer]]
     end
-    sum = temper.int32_add(sum, t)
-    i = temper.int32_add(i, 1)
+    sum = sum + t < -2147483648 and sum + t + 4294967296 or (sum + t > 2147483647 and sum + t - 4294967296 or sum + t)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
   return sum
 end
@@ -110,7 +110,7 @@ end
 ---@return integer|temper.Null
 local function after(i)
   if i < 3 then
-    return temper.int32_add(i, 1)
+    return i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   else
     return temper.null
   end
@@ -252,7 +252,7 @@ local function doJumps(ys)
         if temper.is_null(subject) then
           seen = seen .. "a"
           if i == 1 then
-            i = temper.int32_add(i, 1)
+            i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
             break
           end
           seen = seen .. "b"
@@ -262,7 +262,7 @@ local function doJumps(ys)
           v = subject --[[@as integer]]
         end
         seen = seen .. v
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -298,7 +298,7 @@ end
 ---@param c integer
 ---@return integer
 local function trio(a, b, c)
-  return temper.int32_add(temper.int32_add(a, b), c)
+  return temper.int32_add(a + b < -2147483648 and a + b + 4294967296 or (a + b > 2147483647 and a + b - 4294967296 or a + b), c)
 end
 
 ---@param ys (integer|temper.Null)[]
@@ -309,19 +309,19 @@ local function ordered(ys)
     local i = 0
     while i < temper.list_length(ys) do
       repeat
-        local int32 = step(temper.int32_add(10, i))
+        local int32 = step(10 + i < -2147483648 and 10 + i + 4294967296 or (10 + i > 2147483647 and 10 + i - 4294967296 or 10 + i))
         ---@type integer
         local t
         local subject = temper.list_get(ys, i)
         if temper.is_null(subject) then
-          step(temper.int32_add(20, i))
-          i = temper.int32_add(i, 1)
+          step(20 + i < -2147483648 and 20 + i + 4294967296 or (20 + i > 2147483647 and 20 + i - 4294967296 or 20 + i))
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
           break
         else
           t = subject --[[@as integer]]
         end
-        sum = temper.int32_add(sum, trio(int32, t, step(temper.int32_add(30, i))))
-        i = temper.int32_add(i, 1)
+        sum = temper.int32_add(sum, trio(int32, t, step(30 + i < -2147483648 and 30 + i + 4294967296 or (30 + i > 2147483647 and 30 + i - 4294967296 or 30 + i))))
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
     end
   end
@@ -350,7 +350,7 @@ local function nested(xs, ys)
         v = subject --[[@as integer]]
       end
       seen = seen .. v
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return seen
@@ -383,21 +383,21 @@ local function gridded(rows)
             local subject2 = v < 0 and temper.null or v
             if temper.is_null(subject2) then
               seen = seen .. "-"
-              i = temper.int32_add(i, 1)
+              i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
               jump = "continue"
               break
             else
               w = subject2 --[[@as integer]]
             end
             seen = seen .. w
-            j = temper.int32_add(j, 1)
+            j = j + 1 > 2147483647 and j + 1 - 4294967296 or j + 1
           end
           if jump then
             break
           end
         end
         seen = seen .. "|"
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -430,7 +430,7 @@ local function firstBig(rows, keys)
               local v
               local subject2 = temper.list_get(row, j)
               if temper.is_null(subject2) then
-                i = temper.int32_add(i, 1)
+                i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
                 jump = "continue"
                 break
               else
@@ -444,7 +444,7 @@ local function firstBig(rows, keys)
                 first = v
                 break
               end
-              j = temper.int32_add(j, 1)
+              j = j + 1 > 2147483647 and j + 1 - 4294967296 or j + 1
             end
             if jump then
               break
@@ -456,7 +456,7 @@ local function firstBig(rows, keys)
         end
         local k = int32
         seen = seen .. k .. ","
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -489,13 +489,13 @@ local function viaOrelse(words)
             jump = "break"
             break
           end
-          i = temper.int32_add(i, 1)
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
           break
         else
           n = held --[[@as integer]]
         end
         seen = seen .. n
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -552,8 +552,9 @@ end
 
 steps = 0
 local part = next_(1)
+local string_ = (temper.is_null(part) and "null" or tostring(part --[[@as integer]])) .. " "
 local part2 = next_(temper.null)
-temper.log((temper.is_null(part) and "null" or tostring(part --[[@as integer]])) .. " " .. (temper.is_null(part2) and "null" or tostring(part2 --[[@as integer]])))
+temper.log(string_ .. (temper.is_null(part2) and "null" or tostring(part2 --[[@as integer]])))
 temper.log(sumPresent({ 1, temper.null, 3 }) .. " " .. sumUntilBad({ "1", "2", "x", "4" }))
 temper.log(parsedOr("12") .. " " .. parsedOr("x") .. " " .. stepped())
 temper.log(paired(3) .. " " .. paired(temper.null))

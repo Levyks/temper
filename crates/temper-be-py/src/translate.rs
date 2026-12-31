@@ -1743,10 +1743,12 @@ impl<'a> Translator<'a> {
 
     /// `panic()`, as `raise`: with its cause, the error a handler
     /// handles, `from` it, as `orelse panic()` has.
-    fn panic(&mut self, cause: Option<NodeId>) -> R<Stmt> {
+    fn panic(&mut self, id: NodeId) -> R<Stmt> {
+        let (message, cause) = self.p.nodes.panic_parts(id);
+        let value = panic_value(message.map(|m| self.expr(m)).transpose()?);
         Ok(match cause {
-            Some(cause) => Stmt::RaiseFrom(panic_value(), self.expr(cause)?),
-            None => panic(),
+            Some(cause) => Stmt::RaiseFrom(value, self.expr(cause)?),
+            None => Stmt::Raise(value),
         })
     }
 
@@ -1801,8 +1803,8 @@ impl<'a> Translator<'a> {
                 self.flush(out);
                 out.push(raised);
             }
-            Node::Panic { cause } => {
-                let raised = self.panic(cause)?;
+            Node::Panic { .. } => {
+                let raised = self.panic(id)?;
                 self.flush(out);
                 out.push(raised);
             }
@@ -2741,8 +2743,8 @@ impl<'a> Translator<'a> {
                 self.pre.append(&mut stmts);
                 Expr::name(t)
             }
-            Node::Panic { cause } => {
-                let raised = self.panic(cause)?;
+            Node::Panic { .. } => {
+                let raised = self.panic(id)?;
                 self.pre.push(raised);
                 Expr::None
             }
@@ -2754,6 +2756,12 @@ impl<'a> Translator<'a> {
                 let raised = self.throw(value, cause)?;
                 self.pre.push(raised);
                 Expr::None
+            }
+            Node::BytesLit { hex } => {
+                let bytes = temper_tmpl::schema::hex_bytes(p.strings.get(hex))
+                    .expect("validated as pairs of hex digits (rule T2)");
+                let ints = bytes.into_iter().map(|b| Expr::Int(b.into())).collect();
+                Expr::builtin("bytes").call(vec![Expr::List(ints)])
             }
             Node::Await { promise, .. } => {
                 let promise = self.expr(promise)?;
@@ -3056,12 +3064,13 @@ fn not(e: Expr) -> Expr {
 /// catches only errors. Kotlin's raises `RuntimeError`, as its bubbles
 /// did, so an `orelse` caught it (notes/kotlin-differences.md).
 fn panic() -> Stmt {
-    Stmt::Raise(panic_value())
+    Stmt::Raise(panic_value(None))
 }
 
 /// What `panic()` raises.
-fn panic_value() -> Expr {
-    Expr::builtin("BaseException").call(vec![Expr::Str("panic".into())])
+fn panic_value(message: Option<Expr>) -> Expr {
+    let message = message.unwrap_or_else(|| Expr::Str("panic".into()));
+    Expr::builtin("BaseException").call(vec![message])
 }
 
 /// Whether `stmts` end by raising, so nothing after them runs.
@@ -3191,6 +3200,8 @@ pub(crate) fn core_type<'a>(
         // Core's root of declared errors, which each library's
         // error roots extend.
         "core.type Error" => ("builtins", "Exception"),
+        "core.type Bytes" => ("builtins", "bytes"),
+        "core.type BytesBuilder" => ("builtins", "bytearray"),
         // `()`, its one value. Kotlin's `_empty` is undefined.
         "core.type Empty" => ("builtins", "tuple[()]"),
         // `temper_core`'s `concurrent.futures.Future`, which asyncio can

@@ -313,6 +313,7 @@ impl Missing {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new(format!("missing (key: {})", self.0.key))
     }
@@ -419,6 +420,7 @@ impl Unknown {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new(format!("unknown (word: {})", self.0.word))
     }

@@ -743,7 +743,7 @@ local function shadowsImport()
   local t = 0
   do
     local parseJson2 = 2
-    t = temper.int32_add(t, parseJson2)
+    t = t + parseJson2 < -2147483648 and t + parseJson2 + 4294967296 or (t + parseJson2 > 2147483647 and t + parseJson2 - 4294967296 or t + parseJson2)
   end
   ---@type std.json.JsonSyntaxTree
   local tree
@@ -761,7 +761,7 @@ local function shadowsImport()
   end, temper.ParseError) then
     t_2 = -1
   end
-  return temper.int32_add(t, t_2)
+  return t + t_2 < -2147483648 and t + t_2 + 4294967296 or (t + t_2 > 2147483647 and t + t_2 - 4294967296 or t + t_2)
 end
 
 roundTrip(Point.jsonAdapter(), Point(1, -2))

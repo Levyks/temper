@@ -155,28 +155,30 @@ static bool isNone(core::NullableParam<int32_t> r) {
 }
 
 static core::Str viaOrElse(int32_t n) {
-  int32_t value;
+  int32_t value2;
   auto firstOverResult = firstOver(n);
   if (firstOverResult.has_value()) {
-    value = *firstOverResult;
-  } else {
-    value = -1;
-  }
-  int32_t value2;
-  auto sumSkippingResult = sumSkipping(n);
-  if (sumSkippingResult.has_value()) {
-    value2 = *sumSkippingResult;
+    value2 = *firstOverResult;
   } else {
     value2 = -1;
   }
+  core::Str value = std::to_string(value2) + " ";
   int32_t value3;
-  auto tenTimesResult = tenTimes(n);
-  if (tenTimesResult.has_value()) {
-    value3 = *tenTimesResult;
+  auto sumSkippingResult = sumSkipping(n);
+  if (sumSkippingResult.has_value()) {
+    value3 = *sumSkippingResult;
   } else {
     value3 = -1;
   }
-  return std::to_string(value) + " " + std::to_string(value2) + " " + std::to_string(value3);
+  core::Str string = value + std::to_string(value3) + " ";
+  int32_t value4;
+  auto tenTimesResult = tenTimes(n);
+  if (tenTimesResult.has_value()) {
+    value4 = *tenTimesResult;
+  } else {
+    value4 = -1;
+  }
+  return string + std::to_string(value4);
 }
 
 static int32_t unreachableInt() {
@@ -268,51 +270,53 @@ void global_init_init() {
       core::uncaught_failure(calcRowsResult.error());
     }
     core::Console::log(temper_globals::console.value, std::to_string(*calcRowsResult));
-    int32_t value;
+    int32_t value2;
     auto countBelowResult = errors::countBelow(TEMPER_STR("abc"));
     if (countBelowResult.has_value()) {
-      value = *countBelowResult;
-    } else {
-      value = -1;
-    }
-    core::Console::log(temper_globals::console.value, std::to_string(value));
-    int32_t value2;
-    auto firstOverResult = firstOver(1);
-    if (firstOverResult.has_value()) {
-      value2 = *firstOverResult;
+      value2 = *countBelowResult;
     } else {
       value2 = -1;
     }
-    core::NullableParam<int32_t> value3;
+    core::Console::log(temper_globals::console.value, std::to_string(value2));
+    int32_t value3;
+    auto firstOverResult = firstOver(1);
+    if (firstOverResult.has_value()) {
+      value3 = *firstOverResult;
+    } else {
+      value3 = -1;
+    }
+    core::Str string = std::to_string(value3) + " ";
+    core::NullableParam<int32_t> value4;
     auto firstOverResult2 = firstOver(1);
     if (firstOverResult2.has_value()) {
-      value3 = *firstOverResult2;
+      value4 = *firstOverResult2;
     } else {
-      value3 = nullptr;
+      value4 = nullptr;
     }
-    core::Console::log(temper_globals::console.value, std::to_string(value2) + " " + core::Boolean::toString(errors::isNone(value3)));
+    core::Console::log(temper_globals::console.value, string + core::Boolean::toString(errors::isNone(value4)));
     core::Console::log(temper_globals::console.value, viaOrElse(2));
     core::Console::log(temper_globals::console.value, viaOrElse(12));
-    core::Str string = std::to_string(pick(true)) + " ";
+    core::Str string2 = std::to_string(pick(true)) + " ";
     core::NullableParam<core::Str> subject = named(true);
+    core::Str value = string2 + (subject == nullptr ? TEMPER_STR("-") : subject.value) + " ";
     core::NullableParam<core::Str> subject2 = named(false);
-    core::Console::log(temper_globals::console.value, string + (subject == nullptr ? TEMPER_STR("-") : subject.value) + " " + (subject2 == nullptr ? TEMPER_STR("null") : subject2.value));
-    int32_t value4;
+    core::Console::log(temper_globals::console.value, value + (subject2 == nullptr ? TEMPER_STR("null") : subject2.value));
+    int32_t value5;
     auto halfResult = half(4);
     if (halfResult.has_value()) {
-      value4 = *halfResult;
-    } else {
-      value4 = -1;
-    }
-    int32_t int32 = value4;
-    int32_t value5;
-    auto halfResult2 = half(3);
-    if (halfResult2.has_value()) {
-      value5 = *halfResult2;
+      value5 = *halfResult;
     } else {
       value5 = -1;
     }
-    int32_t value6 = value5;
+    core::Str string4 = std::to_string(value5) + " ";
+    int32_t value6;
+    auto halfResult2 = half(3);
+    if (halfResult2.has_value()) {
+      value6 = *halfResult2;
+    } else {
+      value6 = -1;
+    }
+    core::Str string3 = string4 + std::to_string(value6) + " ";
     int32_t value7;
     auto halfResult3 = half(-2);
     if (halfResult3.has_value()) {
@@ -320,9 +324,9 @@ void global_init_init() {
     } else {
       value7 = -1;
     }
-    core::Console::log(temper_globals::console.value, std::to_string(int32) + " " + std::to_string(value6) + " " + std::to_string(value7));
-    int32_t value8 = chosen(true);
-    core::Console::log(temper_globals::console.value, std::to_string(value8) + " " + errors::shout(TEMPER_STR("hey")));
+    core::Console::log(temper_globals::console.value, string3 + std::to_string(value7));
+    int32_t int32 = chosen(true);
+    core::Console::log(temper_globals::console.value, std::to_string(int32) + " " + errors::shout(TEMPER_STR("hey")));
     branch(0, 2);
     branch(2, 0);
   });

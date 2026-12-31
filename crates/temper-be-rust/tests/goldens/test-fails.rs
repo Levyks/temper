@@ -38,6 +38,7 @@ impl Oops {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("oops".to_string())
     }

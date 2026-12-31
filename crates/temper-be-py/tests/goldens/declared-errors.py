@@ -632,13 +632,13 @@ try:
 except _NotFound:
     _t_8 = 5
 _summed: int = _int_add(_t_7, _t_8)
-_t_10 = _boolean_to_string(_empty)
+_string = f'{_called} {_called_or_else} {_boolean_to_string(_empty)} {_argued} {_summed} <'
 _t_9: str
 try:
     _t_9 = str(_lookup('z'))
 except _NotFound as _e8:
     _t_9 = _e8.key
-_console.log(f'{_called} {_called_or_else} {_t_10} {_argued} {_summed} <{_t_9}>')
+_console.log(f'{_string}{_t_9}>')
 _console.log(f"{_pair('a', 'z')} {_pair('z', 'a')}")
 _total: int = 0
 _list2 = ('a', 'b', 'c', 'a')
@@ -647,6 +647,7 @@ _i2 = 0
 while _i2 < _length2:
     _k = _list_get(_list2, _i2)
     _i2 = _int_add(_i2, 1)
+    _int32 = _total
     _t2: int
     _held2: int | None = None
     try:
@@ -657,7 +658,7 @@ while _i2 < _length2:
         break
     else:
         _t2 = _held2
-    _total = _int_add(_total, _t2)
+    _total = _int_add(_int32, _t2)
 _console.log(str(_total))
 _digits: _MappingProxyType[str, str] = _map_constructor((_Pair('a', '12'), _Pair('b', 'x')))
 _console.log(f"{_parsed_or(_digits, 'a')} {_parsed_or(_digits, 'b')} {_parsed_or(_digits, 'c')}")
@@ -673,30 +674,30 @@ _console.log(f'{_unexpected.message} at {_unexpected.offset}; {str(_problem)}; {
 _labeled: _Labeled = _Labeled(7)
 _labeled_error: _DeclaredErrorsError = _labeled
 _console.log(f'{str(_labeled)}; {str(_labeled_error)}; {_labeled.to_string()}; {_labeled.to_string()}')
+_t_10: str
+try:
+    _t_10 = _joined(('a', 'b', 'a'))
+except _NotFound:
+    _t_10 = '?'
 _t_11: str
 try:
-    _t_11 = _joined(('a', 'b', 'a'))
-except _NotFound:
-    _t_11 = '?'
-_t_12: str
-try:
-    _t_12 = _joined(('a', 'q'))
+    _t_11 = _joined(('a', 'q'))
 except _NotFound as _e9:
-    _t_12 = f'no {_e9.key}'
-_console.log(f'{_t_11} {_t_12}')
-_t_16 = _parity_of('b')
-_t_15 = _parity_of('p')
+    _t_11 = f'no {_e9.key}'
+_console.log(f'{_t_10} {_t_11}')
+_string2 = f"{_parity_of('b')} {_parity_of('p')} "
+_t_12: int
+try:
+    _t_12 = _Keyed('a').deep(4)
+except _NotFound:
+    _t_12 = -1
+_value = f'{_string2}{_t_12} '
 _t_13: int
 try:
-    _t_13 = _Keyed('a').deep(4)
+    _t_13 = _Keyed('k').deep(4)
 except _NotFound:
     _t_13 = -1
-_t_14: int
-try:
-    _t_14 = _Keyed('k').deep(4)
-except _NotFound:
-    _t_14 = -1
-_console.log(f'{_t_16} {_t_15} {_t_13} {_t_14}')
+_console.log(_value + str(_t_13))
 _details: int
 try:
     _details = _detailed()

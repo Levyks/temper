@@ -35,7 +35,7 @@ end
 local function garage()
   local parts = Ratio(1, 2)
   local state = State(3)
-  return kind(Diesel(temper.int32_add(firstId, 1))) .. " parts " .. parts.d .. " state " .. state.id
+  return kind(Diesel(firstId + 1 > 2147483647 and firstId + 1 - 4294967296 or firstId + 1)) .. " parts " .. parts.d .. " state " .. state.id
 end
 
 return { garage = garage }

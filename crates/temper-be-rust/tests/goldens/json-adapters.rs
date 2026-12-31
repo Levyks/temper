@@ -154,7 +154,7 @@ impl Point {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Point, temper_std::json::JsonError> {
         let obj = if temper_core::is::<temper_std::json::JsonObject>(t.clone()) {
             temper_core::cast::<temper_std::json::JsonObject>(t.clone()).unwrap()
@@ -432,7 +432,7 @@ impl Circle {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Circle, temper_std::json::JsonError> {
         let obj = if temper_core::is::<temper_std::json::JsonObject>(t.clone()) {
             temper_core::cast::<temper_std::json::JsonObject>(t.clone()).unwrap()
@@ -538,7 +538,7 @@ impl Rect {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Rect, temper_std::json::JsonError> {
         let obj = if temper_core::is::<temper_std::json::JsonObject>(t.clone()) {
             temper_core::cast::<temper_std::json::JsonObject>(t.clone()).unwrap()
@@ -772,7 +772,7 @@ impl Hello {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Hello, temper_std::json::JsonError> {
         let obj = if temper_core::is::<temper_std::json::JsonObject>(t.clone()) {
             temper_core::cast::<temper_std::json::JsonObject>(t.clone()).unwrap()
@@ -873,7 +873,7 @@ impl Bye {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Bye, temper_std::json::JsonError> {
         let obj = if temper_core::is::<temper_std::json::JsonObject>(t.clone()) {
             temper_core::cast::<temper_std::json::JsonObject>(t.clone()).unwrap()
@@ -1091,7 +1091,7 @@ impl Celsius {
 
     pub fn decode_from_json(
         t: temper_std::json::JsonSyntaxTree,
-        ic: temper_std::json::InterchangeContext,
+        _ic: temper_std::json::InterchangeContext,
     ) -> Result<Celsius, temper_std::json::JsonError> {
         Ok(Celsius::new(
             temper_std::json::JsonNumericTrait::as_int32(

@@ -27,7 +27,6 @@ void global_init_init();
 #include <cstdint>
 #include <memory>
 #include <mutex>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -151,14 +150,13 @@ static core::Str stepped() {
 
 static int32_t paired(core::NullableParam<int32_t> y) {
   int32_t int32 = step(1);
-  int32_t value = int32;
   int32_t t;
   if (y == nullptr) {
     return -2;
   } else {
     t = y.value;
   }
-  return pair(value, t);
+  return pair(int32, t);
 }
 
 static std::shared_ptr<std::vector<int32_t>> listed(core::NullableParam<int32_t> y, core::NullableParam<int32_t> z) {
@@ -277,7 +275,6 @@ static int32_t ordered(std::shared_ptr<std::vector<core::NullableParam<int32_t>>
   int32_t i = 0;
   while (i < core::List::length<core::NullableParam<int32_t>>(ys)) {
     int32_t int32 = step(core::Int::add(10, i));
-    int32_t value = int32;
     int32_t t;
     core::NullableParam<int32_t> subject = core::List::get<core::NullableParam<int32_t>>(ys, i);
     if (subject == nullptr) {
@@ -287,8 +284,7 @@ static int32_t ordered(std::shared_ptr<std::vector<core::NullableParam<int32_t>>
     } else {
       t = subject.value;
     }
-    int32_t value2 = t;
-    sum = core::Int::add(sum, trio(value, value2, step(core::Int::add(30, i))));
+    sum = core::Int::add(sum, trio(int32, t, step(core::Int::add(30, i))));
     i = core::Int::add(i, 1);
   }
   return sum;
@@ -436,7 +432,7 @@ static core::Str viaIf(int32_t n) {
 }
 
 static core::Str escaped(core::Str const & text) {
-  std::shared_ptr<std::ostringstream> out = core::StringBuilder::make();
+  std::shared_ptr<std::string> out = core::StringBuilder::make();
   int32_t i = core::String::begin();
   while (core::String::hasIndex(text, i)) {
     core::Str esc;
@@ -463,8 +459,9 @@ void global_init_init() {
     temper_globals::console.value = core::Console::get_console();
     temper_globals::steps.value = 0;
     core::NullableParam<int32_t> part = jump_values::next(1);
+    core::Str string = (part == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(part.value))) + " ";
     core::NullableParam<int32_t> part2 = jump_values::next(nullptr);
-    core::Console::log(temper_globals::console.value, (part == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(part.value))) + " " + (part2 == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(part2.value))));
+    core::Console::log(temper_globals::console.value, string + (part2 == nullptr ? TEMPER_STR("null") : core::Str(std::to_string(part2.value))));
     int32_t value = jump_values::sumPresent(core::List::make<core::NullableParam<int32_t>>(1, nullptr, 3));
     core::Console::log(temper_globals::console.value, std::to_string(value) + " " + std::to_string(jump_values::sumUntilBad(core::List::make<core::Str>(TEMPER_STR("1"), TEMPER_STR("2"), TEMPER_STR("x"), TEMPER_STR("4")))));
     int32_t value2 = jump_values::parsedOr(TEMPER_STR("12"));

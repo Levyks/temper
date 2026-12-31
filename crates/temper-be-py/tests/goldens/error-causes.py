@@ -123,14 +123,17 @@ def _first_cause(name: str, /) -> str:
     except Wrapped as e:
         first: Wrapped | None = e.first
         inner = 'none' if first is not None and _error_cause(first) is None else 'some'
-        return f"{e.label} {'none' if (subject := None if (subject2 := _error_cause(e)) is None else str(subject2)) is None else subject}, {'-' if (subject3 := None if first is None else first.label) is None else subject3} {inner}"
+        value = f'{e.label} '
+        string = f"{value}{'none' if (subject := None if (subject2 := _error_cause(e)) is None else str(subject2)) is None else subject}, "
+        return f"{string}{'-' if (subject := None if first is None else first.label) is None else subject} {inner}"
 
 
 def _retry_cause(name: str, n: int, /) -> str:
     try:
         return str(retried(name, n))
     except Retry as e:
-        return f"{e.reason} {e.tries} {'none' if (subject := None if (subject2 := _error_cause(e)) is None else str(subject2)) is None else subject}"
+        string = f'{e.reason} {e.tries} '
+        return string + ('none' if (subject := None if (subject2 := _error_cause(e)) is None else str(subject2)) is None else subject)
 
 
 class _First(ErrorCausesError):

@@ -444,7 +444,7 @@ pub fn drop_dead_handlers_in(l: &mut Lowering) {
 /// The program with each `orelse panic()`'s panic caused by the error
 /// it handles, for targets whose errors are exceptions, as a `throw new`
 /// in a handler's fallback is ([`Node::Throw`]'s `cause`): a handler
-/// whose whole fallback is `panic()` binds its error, in a `catch`
+/// whose whole fallback is `panic()` or `panic(message)` binds its error, in a `catch`
 /// (an `orelse`'s in a compiler-made local, `failure`), which the panic
 /// reads as its `cause`. `None` where there's none. Targets whose errors
 /// are results (Rust, C++) read the error from the result.
@@ -491,7 +491,9 @@ pub fn cause_panics_in(l: &mut Lowering) {
         // Each in place of what it replaces, keeping its span and flags.
         let cause = b.local(local);
         b.set_span(cause, span, true);
-        let panic = b.raw(Kind::Panic, fallback_ty, (0, 0), fallback_flags, &[cause]);
+        let message = b.program().nodes.panic_parts(fallback).0;
+        let args: Vec<NodeId> = message.into_iter().chain([cause]).collect();
+        let panic = b.raw(Kind::Panic, fallback_ty, (1, 0), fallback_flags, &args);
         b.replace_with(fallback, panic);
         let caught = b.raw(
             Kind::Catch,
@@ -514,7 +516,7 @@ fn find_panics(p: &Program, id: NodeId, owner: DeclId, found: &mut Vec<(NodeId, 
         | Node::Method { decl, .. }
         | Node::FunctionLiteral { decl, .. } => decl,
         Node::OrElse { fallback, .. } | Node::Catch { fallback, .. }
-            if matches!(p.nodes.get(fallback), Node::Panic { cause: None }) =>
+            if matches!(p.nodes.get(fallback), Node::Panic { caused: false, .. }) =>
         {
             found.push((id, owner));
             owner
@@ -900,10 +902,10 @@ module t#0 {
         let expected = [
             format!(
                 "catch((throw(new constructor#6())^): Int32, ~failure#{0}: BadSign#3, \
-                 (panic(~failure#{0})): Int32)",
+                 (panic(omitted, ~failure#{0})): Int32)",
                 failure.0
             ),
-            "catch((throw(new constructor#7())^): Int32, e#13: EmptyText#4, (panic(e#13)): Int32)".to_string(),
+            "catch((throw(new constructor#7())^): Int32, e#13: EmptyText#4, (panic(omitted, e#13)): Int32)".to_string(),
             "orelse((throw(new constructor#6())^): Int32, (if (true) (panic()): Int32 else 1): Int32)".to_string(),
         ];
         for e in expected {

@@ -22,6 +22,7 @@ const CALL_WIDTH: usize = 60;
 const CHAIN_WIDTH: usize = 60;
 const IF_WIDTH: usize = 50;
 const STRUCT_LIT_WIDTH: usize = 18;
+const SHORT_ITEM_WIDTH: usize = 10;
 /// The widest a trait's header may be with its supertraits on its line,
 /// as rustfmt lays one out (found by trying).
 const TRAIT_WIDTH: usize = 92;
@@ -1424,6 +1425,23 @@ fn broken_made(e: &Expr, indent: usize, col: usize, trail: usize) -> String {
         {
             operands(e, indent, col)
         }
+        Expr::Bin(op, a, b) if !matches!(&**a, Expr::Bin(..)) && !matches!(&**b, Expr::Bin(..)) => {
+            let (pa, pb) = bin_parts(*op, a, b);
+            let left = paren(layout(a, indent, col), pa);
+            let mid = format!("{left} {} ", op.text());
+            let last = left.rsplit('\n').next().unwrap_or("").trim();
+            let snuggles = left.contains('\n') && last.chars().all(|c| ")]}".contains(c));
+            if !left.contains('\n') || snuggles {
+                let right = paren(layout(b, indent, end_col(col, &mid)), pb);
+                if !right.contains('\n') || right.starts_with('{') || width(&mid) <= 4 || snuggles {
+                    return format!("{mid}{right}");
+                }
+            }
+            let at = indent + 4;
+            let head = format!("{} ", op.text());
+            let right = paren(layout(b, at, at + width(&head)), pb);
+            format!("{left}\n{}{head}{right}", pad(at))
+        }
         Expr::Bin(op, a, b) => {
             let (pa, pb) = bin_parts(*op, a, b);
             let left = paren(layout(a, indent, col), pa);
@@ -1585,28 +1603,39 @@ fn bracketed(
             .iter()
             .map(|a| flat(a).filter(|_| simple_arg(a)))
             .collect();
-        if let (false, Some(flats)) = (rest.is_empty(), flats) {
-            let at = indent + 4;
+        let at = indent + 4;
+        let line = flats.map(|f| f.join(", "));
+        if let (false, Some(line)) = (rest.is_empty(), line)
+            && at + width(&line) <= MAX
+        {
             let first = layout_t(&args[0], at, at, 1);
             out.push_str(&format!("{}{first},\n", pad(at)));
-            let mut line = String::new();
-            for (i, f) in flats.iter().enumerate() {
-                let sep = if i + 1 < flats.len() { "," } else { "" };
-                let piece = format!("{f}{sep}");
-                if !line.is_empty() && at + width(&line) + 1 + width(&piece) > MAX {
-                    out.push_str(&format!("{}{line}\n", pad(at)));
-                    line.clear();
-                }
-                if !line.is_empty() {
-                    line.push(' ');
-                }
-                line.push_str(&piece);
-            }
             out.push_str(&format!("{}{line}\n", pad(at)));
             out.push_str(&pad(indent));
             out.push(close_ch);
             return out;
         }
+    }
+    let short: Option<Vec<String>> = args
+        .iter()
+        .map(|a| flat(a).filter(|t| simple_arg(a) && width(t) <= SHORT_ITEM_WIDTH))
+        .collect();
+    if let (']', Some(short)) = (close_ch, short) {
+        let at = indent + 4;
+        let mut line = String::new();
+        for item in short {
+            let piece = format!("{item},");
+            if !line.is_empty() && at + width(&line) + 1 + width(&piece) > MAX {
+                out.push_str(&format!("{}{line}\n", pad(at)));
+                line.clear();
+            }
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            line.push_str(&piece);
+        }
+        out.push_str(&format!("{}{line}\n{}{close_ch}", pad(at), pad(indent)));
+        return out;
     }
     for (i, a) in args.iter().enumerate() {
         let sep = if comma || i + 1 < args.len() { "," } else { "" };
@@ -2110,6 +2139,18 @@ fn stmt(s: &Stmt, indent: usize) -> String {
                 }
                 None => format!("{p}{head};\n"),
             }
+        }
+        Stmt::Assign(place, Expr::Bin(op, a, b))
+            if **a == *place
+                && !matches!(
+                    op,
+                    Bin::Or | Bin::And | Bin::Eq | Bin::Ne | Bin::Lt | Bin::Le | Bin::Gt | Bin::Ge
+                ) =>
+        {
+            let place = layout(place, indent, indent);
+            let col = end_col(indent, &place) + width(op.text()) + 3;
+            format!("{p}{place} {}= {};\n", op.text(), rhs(b, indent, col))
+                .replacen("= \n", "=\n", 1)
         }
         Stmt::Assign(place, value) => {
             let place = layout(place, indent, indent);

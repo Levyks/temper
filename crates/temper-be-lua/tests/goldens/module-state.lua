@@ -35,7 +35,7 @@ end
 
 ---@return integer
 local function bump()
-  count = temper.int32_add(count, 1)
+  count = count + 1 > 2147483647 and count + 1 - 4294967296 or count + 1
   exports.total = temper.int32_add(exports.total, count)
   return count
 end
@@ -44,16 +44,21 @@ local function tick()
   exports.ticks = temper.int32_add(exports.ticks, 1)
 end
 
+---@param n integer
+local function store(n)
+  exports.stored = n
+end
+
 ---@return integer
 local function stepTwice()
-  steps = temper.int32_add(steps, 1)
+  steps = steps + 1 > 2147483647 and steps + 1 - 4294967296 or steps + 1
   local stepped = step()
-  return temper.int32_add(stepped, steps)
+  return stepped + steps < -2147483648 and stepped + steps + 4294967296 or (stepped + steps > 2147483647 and stepped + steps - 4294967296 or stepped + steps)
 end
 
 ---@return integer
 function step()
-  steps = temper.int32_add(steps, 1)
+  steps = steps + 1 > 2147483647 and steps + 1 - 4294967296 or steps + 1
   return steps
 end
 
@@ -67,21 +72,25 @@ count = 0
 limit = 3
 exports.total = 10
 exports.ticks = 0
+exports.stored = 0
 local local_ = 1
 prefixes = { "p-" }
 Palette.warm = Palette.named("warm")
 local favorite = Palette.warm
 steps = 0
-local_ = temper.int32_add(local_, limit)
+local_ = local_ + limit < -2147483648 and local_ + limit + 4294967296 or (local_ + limit > 2147483647 and local_ + limit - 4294967296 or local_ + limit)
 temper.log(report())
 temper.log(report())
 temper.log("local " .. local_)
 temper.log(Palette.warm.name .. " " .. favorite.name)
 temper.log("then " .. stepTwice())
+store(5)
+temper.log("stored " .. exports.stored)
 
 exports.greeting = greeting
 exports.Palette = Palette
 exports.favorite = favorite
 exports.tick = tick
+exports.store = store
 exports.report = report
 return exports

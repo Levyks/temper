@@ -40,7 +40,7 @@ end
 ---@param i integer
 ---@return integer
 local function read(ls, i)
-  positive(temper.int32_add(i, 1))
+  positive(i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1)
   return temper.list_get(ls, i)
 end
 

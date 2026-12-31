@@ -65,6 +65,7 @@ impl Missing {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("missing".to_string())
     }
@@ -74,7 +75,7 @@ temper_core::impl_failure!(Missing, message, cause);
 
 temper_core::impl_any_value_trait!(Missing, [Problem]);
 
-pub(crate) fn more(x: Option<i32>) -> Result<i32, Missing> {
+pub(crate) fn more(_x: Option<i32>) -> Result<i32, Missing> {
     Err(Missing::new())
 }
 
@@ -174,7 +175,7 @@ pub(crate) fn unreachable_int() -> i32 {
     panic!();
 }
 
-pub(crate) fn fail_as<T: Clone + Send + Sync + 'static>(fallback: T) -> Result<T, Missing> {
+pub(crate) fn fail_as<T: Clone + Send + Sync + 'static>(_fallback: T) -> Result<T, Missing> {
     Err(Missing::new())
 }
 

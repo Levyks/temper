@@ -126,7 +126,7 @@ local function widths(b, n)
     while i < n do
       local spread = t
       t = Box(t.h, temper.int32_add(t.w, 1), spread.label)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   while true do
@@ -145,7 +145,7 @@ local function widths(b, n)
       local arg2 = said("w", t.h)
       local arg3 = spread.label
       t = Box(arg2, arg, arg3)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   if t.w > 0 then
@@ -449,7 +449,7 @@ local function looped(n)
       end
       local y = Box(spread.w, i, spread.label)
       sum = temper.int32_add(sum, temper.int32_add(Box(i, x.h, x.label):area(), y:area()))
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return sum
@@ -501,10 +501,11 @@ dial.level = 4
 local turned = Dial(dial.level, "m", dial.twice)
 local mark = Mark(temper.null)
 local bigger = Mark(mark.note, 3)
-local string_ = turned.level .. " "
+local value = turned.level .. " "
 local subject = turned.note
+local string_ = value .. (temper.is_null(subject) and "-" or (subject --[[@as string]])) .. " " .. turned.twice .. " "
 local subject2 = bigger.note
-temper.log(string_ .. (temper.is_null(subject) and "-" or (subject --[[@as string]])) .. " " .. turned.twice .. " " .. (temper.is_null(subject2) and "-" or (subject2 --[[@as string]])) .. " " .. bigger.size)
+temper.log(string_ .. (temper.is_null(subject2) and "-" or (subject2 --[[@as string]])) .. " " .. bigger.size)
 Counted.zero = 0
 Counted.label = "c"
 local spread2 = Counted.one()
@@ -529,7 +530,7 @@ end, SizeError) then
   t_2 = -1
 end
 local caught = Box(t_1, t_2, a.label)
-local value = caught:toString() .. " "
+local string_2 = caught:toString() .. " "
 ---@type string
 local t_3
 if not temper.catch(function()
@@ -537,7 +538,7 @@ if not temper.catch(function()
 end, SizeError) then
   t_3 = "-"
 end
-temper.log(value .. t_3)
+temper.log(string_2 .. t_3)
 ---@type string
 local t_4
 if not temper.catch(function()

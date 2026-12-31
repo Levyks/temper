@@ -422,6 +422,15 @@ impl Interp<'_> {
                 }
                 return Err(Abrupt::Throw(failure));
             }
+            Abrupt::Panic(why) => {
+                let handler = code.handlers.iter().find(|h| h.panics_at == Some(at));
+                let Some(slot) = handler.and_then(|h| h.slot) else {
+                    return Err(Abrupt::Panic(why));
+                };
+                let failure = frame.values[slot as usize].clone();
+                let cause = self.failure_report(s, &failure);
+                return Err(Abrupt::Panic(format!("{why}, caused by {cause}")));
+            }
             Abrupt::Break(target) | Abrupt::Continue(target) => {
                 let is_continue = matches!(abrupt, Abrupt::Continue(_));
                 let landing = code.landings.iter().find(|l| {

@@ -25,9 +25,10 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 .unwrap_or(None);
                 println!(
                     "`{s}` is empty array: {}",
-                    json_value.is_some() && temper_core::is::<temper_std::json::JsonArray>(
-                        json_value.clone().unwrap(),
-                    ) && temper_core::ListedTrait::is_empty(
+                    json_value.is_some()
+                        && temper_core::is::<temper_std::json::JsonArray>(
+                            json_value.clone().unwrap(),
+                        ) && temper_core::ListedTrait::is_empty(
                         &temper_core::cast::<temper_std::json::JsonArray>(
                             json_value.clone().unwrap(),
                         )
@@ -336,14 +337,17 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 println!(
                     "long, {}: {}, as a key: {}",
                     temper_core::ListedTrait::get(&c, 0),
-                    tree2.is_some() && temper_core::is::<temper_std::json::JsonString>(
+                    tree2.is_some()
+                        && temper_core::is::<temper_std::json::JsonString>(tree2.clone().unwrap()) && temper_core::cast::<temper_std::json::JsonString>(
                         tree2.clone().unwrap(),
-                    ) && temper_core::cast::<temper_std::json::JsonString>(tree2.clone().unwrap())
-                        .unwrap()
-                        .content() == temper_core::ListedTrait::get(&c, 2),
-                    key_tree.is_some() && temper_core::is::<temper_std::json::JsonObject>(
-                        key_tree.clone().unwrap(),
-                    ) && temper_core::MappedTrait::has(
+                    )
+                    .unwrap()
+                    .content()
+                        == temper_core::ListedTrait::get(&c, 2),
+                    key_tree.is_some()
+                        && temper_core::is::<temper_std::json::JsonObject>(
+                            key_tree.clone().unwrap(),
+                        ) && temper_core::MappedTrait::has(
                         &temper_core::cast::<temper_std::json::JsonObject>(
                             key_tree.clone().unwrap(),
                         )

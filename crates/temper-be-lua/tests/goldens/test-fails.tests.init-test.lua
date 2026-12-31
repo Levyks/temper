@@ -104,9 +104,9 @@ end
 
 function Test_.test_collects_soft_failures()
   temper.test("collects soft failures", function(test)
-    temper.test_assert(test, temper.int32_add(1, 1) == 3, function() return "first" end)
+    temper.test_assert(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 3, function() return "first" end)
     temper.test_assert(test, true, function() return "not shown" end)
-    temper.test_assert(test, temper.int32_add(2, 2) == 5, function() return "second" end)
+    temper.test_assert(test, (2 + 2 > 2147483647 and 2 + 2 - 4294967296 or 2 + 2) == 5, function() return "second" end)
   end)
 end
 
@@ -120,7 +120,7 @@ end
 
 function Test_.test_fails_a_hard_assertion_past_an_orelse()
   temper.test("fails a hard assertion past an orelse", function(test)
-    tries(function() temper.test_asserthard(test, temper.int32_add(1, 1) == 3, function() return "hard assertion" end) end)
+    tries(function() temper.test_asserthard(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 3, function() return "hard assertion" end) end)
     temper.test_fail(test, "swallowed")
     error("panic")
   end)

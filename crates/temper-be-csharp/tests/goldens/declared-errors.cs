@@ -585,7 +585,7 @@ public static class DeclaredErrorsGlobal
             t10 = "no " + e9.Key;
         }
         console.Log(t9 + " " + t10);
-        string @string2 = ParityOf("b") + " " + ParityOf("p") + " ";
+        string @string3 = ParityOf("b") + " " + ParityOf("p") + " ";
         int t11;
         try
         {
@@ -595,6 +595,7 @@ public static class DeclaredErrorsGlobal
         {
             t11 = -1;
         }
+        string @string2 = @string3 + t11.ToString(CultureInfo.InvariantCulture) + " ";
         int t12;
         try
         {
@@ -604,7 +605,7 @@ public static class DeclaredErrorsGlobal
         {
             t12 = -1;
         }
-        console.Log(string.Create(CultureInfo.InvariantCulture, $"{@string2}{t11} {t12}"));
+        console.Log(@string2 + t12.ToString(CultureInfo.InvariantCulture));
         int details;
         try
         {

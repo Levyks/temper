@@ -45,7 +45,7 @@ local function scan(keys)
     local i = 0
     while i < length do
       local k = temper.list_get(keys, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       local t, t_1, t_2 = temper.catch(function()
         if k == "stop" then
           return "break", "flow"
@@ -108,7 +108,7 @@ local function skim(keys)
               error(NotFound(noisy(k)))
             end
             if k == "skip" then
-              i = temper.int32_add(i, 1)
+              i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
               return "continue", "flow"
             end
           end, NotFound)
@@ -127,7 +127,7 @@ local function skim(keys)
         elseif t_4 == "continue" then
           break
         end
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -201,7 +201,7 @@ local function fn()
     if not t then
       temper.yield(temper.int32_unm(e.n))
     end
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
 end
 
@@ -310,7 +310,7 @@ local function fn5()
           local e = caught --[[@as error-jumps.TooBig]]
           temper.yield(temper.int32_unm(e.n))
           if e.n == 3 then
-            i = temper.int32_add(i, 1)
+            i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
             break
           end
           jump = "break"
@@ -319,7 +319,7 @@ local function fn5()
           v = held --[[@as integer]]
         end
         temper.yield(v)
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -402,7 +402,7 @@ local function fn7()
     end, temper.BrokenPromise) then
       t_4 = 0
     end
-    b = checked(temper.int32_add(inner, t_4))
+    b = checked(inner + t_4 < -2147483648 and inner + t_4 + 4294967296 or (inner + t_4 > 2147483647 and inner + t_4 - 4294967296 or inner + t_4))
   end, TooBig)
   if not t_5 then
     b = temper.int32_unm(e2.n)
@@ -430,7 +430,7 @@ local function fn7()
             got = 0
           end
           if got == 2 then
-            i = temper.int32_add(i, 1)
+            i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
             return "continue", "flow"
           end
           if got == 4 then
@@ -454,7 +454,7 @@ local function fn7()
           jump = "break"
           break
         end
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump == "break" then
         break
@@ -498,7 +498,7 @@ local function fn7()
           end
           left = left .. " !" .. m
           if m == 3 then
-            i = temper.int32_add(i, 1)
+            i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
             break
           end
           jump2 = "break"
@@ -507,7 +507,7 @@ local function fn7()
           v = held --[[@as integer]]
         end
         left = left .. " " .. v
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       until true
       if jump2 == "break" then
         break

@@ -2,7 +2,7 @@ package temper.core;
 
 /**
  * The root of core's own declared errors, {@link MissingKey},
- * {@link ParseError}, {@link InvalidCodePoint}, {@link BrokenPromise}, and
+ * {@link ParseError}, {@link InvalidCodePoint}, {@link InvalidUtf8}, {@link BrokenPromise}, and
  * {@link BrokenGenerator}, as each library's roots are its errors'
  * (Temper's {@code CoreError}). Core's {@code Error}, any error, is
  * {@link RuntimeException}.

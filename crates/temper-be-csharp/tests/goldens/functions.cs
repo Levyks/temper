@@ -781,8 +781,9 @@ public static class FunctionsGlobal
                         case 2:
                             {
                                 j = i * 10;
+                                IList<Counter> listBuilder1 = fs!;
                                 int j21 = j;
-                                fs!.Add(() => j21);
+                                listBuilder1.Add(() => j21);
                                 caseIndex = 4;
                                 return new ValueResult<Tuple<object?>>(Core.Empty());
                             }
@@ -792,8 +793,9 @@ public static class FunctionsGlobal
                             return new ValueResult<Tuple<object?>>(Core.Empty());
                         case 4:
                             {
+                                IList<Counter> listBuilder2 = fs!;
                                 int j22 = j;
-                                fs!.Add(() => j22 + 1);
+                                listBuilder2.Add(() => j22 + 1);
                                 i = i + 1;
                                 caseIndex = 1;
                                 break;

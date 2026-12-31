@@ -669,6 +669,8 @@ impl<'a> Translator<'a> {
                     ) => "integer".to_string(),
                     // The runtime's tables, typed in its LuaCATS view.
                     ("core.type StringBuilder", []) => "temper.StringBuilder".to_string(),
+                    ("core.type Bytes", []) => "string".to_string(),
+                    ("core.type BytesBuilder", []) => "temper.BytesBuilder".to_string(),
                     ("std/collections.type Queue", [_]) => "temper.Queue".to_string(),
                     ("std/collections.type BitVector", []) => "temper.BitVector".to_string(),
                     ("core.type Promise", [_]) => "temper.Promise".to_string(),
@@ -2550,7 +2552,7 @@ impl<'a> Translator<'a> {
                     spelling = Spelling::CmpWith("bool_cmp", cmp);
                 }
                 let args: Vec<Expr> = list.iter().map(|&a| self.expr(a)).collect::<R<_>>()?;
-                if ops::helper(spelling).is_some() {
+                if ops::calls_helper(spelling, &args) {
                     self.uses_temper = true;
                 }
                 ops::apply(spelling, args)
@@ -2664,7 +2666,7 @@ impl<'a> Translator<'a> {
                     return not_yet("an operator without a spelling");
                 };
                 let args = vec![self.expr(left)?, self.expr(right)?];
-                if ops::helper(spelling).is_some() {
+                if ops::calls_helper(spelling, &args) {
                     self.uses_temper = true;
                 }
                 ops::apply(spelling, args)
@@ -2672,18 +2674,26 @@ impl<'a> Translator<'a> {
             // Kotlin's is `temper.bubble()`; this says what happened, and
             // stops the program, as nothing catches it. Code with an error
             // panics likewise.
-            Node::Panic { cause: None } | Node::Error { .. } => {
-                Expr::name("error").call(vec![Expr::Str("panic".into())])
-            }
             // `orelse panic()`'s says what it replaces, the error it
             // handles, as Lua's errors have no cause.
-            Node::Panic { cause: Some(cause) } => {
-                let why = Expr::Concat(vec![
-                    Expr::Str("panic\ncaused by: ".into()),
-                    Expr::name("tostring").call(vec![self.expr(cause)?]),
-                ]);
-                Expr::name("error").call(vec![why])
+            Node::Panic { .. } | Node::Error { .. } => {
+                let (message, cause) = p.nodes.panic_parts(id);
+                let message = message.map(|m| self.expr(m)).transpose()?;
+                let Some(cause) = cause else {
+                    let message = message.unwrap_or_else(|| Expr::Str("panic".into()));
+                    return Ok(Expr::name("error").call(vec![message]));
+                };
+                let mut why = match message {
+                    Some(message) => vec![message, Expr::Str("\ncaused by: ".into())],
+                    None => vec![Expr::Str("panic\ncaused by: ".into())],
+                };
+                why.push(Expr::name("tostring").call(vec![self.expr(cause)?]));
+                Expr::name("error").call(vec![Expr::Concat(why)])
             }
+            Node::BytesLit { hex } => Expr::Bytes(
+                temper_tmpl::schema::hex_bytes(p.strings.get(hex))
+                    .expect("validated as pairs of hex digits (rule T2)"),
+            ),
             // A declared error's `throw`, Lua's `error(x)`, with its
             // cause, the error a handler around it handles, where `throw
             // new` makes it there: through the runtime's `with_cause`.

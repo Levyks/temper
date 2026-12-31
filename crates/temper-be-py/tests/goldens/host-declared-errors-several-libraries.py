@@ -123,7 +123,8 @@ _r: int
 try:
     _r = _reading('a', 'x')
 except _Unreadable as _e:
-    _console.log(f"{str(_e)}, caused by {'nothing' if (_subject := None if (_subject2 := _error_cause(_e)) is None else str(_subject2)) is None else _subject}")
+    _string = f'{str(_e)}, caused by '
+    _console.log(_string + ('nothing' if (_subject := None if (_subject2 := _error_cause(_e)) is None else str(_subject2)) is None else _subject))
     _r = 0
 _console.log(f"{_r} {_ratio('a', 'two')} {_ratio('a', 'zero')} {_ratio('a', 'x')} {_ratio('z', 'two')}")
 _parse_count('x')

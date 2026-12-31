@@ -264,10 +264,19 @@ fn author(authors: &str) -> String {
 /// root module's file take it as a Python name (`hello-world` gives
 /// `hello_world`).
 pub fn translate(p: &Program, variant: &Variant) -> Result<Vec<OutFile>, NotYet> {
+    let bodied = temper_tmpl::core_bodies::apply(p, |q| connected::lookup(q).is_some());
+    let p = bodied.as_ref().unwrap_or(p);
+    let copied = temper_tmpl::boundary::lower(p, connected::BOUNDARY);
+    let p = copied.as_ref().unwrap_or(p);
     // The shared lowerings the profile picks, in their order
     // ([`Profile::lower`]).
     let lowered = variant.profile.lower(p).map_err(|what| NotYet { what })?;
     let p = lowered.as_ref().unwrap_or(p);
+    // Operands before an `orelse` or a block's value that Python runs as
+    // statements first, spilled so they keep their order
+    // (`temper_tmpl::spill`).
+    let spilled = temper_tmpl::spill::spill(p);
+    let p = spilled.as_ref().unwrap_or(p);
     // What only tests reach apart, in the tests files, and what nothing
     // reaches left out (`temper_tmpl::reach`), as the lowerings left it:
     // errors' may drop a call.

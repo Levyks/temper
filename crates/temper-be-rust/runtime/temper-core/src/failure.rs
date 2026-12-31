@@ -368,6 +368,7 @@ pub enum CoreError {
     MissingKey(MissingKey),
     ParseError(ParseError),
     InvalidCodePoint(InvalidCodePoint),
+    InvalidUtf8(InvalidUtf8),
     BrokenPromise(BrokenPromise),
     BrokenGenerator(BrokenGenerator),
 }
@@ -377,6 +378,7 @@ crate::impl_failure_enum!(
     MissingKey(MissingKey),
     ParseError(ParseError),
     InvalidCodePoint(InvalidCodePoint),
+    InvalidUtf8(InvalidUtf8),
     BrokenPromise(BrokenPromise),
     BrokenGenerator(BrokenGenerator)
 );
@@ -455,6 +457,13 @@ core_error!(
     /// Unicode scalar value.
     InvalidCodePoint,
     "invalid code point"
+);
+
+core_error!(
+    /// What making a string from bytes gives for bytes that aren't valid
+    /// UTF-8.
+    InvalidUtf8,
+    "invalid utf8"
 );
 
 core_error!(

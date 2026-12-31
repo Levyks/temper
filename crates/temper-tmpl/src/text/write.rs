@@ -800,6 +800,12 @@ impl Writer {
             }
             Node::Float64Lit { value } => self.out.push_str(&float(value)),
             Node::StringLit { value } => quote(p.strings.get(value), &mut self.out),
+            Node::BytesLit { hex } => {
+                self.out.push_str("(bytes(");
+                quote(p.strings.get(hex), &mut self.out);
+                self.out.push(')');
+                self.written_type(p, id);
+            }
             Node::VoidLit {} => self.out.push_str("void"),
             Node::TypeValue { of } => {
                 self.out.push_str("typeValue(");
@@ -1012,9 +1018,16 @@ impl Writer {
                 }
                 self.written_type(p, id);
             }
-            Node::Panic { cause } => {
+            Node::Panic { .. } => {
+                let (message, cause) = p.nodes.panic_parts(id);
                 self.out.push_str("(panic(");
+                match message {
+                    Some(message) => self.expr(p, message),
+                    None if cause.is_some() => self.out.push_str("omitted"),
+                    None => {}
+                }
                 if let Some(cause) = cause {
+                    self.out.push_str(", ");
                     self.expr(p, cause);
                 }
                 self.out.push(')');

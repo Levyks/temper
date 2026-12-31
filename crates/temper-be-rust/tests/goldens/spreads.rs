@@ -22,7 +22,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 w: 10,
                 ..(*a().0).clone()
             }))
-            .area() > 20;
+            .area()
+                > 20;
             let p: Two<i32> = Two::new(1, 2);
             let q: Two<i32> = Two::new(p.0.first, 5);
             println!("{wide} {} {}", q.0.first, q.0.second);
@@ -53,7 +54,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     ..(*a().0).clone()
                 }))
                 .0
-                .w == 3
+                .w
+                    == 3
             );
             println!("{}", widths(a(), 3));
             let s = Step::new(1, "s").next().next();
@@ -656,6 +658,7 @@ pub(crate) fn u() -> Box {
 }
 
 pub(crate) fn moved() -> i32 {
+    crate::support::initialized(|| Some(()));
     *U.write().unwrap() = Some(Box::new(7, 7, None::<Arc<String>>));
     0
 }
@@ -712,6 +715,7 @@ impl Negative {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("negative".to_string())
     }

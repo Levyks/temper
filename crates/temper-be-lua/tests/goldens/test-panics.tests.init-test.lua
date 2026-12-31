@@ -41,7 +41,7 @@ Test_ = {}
 
 function Test_.test_passes_before()
   temper.test("passes before", function(test)
-    local actual = temper.int32_add(1, 1)
+    local actual = 1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1
     local expected = 2
     temper.test_assert(test, actual == expected, function() return "expected 1 + 1 == (" .. expected .. ") not (" .. actual .. ")" end)
   end)
@@ -72,7 +72,7 @@ end
 
 function Test_.test_fails_an_assertion()
   temper.test("fails an assertion", function(test)
-    temper.test_assert(test, temper.int32_add(1, 1) == 3, function() return "wrong on purpose" end)
+    temper.test_assert(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 3, function() return "wrong on purpose" end)
   end)
 end
 
@@ -86,7 +86,7 @@ end
 
 function Test_.test_dies_after_failing()
   temper.test("dies after failing", function(test)
-    temper.test_assert(test, temper.int32_add(1, 1) == 3, function() return "failed before" end)
+    temper.test_assert(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 3, function() return "failed before" end)
     error("panic")
   end)
 end

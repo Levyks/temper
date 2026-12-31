@@ -352,7 +352,9 @@ impl Translator<'_> {
             None => None,
         };
         let fail = self.handled(body)?;
-        let panics = matches!(self.p.nodes.get(fallback), Node::Panic { .. });
+        // A message of its own needs the fallback as written.
+        let panics = matches!(self.p.nodes.get(fallback), Node::Panic { .. })
+            && self.p.nodes.panic_parts(fallback).0.is_none();
         self.orelse.push(match &caught {
             _ if panics => InPlace::Panic,
             Some((name, _)) => InPlace::Catch(label.clone(), name.clone(), fail),
@@ -553,15 +555,42 @@ impl Translator<'_> {
             }];
             return Ok(Expr::Block(Block::new(stmts, Some(made))));
         }
+        let message = self.p.nodes.panic_parts(fallback).0;
         Ok(if simple(&f) {
             attempt.method("unwrap_or", vec![f])
         } else if matches!(self.p.nodes.get(fallback), Node::Panic { .. }) {
-            let f = Expr::Closure(vec!["e".into()], Block::of(panic_caused_by("{e}")));
+            let (e, panic) = self.panic_replacing(message)?;
+            let f = Expr::Closure(vec![e], Block::of(panic));
             attempt.method("unwrap_or_else", vec![f])
         } else {
             let f = Expr::Closure(vec!["_".into()], Block::of(f));
             attempt.method("unwrap_or_else", vec![f])
         })
+    }
+
+    /// `orelse panic()`'s panic, or `orelse panic(message)`'s, and the
+    /// name it gives the error it replaces, which its message says, as
+    /// [`panic_caused_by`]: `e`, or where the panic has a message of its
+    /// own, whose names may include that, a free one.
+    fn panic_replacing(&mut self, message: Option<NodeId>) -> R<(String, Expr)> {
+        let Some(message) = message else {
+            return Ok(("e".into(), panic_caused_by("{e}")));
+        };
+        let e = self.free_name("failure");
+        let cause = format!("\ncaused by: {{{e}}}");
+        // A `format!`'s own string and arguments, as clippy wants.
+        let args = match self.expr(message, Want::Borrowed)? {
+            Expr::Macro(name, mut args)
+                if name == "format" && matches!(args.first(), Some(Expr::Str(_))) =>
+            {
+                if let Some(Expr::Str(format)) = args.first_mut() {
+                    format.push_str(&cause);
+                }
+                args
+            }
+            message => vec![Expr::Str(format!("{{}}{cause}")), message],
+        };
+        Ok((e, Expr::Macro("panic".into(), args)))
     }
 
     /// `body orelse fallback` standing alone: `if body.is_err() {
@@ -605,9 +634,11 @@ impl Translator<'_> {
                 return Ok(());
             }
             Node::Panic { .. } => {
+                let message = self.p.nodes.panic_parts(fallback).0;
+                let (e, panic) = self.panic_replacing(message)?;
                 out.push(Stmt::If {
-                    cond: Expr::Let("Err(e)".into(), Box::new(attempt)),
-                    then: Block::new(vec![Stmt::Expr(panic_caused_by("{e}"))], None),
+                    cond: Expr::Let(format!("Err({e})"), Box::new(attempt)),
+                    then: Block::new(vec![Stmt::Expr(panic)], None),
                     els: None,
                 });
                 return Ok(());

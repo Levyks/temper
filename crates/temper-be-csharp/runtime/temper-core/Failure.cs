@@ -8,7 +8,7 @@ namespace TemperLang.Core
     /// <summary>
     /// The root of core's own declared errors, <see cref="MissingKey"/>,
     /// <see cref="ParseException"/>, <see cref="InvalidCodePoint"/>,
-    /// <see cref="BrokenPromise"/>, and <see cref="BrokenGenerator"/>, as
+    /// <see cref="InvalidUtf8"/>, <see cref="BrokenPromise"/>, and <see cref="BrokenGenerator"/>, as
     /// each library's roots are its errors' (Temper's <c>CoreError</c>).
     /// Core's <c>Error</c>, any error, is <see cref="Exception"/>.
     /// </summary>
@@ -54,6 +54,18 @@ namespace TemperLang.Core
     {
         public InvalidCodePoint(Exception? cause = null)
             : base("invalid code point", cause)
+        {
+        }
+    }
+
+    /// <summary>
+    /// What making a string from bytes throws for bytes that aren't valid
+    /// UTF-8.
+    /// </summary>
+    public sealed class InvalidUtf8 : CoreException
+    {
+        public InvalidUtf8(Exception? cause = null)
+            : base("invalid utf8", cause)
         {
         }
     }

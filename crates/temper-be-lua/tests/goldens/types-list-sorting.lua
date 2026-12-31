@@ -57,8 +57,8 @@ with_tostring(Entry)
 ---@param ints integer[]
 local function mungeInts(ints)
   local builder = temper.list_tolistbuilder(ints)
-  temper.listbuilder_sort(builder, function(a, b) return temper.int32_sub(a, b) end)
-  temper.log(temper.listed_join(temper.listed_sorted(ints, function(a2, b2) return temper.int32_sub(a2, b2) end), ", ", function(a3) return tostring(a3) end))
+  temper.listbuilder_sort(builder, function(a, b) return a - b < -2147483648 and a - b + 4294967296 or (a - b > 2147483647 and a - b - 4294967296 or a - b) end)
+  temper.log(temper.listed_join(temper.listed_sorted(ints, function(a2, b2) return a2 - b2 < -2147483648 and a2 - b2 + 4294967296 or (a2 - b2 > 2147483647 and a2 - b2 - 4294967296 or a2 - b2) end), ", ", function(a3) return tostring(a3) end))
   temper.log(temper.listed_join(builder, ", ", function(a4) return tostring(a4) end))
 end
 
@@ -128,7 +128,7 @@ end
 ---@param random sorting.Random
 ---@return integer
 local function shapeKey(name, n, i, random)
-  local key = name == "descending_big" and (i == temper.int32_sub(n, 1) and n or temper.int32_sub(temper.int32_sub(n, 1), i)) or (name == "descending_rest" and (i < temper.int32_div(temper.int32_mul(2, n), 3) and temper.int32_sub(temper.int32_sub(n, 1), i) or random:next(temper.int32_add(n, 1))) or (name == "dups" and random:next(4) or (name == "equal" and 7 or (name == "nearly" and (n > 1 and i == temper.int32_sub(n, 1) and 0 or temper.int32_add(i, 1)) or (name == "random" and random:next(temper.int32_add(n, 1)) or (name == "reversed" and temper.int32_sub(temper.int32_sub(n, 1), i) or (name == "reversed_dups" and temper.int32_div(temper.int32_sub(temper.int32_sub(n, 1), i), 3) or (name == "sawtooth" and temper.int32_mod(temper.int32_add(i, 1), 5) or (name == "sorted" and temper.int32_add(i, 1) or (name == "sorted_tail" and (i >= temper.int32_sub(n, 3) and random:next(temper.int32_add(n, 1)) or temper.int32_add(i, 1)) or (name == "swapped" and (i == temper.int32_sub(temper.int32_div(n, 2), 1) and temper.int32_add(i, 2) or (i == temper.int32_div(n, 2) and i > 0 and i or temper.int32_add(i, 1))) or error("panic"))))))))))))
+  local key = name == "descending_big" and (i == (n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1) and n or temper.int32_sub(n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1, i)) or (name == "descending_rest" and (i < temper.int32_div(temper.int32_mul(2, n), 3) and temper.int32_sub(n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1, i) or random:next(n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1)) or (name == "dups" and random:next(4) or (name == "equal" and 7 or (name == "nearly" and (n > 1 and i == (n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1) and 0 or (i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1)) or (name == "random" and random:next(n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1) or (name == "reversed" and temper.int32_sub(n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1, i) or (name == "reversed_dups" and temper.int32_div(temper.int32_sub(n - 1 < -2147483648 and n - 1 + 4294967296 or n - 1, i), 3) or (name == "sawtooth" and temper.int32_mod(i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1, 5) or (name == "sorted" and (i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1) or (name == "sorted_tail" and (i >= (n - 3 < -2147483648 and n - 3 + 4294967296 or n - 3) and random:next(n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1) or (i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1)) or (name == "swapped" and (i == temper.int32_sub(temper.int32_div(n, 2), 1) and (i + 2 > 2147483647 and i + 2 - 4294967296 or i + 2) or (i == temper.int32_div(n, 2) and i > 0 and i or (i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1))) or error("panic"))))))))))))
   return key
 end
 
@@ -142,7 +142,7 @@ local function shapeItems(name, n, random)
     local i = 0
     while i < n do
       temper.listbuilder_add(items, Item(shapeKey(name, n, i, random), i))
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return temper.listbuilder_tolist(items)
@@ -157,16 +157,16 @@ local function reference(items)
     local i = 0
     while i < length do
       local item = temper.list_get(items, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       most = math.max(most, item.key)
     end
   end
   local starts = temper.listbuilder_constructor()
   do
     local k = 0
-    while k <= temper.int32_add(most, 1) do
+    while k <= (most + 1 > 2147483647 and most + 1 - 4294967296 or most + 1) do
       temper.listbuilder_add(starts, 0)
-      k = temper.int32_add(k, 1)
+      k = k + 1 > 2147483647 and k + 1 - 4294967296 or k + 1
     end
   end
   do
@@ -174,15 +174,15 @@ local function reference(items)
     local i = 0
     while i < length do
       local item = temper.list_get(items, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       temper.listbuilder_set(starts, temper.int32_add(item.key, 1), temper.int32_add(temper.listed_get(starts, temper.int32_add(item.key, 1)), 1))
     end
   end
   do
     local k = 1
-    while k <= temper.int32_add(most, 1) do
-      temper.listbuilder_set(starts, k, temper.int32_add(temper.listed_get(starts, k), temper.listed_get(starts, temper.int32_sub(k, 1))))
-      k = temper.int32_add(k, 1)
+    while k <= (most + 1 > 2147483647 and most + 1 - 4294967296 or most + 1) do
+      temper.listbuilder_set(starts, k, temper.int32_add(temper.listed_get(starts, k), temper.listed_get(starts, k - 1 < -2147483648 and k - 1 + 4294967296 or k - 1)))
+      k = k + 1 > 2147483647 and k + 1 - 4294967296 or k + 1
     end
   end
   local out = temper.list_tolistbuilder(items)
@@ -191,7 +191,7 @@ local function reference(items)
     local i = 0
     while i < length do
       local item = temper.list_get(items, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       temper.listbuilder_set(out, temper.listed_get(starts, item.key), item)
       temper.listbuilder_set(starts, item.key, temper.int32_add(temper.listed_get(starts, item.key), 1))
     end
@@ -212,7 +212,7 @@ local function sameOrder(got, want)
       if temper.listed_get(got, i).index ~= temper.listed_get(want, i).index then
         return false
       end
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return true
@@ -255,14 +255,14 @@ local function bySign(label, compare)
     local i = 0
     while i < length do
       local name = temper.list_get(shapeNames, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       do
         local list = { 2, 13, 100, 1000 }
         local length2 = temper.list_length(list)
         local i2 = 0
         while i2 < length2 do
           local n = temper.list_get(list, i2)
-          i2 = temper.int32_add(i2, 1)
+          i2 = i2 + 1 > 2147483647 and i2 + 1 - 4294967296 or i2 + 1
           if not checkSorts(name .. " " .. n .. " by " .. label, shapeItems(name, n, random), compare) then
             ok = false
           end
@@ -296,7 +296,7 @@ do
   local i = 0
   while i < 5 do
     temper.listbuilder_add(firstValues, first:next(1000))
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
 end
 temper.log("prng " .. temper.listed_join(firstValues, ", ", function(a) return tostring(a) end))
@@ -306,7 +306,7 @@ do
   local n = 0
   while n <= 40 do
     temper.listbuilder_add(sizes, n)
-    n = temper.int32_add(n, 1)
+    n = n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1
   end
 end
 temper.listbuilder_addall(sizes, { 63, 64, 65, 100, 257, 1000, 3001 })
@@ -316,7 +316,7 @@ do
   local i2 = 0
   while i2 < length do
     local name = temper.list_get(shapeNames, i2)
-    i2 = temper.int32_add(i2, 1)
+    i2 = i2 + 1 > 2147483647 and i2 + 1 - 4294967296 or i2 + 1
     local passed = 0
     do
       local list = temper.listbuilder_tolist(sizes)
@@ -324,10 +324,10 @@ do
       local i3 = 0
       while i3 < length2 do
         local n2 = temper.list_get(list, i3)
-        i3 = temper.int32_add(i3, 1)
+        i3 = i3 + 1 > 2147483647 and i3 + 1 - 4294967296 or i3 + 1
         local ok = checkSorts(name .. " " .. n2, shapeItems(name, n2, random), function(a, b) return temper.int32_sub(a.key, b.key) end)
         if ok then
-          passed = temper.int32_add(passed, 1)
+          passed = passed + 1 > 2147483647 and passed + 1 - 4294967296 or passed + 1
         end
       end
     end

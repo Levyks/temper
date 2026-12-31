@@ -29,12 +29,13 @@ const NOT_HOST_TYPES: [&str; 1] = ["MapKey"];
 /// type shares, under `CoreError`, and `Error`, the root, is what every
 /// library's error types extend, never checked for itself
 /// (notes/core-capabilities.md).
-const ERROR_TYPES: [&str; 7] = [
+const ERROR_TYPES: [&str; 8] = [
     "Error",
     "CoreError",
     "MissingKey",
     "ParseError",
     "InvalidCodePoint",
+    "InvalidUtf8",
     "BrokenPromise",
     "BrokenGenerator",
 ];

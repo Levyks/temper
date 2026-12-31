@@ -5,7 +5,7 @@
 //! kind), and flags. [`Nodes::get`] decodes a node into a [`Node`].
 
 use crate::ids::{NodeId, Span, TypeId};
-use crate::schema::{Arity, Kind, Slot};
+use crate::schema::{Arity, Kind, Node, Slot};
 
 #[cfg(feature = "work-count")]
 thread_local! {
@@ -217,6 +217,19 @@ impl Nodes {
 
     pub(crate) fn add_flags(&mut self, id: NodeId, flags: Flags) {
         self.flags[id.index()] = self.flags[id.index()] | flags;
+    }
+
+    /// A `Panic`'s message and cause, its children; neither for another
+    /// kind of node.
+    pub fn panic_parts(&self, id: NodeId) -> (Option<NodeId>, Option<NodeId>) {
+        let Node::Panic { caused, args } = self.get(id) else {
+            return (None, None);
+        };
+        let args = self.list(args);
+        match args.split_last() {
+            Some((&cause, rest)) if caused => (rest.first().copied(), Some(cause)),
+            _ => (args.first().copied(), None),
+        }
     }
 
     /// Splits a node's children among its kind's child fields: one each

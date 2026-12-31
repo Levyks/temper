@@ -296,9 +296,10 @@ impl Translator<'_> {
         if let Node::Panic { .. } = self.p.nodes.get(fallback) {
             let mut out = Vec::new();
             self.mark(fallback, &mut out);
-            out.push(Stmt::Never(
-                self.core("panic_caused_by").call(vec![failure]),
-            ));
+            let mut args = vec![failure];
+            args.extend(self.panic_args(fallback)?);
+            out.append(&mut self.pending);
+            out.push(Stmt::Never(self.core("panic_caused_by").call(args)));
             return Ok(out);
         }
         self.deliver_marked(fallback, sink)

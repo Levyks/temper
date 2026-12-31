@@ -28,7 +28,7 @@ pub(crate) fn undeclared() -> i32 {
     panic!()
 }
 
-pub(crate) fn unknown_type(x: temper_core::AnyValue) -> i32 {
+pub(crate) fn unknown_type(_x: temper_core::AnyValue) -> i32 {
     1
 }
 
@@ -52,6 +52,7 @@ impl Box {
         self.0.value
     }
 
+    #[allow(dead_code)]
     pub fn bad(&self) -> Arc<String> {
         panic!()
     }

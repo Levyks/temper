@@ -89,6 +89,7 @@ const POW: &[Sig] = &[sig(&[FLOAT64, FLOAT64], FLOAT64)];
 // docs: end
 /// `Console.log`'s, without `this`.
 const LOG: Sig = sig(&[STRING], VOID);
+const PANIC: Sig = sig(&[STRING], NEVER);
 
 /// What an operator calls whose first operand is of a class.
 pub(super) enum OperatorMethod {
@@ -530,6 +531,17 @@ impl Settle {
             self.check_value(param, arg, Site::Arg);
         }
         true
+    }
+
+    pub(super) fn check_panic_call(&mut self, call: NodeId, args: &[NodeId]) {
+        if args.len() > PANIC.params.len() {
+            let message = Message::ArityMismatch(PANIC.params.len());
+            self.lib
+                .report(Level::Error, message, self.lib.tree.span(call));
+        }
+        for (&arg, &param) in args.iter().zip(PANIC.params) {
+            self.check_value(param, arg, Site::Arg);
+        }
     }
 
     fn show_list(&self, types: &[TypeId]) -> String {

@@ -12,6 +12,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
             LIMIT.set(3).unwrap_or_else(|_| panic!());
             *TOTAL.write().unwrap() = Some(10);
             *TICKS.write().unwrap() = Some(0);
+            *STORED.write().unwrap() = Some(0);
             let mut local: i32 = 1;
             PREFIXES
                 .set(Arc::new(vec![Arc::new("p-".to_string())]))
@@ -27,6 +28,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
             println!("local {local}");
             println!("{} {}", Palette::warm().0.name, favorite().0.name);
             println!("then {}", step_twice());
+            store(5);
+            println!("stored {}", stored());
             Ok(())
         })
         .clone()
@@ -60,6 +63,12 @@ static TICKS: RwLock<Option<i32>> = RwLock::new(None);
 
 pub fn ticks() -> i32 {
     crate::support::initialized(|| *TICKS.read().unwrap())
+}
+
+static STORED: RwLock<Option<i32>> = RwLock::new(None);
+
+pub fn stored() -> i32 {
+    crate::support::initialized(|| *STORED.read().unwrap())
 }
 
 static PREFIXES: OnceLock<temper_core::List<Arc<String>>> = OnceLock::new();
@@ -124,6 +133,11 @@ pub fn tick() {
         *ticks = Some((*ticks)?.wrapping_add(1));
         Some(())
     });
+}
+
+pub fn store(n: i32) {
+    crate::support::initialized(|| Some(()));
+    *STORED.write().unwrap() = Some(n);
 }
 
 static STEPS: RwLock<Option<i32>> = RwLock::new(None);

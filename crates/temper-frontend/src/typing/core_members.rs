@@ -29,7 +29,7 @@ use crate::corelib::code;
 /// no other type extends, then the generic ones, then the rest whose
 /// members are used. Core's `@fun` interfaces' `apply`s are read as
 /// wanted too ([`core_class`]).
-const READ_TYPES: [&str; 31] = [
+const READ_TYPES: [&str; 34] = [
     "Boolean",
     "Int32",
     "Int64",
@@ -59,8 +59,11 @@ const READ_TYPES: [&str; 31] = [
     "MissingKey",
     "ParseError",
     "InvalidCodePoint",
+    "InvalidUtf8",
     "BrokenPromise",
     "BrokenGenerator",
+    "Bytes",
+    "BytesBuilder",
 ];
 
 /// A type in a member's signature.

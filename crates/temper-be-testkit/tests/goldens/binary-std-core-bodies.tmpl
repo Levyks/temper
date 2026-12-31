@@ -1,0 +1,324 @@
+tmpl 1 model 1 library `binary-std` 0.0.0
+
+uses `temper-core` 0.0.0-alpha.0.0 {
+  class List<T> extends Listed<T> {
+    connected get length(): Int32;
+    connected method get(index: Int32): T;
+  }
+  interface Listed<T~2> {}
+  class Bytes {
+    connected method slice(begin: Int32, end: Int32): Bytes;
+    connected operator("==") method eq(other: Bytes): Boolean;
+    connected get length~2(): Int32;
+  }
+  class BytesBuilder {
+    connected constructor constructor(): BytesBuilder;
+    connected method appendU8(value: Int32): Void;
+    connected method toBytes(): Bytes;
+  }
+  class StringBuilder {
+    connected constructor constructor~2(): StringBuilder;
+    connected method append(substring: String): Void;
+    connected method toString(): String;
+  }
+  class String {
+    connected method toUtf8(): Bytes;
+  }
+  interface Error {
+    connected get message(): String;
+  }
+  interface Console {
+    connected method log(message: String): Void;
+  }
+  class Boolean {
+    connected method toString~2(): String;
+  }
+  class Int32 {
+    connected method toString~3(radix?: Int32): String;
+  }
+  class Int64 {
+    connected method toString~4(radix?: Int32): String;
+  }
+  connected fn listedJoin<T~3, E extends Error>(listed: Listed<T~3>, separator: String, stringify: Mapper<T~3, String, E>): String throws E;
+  fun interface Mapper<T~4, R, E~2 extends Error> {
+    method apply(item: T~4): R throws E~2;
+  }
+  connected fn getConsole(name?: String): Console;
+}
+
+uses std 0.0.0-alpha.0.0 {
+  module binary {
+    class BytesReader {
+      constructor constructor~3(bytes: Bytes, position?: Int32?): BytesReader;
+      method readUleb128(): Int64 throws BinaryError;
+      get position(): Int32;
+      method readZigzag(): Int64 throws BinaryError;
+      get remaining(): Int32;
+      method readU16Be(): Int32 throws Truncated;
+      method readU16Le(): Int32 throws Truncated;
+      method readBytes(count: Int32): Bytes throws Truncated;
+      method readU8(): Int32 throws Truncated;
+      method readU32Be(): Int64 throws Truncated;
+      method skip(count: Int32): Void throws Truncated;
+    }
+    fn toBase64(bytes: Bytes): String;
+    interface BinaryError extends Error {}
+    fn fromBase64(text: String): Bytes throws BinaryError;
+    fn toHex(bytes: Bytes): String;
+    fn fromHex(text: String): Bytes throws BinaryError;
+    fn fromBase64Url(text: String): Bytes throws BinaryError;
+    fn toBase64Url(bytes: Bytes): String;
+    fn appendUleb128(builder: BytesBuilder, value: Int64): Void;
+    fn appendZigzag(builder: BytesBuilder, value: Int64): Void;
+    fn toUnsignedString(value: Int64): String;
+    fn zigzagEncode(value: Int64): Int64;
+    fn zigzagDecode(value: Int64): Int64;
+    class Truncated extends BinaryError {
+      let needed: Int32;
+      let available: Int32;
+    }
+    fn compareUnsigned(a: Int64, b: Int64): Int32;
+    fn divUnsigned(a: Int64, b: Int64): Int64;
+    fn remUnsigned(a: Int64, b: Int64): Int64;
+    fn toUnsigned64(i: Int32): Int64;
+    fn compareUnsigned32(a: Int32, b: Int32): Int32;
+    fn divUnsigned32(a: Int32, b: Int32): Int32;
+    fn remUnsigned32(a: Int32, b: Int32): Int32;
+    fn toUnsignedString32(value: Int32): String;
+  }
+}
+
+module `binary-std` {
+  let ~console: Console;
+
+  fn bytesOf(values: List<Int32>): Bytes {
+    let b: BytesBuilder = new constructor();
+    {
+      let ~length: Int32 = values.length();
+      var ~i: Int32 = 0;
+      ~loop: while (%Int32.lt(~i, ~length)) {
+        let v: Int32 = values.get(~i);
+        ~i = %Int32.add(~i, 1);
+        b.appendU8(v);
+      }
+    }
+    return b.toBytes();
+  }
+
+  let foobar: Bytes;
+
+  let upper: Bytes;
+
+  let ff: Bytes;
+
+  let urlDecoded: Bytes;
+
+  let urlPadded: Bytes;
+
+  let odd: Bytes;
+
+  let spaced: Bytes;
+
+  let mixed: Bytes;
+
+  let out: BytesBuilder;
+
+  let varints: Bytes;
+
+  let reader: BytesReader;
+
+  let zigzags: StringBuilder;
+
+  let sixtyFiveBits: BytesBuilder;
+
+  let tooLong: BytesReader;
+
+  let truncated: BytesReader;
+
+  let r: BytesReader;
+
+  let past: BytesReader;
+
+  fn hexError(text: String): String {
+    return (catch(toHex(fromHex(text)^), e: BinaryError, ((upcast(e)): Error).message())): String;
+  }
+
+  fn base64Error(text~2: String): String {
+    return (catch(toHex(fromBase64(text~2)^), e~2: BinaryError, ((upcast(e~2)): Error).message())): String;
+  }
+
+  let short: BytesReader;
+
+  let before: Int32;
+
+  let reading: String;
+
+  let varint: String;
+
+  let tenth: Int64;
+
+  let lastDigit: Int64;
+
+  let byHuge: Int64;
+
+  let smallByHuge: Int64;
+
+  let edges: List<Int32>;
+
+  var pairs: Int32;
+
+  var wrong: Int32;
+
+  let shown: String;
+
+  init {
+    init ~console = getConsole(omitted);
+    {
+      var n: Int32 = 0;
+      ~loop~2: while (%Int32.le(n, 6)) {
+        let bytes: Bytes = "foobar".toUtf8().slice(0, n);
+        let base64: String = toBase64(bytes);
+        let back: Bytes = (orelse(fromBase64(base64)^, bytesOf((list(238)): List<Int32>))): Bytes;
+        let digits: String = toHex(bytes);
+        let again: Bytes = (orelse(fromHex(digits)^, bytesOf((list(238)): List<Int32>))): Bytes;
+        ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat("[", base64), "] ["), digits), "] "), back.eq(bytes).toString~2()), " "), again.eq(bytes).toString~2()));
+        n = %Int32.add(n, 1);
+      }
+    }
+    init foobar = "foobar".toUtf8();
+    init upper = (orelse(fromHex("666F6F626172")^, bytesOf((list()): List<Int32>))): Bytes;
+    ~console.log(upper.eq(foobar).toString~2());
+    {
+      let ~list: List<String> = (list("Zm9v YmFy", "Zg=", "Zg===", "Zm9vYg==Zg==", "Zh==", "Zm8_", "Z")): List<String>;
+      let ~length~2: Int32 = ~list.length();
+      var ~i~2: Int32 = 0;
+      ~loop~3: while (%Int32.lt(~i~2, ~length~2)) {
+        let text~3: String = ~list.get(~i~2);
+        ~i~2 = %Int32.add(~i~2, 1);
+        ~console.log(%String.cat(%String.cat(text~3, ": "), ((orelse(fromBase64(text~3)^, bytesOf((list()): List<Int32>))): Bytes).length~2().toString~3(omitted)));
+      }
+    }
+    init ff = bytesOf((list(255, 254)): List<Int32>);
+    init urlDecoded = (orelse(fromBase64Url("__4")^, bytesOf((list()): List<Int32>))): Bytes;
+    init urlPadded = (orelse(fromBase64Url("__4=")^, bytesOf((list()): List<Int32>))): Bytes;
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(toBase64(ff), " "), toBase64Url(ff)), " "), toHex(urlDecoded)), " "), urlPadded.length~2().toString~3(omitted)));
+    init odd = (orelse(fromHex("abc")^, bytesOf((list()): List<Int32>))): Bytes;
+    init spaced = (orelse(fromHex("ab cd")^, bytesOf((list()): List<Int32>))): Bytes;
+    init mixed = (orelse(fromHex("ABcd")^, bytesOf((list()): List<Int32>))): Bytes;
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(odd.length~2().toString~3(omitted), " "), spaced.length~2().toString~3(omitted)), " "), toHex(mixed)));
+    init out = new constructor();
+    appendUleb128(out, 624485i64);
+    appendUleb128(out, 150i64);
+    appendUleb128(out, %Int64.neg(1i64));
+    {
+      let ~list~2: List<Int64> = (list(0i64, %Int64.neg(1i64), 1i64, %Int64.neg(2i64), 2147483647i64, %Int64.neg(2147483648i64))): List<Int64>;
+      let ~length~3: Int32 = ~list~2.length();
+      var ~i~3: Int32 = 0;
+      ~loop~4: while (%Int32.lt(~i~3, ~length~3)) {
+        let v~2: Int64 = ~list~2.get(~i~3);
+        ~i~3 = %Int32.add(~i~3, 1);
+        appendZigzag(out, v~2);
+      }
+    }
+    init varints = out.toBytes();
+    ~console.log(toHex(varints));
+    init reader = new constructor~3(varints, omitted);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(((orelse(reader.readUleb128()^, %Int64.neg(9i64))): Int64).toString~4(omitted), " "), ((orelse(reader.readUleb128()^, %Int64.neg(9i64))): Int64).toString~4(omitted)), " "), toUnsignedString((orelse(reader.readUleb128()^, %Int64.neg(9i64))): Int64)), " "), reader.position().toString~3(omitted)));
+    init zigzags = new constructor~2();
+    {
+      var i: Int32 = 0;
+      ~loop~5: while (%Int32.lt(i, 6)) {
+        zigzags.append(%String.cat(" ", ((orelse(reader.readZigzag()^, %Int64.neg(9i64))): Int64).toString~4(omitted)));
+        i = %Int32.add(i, 1);
+      }
+    }
+    ~console.log(%String.cat(%String.cat(%String.cat("zigzag:", zigzags.toString()), " "), reader.remaining().toString~3(omitted)));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(zigzagEncode(2147483647i64).toString~4(omitted), " "), zigzagEncode(%Int64.neg(2147483648i64)).toString~4(omitted)), " "), zigzagDecode(4294967295i64).toString~4(omitted)));
+    init sixtyFiveBits = new constructor();
+    {
+      var i~2: Int32 = 0;
+      ~loop~6: while (%Int32.lt(i~2, 9)) {
+        sixtyFiveBits.appendU8(128);
+        i~2 = %Int32.add(i~2, 1);
+      }
+    }
+    sixtyFiveBits.appendU8(2);
+    init tooLong = new constructor~3(sixtyFiveBits.toBytes(), omitted);
+    init truncated = new constructor~3(bytesOf((list(1, 229, 142)): List<Int32>), (asNullable(1)): Int32?);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(((orelse(tooLong.readUleb128()^, %Int64.neg(9i64))): Int64).toString~4(omitted), " "), tooLong.position().toString~3(omitted)), " "), ((orelse(truncated.readUleb128()^, %Int64.neg(9i64))): Int64).toString~4(omitted)), " "), truncated.position().toString~3(omitted)));
+    init r = new constructor~3(bytesOf((list(1, 2, 3, 4, 5)): List<Int32>), omitted);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(((orelse(r.readU16Be()^, %Int32.neg(1))): Int32).toString~3(omitted), " "), ((orelse(r.readU16Le()^, %Int32.neg(1))): Int32).toString~3(omitted)), " "), ((orelse(r.readU16Be()^, %Int32.neg(1))): Int32).toString~3(omitted)), " "), r.position().toString~3(omitted)), " "), r.remaining().toString~3(omitted)), " "), toHex((orelse(r.readBytes(1)^, bytesOf((list()): List<Int32>))): Bytes)), " "), r.remaining().toString~3(omitted)));
+    init past = new constructor~3(bytesOf((list(1)): List<Int32>), (asNullable(5)): Int32?);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(((orelse(past.readU8()^, %Int32.neg(1))): Int32).toString~3(omitted), " "), past.position().toString~3(omitted)), " "), past.remaining().toString~3(omitted)));
+    ~console.log(%String.cat("abc: ", hexError("abc")));
+    ~console.log(%String.cat("ab cd: ", hexError("ab cd")));
+    {
+      let ~list~3: List<String> = (list("Zm9v YmFy", "Z", "Zg", "Zg=", "Zg===", "Zm9v=", "Zg==Zg==", "Zh==", "Zm9=")): List<String>;
+      let ~length~4: Int32 = ~list~3.length();
+      var ~i~4: Int32 = 0;
+      ~loop~7: while (%Int32.lt(~i~4, ~length~4)) {
+        let text~4: String = ~list~3.get(~i~4);
+        ~i~4 = %Int32.add(~i~4, 1);
+        ~console.log(%String.cat(%String.cat(text~4, ": "), base64Error(text~4)));
+      }
+    }
+    ~console.log(%String.cat("Zg== as URL: ", (catch(toHex(fromBase64Url("Zg==")^), e~3: BinaryError, ((upcast(e~3)): Error).message())): String));
+    init short = new constructor~3(bytesOf((list(1, 2, 3, 128)): List<Int32>), omitted);
+    init before = (orelse(short.readU8()^, (panic()): Int32)): Int32;
+    init reading = (catch(short.readU32Be()^.toString~4(omitted), e~4: Truncated, %String.cat(%String.cat(%String.cat(%String.cat(((upcast(e~4)): Error).message(), ", "), e~4.needed.toString~3(omitted)), " - "), e~4.available.toString~3(omitted)))): String;
+    ~console.log(%String.cat(%String.cat(reading, ", at "), short.position().toString~3(omitted)));
+    (orelse(short.skip(2)^, (panic()): Void)): Void;
+    init varint = (catch(short.readUleb128()^.toString~4(omitted), e~5: BinaryError, (if (is(e~5, Truncated)) %String.cat("cut short: ", ((upcast((downcast(e~5)): Truncated)): Error).message()) else ((upcast(e~5)): Error).message()): String)): String;
+    ~console.log(%String.cat(%String.cat(varint, ", at "), short.position().toString~3(omitted)));
+    ~console.log(%String.cat(%String.cat((catch(tooLong.readZigzag()^.toString~4(omitted), e~6: BinaryError, ((upcast(e~6)): Error).message())): String, ", at "), tooLong.position().toString~3(omitted)));
+    ~console.log((catch(past.readU8()^.toString~3(omitted), e~7: Truncated, ((upcast(e~7)): Error).message())): String);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(toUnsignedString(%Int64.neg(1i64)), " "), compareUnsigned(%Int64.neg(1i64), 1i64).toString~3(omitted)), " "), compareUnsigned(1i64, %Int64.neg(1i64)).toString~3(omitted)), " "), compareUnsigned(%Int64.neg(2i64), %Int64.neg(2i64)).toString~3(omitted)));
+    init tenth = divUnsigned(%Int64.neg(1i64), 10i64);
+    init lastDigit = remUnsigned(%Int64.neg(1i64), 10i64);
+    init byHuge = divUnsigned(%Int64.neg(1i64), %Int64.neg(2i64));
+    init smallByHuge = divUnsigned(5i64, %Int64.neg(2i64));
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(tenth.toString~4(omitted), " "), lastDigit.toString~4(omitted)), " "), byHuge.toString~4(omitted)), " "), smallByHuge.toString~4(omitted)));
+    init edges = (list(0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, %Int32.neg(-2147483648), %Int32.neg(2147483647), %Int32.neg(10), %Int32.neg(2), %Int32.neg(1))): List<Int32>;
+    init pairs = 0;
+    init wrong = 0;
+    {
+      let ~length~5: Int32 = edges.length();
+      var ~i~5: Int32 = 0;
+      ~loop~8: while (%Int32.lt(~i~5, ~length~5)) {
+        let a: Int32 = edges.get(~i~5);
+        ~i~5 = %Int32.add(~i~5, 1);
+        {
+          let ~length~6: Int32 = edges.length();
+          var ~i~6: Int32 = 0;
+          ~loop~9: while (%Int32.lt(~i~6, ~length~6)) {
+            let b~2: Int32 = edges.get(~i~6);
+            ~i~6 = %Int32.add(~i~6, 1);
+            let wideA: Int64 = toUnsigned64(a);
+            let wideB: Int64 = toUnsigned64(b~2);
+            let order: Int32 = (if (%Int64.lt(wideA, wideB)) %Int32.neg(1) else (if (%Int64.gt(wideA, wideB)) 1 else 0): Int32): Int32;
+            if (%Boolean.not(%Int32.eq(compareUnsigned32(a, b~2), order))) {
+              wrong = %Int32.add(wrong, 1);
+            }
+            if (%Boolean.not(%Int32.eq(b~2, 0))) {
+              let quotient: Int32 = divUnsigned32(a, b~2);
+              let rest: Int32 = remUnsigned32(a, b~2);
+              if (%Boolean.not(%Int64.eq(toUnsigned64(quotient), %Int64.div(wideA, wideB)))) {
+                wrong = %Int32.add(wrong, 1);
+              }
+              if (%Boolean.not(%Int64.eq(toUnsigned64(rest), %Int64.mod(wideA, wideB)))) {
+                wrong = %Int32.add(wrong, 1);
+              }
+            }
+            pairs = %Int32.add(pairs, 1);
+          }
+        }
+      }
+    }
+    ~console.log(%String.cat(%String.cat(%String.cat(pairs.toString~3(omitted), " pairs, "), wrong.toString~3(omitted)), " wrong"));
+    init shown = listedJoin<Int32, Never<Error>>((upcast(edges)): Listed<Int32>, " ", (fn ~fn(n~2: Int32): String {
+      return toUnsignedString32(n~2);
+    }): Mapper<Int32, String, Never<Error>>);
+    ~console.log(shown);
+    ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(divUnsigned32(%Int32.neg(1), 10).toString~3(omitted), " "), remUnsigned32(%Int32.neg(1), 10).toString~3(omitted)), " "), divUnsigned32(%Int32.neg(1), %Int32.neg(2)).toString~3(omitted)), " "), divUnsigned32(5, %Int32.neg(2)).toString~3(omitted)), " "), toUnsigned64(%Int32.neg(-2147483648)).toString~4(omitted)));
+  }
+}

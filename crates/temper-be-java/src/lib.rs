@@ -248,6 +248,10 @@ pub const STD_SUPPORT: &[(&str, &str, &str)] = &[
 ];
 
 pub fn translate(p: &Program, variant: &Variant) -> Result<Vec<OutFile>, NotYet> {
+    let bodied = temper_tmpl::core_bodies::apply(p, |q| connected::lookup(q).is_some());
+    let p = bodied.as_ref().unwrap_or(p);
+    let copied = temper_tmpl::boundary::lower(p, connected::BOUNDARY);
+    let p = copied.as_ref().unwrap_or(p);
     // The shared lowerings the profile picks, in their order
     // ([`Profile::lower`]).
     let lowered = variant.profile.lower(p).map_err(|what| NotYet { what })?;

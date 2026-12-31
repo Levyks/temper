@@ -1,0 +1,185 @@
+# Binary layouts (RFC 664): `@layout` classes' checks and generated
+# members, one case per rule and per error.
+=== layout-shape: a layout needs @data
+@layout @be class P(@u8 public a: Int) {}
+--- settled
+error `P`: Layout P needs @data: a layout encodes a @data class's properties
+
+=== layout-shape: a layout needs a byte order
+@layout @data class P(@u8 public a: Int) {}
+--- settled
+error `P`: Layout P needs a byte order, @be or @le
+
+=== layout-shape: a property without a field layout is an error naming it
+@layout @be @data class P(@u8 public a: Int, public b: Int, public c: Int64, public d: Float64) {}
+--- settled
+error `b`: Layout P's property b of type Int needs a field layout: @u8, @i8, @u16, @i16, or @i32
+error `c`: Layout P's property c of type Int64 needs a field layout: @u32, @i64, or @u64
+error `d`: Layout P's property d of type Float64 needs a field layout: @f32 or @f64
+
+=== field-layouts: each width fits its type, and nothing else
+@layout @le @data class P(@u32 public a: Int, @f64 public b: Int64, @u8 public c: Float64, @u8 public d: Boolean) {}
+--- settled
+error `a`: @u32 doesn't fit property a of type Int in layout P; @u32 needs Int64
+error `b`: @f64 doesn't fit property b of type Int64 in layout P; @f64 needs Float64
+error `c`: @u8 doesn't fit property c of type Float64 in layout P; @u8 needs Int
+error `d`: @u8 doesn't fit property d of type Boolean in layout P; Boolean needs no field layout
+
+=== field-layouts: two widths on one property
+@layout @be @data class P(@u8 @u16 public a: Int) {}
+--- settled
+error `a`: Layout P's property a has more than one field layout
+
+=== field-layouts: @count and @pad need a non-negative constant
+let n = 2;
+@layout @be @data class P(@count(-1) public a: Bytes, @count(n) @u8 public b: List<Int>, @pad(1.5) @u8 public c: Int) {}
+--- settled
+error `count(-1)`: @count in layout P takes one non-negative Int literal, as @count(4)
+error `count(n)`: @count in layout P takes one non-negative Int literal, as @count(4)
+error `pad(1.5)`: @pad in layout P takes one non-negative Int literal, as @pad(4)
+
+=== field-layouts: Bytes and List need @count, and List its elements' width
+@layout @be @data class P(public a: Bytes, @u8 public b: List<Int>, @count(2) public c: List<Int>, @count(2) @u8 public d: Int) {}
+--- settled
+error `a`: Layout P's property a of type Bytes needs a field layout: @count(n)
+error `b`: Layout P's property b of type List<Int> needs a field layout: @count(n) and its elements' field layout
+error `c`: Layout P's property c of type List<Int> needs a field layout: @u8, @i8, @u16, @i16, or @i32
+error `d`: @count doesn't fit property d of type Int in layout P; Int takes @u8, @i8, @u16, @i16, or @i32
+
+=== field-layouts: a property typed through an alias is an error
+let I = Int;
+@layout @be @data class P(@u8 public a: I) {}
+--- settled
+error `a`: @u8 doesn't fit property a of type I in layout P; @u8 needs Int
+
+=== field-layouts: a property whose type is named like core's must be core's
+class Int64(public n: Int) {}
+@layout @be @data class P(@u32 public a: Int64) {}
+--- settled
+error `Int64`#2: Layout P's property a is of type Int64, which here isn't core's Int64
+
+=== byte-order: one byte order, and none on a nested layout's property or one byte
+@layout @be @data class Q(@u8 public a: Int) {}
+@layout @be @le @data class P(@le public q: Q, @u8 @be public b: Int, @u16 @le @be public c: Int) {}
+--- settled
+error `P`: Layout P takes one byte order, @be or @le, not both
+error `q`: @le doesn't fit property q of type Q in layout P; a nested layout keeps its own byte order
+error `b`: @be doesn't fit property b of type Int in layout P; @u8 is one byte, which has no byte order
+error `c`: Layout P's property c has more than one byte order
+
+=== byte-order: a field's byte order overrides the layout's
+@layout @be @data class P(@u16 public a: Int, @u16 @le public b: Int, @count(2) @f32 @le public c: List<Float64>) {}
+--- settled
+
+=== generated-members: a member named like a generated one
+@layout @be @data class P(@u8 public a: Int) {
+  public static decode(x: Int): Int { x }
+  public encode(): String { "" }
+  public truncated(): Void {}
+}
+--- settled
+error `decode`: Layout P's member decode has the name of a member its layout generates, static decode(bytes: Bytes, offset: Int): P throws LayoutError
+error `encode`: Layout P's member encode has the name of a member its layout generates, encode(): Bytes
+
+=== not-in-v1: nullable, var, String, and other variable-length properties
+@layout @be @data class P(@u8 public a: Int?, @u8 public var b: Int, public c: String, public d: Map<Int, Int>) {}
+--- settled
+error `a`: Layout P's property a can't be nullable, as a layout's fields have fixed sizes
+error `b`: Layout P's property b can't be a var, which would skip its range check
+error `c`: Layout P's property c of type String has no fixed size
+error `d`: Layout P's property d of type Map<Int, Int> has no fixed size
+
+=== not-in-v1: type parameters, an interface, a constructor, and other properties
+@layout @be @data class P<T>(@u8 public a: Int) {
+  public b: Int = 1;
+}
+@layout @be interface I {}
+@layout @be @data class Q {
+  public constructor() {}
+}
+--- settled
+error `b: Int`: @data class P may declare only its constructor's properties, methods, and statics, not property b
+error `P`: Layout P can't have type parameters, as its size is fixed
+error `b: Int`: Layout P may declare only its constructor's properties, not property b
+error `I`: @layout applies to @data classes, not interface I
+error `constructor`: @data class Q may declare only its constructor's properties, methods, and statics, not a constructor
+error `constructor`: Layout Q can't declare a constructor: its properties are its constructor's, which checks their ranges
+
+=== not-in-v1: a layout containing itself, directly or not
+@layout @be @data class A(@u8 public x: Int, public b: B) {}
+@layout @be @data class B(public a: A) {}
+@layout @be @data class C(@count(2) public cs: List<C>) {}
+--- settled
+error `A`#2: Layout A contains itself: A.b is B, B.a is A
+error `C`#2: Layout C contains itself: C.cs is C
+Panicked: Layout A contains itself: A.b is B, B.a is A
+
+=== a nested property's type must be a layout
+class D(public n: Int) {}
+@layout @be @data class P(public d: D, public e: Undeclared) {}
+--- settled
+error `Undeclared`: Undeclared has not been declared
+error `D`#2: Layout P's property d of type D needs a field layout, and D is no layout of this library
+Panicked: Layout P's property d of type D needs a field layout, and D is no layout of this library
+
+=== not-in-v1: a nested layout with an error of its own adds no other
+@layout @be @data class Q(@u8 public a: String) {}
+@layout @be @data class P(public q: Q) {}
+--- settled
+error `a`: Layout Q's property a of type String has no fixed size
+Panicked: Layout Q's property a of type String has no fixed size
+
+=== not-in-v1: a layout containing itself through two properties is reported once
+@layout @be @data class A(public b: A, public c: A) {}
+--- settled
+error `A`#2: Layout A contains itself: A.b is A
+Panicked: Layout A contains itself: A.b is A
+
+=== not-in-v1: a byteSize past Int's range
+@layout @be @data class P(@count(1000000000) @i64 public xs: List<Int64>) {}
+--- settled
+error `P`: Layout P is 8000000000 bytes, more than an Int can count
+
+=== not-in-v1: a byteSize past Int's range through nested layouts, and one containing it
+@layout @be @data class A(@count(2147483647) public b: Bytes) {}
+@layout @be @data class B(public a: A, public c: A) {}
+@layout @be @data class C(public b: B) {}
+@layout @be @data class D(@count(2147483647) public a: List<A>, @count(2147483647) public b: List<A>, @count(2147483647) public c: List<A>, @count(2147483647) public d: List<A>, @count(2147483647) public e: List<A>) {}
+--- settled
+error `B`#1: Layout B is 4294967294 bytes, more than an Int can count
+error `D`: Layout D is more bytes than an Int can count
+
+=== field-layouts: a decorator twice, and a property's on the class
+@layout @be @pad(1) @pad(2) @u8 @count(2) @data class P(@pad(1) @checkedPad(2) @u8 public a: Int, @count(2) @count(3) @u8 public b: List<Int>) {}
+--- settled
+error `u8`#1: @u8 on layout P goes on a property, not the class
+error `count(2)`#1: @count on layout P goes on a property, not the class
+error `P`: Layout P has more than one trailing padding
+error `a`: Layout P's property a has more than one padding
+error `b`: Layout P's property b has more than one @count
+
+=== byte-order: no byte order on a Boolean, Bytes, or a list of Booleans
+@layout @be @data class P(@le public a: Boolean, @count(2) @le public b: Bytes, @count(2) @be public c: List<Boolean>) {}
+--- settled
+error `a`: @le doesn't fit property a of type Boolean in layout P; a Boolean is one byte, which has no byte order
+error `b`: @le doesn't fit property b of type Bytes in layout P; Bytes have no byte order
+error `c`: @be doesn't fit property c of type List<Boolean> in layout P; a Boolean is one byte, which has no byte order
+
+=== generated-members: generated code names builtins, whatever the user's names
+class Bytes(public n: Int) {}
+@layout @be @data class P(@u8 public panic: Int, @count(1) public bubble: List<Boolean>) {}
+--- settled
+
+=== generated-members: a Boolean list, checked padding of more than a byte, and unchecked trailing padding
+@layout @le @pad(2) @data class P(@checkedPad(3) @count(2) public flags: List<Boolean>) {}
+--- settled
+
+=== field decorators outside a layout are left alone
+class D(@u8 public n: Int) {}
+@pad(2) @be class E(@count(3) public n: Int) {}
+--- settled
+
+=== generated-members: the generated members, with sizes and offsets in place
+@layout @le @data class Inner(@u16 public a: Int) {}
+@layout @be @checkedPad(1) @data class P(@pad(2) public flag: Boolean, @u32 @le public n: Int64, public inner: Inner, @count(2) public inners: List<Inner>, @checkedPad(1) @count(3) public tag: Bytes, @f32 public f: Float64) {}
+--- settled

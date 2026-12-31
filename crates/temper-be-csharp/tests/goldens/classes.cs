@@ -148,10 +148,12 @@ public static class ClassesGlobal
         Loose loose = new Loose(2);
         string @string2 = (loose.Mirrors(new Loose(-2)) ? "true" : "false") + " ";
         Loose? left = MaybeLoose(-2);
+        string value1 = @string2 + ((left == null ? false : left.Eq(loose)) ? "true" : "false") + " ";
         Loose left2 = loose;
         Loose? right = MaybeLoose(0);
+        string @string3 = value1 + ((right == null ? false : left2.Eq(right)) ? "true" : "false") + " ";
         Loose? left3 = MaybeLoose(0);
-        console.Log(@string2 + ((left == null ? false : left.Eq(loose)) ? "true" : "false") + " " + ((right == null ? false : left2.Eq(right)) ? "true" : "false") + " " + (!(left3 == null ? false : left3.Eq(loose)) ? "true" : "false"));
+        console.Log(@string3 + (!(left3 == null ? false : left3.Eq(loose)) ? "true" : "false"));
         string matched;
         Loose? subject = MaybeLoose(-2);
         matched = (subject == null ? false : subject.Eq(loose)) ? "loose" : "other";

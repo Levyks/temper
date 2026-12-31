@@ -1362,12 +1362,12 @@ impl<'a> Translator<'a> {
             }
             Node::Return { value } => match value.map(|v| (v, p.nodes.get(v))) {
                 None | Some((_, Node::VoidLit {})) => self.emit(out, Stmt::Return(None)),
-                Some((_, Node::Error { .. })) => self.emit(out, panic()),
+                Some((_, Node::Error { .. })) => self.emit(out, panic(None, None)),
                 Some((v, _)) => self.into(&Place::Return, v, out)?,
             },
             Node::ExprStatement { expr } => {
                 if let Node::Error { .. } = p.nodes.get(expr) {
-                    self.emit(out, panic());
+                    self.emit(out, panic(None, None));
                     return Ok(());
                 }
                 self.into(&Place::Discard, expr, out)?;
@@ -1464,14 +1464,11 @@ impl<'a> Translator<'a> {
                 Ok(())
             }
             // `orelse panic()`'s with the error it handles as its cause.
-            (_, Node::Panic { cause: Some(cause) }) => {
-                let message = Expr::Str("panic".into());
-                let error = Expr::New("AssertionError".into(), vec![message, self.expr(cause)?]);
-                self.emit(out, Stmt::Throw(error));
-                Ok(())
-            }
             (_, Node::Panic { .. } | Node::Error { .. }) => {
-                self.emit(out, panic());
+                let (message, cause) = p.nodes.panic_parts(value);
+                let message = message.map(|m| self.expr(m)).transpose()?;
+                let cause = cause.map(|c| self.expr(c)).transpose()?;
+                self.emit(out, panic(message, cause));
                 Ok(())
             }
             // A cast for its check alone, which Java can't write as a
@@ -2171,9 +2168,19 @@ impl<'a> Translator<'a> {
                 let (left, right) = (self.expr(left)?, self.expr(right)?);
                 Expr::name("Objects").method("equals", vec![left, right])
             }
-            Node::Panic { cause: None } | Node::Error { .. } => {
+            Node::Error { .. } | Node::Panic { caused: false, .. } => {
+                let message = match p.nodes.panic_parts(id).0 {
+                    Some(message) => self.expr(message)?,
+                    None => Expr::Str("panic".into()),
+                };
                 self.import("temper.core.Core");
-                Expr::name("Core").method("throwAssertionError", vec![Expr::Str("panic".into())])
+                Expr::name("Core").method("throwAssertionError", vec![message])
+            }
+            Node::BytesLit { hex } => {
+                let bytes = temper_tmpl::schema::hex_bytes(p.strings.get(hex))
+                    .expect("validated as pairs of hex digits (rule T2)");
+                let items: Vec<String> = bytes.iter().map(|&b| (b as i8).to_string()).collect();
+                Expr::name(format!("new byte[] {{ {} }}", items.join(", ")))
             }
             // A `throw` where Java needs a value.
             Node::Throw { value, cause, .. } => {
@@ -2500,10 +2507,11 @@ fn negate(cond: Expr) -> Expr {
 
 /// `panic()`, and code with an error: an `AssertionError`, which no
 /// handler catches, where Kotlin's threw a bubble, which one did.
-fn panic() -> Stmt {
+fn panic(message: Option<Expr>, cause: Option<Expr>) -> Stmt {
+    let message = message.unwrap_or_else(|| Expr::Str("panic".into()));
     Stmt::Throw(Expr::New(
         "AssertionError".into(),
-        vec![Expr::Str("panic".into())],
+        [message].into_iter().chain(cause).collect(),
     ))
 }
 

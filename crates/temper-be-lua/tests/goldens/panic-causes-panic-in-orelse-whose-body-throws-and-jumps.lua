@@ -57,7 +57,7 @@ local function first(ns)
       elseif t_1 == "break" then
         break
       end
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return found

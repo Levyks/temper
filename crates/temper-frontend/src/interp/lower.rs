@@ -171,6 +171,9 @@ pub(super) struct Handler {
     pub fallback_end: u32,
     pub depth: u32,
     pub panics: bool,
+    /// Where the fallback is just `panic(message)`, its call, whose panic
+    /// the error causes likewise.
+    pub panics_at: Option<u32>,
     pub slot: Option<u32>,
 }
 
@@ -867,7 +870,7 @@ impl Lowering {
                 self.emit(Op::Panic(message));
                 self.dead(base, keep);
             }
-            None if keep && s.library.constant_regexes.contains(&node) => {
+            None if keep && s.library.constant_calls.contains(&node) => {
                 let next = self.cached.len() as u32;
                 let index = *self.cached.entry(node).or_insert(next);
                 let skip = self.emit(Op::Cached { index, skip: 0 });
@@ -1006,7 +1009,16 @@ impl Lowering {
             }
             NodeKind::Orelse => {
                 let fallback = children[1];
-                let slot = needs_error(s, fallback).then(|| {
+                // `panic()` or `panic(message)`, by its arguments.
+                let panic_args = (tree.kind(fallback) == NodeKind::Call)
+                    .then(|| tree.children(fallback))
+                    .filter(|call| {
+                        s.scopes.resolved_builtin(call[0])
+                            == Some(Builtin::Function(Function::Panic))
+                    })
+                    .map(|call| call.len() - 1);
+                let says = panic_args.is_some_and(|n| n > 0);
+                let slot = (says || needs_error(s, fallback)).then(|| {
                     self.b.extra_slots += 1;
                     self.layout_here().slots + self.b.extra_slots - 1
                 });
@@ -1021,17 +1033,19 @@ impl Lowering {
                 self.b.handling.pop();
                 let fallback_end = self.pc();
                 self.patch(to_end);
-                let panics = tree.kind(fallback) == NodeKind::Call
-                    && tree.children(fallback).len() == 1
-                    && s.scopes.resolved_builtin(tree.children(fallback)[0])
-                        == Some(Builtin::Function(Function::Panic));
+                let panics_at = says.then(|| {
+                    let ops = &self.b.ops[to as usize..];
+                    let call = ops.iter().rposition(|op| matches!(op, Op::Call { .. }));
+                    to + call.unwrap_or_default() as u32
+                });
                 self.b.handlers.push(Handler {
                     start,
                     end,
                     to,
                     fallback_end,
                     depth: base,
-                    panics,
+                    panics: panic_args == Some(0),
+                    panics_at,
                     slot,
                 });
                 return;

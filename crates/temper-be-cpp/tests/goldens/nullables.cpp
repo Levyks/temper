@@ -3,6 +3,7 @@
 
 #include <temper-core/nullable_param.hpp>
 #include <temper-core/str.hpp>
+#include <temper-core/expected.hpp>
 #include <temper-core/failure.hpp>
 #include <cstdint>
 #include <memory>
@@ -17,6 +18,7 @@ void global_init_init();
 struct Node;
 struct Problem;
 struct Negative;
+struct Reader;
 
 struct Node : public std::enable_shared_from_this<Node> {
   int32_t value;
@@ -36,6 +38,13 @@ struct Negative : public virtual Problem {
   int32_t get_n() const;
 };
 
+struct Reader : public std::enable_shared_from_this<Reader> {
+  int32_t position;
+  static std::shared_ptr<Reader> make(int32_t position);
+  temper::core::Expected<int32_t, std::shared_ptr<Negative>> read(int32_t n);
+  int32_t get_position();
+};
+
 temper::core::Str describe(temper::core::NullableParam<int32_t> x);
 temper::core::NullableParam<temper::core::Str> firstWord(temper::core::NullableParam<temper::core::Str> s);
 int32_t stops();
@@ -45,13 +54,13 @@ int32_t stops();
 // init.cpp
 #include <nullables/init.hpp>
 
+#include <temper-core/pair.hpp>
 #include <temper-core/base_types.hpp>
 #include <temper-core/module_init.hpp>
 #include <temper-core/boolean.hpp>
 #include <temper-core/int.hpp>
 #include <temper-core/console.hpp>
 #include <temper-core/string.hpp>
-#include <temper-core/expected.hpp>
 #include <string>
 
 namespace nullables {
@@ -192,6 +201,30 @@ static void varying() {
   core::Console::log(temper_globals::console.value, core::Boolean::toString(maybe != nullptr));
 }
 
+static std::shared_ptr<core::Pair<core::Str, int32_t>> pairIf(bool present) {
+  if (present) {
+    return core::PairFactory::make<core::Str, int32_t>(TEMPER_STR("k"), 1);
+  } else {
+    return nullptr;
+  }
+}
+
+std::shared_ptr<Reader> Reader::make(int32_t position) {
+  std::shared_ptr<Reader> self = std::make_shared<Reader>();
+  self->position = position;
+  return self;
+}
+
+core::Expected<int32_t, std::shared_ptr<Negative>> Reader::read(int32_t n) {
+  std::shared_ptr<Reader> self = shared_from_this();
+  self->position = core::Int::add(self->position, 1);
+  return positive(n);
+}
+
+int32_t Reader::get_position() {
+  return this->position;
+}
+
 void global_init_init() {
   core::init_once([] {
     temper_globals::console.construct();
@@ -217,6 +250,10 @@ void global_init_init() {
     if (tail != nullptr) {
       core::Console::log(temper_globals::console.value, std::to_string(tail->value));
     }
+    std::shared_ptr<core::Pair<core::Str, int32_t>> pair = pairIf(true);
+    if (pair != nullptr) {
+      core::Console::log(temper_globals::console.value, pair->key + " " + std::to_string(pair->value));
+    }
     auto positiveResult = positive(-1);
     if (!positiveResult.has_value()) {
       core::Console::log(temper_globals::console.value, TEMPER_STR("negative"));
@@ -230,6 +267,24 @@ void global_init_init() {
     }
     core::Console::log(temper_globals::console.value, std::to_string(fallback));
     core::Console::log(temper_globals::console.value, nullables::reason(1, nullptr) + " " + nullables::reason(-1, nullptr) + " " + nullables::reason(-1, TEMPER_STR("bad")));
+    std::shared_ptr<Reader> reader = Reader::make(0);
+    core::Str value = std::to_string(reader->position) + " ";
+    int32_t value3;
+    auto readResult = reader->read(-1);
+    if (readResult.has_value()) {
+      value3 = *readResult;
+    } else {
+      value3 = -1;
+    }
+    core::Str string = value + std::to_string(value3) + " " + std::to_string(reader->position) + " ";
+    int32_t value4;
+    auto readResult2 = reader->read(4);
+    if (readResult2.has_value()) {
+      value4 = *readResult2;
+    } else {
+      value4 = -1;
+    }
+    core::Console::log(temper_globals::console.value, string + std::to_string(value4) + " " + std::to_string(reader->position));
   });
 }
 

@@ -305,16 +305,14 @@ static void both() {
   std::shared_ptr<Counter> q = Counter::make(1000);
   int32_t t3 = p->n;
   p->n = core::Int::add(t3, 1);
-  int32_t int32 = t3;
   int32_t t4 = q->n;
   q->n = core::Int::add(t4, 1);
-  int32_t fields = core::Int::add(int32, t4);
+  int32_t fields = core::Int::add(t3, t4);
   int32_t t5 = p->n;
   p->n = core::Int::add(t5, 1);
-  int32_t value2 = t5;
   int32_t t6 = p->n;
   p->n = core::Int::add(t6, 1);
-  int32_t same = core::Int::add(value2, t6);
+  int32_t same = core::Int::add(t5, t6);
   std::shared_ptr<std::vector<int32_t>> a = core::ListBuilder::make<int32_t>();
   core::ListBuilder::add<int32_t>(a, 3);
   std::shared_ptr<std::vector<int32_t>> b = core::ListBuilder::make<int32_t>();
@@ -323,11 +321,10 @@ static void both() {
   int32_t k = i;
   int32_t t7 = core::List::get<int32_t>(a, k);
   core::ListBuilder::set<int32_t>(a, k, core::Int::add(t7, 1));
-  int32_t value3 = t7;
   int32_t k2 = i;
   int32_t t8 = core::List::get<int32_t>(b, k2);
   core::ListBuilder::set<int32_t>(b, k2, core::Int::add(t8, 1));
-  int32_t items = core::Int::add(value3, t8);
+  int32_t items = core::Int::add(t7, t8);
   core::Console::log(temper_globals::console.value, std::to_string(locals) + " " + std::to_string(x) + " " + std::to_string(y) + " " + std::to_string(fields) + " " + std::to_string(same) + " " + std::to_string(p->n) + " " + std::to_string(q->n) + " " + std::to_string(items) + " " + std::to_string(core::List::get<int32_t>(a, 0)) + " " + std::to_string(core::List::get<int32_t>(b, 0)));
 }
 
@@ -417,6 +414,7 @@ void global_init_init() {
     } else {
       value4 = -1;
     }
+    core::Str value = std::to_string(value4) + " ";
     int32_t value5;
     auto Result2 = core::Mapped::get<core::Str, int32_t>(m, TEMPER_STR("c"));
     if (Result2.has_value()) {
@@ -424,13 +422,14 @@ void global_init_init() {
     } else {
       value5 = -1;
     }
-    core::Console::log(temper_globals::console.value, std::to_string(value4) + " " + std::to_string(value5) + " " + core::Boolean::toString(core::Mapped::has<core::Str, int32_t>(m, TEMPER_STR("a"))) + " " + std::to_string(core::Mapped::length<core::Str, int32_t>(m)));
+    core::Console::log(temper_globals::console.value, value + std::to_string(value5) + " " + core::Boolean::toString(core::Mapped::has<core::Str, int32_t>(m, TEMPER_STR("a"))) + " " + std::to_string(core::Mapped::length<core::Str, int32_t>(m)));
     std::shared_ptr<core::Mapped::Ordered<core::Str, core::NullableParam<int32_t>>> mb = core::Map::make<core::Str, core::NullableParam<int32_t>>();
     core::MapBuilder::set<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("q"), 5);
     core::MapBuilder::set<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("n"), nullptr);
     core::NullableParam<int32_t> subject4 = core::Mapped::getOr<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("q"), 0);
+    core::Str string2 = std::to_string(subject4 == nullptr ? -2 : subject4.value) + " ";
     core::NullableParam<int32_t> subject5 = core::Mapped::getOr<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("n"), 0);
-    core::Console::log(temper_globals::console.value, std::to_string(subject4 == nullptr ? -2 : subject4.value) + " " + std::to_string(subject5 == nullptr ? -2 : subject5.value) + " " + core::Boolean::toString(core::Mapped::has<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("n"))));
+    core::Console::log(temper_globals::console.value, string2 + std::to_string(subject5 == nullptr ? -2 : subject5.value) + " " + core::Boolean::toString(core::Mapped::has<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("n"))));
     auto Result3 = core::MapBuilder::remove<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("q"));
     if (!Result3.has_value()) {
       core::uncaught_failure(Result3.error());
@@ -439,8 +438,9 @@ void global_init_init() {
     core::NullableParam<core::Str> subject6 = subject7 == nullptr ? nullptr : core::NullableParam<core::Str>(std::to_string(subject7.value));
     core::Console::log(temper_globals::console.value, subject6 == nullptr ? TEMPER_STR("null") : subject6.value);
     core::NullableParam<int32_t> subject8 = core::Mapped::getOr<core::Str, core::NullableParam<int32_t>>(mb, TEMPER_STR("z"), nullptr);
+    core::Str string3 = std::to_string(subject8 == nullptr ? -3 : subject8.value) + " ";
     core::NullableParam<core::Str> subject9 = core::List::getOrNull<core::Str>(built, 7, nullptr);
-    core::Console::log(temper_globals::console.value, std::to_string(subject8 == nullptr ? -3 : subject8.value) + " " + (subject9 == nullptr ? TEMPER_STR("none") : subject9.value));
+    core::Console::log(temper_globals::console.value, string3 + (subject9 == nullptr ? TEMPER_STR("none") : subject9.value));
     core::Console::log(temper_globals::console.value, std::to_string(core::List::length<core::Str>(core::Mapped::keys<core::Str, core::NullableParam<int32_t>>(mb))));
     indexed();
     both();
@@ -453,23 +453,23 @@ void global_init_init() {
     } else {
       value6 = -1;
     }
-    int32_t value7 = value6;
-    int32_t value8;
+    core::Str string5 = std::to_string(value6) + " ";
+    int32_t value7;
     auto bumpResult2 = generics::bump(TEMPER_STR("z"));
     if (bumpResult2.has_value()) {
-      value8 = *bumpResult2;
+      value7 = *bumpResult2;
+    } else {
+      value7 = -1;
+    }
+    core::Str string4 = string5 + std::to_string(value7) + " ";
+    int32_t value8;
+    auto Result4 = core::Mapped::get<core::Str, int32_t>(temper_globals::tally.value, TEMPER_STR("k"));
+    if (Result4.has_value()) {
+      value8 = *Result4;
     } else {
       value8 = -1;
     }
-    int32_t value9 = value8;
-    int32_t value10;
-    auto Result4 = core::Mapped::get<core::Str, int32_t>(temper_globals::tally.value, TEMPER_STR("k"));
-    if (Result4.has_value()) {
-      value10 = *Result4;
-    } else {
-      value10 = -1;
-    }
-    core::Console::log(temper_globals::console.value, std::to_string(value7) + " " + std::to_string(value9) + " " + std::to_string(value10));
+    core::Console::log(temper_globals::console.value, string4 + std::to_string(value8));
     core::Console::log(temper_globals::console.value, core::Boolean::toString(generics::firstSame(core::List::make<int32_t>(1000), core::List::make<int32_t>(1000))) + " " + core::Boolean::toString(generics::firstSame(core::List::make<int32_t>(1000), core::List::make<int32_t>(7))));
   });
 }

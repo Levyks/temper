@@ -264,7 +264,7 @@ local function firstSign(texts)
     while i < length do
       repeat
         local t = temper.list_get(texts, i)
-        i = temper.int32_add(i, 1)
+        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
         ---@type integer
         local s
         ---@type errors-interop.SignError|temper.Null
@@ -301,7 +301,7 @@ local function firstMissing(keys)
     local i = 0
     while i < length do
       local k = temper.list_get(keys, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       ---@type integer
       local n
       ---@type errors-interop.NotFound|temper.Null

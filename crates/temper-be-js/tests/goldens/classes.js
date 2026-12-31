@@ -844,6 +844,7 @@ console.log(`${added} ${c.count}`);
 console.log(`${new Point(1, 2).eq(new Point(1, 2))} ${!new Point(1, 2).eq(new Point(2, 1))}`);
 console.log(new Holder(new Loose(3), "a").eq(new Holder(new Loose(-3), "a")).toString());
 const loose = new Loose(2);
+const t$3 = loose.mirrors(new Loose(-2));
 /** @type {boolean} */
 let t$2;
 {
@@ -851,26 +852,26 @@ let t$2;
   t$2 = left == null ? false : left.eq(loose);
 }
 /** @type {boolean} */
-let t$3;
+let t$4;
 {
   const left2 = loose;
   const right = maybeLoose(0);
-  t$3 = right == null ? false : left2.eq(right);
+  t$4 = right == null ? false : left2.eq(right);
 }
 /** @type {boolean} */
-let t$4;
-{
-  const left3 = maybeLoose(0);
-  t$4 = left3 == null ? false : left3.eq(loose);
-}
-console.log(`${loose.mirrors(new Loose(-2))} ${t$2} ${t$3} ${!t$4}`);
-/** @type {string} */
 let t$5;
 {
-  const subject = maybeLoose(-2);
-  t$5 = (subject == null ? false : subject.eq(loose)) ? "loose" : "other";
+  const left3 = maybeLoose(0);
+  t$5 = left3 == null ? false : left3.eq(loose);
 }
-const matched = t$5;
+console.log(`${t$3} ${t$2} ${t$4} ${!t$5}`);
+/** @type {string} */
+let t$6;
+{
+  const subject = maybeLoose(-2);
+  t$6 = (subject == null ? false : subject.eq(loose)) ? "loose" : "other";
+}
+const matched = t$6;
 console.log(matched);
 /** @type {Boxed<string>} */
 const b1 = new Boxed("x", 1);
@@ -892,24 +893,24 @@ const loud = new Theme(plain.fg, plain.bg, 20, true, "!");
 const dark = new Theme(plain.bg, plain.fg, loud.size, loud.bold, loud.note);
 console.log(`${plain.toString()} | ${loud.toString()} | ${dark.toString()}`);
 /** @type {Theme} */
-let t$6;
+let t$7;
 {
   const spread = picked(dark, "old");
   const arg = spread.bg;
   const arg2 = noted("red");
   const arg3 = spread.bold;
   const arg4 = spread.note;
-  t$6 = new Theme(arg2, arg, 9, arg3, arg4);
+  t$7 = new Theme(arg2, arg, 9, arg3, arg4);
 }
-const mixed = t$6;
+const mixed = t$7;
 console.log(mixed.toString());
 /** @type {Theme} */
-let t$7;
+let t$8;
 {
   const spread2 = picked(plain, "first");
-  t$7 = new Theme(noted("second"), noted("third"), spread2.size, spread2.bold, spread2.note);
+  t$8 = new Theme(noted("second"), noted("third"), spread2.size, spread2.bold, spread2.note);
 }
-const ordered = t$7;
+const ordered = t$8;
 console.log(ordered.toString());
 const first = new Tally(1, "a");
 const second = new Tally(first.count, renamed(first, "b"));
@@ -952,7 +953,7 @@ sql.appendRect(new Rect(1, 2));
 console.log(sql.accumulated);
 const seven = 7;
 /** @type {string} */
-let t$8;
+let t$9;
 {
   const accumulator = new Sql();
   accumulator.appendSafe("SELECT ");
@@ -961,9 +962,9 @@ let t$8;
   accumulator.appendString("x");
   accumulator.appendSafe(" FROM ");
   accumulator.appendRect(new Rect(2, 2));
-  t$8 = accumulator.accumulated;
+  t$9 = accumulator.accumulated;
 }
-console.log(t$8);
+console.log(t$9);
 const stepper = new Stepper(3);
 console.log(`next ${stepper.next(1)}`);
 console.log(`${orFail(true, 4, new IntFailing())} ${orFail(true, "s", new AnyFailing())}`);

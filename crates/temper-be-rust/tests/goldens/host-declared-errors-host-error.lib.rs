@@ -1,3 +1,4 @@
+#![allow(clippy::manual_range_contains, clippy::too_many_arguments)]
 #[allow(warnings)]
 mod _connected;
 mod r#mod;

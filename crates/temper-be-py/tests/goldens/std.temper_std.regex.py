@@ -575,31 +575,31 @@ class _RegexFormatter:
             escape_need = _list_get(_escape_needs, code)
             if escape_need == _needs_simple_escape or inside_code_set and code == _Codes.dash:
                 self._out.append('\\')
-                t_1 = self._out
+                string_builder = self._out
                 t_0: str
                 try:
                     t_0 = _string_from_code_point(code)
                 except _InvalidCodePoint as failure:
                     raise BaseException('panic') from failure
-                t_1.append(t_0)
+                string_builder.append(t_0)
                 return
             elif escape_need == _needs_no_escape:
-                t_3 = self._out
-                t_2: str
+                string_builder = self._out
+                t_1: str
                 try:
-                    t_2 = _string_from_code_point(code)
+                    t_1 = _string_from_code_point(code)
                 except _InvalidCodePoint as failure:
                     raise BaseException('panic') from failure
-                t_3.append(t_2)
+                string_builder.append(t_1)
                 return
         if code >= _Codes.supplemental_min or code > _Codes.high_control_max and not (_Codes.surrogate_min <= code and code <= _Codes.surrogate_max or code == _Codes.uint16_max):
-            t_5 = self._out
-            t_4: str
+            string_builder = self._out
+            t_2: str
             try:
-                t_4 = _string_from_code_point(code)
+                t_2 = _string_from_code_point(code)
             except _InvalidCodePoint as failure:
                 raise BaseException('panic') from failure
-            t_5.append(t_4)
+            string_builder.append(t_2)
         else:
             _regex_formatter_push_code_to(self, self._out, code, inside_code_set)
 

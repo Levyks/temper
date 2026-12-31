@@ -104,7 +104,7 @@ local function upTo(limit)
             error(TooBig(i))
           end
           temper.yield(i)
-          i = temper.int32_add(i, 1)
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
         end
       end
     end, TooBig)
@@ -142,7 +142,7 @@ local function squares(limit)
         local i = 1
         while true do
           temper.yield(checked(temper.int32_mul(i, i), limit))
-          i = temper.int32_add(i, 1)
+          i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
         end
       end
     end, TooBig)
@@ -160,7 +160,7 @@ local function count(n)
     local i = 1
     while i <= n do
       temper.yield(i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     end
   end
   return safely(temper.adapt_generator_fn(fn))

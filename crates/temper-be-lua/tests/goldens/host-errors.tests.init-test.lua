@@ -91,7 +91,7 @@ end
 ---@return integer
 local function sum(ls, i)
   at(i)
-  return temper.listed_reduce(ls, function(a, b) return temper.int32_add(a, b) end)
+  return temper.listed_reduce(ls, function(a, b) return a + b < -2147483648 and a + b + 4294967296 or (a + b > 2147483647 and a + b - 4294967296 or a + b) end)
 end
 
 ---@param s string

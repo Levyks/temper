@@ -34,7 +34,7 @@ from temper_std.json import (
     OrNullJsonAdapter as _OrNullJsonAdapter,
     int32_json_adapter as _int32_json_adapter,
     int64_json_adapter as _int64_json_adapter,
-    list_json_adapter as _list_json_adapter,
+    list_json_adapter as _list_json_adapter_,
     parse_json as _parse_json,
     parse_json_to_producer as _parse_json_to_producer,
 )
@@ -133,25 +133,25 @@ while _i3 < _length3:
     _console.log(_decoded)
 _not_array: str
 try:
-    _t_1 = _list_json_adapter(_int32_json_adapter())
+    _list_json_adapter = _list_json_adapter_(_int32_json_adapter())
     _t_0: _JsonSyntaxTree
     try:
         _t_0 = _parse_json('7')
     except _JsonSyntaxError as _failure:
         raise BaseException('panic') from _failure
-    _not_array = str(len(_t_1.decode_from_json(_t_0, _NullInterchangeContext.instance)))
+    _not_array = str(len(_list_json_adapter.decode_from_json(_t_0, _NullInterchangeContext.instance)))
 except _JsonError as _e2:
     _not_array = str(_e2)
 _console.log(_not_array)
 _select_code_points: str = '\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f -𐀀--퟿\u2028\u2029\x85'
 _p2 = _JsonTextProducer(_NullInterchangeContext.instance)
 _p2.string_value(_select_code_points)
-_t_2: str
+_t_1: str
 try:
-    _t_2 = _p2.to_json_string()
+    _t_1 = _p2.to_json_string()
 except _JsonSyntaxError:
-    _t_2 = '?!'
-_console.log(f'string with select code points: {_t_2}')
+    _t_1 = '?!'
+_console.log(f'string with select code points: {_t_1}')
 _p3 = _JsonTextProducer(_NullInterchangeContext.instance)
 _p3.start_object()
 _int_or_null_adapter = _OrNullJsonAdapter(_int32_json_adapter())

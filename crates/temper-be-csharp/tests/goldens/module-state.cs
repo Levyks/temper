@@ -11,6 +11,7 @@ public static class ModuleStateGlobal
     internal static readonly int limit;
     public static volatile int Total;
     public static volatile int Ticks;
+    public static volatile int Stored;
     internal static readonly IReadOnlyList<string> prefixes;
     internal static readonly Palette paletteWarm;
     public static readonly Palette Favorite;
@@ -33,6 +34,11 @@ public static class ModuleStateGlobal
         {
             Ticks = Ticks + 1;
         }
+    }
+
+    public static void Store(int n)
+    {
+        Stored = n;
     }
 
     internal static int StepTwice()
@@ -67,6 +73,7 @@ public static class ModuleStateGlobal
         limit = 3;
         Total = 10;
         Ticks = 0;
+        Stored = 0;
         int local = 1;
         prefixes = Listed.CreateReadOnlyList<string>("p-");
         paletteWarm = Palette.Named("warm");
@@ -78,5 +85,7 @@ public static class ModuleStateGlobal
         console.Log("local " + local.ToString(CultureInfo.InvariantCulture));
         console.Log(paletteWarm.Name + " " + Favorite.Name);
         console.Log("then " + StepTwice().ToString(CultureInfo.InvariantCulture));
+        Store(5);
+        console.Log("stored " + Stored.ToString(CultureInfo.InvariantCulture));
     }
 }

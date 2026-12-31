@@ -94,7 +94,7 @@ do
   local i = 0
   while i < length do
     local s = temper.list_get(list, i)
-    i = temper.int32_add(i, 1)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
     ---@type std.json.JsonSyntaxTree|temper.Null
     local jsonValue
     if not temper.catch(function()
@@ -111,7 +111,7 @@ do
   local i2 = 0
   while i2 < length2 do
     local s2 = temper.list_get(list2, i2)
-    i2 = temper.int32_add(i2, 1)
+    i2 = i2 + 1 > 2147483647 and i2 + 1 - 4294967296 or i2 + 1
     local failed = false
     local p = JsonSyntaxTreeProducer()
     parseJsonToProducer(s2, p)
@@ -130,7 +130,7 @@ do
   local i3 = 0
   while i3 < length3 do
     local s3 = temper.list_get(list3, i3)
-    i3 = temper.int32_add(i3, 1)
+    i3 = i3 + 1 > 2147483647 and i3 + 1 - 4294967296 or i3 + 1
     ---@type string
     local decoded
     local t_1, e = temper.catch(function()
@@ -217,7 +217,7 @@ do
   local i4 = 0
   while i4 < length4 do
     local s5 = temper.list_get(list4, i4)
-    i4 = temper.int32_add(i4, 1)
+    i4 = i4 + 1 > 2147483647 and i4 + 1 - 4294967296 or i4 + 1
     temper.log("`" .. s5 .. "` -> " .. parseOutcome(s5))
   end
 end
@@ -227,7 +227,7 @@ do
   local i5 = 0
   while i5 < length5 do
     local s6 = temper.list_get(list5, i5)
-    i5 = temper.int32_add(i5, 1)
+    i5 = i5 + 1 > 2147483647 and i5 + 1 - 4294967296 or i5 + 1
     temper.log("`" .. s6 .. "` -> " .. parseOutcome(s6))
   end
 end
@@ -237,7 +237,7 @@ do
   local i6 = 0
   while i6 < length6 do
     local s7 = temper.list_get(list6, i6)
-    i6 = temper.int32_add(i6, 1)
+    i6 = i6 + 1 > 2147483647 and i6 + 1 - 4294967296 or i6 + 1
     temper.log("`" .. s7 .. "` -> " .. parseOutcome(s7))
   end
 end
@@ -247,7 +247,7 @@ do
     local k = 0
     while k < 1000 do
       temper.stringbuilder_append(sb, "ab")
-      k = temper.int32_add(k, 1)
+      k = k + 1 > 2147483647 and k + 1 - 4294967296 or k + 1
     end
   end
   local ab = temper.stringbuilder_tostring(sb)
@@ -256,7 +256,7 @@ do
     local k2 = 0
     while k2 < 300 do
       temper.stringbuilder_append(sb2, "é中😀")
-      k2 = temper.int32_add(k2, 1)
+      k2 = k2 + 1 > 2147483647 and k2 + 1 - 4294967296 or k2 + 1
     end
   end
   local wide = temper.stringbuilder_tostring(sb2)
@@ -266,7 +266,7 @@ do
     local i7 = 0
     while i7 < length7 do
       local c = temper.list_get(longCases, i7)
-      i7 = temper.int32_add(i7, 1)
+      i7 = i7 + 1 > 2147483647 and i7 + 1 - 4294967296 or i7 + 1
       ---@type std.json.JsonSyntaxTree|temper.Null
       local tree2
       if not temper.catch(function()
@@ -294,7 +294,7 @@ do
   local i8 = 0
   while i8 < length8 do
     local s8 = temper.list_get(list7, i8)
-    i8 = temper.int32_add(i8, 1)
+    i8 = i8 + 1 > 2147483647 and i8 + 1 - 4294967296 or i8 + 1
     temper.log("`" .. s8 .. "` -> " .. parseOutcome(s8))
   end
 end
@@ -324,7 +324,7 @@ do
     end
     local ok = not temper.is_null(tree3) and temper.instance_of(tree3 --[[@as std.json.JsonSyntaxTree]], JsonFloat64) and temper.float64_tostring((tree3 --[[@as std.json.JsonFloat64]]).content) == temper.float64_tostring(temper.list_get(floatValues, k3))
     temper.log("`" .. s9 .. "` -> " .. (ok and "f64 as expected" or parseOutcome(s9)))
-    k3 = temper.int32_add(k3, 1)
+    k3 = k3 + 1 > 2147483647 and k3 + 1 - 4294967296 or k3 + 1
   end
 end
 do
@@ -333,7 +333,7 @@ do
   local i9 = 0
   while i9 < length9 do
     local s10 = temper.list_get(list8, i9)
-    i9 = temper.int32_add(i9, 1)
+    i9 = i9 + 1 > 2147483647 and i9 + 1 - 4294967296 or i9 + 1
     temper.log("`" .. s10 .. "` -> " .. parseOutcome(s10))
   end
 end
@@ -343,7 +343,7 @@ do
   local i10 = 0
   while i10 < length10 do
     local s11 = temper.list_get(list9, i10)
-    i10 = temper.int32_add(i10, 1)
+    i10 = i10 + 1 > 2147483647 and i10 + 1 - 4294967296 or i10 + 1
     temper.log("`" .. s11 .. "` -> " .. parseOutcome(s11))
   end
 end

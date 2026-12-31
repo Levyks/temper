@@ -3,7 +3,8 @@
 //! an equal program, and write again the same. Programs use core's
 //! members through a `uses` section (classes, an interface, methods, a
 //! getter, a static function, and optional parameters), call them with
-//! `CallMethod` and `Omitted`, log through a compiler-made `~console`, and
+//! `CallMethod` and `Omitted`, log through a compiler-made `~console`,
+//! drop list and bytes literals' values, and
 //! carry qname overrides, module paths, and connected and `@keep` marks.
 //! Modules may have their own classes and interfaces, with fields (`var`
 //! and private ones too), a constructor, methods, getters, setters, static
@@ -121,6 +122,8 @@ struct Core {
     /// constructor.
     fail: TypeId,
     fail_ctor: DeclId,
+    /// Core's `Bytes`, for bytes literals.
+    bytes: TypeId,
 }
 
 struct Gen {
@@ -301,6 +304,8 @@ impl Gen {
         let list = b.declare_type(DeclKind::Class, "List", core);
         let t = b.declare_type_param("T", list, &[]);
         b.set_type_params(list, &[t]);
+        let bytes = b.declare_type(DeclKind::Class, "Bytes", core);
+        let bytes = b.program().decls.get(bytes).ty;
         self.core = Some(Core {
             error,
             fail,
@@ -309,6 +314,7 @@ impl Gen {
             log: log.decl,
             get_console: get_console.decl,
             list,
+            bytes,
         });
     }
 
@@ -843,7 +849,11 @@ impl Gen {
                 };
                 self.may_fail = may_fail;
                 let fallback = if self.rng.chance(20) {
-                    self.b.panic(ty, None)
+                    let message = match self.rng.chance(50) {
+                        true => Some(self.expr(TypeId::STRING, depth - 1)),
+                        false => None,
+                    };
+                    self.b.panic(ty, message)
                 } else {
                     self.expr(ty, depth - 1)
                 };
@@ -859,6 +869,15 @@ impl Gen {
                     .map(|_| self.expr(item, depth - 1))
                     .collect();
                 let lit = self.b.list_lit(list_ty, &items);
+                let stmt = self.b.expr_statement(lit);
+                let value = self.expr(ty, depth - 1);
+                self.b.block_value(ty, &[stmt], value)
+            }
+            13 if self.rng.chance(30) => {
+                // A bytes literal, its value dropped.
+                let bytes = self.core.as_ref().unwrap().bytes;
+                let hex = self.rng.pick(&["", "00", "0aFF", "deadbeef"]);
+                let lit = self.b.bytes_lit(bytes, hex);
                 let stmt = self.b.expr_statement(lit);
                 let value = self.expr(ty, depth - 1);
                 self.b.block_value(ty, &[stmt], value)
@@ -1456,6 +1475,7 @@ fn random_programs_validate_and_round_trip() {
             Kind::Throw,
             Kind::Panic,
             Kind::ListLit,
+            Kind::BytesLit,
             Kind::FunctionLiteral,
             Kind::FunctionRef,
             Kind::CallValue,

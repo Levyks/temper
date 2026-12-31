@@ -378,6 +378,13 @@ pub fn without_net(cases: &mut [Case]) {
 ///   `orelse` stops; `assertPanics` passes only on a panic; tests fail
 ///   for what fails in the async work they start.
 ///
+/// Binary data (RFCs 663 and 664):
+/// - `bytes`, `bytes-matrix`: `Bytes` and `BytesBuilder`, and every
+///   width and byte order at its edges.
+/// - `binary-std`: std's `binary`, its errors among them.
+/// - `layouts`: `@layout` classes' generated codecs.
+/// - `bytes-host`: bytes crossing to host code, which may change them.
+///
 /// Hosts' limits:
 /// - `reach`: what only tests reach, and what nothing does.
 /// - `big-lists`: list builders and functions given 200,000 values at
@@ -403,7 +410,7 @@ pub fn without_net(cases: &mut [Case]) {
 ///   comparison grows its builder, which panics, so the run fails
 ///   (`expectRunFailure = true`), with the message its ` ```panic `
 ///   block gives ([`check_case`]).
-pub const PROGRAMS: [&str; 48] = [
+pub const PROGRAMS: [&str; 53] = [
     "classes",
     "spreads",
     "nullables",
@@ -452,6 +459,11 @@ pub const PROGRAMS: [&str; 48] = [
     "callback-changes",
     "blocks",
     "generic-references",
+    "bytes",
+    "binary-std",
+    "layouts",
+    "bytes-host",
+    "bytes-matrix",
 ];
 
 /// The shared programs whose run fails, after logging what's expected
@@ -503,6 +515,22 @@ pub const AS_TESTS: [&str; 7] = [
     "test-async",
     "host-errors",
     "host-error-tests",
+];
+
+pub const CORE_BODIES: [&str; 4] = ["bytes", "bytes-matrix", "core-numbers", "binary-std"];
+
+pub const FORCED_BODIES: [&str; 11] = [
+    "core.type Bytes.getF32Be()",
+    "core.type Bytes.getF32Le()",
+    "core.type BytesBuilder.appendF32Be()",
+    "core.type BytesBuilder.appendF32Le()",
+    "core.type BytesBuilder.setF32Be()",
+    "core.type BytesBuilder.setF32Le()",
+    "core.type Float64.fromFloat32Bits()",
+    "core.type Float64.roundToFloat32()",
+    "core.type Float64.toFloat32Bits()",
+    "core.type String.fromUtf8()",
+    "core.type String.fromUtf8Lossy()",
 ];
 
 /// What only the shared `reach` program's tests reach, by their Temper
@@ -584,6 +612,26 @@ pub const LIBRARIES: [&str; 6] = [
     "host-declared-errors",
 ];
 
+/// The `Bytes` benchmarks' program, `bytes.temper.md` in `benchmarks`,
+/// as a case, with core's Temper bodies where `TEMPER_CORE_BODIES` is
+/// set.
+pub fn bench_case(benchmarks: &Path) -> Case {
+    let source = benchmarks.join("bytes.temper.md");
+    let text = fs::read_to_string(&source).unwrap();
+    let case = Case {
+        dir: benchmarks.to_path_buf(),
+        ..Case::inline("bytesbench", &source.to_string_lossy(), text, Vec::new())
+    };
+    match env::var_os("TEMPER_CORE_BODIES") {
+        Some(_) => Case {
+            key: format!("{}-core-bodies", case.key),
+            core_bodies: true,
+            ..case
+        },
+        None => case,
+    }
+}
+
 /// The shared programs' directory.
 pub fn programs_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("programs")
@@ -609,6 +657,10 @@ pub struct Case {
     /// implementations rather than host code wherever there are any; its
     /// key then ends with `-no-connected`.
     pub no_connected: bool,
+    /// Whether it runs core's Temper bodies of [`FORCED_BODIES`]' members
+    /// in place of the backend's connections; its key then ends with
+    /// `-core-bodies`.
+    pub core_bodies: bool,
     /// Whether it runs as tests (`runAsTest = true`), not as a program:
     /// then the tests it expects to fail, each its name and text its
     /// error's cause contains ([`check_tests`]).
@@ -675,6 +727,7 @@ impl Case {
             libraries: Vec::new(),
             host_files: Vec::new(),
             no_connected: false,
+            core_bodies: false,
             tests: None,
             absent: Vec::new(),
             fails: false,
@@ -761,6 +814,7 @@ pub fn functional_cases(backend: &str, tests: &[&str]) -> Vec<Case> {
             libraries: Vec::new(),
             host_files,
             no_connected: false,
+            core_bodies: false,
             tests: (test.runs_as_test()).then(|| test.expected_failures()),
             absent: Vec::new(),
             fails: test.expects_run_failure() || !stderr.is_empty(),
@@ -824,7 +878,7 @@ fn cases_of(backend: &str, programs: &[&str]) -> Vec<Case> {
             let tests = AS_TESTS.contains(&file).then(|| causes("failures"));
             let absent = causes("absent");
             let allowed_errors = temper_funtests::allowed_errors(&text);
-            cases.push(Case {
+            let case = Case {
                 key: key.clone(),
                 library: key,
                 expected,
@@ -840,12 +894,22 @@ fn cases_of(backend: &str, programs: &[&str]) -> Vec<Case> {
                     false => Vec::new(),
                 },
                 no_connected: false,
+                core_bodies: false,
                 tests,
                 absent,
                 fails: FAILING.contains(&file) || must_fail,
                 panic: panic.clone(),
                 allowed_errors,
-            });
+            };
+            let forced = Case {
+                key: format!("{}-core-bodies", case.key),
+                core_bodies: true,
+                ..case.clone()
+            };
+            cases.push(case);
+            if CORE_BODIES.contains(&file) {
+                cases.push(forced);
+            }
         }
     }
     cases
@@ -917,6 +981,10 @@ pub fn program(case: &Case) -> Program {
             })
             .collect(),
         no_connected: case.no_connected,
+        core_bodies: match case.core_bodies {
+            true => FORCED_BODIES.iter().map(|q| q.to_string()).collect(),
+            false => Vec::new(),
+        },
     };
     program
 }
@@ -1434,7 +1502,8 @@ impl Goldens {
                 fs::write(&golden, actual).unwrap();
             } else {
                 let golden = temper_os::path::slashed_path(&golden);
-                self.differ.push(format!("{golden}:\n{actual}"));
+                let changed = changed_lines(&expected, actual);
+                self.differ.push(format!("{golden}:\n{changed}"));
             }
         }
     }
@@ -1611,6 +1680,61 @@ fn top_args(text: &str, open: usize) -> Vec<String> {
     args.retain(|a| !a.is_empty());
     args
 }
+
+/// The lines where a golden and new output differ, the golden's marked
+/// `-` and the output's `+`, each run after the output's line number
+/// where it is: by a longest common subsequence of the lines between
+/// their common first and last ones, or where that would take more than
+/// [`DIFF_CELLS`], all of those lines.
+fn changed_lines(expected: &str, actual: &str) -> String {
+    let old: Vec<&str> = expected.lines().collect();
+    let new: Vec<&str> = actual.lines().collect();
+    let same = |(a, b): &(&&str, &&str)| a == b;
+    let start = old.iter().zip(&new).take_while(same).count();
+    let end = (old[start..].iter().rev())
+        .zip(new[start..].iter().rev())
+        .take_while(same)
+        .count();
+    let (a, b) = (&old[start..old.len() - end], &new[start..new.len() - end]);
+    let mut out = String::new();
+    if (a.len() + 1) * (b.len() + 1) > DIFF_CELLS {
+        out.push_str(&format!("@{}\n", start + 1));
+        a.iter().for_each(|l| out.push_str(&format!("-{l}\n")));
+        b.iter().for_each(|l| out.push_str(&format!("+{l}\n")));
+        return out;
+    }
+    let width = b.len() + 1;
+    let mut lcs = vec![0u32; (a.len() + 1) * width];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            lcs[i * width + j] = match a[i] == b[j] {
+                true => lcs[(i + 1) * width + j + 1] + 1,
+                false => lcs[(i + 1) * width + j].max(lcs[i * width + j + 1]),
+            };
+        }
+    }
+    let (mut i, mut j, mut in_run) = (0, 0, false);
+    while i < a.len() || j < b.len() {
+        if i < a.len() && j < b.len() && a[i] == b[j] {
+            (i, j, in_run) = (i + 1, j + 1, false);
+        } else if !in_run {
+            out.push_str(&format!("@{}\n", start + j + 1));
+            in_run = true;
+        } else if j == b.len()
+            || (i < a.len() && lcs[(i + 1) * width + j] >= lcs[i * width + j + 1])
+        {
+            out.push_str(&format!("-{}\n", a[i]));
+            i += 1;
+        } else {
+            out.push_str(&format!("+{}\n", b[j]));
+            j += 1;
+        }
+    }
+    out
+}
+
+/// The most cells [`changed_lines`] fills to find the lines in common.
+const DIFF_CELLS: usize = 1 << 24;
 
 /// Whether checkers are required (`TEMPER_REQUIRE_CHECKERS`, as in CI),
 /// so a missing one fails rather than skips.
@@ -2030,4 +2154,38 @@ pub fn threads_expected(cases: &[Case]) -> Vec<String> {
 /// Fails with every failure, if any.
 pub fn assert_none(failures: &[String]) {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DIFF_CELLS, changed_lines};
+
+    #[test]
+    fn changed_lines_leave_out_the_common_first_and_last_lines() {
+        let old = "a\nb\nc\nd\ne\n";
+        let new = "a\nb\nX\nd\nY\ne\n";
+        assert_eq!(changed_lines(old, new), "@3\n-c\n+X\n@5\n+Y\n");
+    }
+
+    #[test]
+    fn changed_lines_past_the_cells_give_every_line_between() {
+        let n = 5000;
+        assert!((n + 1) * (n + 1) > DIFF_CELLS);
+        let lines = |side: &str| -> String { (0..n).map(|i| format!("{side} {i}\n")).collect() };
+        let old = format!("top\n{}bottom\n", lines("old"));
+        let new = format!("top\n{}bottom\n", lines("new"));
+        let out = changed_lines(&old, &new);
+        let expected = format!(
+            "@2\n{}{}",
+            lines("old")
+                .lines()
+                .map(|l| format!("-{l}\n"))
+                .collect::<String>(),
+            lines("new")
+                .lines()
+                .map(|l| format!("+{l}\n"))
+                .collect::<String>()
+        );
+        assert_eq!(out, expected);
+    }
 }

@@ -2207,7 +2207,33 @@ impl Validator {
                 // Nothing after it runs.
                 flow.live = false;
             }
-            Node::Panic { cause } => {
+            Node::BytesLit { hex } => {
+                let text = p.strings.get(hex);
+                if !text.len().is_multiple_of(2) || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    let message = format!("bytes(\"{text}\") isn't pairs of hex digits");
+                    self.node_problem(Rule::T2, id, message);
+                }
+                let is_bytes = match p.types.get(ty) {
+                    TypeData::Nominal { decl, .. } => {
+                        p.name(decl) == "Bytes" && library_of(p, decl) == "core"
+                    }
+                    _ => false,
+                };
+                if !is_bytes {
+                    let message = format!("bytes(…) is {}, not core's Bytes", p.show_type(ty));
+                    self.node_problem(Rule::T2, id, message);
+                }
+            }
+            Node::Panic { caused, args } => {
+                if args.len() > 1 + usize::from(caused) || args.len() < usize::from(caused) {
+                    self.node_problem(Rule::S1, id, "panic takes a message and a cause".into());
+                    return;
+                }
+                let (message, cause) = p.nodes.panic_parts(id);
+                if let Some(message) = message {
+                    self.expr(p, message, flow);
+                    self.fits(p, message, TypeId::STRING, "the message");
+                }
                 if let Some(cause) = cause {
                     self.expr(p, cause, flow);
                     let have = p.nodes.ty(cause);

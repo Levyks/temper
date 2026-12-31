@@ -51,7 +51,7 @@ end
 local function sum(a, b)
   local x = lookup(a)
   local y = lookup(b)
-  return temper.int32_add(x, y)
+  return x + y < -2147483648 and x + y + 4294967296 or (x + y > 2147483647 and x + y - 4294967296 or x + y)
 end
 
 ---@param a string
@@ -460,7 +460,7 @@ local function joined(keys)
     if i >= temper.list_length(keys) then
       return ""
     end
-    return lookup(temper.list_get(keys, i)) .. add(temper.int32_add(i, 1))
+    return lookup(temper.list_get(keys, i)) .. add(i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1)
   end
   return add(0)
 end
@@ -477,7 +477,7 @@ local function parity(n, key)
     if k == 0 then
       return lookup(key)
     else
-      return odd(temper.int32_sub(k, 1))
+      return odd(k - 1 < -2147483648 and k - 1 + 4294967296 or k - 1)
     end
   end
   ---@param k2 integer
@@ -486,10 +486,10 @@ local function parity(n, key)
     if k2 == 0 then
       return temper.int32_unm(lookup(key))
     else
-      return even(temper.int32_sub(k2, 1))
+      return even(k2 - 1 < -2147483648 and k2 - 1 + 4294967296 or k2 - 1)
     end
   end
-  local both = temper.listed_map({ n, temper.int32_add(n, 1) }, even)
+  local both = temper.listed_map({ n, n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1 }, even)
   return temper.list_get(both, 0) .. "," .. temper.list_get(both, 1)
 end
 
@@ -519,13 +519,13 @@ function Keyed.methods.deep(this, n)
     if k <= 0 then
       return lookup(this.key)
     else
-      return temper.int32_add(up(temper.int32_sub(k, 1)), 1)
+      return temper.int32_add(up(k - 1 < -2147483648 and k - 1 + 4294967296 or k - 1), 1)
     end
   end
   ---@param k2 integer
   ---@return integer
   function up(k2)
-    return down(temper.int32_sub(k2, 1))
+    return down(k2 - 1 < -2147483648 and k2 - 1 + 4294967296 or k2 - 1)
   end
   return down(n)
 end
@@ -644,7 +644,7 @@ do
   while i < length do
     repeat
       local t = temper.list_get(list, i)
-      i = temper.int32_add(i, 1)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
       ---@type integer
       local s
       ---@type declared-errors.SignError|temper.Null
@@ -722,7 +722,7 @@ if not temper.catch(function()
 end, NotFound) then
   t_8 = once
 end
-local called = t_8(function(x) return temper.int32_add(x, 1) end)
+local called = t_8(function(x) return x + 1 > 2147483647 and x + 1 - 4294967296 or x + 1 end)
 ---@type declared-errors.Stepper
 local t_9
 if not temper.catch(function()
@@ -730,7 +730,7 @@ if not temper.catch(function()
 end, NotFound) then
   t_9 = once
 end
-local calledOrElse = t_9(function(x) return temper.int32_add(x, 1) end)
+local calledOrElse = t_9(function(x) return x + 1 > 2147483647 and x + 1 - 4294967296 or x + 1 end)
 ---@type string
 local t_10
 if not temper.catch(function()
@@ -761,7 +761,7 @@ if not temper.catch(function()
 end, NotFound) then
   t_13 = 5
 end
-local summed = temper.int32_add(t_12, t_13)
+local summed = t_12 + t_13 < -2147483648 and t_12 + t_13 + 4294967296 or (t_12 + t_13 > 2147483647 and t_12 + t_13 - 4294967296 or t_12 + t_13)
 local string_ = called .. " " .. calledOrElse .. " " .. tostring(empty) .. " " .. argued .. " " .. summed .. " <"
 ---@type string
 local t_14
@@ -780,7 +780,7 @@ do
   local i2 = 0
   while i2 < length2 do
     local k = temper.list_get(list2, i2)
-    i2 = temper.int32_add(i2, 1)
+    i2 = i2 + 1 > 2147483647 and i2 + 1 - 4294967296 or i2 + 1
     local int32 = total
     ---@type integer
     local t2
@@ -795,7 +795,7 @@ do
     else
       t2 = held2 --[[@as integer]]
     end
-    total = temper.int32_add(int32, t2)
+    total = int32 + t2 < -2147483648 and int32 + t2 + 4294967296 or (int32 + t2 > 2147483647 and int32 + t2 - 4294967296 or int32 + t2)
   end
 end
 temper.log(tostring(total))
@@ -829,7 +829,7 @@ if not t_18 then
   t_17 = "no " .. e9.key
 end
 temper.log(t_16 .. " " .. t_17)
-local value = parityOf("b") .. " " .. parityOf("p") .. " "
+local string_2 = parityOf("b") .. " " .. parityOf("p") .. " "
 ---@type integer
 local t_19
 if not temper.catch(function()
@@ -837,6 +837,7 @@ if not temper.catch(function()
 end, NotFound) then
   t_19 = -1
 end
+local value = string_2 .. t_19 .. " "
 ---@type integer
 local t_20
 if not temper.catch(function()
@@ -844,7 +845,7 @@ if not temper.catch(function()
 end, NotFound) then
   t_20 = -1
 end
-temper.log(value .. t_19 .. " " .. t_20)
+temper.log(value .. t_20)
 ---@type integer
 local details
 local t_21, e10 = temper.catch(function()

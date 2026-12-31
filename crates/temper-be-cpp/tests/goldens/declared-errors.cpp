@@ -857,25 +857,24 @@ void global_init_init() {
     } else {
       value6 = 0;
     }
-    int32_t value7 = value6;
-    int32_t value8;
+    int32_t value7;
     auto lookupResult9 = declared_errors::lookup(TEMPER_STR("z"));
     if (lookupResult9.has_value()) {
-      value8 = *lookupResult9;
+      value7 = *lookupResult9;
     } else {
-      value8 = 5;
+      value7 = 5;
     }
-    int32_t summed = core::Int::add(value7, value8);
+    int32_t summed = core::Int::add(value6, value7);
     core::Str string = std::to_string(called) + " " + std::to_string(calledOrElse) + " " + core::Boolean::toString(empty) + " " + std::to_string(argued) + " " + std::to_string(summed) + " <";
-    core::Str value9;
+    core::Str value8;
     auto lookupResult10 = declared_errors::lookup(TEMPER_STR("z"));
     if (lookupResult10.has_value()) {
-      value9 = std::to_string(*lookupResult10);
+      value8 = std::to_string(*lookupResult10);
     } else {
       std::shared_ptr<NotFound> e8 = lookupResult10.error();
-      value9 = e8->key;
+      value8 = e8->key;
     }
-    core::Console::log(temper_globals::console.value, string + value9 + ">");
+    core::Console::log(temper_globals::console.value, string + value8 + ">");
     core::Console::log(temper_globals::console.value, declared_errors::pair(TEMPER_STR("a"), TEMPER_STR("z")) + " " + declared_errors::pair(TEMPER_STR("z"), TEMPER_STR("a")));
     int32_t total = 0;
     std::shared_ptr<std::vector<core::Str>> list2 = core::List::make<core::Str>(TEMPER_STR("a"), TEMPER_STR("b"), TEMPER_STR("c"), TEMPER_STR("a"));
@@ -900,60 +899,58 @@ void global_init_init() {
     }
     core::Console::log(temper_globals::console.value, std::to_string(total));
     std::shared_ptr<core::Mapped::Ordered<core::Str, core::Str>> digits = core::Map::make<core::Str, core::Str>(core::List::make<std::shared_ptr<core::Pair<core::Str, core::Str>>>(core::PairFactory::make<core::Str, core::Str>(TEMPER_STR("a"), TEMPER_STR("12")), core::PairFactory::make<core::Str, core::Str>(TEMPER_STR("b"), TEMPER_STR("x"))));
-    core::Str value10 = declared_errors::parsedOr(digits, TEMPER_STR("a"));
-    core::Str value11 = declared_errors::parsedOr(digits, TEMPER_STR("b"));
-    core::Console::log(temper_globals::console.value, value10 + " " + value11 + " " + declared_errors::parsedOr(digits, TEMPER_STR("c")));
+    core::Str value9 = declared_errors::parsedOr(digits, TEMPER_STR("a"));
+    core::Str value10 = declared_errors::parsedOr(digits, TEMPER_STR("b"));
+    core::Console::log(temper_globals::console.value, value9 + " " + value10 + " " + declared_errors::parsedOr(digits, TEMPER_STR("c")));
     core::Console::log(temper_globals::console.value, Retry::make(503, true)->get_message());
     std::shared_ptr<Range> range = Range::make(1, 3.0, TEMPER_STR("s"));
     core::Console::log(temper_globals::console.value, range->get_message() + ", secret " + core::Boolean::toString(range->get_hasSecret()));
     std::shared_ptr<Wrapped> wrapped = Wrapped::make(NotFound::make(TEMPER_STR("z")), core::to_base<DeclaredErrorsError>(Retry::make(1, false)), core::to_base<DeclaredErrorsError>(NotFound::make(TEMPER_STR("y"))), core::List::make<int32_t>(1));
-    core::Str value12 = wrapped->get_message();
-    core::Console::log(temper_globals::console.value, value12 + ", of " + wrapped->inner->key + " " + std::to_string(core::List::length<int32_t>(wrapped->all)));
+    core::Str value11 = wrapped->get_message();
+    core::Console::log(temper_globals::console.value, value11 + ", of " + wrapped->inner->key + " " + std::to_string(core::List::length<int32_t>(wrapped->all)));
     std::shared_ptr<Unexpected> unexpected = Unexpected::make(4, TEMPER_STR("unexpected `)`"));
     std::shared_ptr<DeclaredErrorsError> problem = core::to_base<DeclaredErrorsError>(unexpected);
     std::shared_ptr<core::Failure> anyError = core::to_base<core::Failure>(unexpected);
-    core::Str value13 = problem->get_message();
-    core::Console::log(temper_globals::console.value, unexpected->message + " at " + std::to_string(unexpected->offset) + "; " + value13 + "; " + anyError->get_message());
+    core::Str value12 = problem->get_message();
+    core::Console::log(temper_globals::console.value, unexpected->message + " at " + std::to_string(unexpected->offset) + "; " + value12 + "; " + anyError->get_message());
     std::shared_ptr<Labeled> labeled = Labeled::make(7);
     std::shared_ptr<DeclaredErrorsError> labeledError = core::to_base<DeclaredErrorsError>(labeled);
-    core::Str value14 = labeled->get_message();
-    core::Console::log(temper_globals::console.value, value14 + "; " + labeledError->get_message() + "; " + labeled->toString() + "; " + labeled->toString());
-    core::Str value15;
+    core::Str value13 = labeled->get_message();
+    core::Console::log(temper_globals::console.value, value13 + "; " + labeledError->get_message() + "; " + labeled->toString() + "; " + labeled->toString());
+    core::Str value14;
     auto joinedResult = declared_errors::joined(core::List::make<core::Str>(TEMPER_STR("a"), TEMPER_STR("b"), TEMPER_STR("a")));
     if (joinedResult.has_value()) {
-      value15 = *joinedResult;
+      value14 = *joinedResult;
     } else {
-      value15 = TEMPER_STR("?");
+      value14 = TEMPER_STR("?");
     }
-    core::Str value16 = value15;
-    core::Str value17;
+    core::Str value15;
     auto joinedResult2 = declared_errors::joined(core::List::make<core::Str>(TEMPER_STR("a"), TEMPER_STR("q")));
     if (joinedResult2.has_value()) {
-      value17 = *joinedResult2;
+      value15 = *joinedResult2;
     } else {
       std::shared_ptr<NotFound> e9 = joinedResult2.error();
-      value17 = "no " + e9->key;
+      value15 = "no " + e9->key;
     }
-    core::Console::log(temper_globals::console.value, value16 + " " + value17);
-    core::Str value18 = declared_errors::parityOf(TEMPER_STR("b"));
-    core::Str value = value18 + " " + declared_errors::parityOf(TEMPER_STR("p")) + " ";
-    core::Str value19 = value;
-    int32_t value20;
+    core::Console::log(temper_globals::console.value, value14 + " " + value15);
+    core::Str value16 = declared_errors::parityOf(TEMPER_STR("b"));
+    core::Str string2 = value16 + " " + declared_errors::parityOf(TEMPER_STR("p")) + " ";
+    int32_t value17;
     auto deepResult = Keyed::make(TEMPER_STR("a"))->deep(4);
     if (deepResult.has_value()) {
-      value20 = *deepResult;
+      value17 = *deepResult;
     } else {
-      value20 = -1;
+      value17 = -1;
     }
-    int32_t value21 = value20;
-    int32_t value22;
+    core::Str value = string2 + std::to_string(value17) + " ";
+    int32_t value18;
     auto deepResult2 = Keyed::make(TEMPER_STR("k"))->deep(4);
     if (deepResult2.has_value()) {
-      value22 = *deepResult2;
+      value18 = *deepResult2;
     } else {
-      value22 = -1;
+      value18 = -1;
     }
-    core::Console::log(temper_globals::console.value, value19 + std::to_string(value21) + " " + std::to_string(value22));
+    core::Console::log(temper_globals::console.value, value + std::to_string(value18));
     int32_t details;
     auto detailedResult = detailed();
     if (detailedResult.has_value()) {

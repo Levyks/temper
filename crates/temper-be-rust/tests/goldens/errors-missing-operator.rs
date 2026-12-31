@@ -24,7 +24,7 @@ pub fn good(x: i32) -> i32 {
     x.wrapping_add(1)
 }
 
-pub(crate) fn unknown_type(x: temper_core::AnyValue) -> i32 {
+pub(crate) fn unknown_type(_x: temper_core::AnyValue) -> i32 {
     1
 }
 
@@ -32,7 +32,7 @@ pub(crate) fn after_unclosed(x: i32) -> i32 {
     x.wrapping_mul(3)
 }
 
-pub(crate) fn dropped(cents: i32) -> Arc<String> {
+pub(crate) fn dropped(_cents: i32) -> Arc<String> {
     panic!();
 }
 
@@ -52,6 +52,7 @@ impl Box {
         self.0.value
     }
 
+    #[allow(dead_code)]
     pub fn bad(&self) -> Arc<String> {
         panic!()
     }

@@ -377,12 +377,13 @@ try:
     _t_4 = len(_listed())
 except _Missing:
     _t_4 = -2
+_string = f'{_t_4} '
 _t_5: int
 try:
     _t_5 = len(_built())
 except _Missing:
     _t_5 = -3
-_console.log(f"{_t_4} {_t_5} {_list_join(_safe_built, ',', lambda n: str(n))}")
+_console.log(f"{_string}{_t_5} {_list_join(_safe_built, ',', lambda n: str(n))}")
 _held: _Holder = _Holder(lambda k: 4, 'four')
 _held_two: _Holder | None
 try:
@@ -395,7 +396,9 @@ try:
 except _Missing as _e3:
     _console.log(f'missing {_e3.key}')
     _held_six = None
-_console.log(f'{_held.n} {-1 if (_subject := None if _held_two is None else _held_two.n) is None else _subject} {-1 if (_subject2 := None if _held_six is None else _held_six.n) is None else _subject2}')
+_string2 = f'{_held.n} '
+_value = f'{_string2}{-1 if (_subject := None if _held_two is None else _held_two.n) is None else _subject} '
+_console.log(_value + str(-1 if (_subject2 := None if _held_six is None else _held_six.n) is None else _subject2))
 _bumped: _Sequence[int] = _list_map((1, 2), _safe)
 _twice: _Sequence[int] = _map_twice((1, 2), _safe)
 _failed: _Sequence[int]

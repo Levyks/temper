@@ -53,11 +53,12 @@ try:
 except NotFound as _e:
     _console.log(f'caught {_e.key}')
     _n = -1
+_string = f'got {_n} '
 _t_0: int
 try:
     _t_0 = host_lookup('a')
 except NotFound:
     _t_0 = 0
-_console.log(f'got {_n} {_t_0}')
+_console.log(_string + str(_t_0))
 host_lookup('y')
 _console.log('after')

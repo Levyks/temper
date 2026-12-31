@@ -294,7 +294,8 @@ _half_too: _Pair[str, _Sequence[object]] = _cast('_Pair[str, _Sequence[object]]'
 _console.log(f'{_half.key} {len(_half.value)} {_half_too.key}')
 _opt_none: object | None = _opt(None)
 _opt_some: int | None = _opt(6)
-_console.log(f"{_boolean_to_string(_opt_none is None)} {0 if _opt_some is None else _opt_some} {'-' if (_subject3 := _opt(None)) is None else _subject3}")
+_string = f'{_boolean_to_string(_opt_none is None)} {0 if _opt_some is None else _opt_some} '
+_console.log(_string + ('-' if (_subject3 := _opt(None)) is None else _subject3))
 _one: int = _scaled(2, lambda y: _int_add(y, 1))
 _two: int = _scaled(2, lambda y: _int_mul(y, 2), 10)
 _three: str = _joined(3, 's', lambda a, b: str(a) + b)
@@ -317,18 +318,21 @@ try:
     _t_0 = _mapped_get(_m, 'b')
 except _MissingKey:
     _t_0 = -1
+_value = f'{_t_0} '
 _t_1: int
 try:
     _t_1 = _mapped_get(_m, 'c')
 except _MissingKey:
     _t_1 = -1
-_console.log(f"{_t_0} {_t_1} {_boolean_to_string(_mapped_has(_m, 'a'))} {len(_m)}")
+_console.log(f"{_value}{_t_1} {_boolean_to_string(_mapped_has(_m, 'a'))} {len(_m)}")
 _mb: dict[str, int | None] = {}
 _map_builder_set(_mb, 'q', 5)
 _map_builder_set(_mb, 'n', None)
-_console.log(f"{-2 if (_subject4 := _mb.get('q', 0)) is None else _subject4} {-2 if (_subject5 := _mb.get('n', 0)) is None else _subject5} {_boolean_to_string(_mapped_has(_mb, 'n'))}")
+_string2 = f"{-2 if (_subject4 := _mb.get('q', 0)) is None else _subject4} "
+_console.log(f"{_string2}{-2 if (_subject5 := _mb.get('n', 0)) is None else _subject5} {_boolean_to_string(_mapped_has(_mb, 'n'))}")
 _console.log('null' if (_subject6 := None if (_subject7 := _map_builder_remove(_mb, 'q')) is None else str(_subject7)) is None else _subject6)
-_console.log(f"{-3 if (_subject8 := _mb.get('z', None)) is None else _subject8} {'none' if (_subject9 := _list_get_or(_built, 7, None)) is None else _subject9}")
+_string3 = f"{-3 if (_subject8 := _mb.get('z', None)) is None else _subject8} "
+_console.log(_string3 + ('none' if (_subject9 := _list_get_or(_built, 7, None)) is None else _subject9))
 _console.log(str(len(list(_mb.keys()))))
 _indexed()
 _both()
@@ -339,15 +343,17 @@ try:
     _t_2 = _bump('k')
 except _MissingKey:
     _t_2 = -1
+_string5 = f'{_t_2} '
 _t_3: int
 try:
     _t_3 = _bump('z')
 except _MissingKey:
     _t_3 = -1
+_string4 = f'{_string5}{_t_3} '
 _t_4: int
 try:
     _t_4 = _mapped_get(_tally, 'k')
 except _MissingKey:
     _t_4 = -1
-_console.log(f'{_t_2} {_t_3} {_t_4}')
+_console.log(_string4 + str(_t_4))
 _console.log(f'{_boolean_to_string(_first_same((1000,), (1000,)))} {_boolean_to_string(_first_same((1000,), (7,)))}')

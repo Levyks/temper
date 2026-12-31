@@ -28,7 +28,7 @@ local function parsed(text)
   if not t_1 then
     error("panic\ncaused by: " .. tostring(failure))
   end
-  return temper.int32_add(n, h)
+  return n + h < -2147483648 and n + h + 4294967296 or (n + h > 2147483647 and n + h - 4294967296 or n + h)
 end
 
 ---@param n integer

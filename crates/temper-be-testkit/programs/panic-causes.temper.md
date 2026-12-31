@@ -268,6 +268,57 @@ panicked at
 explicit panic
 ```
 
+## Uncaught panic with a message
+
+    let stop(why: String): Int { panic("stopped: ${why}") }
+    console.log("after ${stop("${positive(3) orelse 0} reasons")}");
+
+```log
+before
+```
+
+```stderr
+stopped: 3 reasons
+```
+
+## Panic with a message in orelse
+
+`orelse panic(…)` says its own message, and the error it replaces is its
+cause, as `orelse panic()`'s is:
+
+    let checked(n: Int): Int { positive(n) orelse panic("bad count ${n}") }
+    console.log("after ${checked(-4)}");
+
+```log
+before
+```
+
+```stderr interp
+Panicked: bad count -4, caused by NotPositive: not positive (n: -4)
+```
+
+```stderr ~interp ~js
+bad count -4
+not positive (n: -4)
+```
+
+```stderr cpp lua rust
+caused by: not positive (n: -4)
+```
+
+```stderr java
+Caused by:
+```
+
+```stderr js
+bad count -4
+[cause]: NotPositive
+```
+
+```stderr py
+The above exception was the direct cause of the following exception:
+```
+
 ## Panic in an async block
 
 A panic in an `async` block ends the run, as anywhere else, after what

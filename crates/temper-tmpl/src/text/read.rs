@@ -2155,18 +2155,32 @@ impl Reader {
             let ty = self.written_type()?;
             return Ok(self.b.null(ty));
         }
+        if self.is_word("bytes") && *self.peek_at(1) == Tok::Punct("(") {
+            self.pos += 2;
+            let Tok::Str(hex) = self.next() else {
+                self.pos -= 1;
+                return self.error("expected the bytes as a string of hex digits");
+            };
+            self.expect(")")?;
+            let ty = self.written_type()?;
+            return Ok(self.b.bytes_lit(ty, &hex));
+        }
         if self.is_word("panic") && *self.peek_at(1) == Tok::Punct("(") {
             self.pos += 2;
-            let cause = match self.eat(")") {
-                true => None,
-                false => {
-                    let cause = self.expr()?;
-                    self.expect(")")?;
-                    Some(cause)
+            let (mut message, mut cause) = (None, None);
+            if !self.eat(")") {
+                if self.is_word("omitted") {
+                    self.pos += 1;
+                } else {
+                    message = Some(self.expr()?);
                 }
-            };
+                if self.eat(",") {
+                    cause = Some(self.expr()?);
+                }
+                self.expect(")")?;
+            }
             let ty = self.written_type()?;
-            return Ok(self.b.panic(ty, cause));
+            return Ok(self.b.panic_caused(ty, message, cause));
         }
         if self.is_word("coalesce") && *self.peek_at(1) == Tok::Punct("(") {
             self.pos += 2;

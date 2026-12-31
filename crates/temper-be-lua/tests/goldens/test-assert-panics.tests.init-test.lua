@@ -186,7 +186,7 @@ function Test_.test_keeps_what_the_block_changed()
   temper.test("keeps what the block changed", function(test)
     local n = 0
     local function fn()
-      n = temper.int32_add(n, 1)
+      n = n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1
       error("panic")
     end
     temper.test_assertpanics(test, fn)

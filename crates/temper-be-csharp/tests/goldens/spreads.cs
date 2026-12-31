@@ -302,10 +302,11 @@ public static class SpreadsGlobal
         Dial turned = new Dial(dial.Level, "m", dial.Twice);
         Mark mark = new Mark(null);
         Mark bigger = new Mark(mark.Note, 3);
-        string @string = turned.Level.ToString(CultureInfo.InvariantCulture) + " ";
+        string value1 = turned.Level.ToString(CultureInfo.InvariantCulture) + " ";
         string? subject3 = turned.Note;
+        string @string = value1 + (subject3 == null ? "-" : subject3) + " " + turned.Twice.ToString(CultureInfo.InvariantCulture) + " ";
         string? subject2 = bigger.Note;
-        console.Log(string.Create(CultureInfo.InvariantCulture, $"{@string}{(subject3 == null ? "-" : subject3)} {turned.Twice} {(subject2 == null ? "-" : subject2)} {bigger.Size}"));
+        console.Log(@string + (subject2 == null ? "-" : subject2) + " " + bigger.Size.ToString(CultureInfo.InvariantCulture));
         countedZero = 0;
         countedLabel = "c";
         Counted counted;
@@ -336,7 +337,7 @@ public static class SpreadsGlobal
             t2 = -1;
         }
         Box caught = new Box(t1, t2, a.Label);
-        string value1 = caught.ToString() + " ";
+        string @string2 = caught.ToString() + " ";
         string t3;
         try
         {
@@ -346,7 +347,7 @@ public static class SpreadsGlobal
         {
             t3 = "-";
         }
-        console.Log(value1 + t3);
+        console.Log(@string2 + t3);
         string t4;
         try
         {

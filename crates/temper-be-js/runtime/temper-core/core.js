@@ -291,7 +291,7 @@ export const namedErrors = (base) => {
 
 /**
  * The root of core's own declared errors, `MissingKey`, `ParseError`,
- * `InvalidCodePoint`, `BrokenPromise`, and `BrokenGenerator`, as each
+ * `InvalidCodePoint`, `InvalidUtf8`, `BrokenPromise`, and `BrokenGenerator`, as each
  * library's roots are its errors'.
  */
 export class CoreError extends Error {}
@@ -323,6 +323,17 @@ export class InvalidCodePoint extends CoreError {
   /** @returns {string} */
   get message() {
     return "invalid code point";
+  }
+}
+
+/**
+ * What making a string from bytes throws for bytes that aren't valid
+ * UTF-8.
+ */
+export class InvalidUtf8 extends CoreError {
+  /** @returns {string} */
+  get message() {
+    return "invalid utf8";
   }
 }
 
@@ -429,9 +440,8 @@ export const blockPanics = (block) => {
  * @param {number} length
  * @returns {never}
  */
-export const indexOutOfBounds = (index, length) => {
-  throw new Error(`index ${index} out of bounds for length ${length}`);
-};
+export const indexOutOfBounds = (index, length) =>
+  panic(`index ${index} out of bounds for length ${length}`);
 
 /**
  * @template T

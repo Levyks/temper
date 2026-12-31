@@ -106,6 +106,7 @@ impl Missing {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("missing".to_string())
     }
@@ -129,6 +130,7 @@ impl NoCodeFound {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new("no code found".to_string())
     }

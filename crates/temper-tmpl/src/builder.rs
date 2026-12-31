@@ -65,6 +65,7 @@ impl Builder {
                 host: Default::default(),
                 interfaces: Vec::new(),
                 metadata: Vec::new(),
+                core_bodies: None,
             },
         }
     }
@@ -654,6 +655,11 @@ impl Builder {
         self.expr(Kind::StringLit, TypeId::STRING, (id.0, 0), &[])
     }
 
+    pub fn bytes_lit(&mut self, ty: TypeId, hex: &str) -> NodeId {
+        let id = self.p.strings.intern(hex);
+        self.expr(Kind::BytesLit, ty, (id.0, 0), &[])
+    }
+
     pub fn void(&mut self) -> NodeId {
         self.expr(Kind::VoidLit, TypeId::VOID, (0, 0), &[])
     }
@@ -958,11 +964,21 @@ impl Builder {
         self.expr(Kind::Catch, ty, (local.0, 0), &[body, fallback])
     }
 
-    /// `panic()`, typed as its place wants, with the error being handled
-    /// as its `cause` where it's a handler's fallback.
-    pub fn panic(&mut self, ty: TypeId, cause: Option<NodeId>) -> NodeId {
-        let kids: Vec<NodeId> = cause.into_iter().collect();
-        self.expr(Kind::Panic, ty, (0, 0), &kids)
+    /// `panic()`, or `panic(message)`, typed as its place wants.
+    pub fn panic(&mut self, ty: TypeId, message: Option<NodeId>) -> NodeId {
+        self.panic_caused(ty, message, None)
+    }
+
+    /// [`panic`](Self::panic), with the error being handled as its
+    /// `cause` where it's a handler's fallback.
+    pub fn panic_caused(
+        &mut self,
+        ty: TypeId,
+        message: Option<NodeId>,
+        cause: Option<NodeId>,
+    ) -> NodeId {
+        let kids: Vec<NodeId> = message.into_iter().chain(cause).collect();
+        self.expr(Kind::Panic, ty, (cause.is_some().into(), 0), &kids)
     }
 
     /// Calls an operator.

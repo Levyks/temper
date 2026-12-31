@@ -39,12 +39,14 @@
 pub mod analysis;
 mod backend;
 pub mod blocks;
+pub mod boundary;
 pub mod builder;
 pub mod cells;
 #[cfg(any(unix, windows))]
 mod children;
 pub mod chunks;
 pub mod config;
+pub mod core_bodies;
 pub mod coroutines;
 pub mod declared_errors;
 mod decls;
@@ -373,6 +375,10 @@ pub struct Program {
     /// by library name ([`Metadata`]); given by the build, not in tmpl's
     /// text, and not compared.
     pub metadata: Vec<(String, Metadata)>,
+    /// What makes core's members' Temper bodies, given by the build, which
+    /// [`core_bodies::apply`] calls only where the program calls a member
+    /// whose body it needs.
+    pub core_bodies: Option<fn() -> std::sync::Arc<core_bodies::CoreBodies>>,
 }
 
 impl Program {

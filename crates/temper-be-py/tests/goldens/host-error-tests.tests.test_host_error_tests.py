@@ -91,9 +91,9 @@ def _stepped(g: Generator[Any, Any, None], /) -> str:
     if failed:
         assert caught is not None
         e = caught
-        t_0 = str(e)
+        string = f'{str(e)}, caused by an Oops: '
         it: Exception | None = error_cause(e)
-        return f'{t_0}, caused by an Oops: {boolean_to_string(it is not None and isinstance(it, Oops))}'
+        return string + boolean_to_string(it is not None and isinstance(it, Oops))
     return 'no error'
 
 

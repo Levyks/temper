@@ -54,7 +54,8 @@ no caller should handle, is a [snippet/builtin/panic] instead.
 
 *CoreError* is the root of core's own error types,
 [snippet/type/MissingKey], [snippet/type/ParseError],
-[snippet/type/InvalidCodePoint], [snippet/type/BrokenPromise], and
+[snippet/type/InvalidCodePoint], [snippet/type/InvalidUtf8],
+[snippet/type/BrokenPromise], and
 [snippet/type/BrokenGenerator]. They're for core's own operations: a
 library declares its own error roots for its own conditions.
 
@@ -100,6 +101,18 @@ data, as character references and escapes. Its message is
 `invalid code point`.
 
     export class InvalidCodePoint extends CoreError {
+      @connected
+      public constructor() {}
+    }
+
+## InvalidUtf8
+
+*InvalidUtf8* is what [snippet/type/String/method/fromUtf8] throws for
+bytes that aren't valid UTF-8: an overlong form, an encoded surrogate, a
+value above U+10FFFF, or a sequence cut short. Its message is
+`invalid utf8`.
+
+    export class InvalidUtf8 extends CoreError {
       @connected
       public constructor() {}
     }

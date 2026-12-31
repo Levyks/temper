@@ -81,6 +81,8 @@ core, so a type core adds needs a row.
 | `Boolean` | no, private | no, class | no, `@mayDowncastTo(false)` | no |
 | `BrokenGenerator` | `()` | no | yes | no |
 | `BrokenPromise` | `()` | no | yes | no |
+| `Bytes` | no, private (`hex"…"`, `BytesBuilder`) | no | no, `@mayDowncastTo(false)` | no |
+| `BytesBuilder` | `()` | no | no, `@mayDowncastTo(false)` | no |
 | `Console` | no, interface (`getConsole(name)`, `console`) | yes | no, connected | no |
 | `CoreError` | no, interface | no, sealed | yes | no |
 | `DoneResult<T>` | no, private (`doneResult()`) | no | no, type arguments | no |
@@ -94,6 +96,7 @@ core, so a type core adds needs a row.
 | `Int`, `Int32` | no, private | no | no | yes |
 | `Int64` | no, private | no | no | no |
 | `InvalidCodePoint` | `()` | no | yes | no |
+| `InvalidUtf8` | `()` | no | yes | no |
 | `List<T>` | no, private (`[…]`, `List.of`) | no | no | no |
 | `ListBuilder<T>` | `()` | no | no | no |
 | `Listed<T>` | no, interface | no, sealed | no, type arguments | no |
@@ -126,11 +129,12 @@ a bound may be `T extends Equatable<T>` (the builtin types that are
 `Null` is gone: null has no type of its own ([typing.md](typing.md),
 "Null").
 
-Statics: `String.fromCodePoint`, `.fromCodePoints` and `.begin`,
-`StringIndex.none`, `Float64.e` and `.pi`, and `List.of`.
+Statics: `String.fromCodePoint`, `.fromCodePoints`, `.fromUtf8`,
+`.fromUtf8Lossy` and `.begin`, `StringIndex.none`, `Float64.e`, `.pi`,
+`.fromBits` and `.fromFloat32Bits`, `Bytes.concat`, and `List.of`.
 
 The host supplies `Boolean`, `Int32`, `Int64`, `Float64`, `String`,
-`List`, `ListBuilder`, `Listed`, `Map`, `MapBuilder`, `Mapped`, `Pair`,
+`Bytes`, `BytesBuilder`, `List`, `ListBuilder`, `Listed`, `Map`, `MapBuilder`, `Mapped`, `Pair`,
 `StringBuilder`, the string indices, `Empty`,
 the generators and their results, `Promise`, `PromiseBuilder`, and
 `Console`, each `@connected` in core. That refuses `is` and `as` for

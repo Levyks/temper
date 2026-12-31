@@ -72,7 +72,6 @@ struct NotSquare : public virtual Problem {
 #include <temper-core/date.hpp>
 #include <temper-core/expected.hpp>
 #include <functional>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -149,7 +148,7 @@ static int32_t calling(std::function<core::Expected<int32_t, std::shared_ptr<Pro
 }
 
 static core::Expected<core::Str, std::shared_ptr<core::InvalidCodePoint>> appending(int32_t codePoint) {
-  std::shared_ptr<std::ostringstream> sb = core::StringBuilder::make();
+  std::shared_ptr<std::string> sb = core::StringBuilder::make();
   auto Result = core::StringBuilder::appendCodepoint(sb, codePoint);
   if (!Result.has_value()) {
     return core::unexpected(Result.error());

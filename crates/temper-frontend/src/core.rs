@@ -227,8 +227,6 @@ pub fn constructor(tree: &Tree, class: NodeId) -> Option<NodeId> {
 /// them, as in Kotlin Temper.
 pub fn constructor_params(tree: &Tree, class: NodeId) -> Vec<NodeId> {
     let (_, _, members) = class_parts(tree, class);
-    let role = |m: NodeId| tree.data(m) & ROLE_MASK;
-    let is_static = |m: NodeId| tree.data(m) & MEMBER_STATIC != 0;
     if let Some(c) = constructor(tree, class) {
         return let_parts(tree, c)
             .2
@@ -238,6 +236,6 @@ pub fn constructor_params(tree: &Tree, class: NodeId) -> Vec<NodeId> {
     members
         .iter()
         .copied()
-        .filter(|&m| role(m) == ROLE_PARAM && !is_static(m))
+        .filter(|&m| tree.data(m) & ROLE_MASK == ROLE_PARAM && tree.data(m) & MEMBER_STATIC == 0)
         .collect()
 }

@@ -141,6 +141,7 @@ public static class ErrorsGlobal
         {
             t1 = -1;
         }
+        string value1 = t1.ToString(CultureInfo.InvariantCulture) + " ";
         int t2;
         try
         {
@@ -150,6 +151,7 @@ public static class ErrorsGlobal
         {
             t2 = -1;
         }
+        string @string1 = value1 + t2.ToString(CultureInfo.InvariantCulture) + " ";
         int t3;
         try
         {
@@ -159,7 +161,7 @@ public static class ErrorsGlobal
         {
             t3 = -1;
         }
-        return string.Create(CultureInfo.InvariantCulture, $"{t1} {t2} {t3}");
+        return @string1 + t3.ToString(CultureInfo.InvariantCulture);
     }
 
     internal static int UnreachableInt()
@@ -289,6 +291,7 @@ public static class ErrorsGlobal
         {
             t5 = -1;
         }
+        string @string5 = t5.ToString(CultureInfo.InvariantCulture) + " ";
         int? t6;
         try
         {
@@ -298,13 +301,14 @@ public static class ErrorsGlobal
         {
             t6 = null;
         }
-        console.Log(t5.ToString(CultureInfo.InvariantCulture) + " " + (IsNone(t6) ? "true" : "false"));
+        console.Log(@string5 + (IsNone(t6) ? "true" : "false"));
         console.Log(ViaOrElse(2));
         console.Log(ViaOrElse(12));
-        string @string = Pick(true).ToString(CultureInfo.InvariantCulture) + " ";
+        string @string2 = Pick(true).ToString(CultureInfo.InvariantCulture) + " ";
         string? subject = Named(true);
+        string value2 = @string2 + (subject == null ? "-" : subject) + " ";
         string? subject2 = Named(false);
-        console.Log(@string + (subject == null ? "-" : subject) + " " + (subject2 == null ? "null" : subject2));
+        console.Log(value2 + (subject2 == null ? "null" : subject2));
         int t7;
         try
         {
@@ -314,6 +318,7 @@ public static class ErrorsGlobal
         {
             t7 = -1;
         }
+        string @string4 = t7.ToString(CultureInfo.InvariantCulture) + " ";
         int t8;
         try
         {
@@ -323,6 +328,7 @@ public static class ErrorsGlobal
         {
             t8 = -1;
         }
+        string @string3 = @string4 + t8.ToString(CultureInfo.InvariantCulture) + " ";
         int t9;
         try
         {
@@ -332,7 +338,7 @@ public static class ErrorsGlobal
         {
             t9 = -1;
         }
-        console.Log(string.Create(CultureInfo.InvariantCulture, $"{t7} {t8} {t9}"));
+        console.Log(@string3 + t9.ToString(CultureInfo.InvariantCulture));
         console.Log(Chosen(true).ToString(CultureInfo.InvariantCulture) + " " + Shout("hey"));
         Branch(0, 2);
         Branch(2, 0);

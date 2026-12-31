@@ -184,19 +184,19 @@ class _Square(_Shape):
 
 
 def _doubled(x: _Shape, /) -> _Shape:
-    t_1: _Shape
+    shape: _Shape
     if isinstance(x, _Circle):
         spread = x  # pyright: ignore[reportUnusedVariable]
-        t_1 = _Circle(_int_mul(x.r, 2))
+        shape = _Circle(_int_mul(x.r, 2))
     else:
-        t_0: _Square
+        square: _Square
         if isinstance(x, _Square):
             spread2 = x  # pyright: ignore[reportUnusedVariable]
-            t_0 = _Square(_int_mul(x.side, 2))
+            square = _Square(_int_mul(x.side, 2))
         else:
             raise BaseException('panic')
-        t_1 = t_0
-    made = t_1
+        shape = square
+    made = shape
     return made
 
 
@@ -430,7 +430,9 @@ _dial.level = 4
 _turned: _Dial = _Dial(_dial.level, 'm', _dial.twice)
 _mark: _Mark = _Mark(None)
 _bigger: _Mark = _Mark(_mark.note, 3)
-_console.log(f"{_turned.level} {'-' if (_subject := _turned.note) is None else _subject} {_turned.twice} {'-' if (_subject2 := _bigger.note) is None else _subject2} {_bigger.size}")
+_value = f'{_turned.level} '
+_string = f"{_value}{'-' if (_subject := _turned.note) is None else _subject} {_turned.twice} "
+_console.log(f"{_string}{'-' if (_subject2 := _bigger.note) is None else _subject2} {_bigger.size}")
 _Counted.zero = 0
 _Counted.label = 'c'
 _spread2 = _Counted.one()
@@ -451,20 +453,20 @@ try:
 except _SizeError:
     _t_1 = -1
 _caught: _Box = _Box(_t_0, _t_1, _a.label)
-_t_3 = _caught.to_string()
+_string2 = f'{_caught.to_string()} '
 _t_2: str
 try:
     _t_2 = _sized(_a, 4).to_string()
 except _SizeError:
     _t_2 = '-'
-_console.log(f'{_t_3} {_t_2}')
-_t_4: str
+_console.log(_string2 + _t_2)
+_t_3: str
 try:
     _sized(_a, -1)
-    _t_4 = 'sized'
+    _t_3 = 'sized'
 except _SizeError:
-    _t_4 = 'threw'
-_console.log(_t_4)
+    _t_3 = 'threw'
+_console.log(_t_3)
 _console.log(f'{_jumped(True, _a)} {_jumped(False, _a)} {_looped(5)}')
 _console.log(f'{_rescued(_a, 4)} {_rescued(_a, -1)}')
 _gate: _TemperFuture[int] = _new_unbound_promise()

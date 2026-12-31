@@ -38,6 +38,10 @@ pub const FILES: &[(&str, &str)] = &[
         include_str!("../runtime/temper-core/src/main/java/temper/core/InvalidCodePoint.java"),
     ),
     (
+        "src/main/java/temper/core/InvalidUtf8.java",
+        include_str!("../runtime/temper-core/src/main/java/temper/core/InvalidUtf8.java"),
+    ),
+    (
         "src/main/java/temper/core/MissingKey.java",
         include_str!("../runtime/temper-core/src/main/java/temper/core/MissingKey.java"),
     ),

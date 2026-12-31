@@ -134,8 +134,9 @@ pub struct Types {
 /// extends one, as core declares (`core_capabilities.rs`'s
 /// `builtin_supertypes_are_cores` checks); with core's own errors
 /// ([`CORE_ERRORS`]) under `CoreError`, [`builtin_supertypes`].
-const BUILTIN_SUPERTYPES: [(&str, &str); 18] = [
+const BUILTIN_SUPERTYPES: [(&str, &str); 19] = [
     ("Boolean", "Equatable"),
+    ("Bytes", "Equatable"),
     ("Int64", "Equatable"),
     ("Float64", "Equatable"),
     ("Empty", "Equatable"),
@@ -186,7 +187,9 @@ pub fn builtin_supertype(name: &str) -> Option<&'static str> {
 /// nothing else extends any of them, so each is a subtype of only itself
 /// and what core says it extends ([`Types::is_subtype`]). `Type` is what
 /// a type named as a value is.
-const CORE_NOMINAL: [&str; 6] = [
+const CORE_NOMINAL: [&str; 8] = [
+    "Bytes",
+    "BytesBuilder",
     "CoreError",
     "NoStringIndex",
     "StringBuilder",

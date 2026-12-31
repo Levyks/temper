@@ -557,8 +557,9 @@ public static class JumpValuesGlobal
         console = Support.Logging.LoggingConsoleFactory.CreateConsole("JumpValues");
         steps = 0;
         int? part = Next(1);
+        string @string1 = (part == null ? "null" : part.Value.ToString(CultureInfo.InvariantCulture)) + " ";
         int? part2 = Next(null);
-        console.Log((part == null ? "null" : part.Value.ToString(CultureInfo.InvariantCulture)) + " " + (part2 == null ? "null" : part2.Value.ToString(CultureInfo.InvariantCulture)));
+        console.Log(@string1 + (part2 == null ? "null" : part2.Value.ToString(CultureInfo.InvariantCulture)));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{(SumPresent(global::TemperLang.Core.Listed.CreateReadOnlyList<int?>(1, null, 3)))} {(SumUntilBad(global::TemperLang.Core.Listed.CreateReadOnlyList<string>("1", "2", "x", "4")))}"));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{ParsedOr("12")} {ParsedOr("x")} {Stepped()}"));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{Paired(3)} {Paired(null)}"));

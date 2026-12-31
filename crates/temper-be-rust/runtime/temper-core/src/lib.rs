@@ -9,8 +9,9 @@ extern crate self as temper_core;
 pub mod failure;
 pub use failure::{
     into_ok, with_cause, BrokenGenerator, BrokenPromise, Cause, CoreError, Failure,
-    InvalidCodePoint, MissingKey, ParseError,
+    InvalidCodePoint, InvalidUtf8, MissingKey, ParseError,
 };
+pub mod bytes;
 pub mod float64;
 pub mod generator;
 pub use generator::{Generator, GeneratorTrait, SafeGenerator, SafeGeneratorTrait};

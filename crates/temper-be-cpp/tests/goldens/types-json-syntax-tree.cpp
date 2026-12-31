@@ -32,7 +32,6 @@ void global_init_init();
 #include <temper-core/failure.hpp>
 #include <cstdint>
 #include <memory>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -160,15 +159,14 @@ void global_init_init() {
     }
     core::Str notArray;
     std::shared_ptr<temper_std::JsonAdapter<std::shared_ptr<std::vector<int32_t>>>> jsonAdapter = temper_std::listJsonAdapter<int32_t>(temper_std::int32JsonAdapter());
-    std::shared_ptr<temper_std::JsonAdapter<std::shared_ptr<std::vector<int32_t>>>> value = jsonAdapter;
-    std::shared_ptr<temper_std::JsonSyntaxTree> value2;
+    std::shared_ptr<temper_std::JsonSyntaxTree> value;
     auto parseJsonResult3 = temper_std::parseJson(TEMPER_STR("7"));
     if (parseJsonResult3.has_value()) {
-      value2 = *parseJsonResult3;
+      value = *parseJsonResult3;
     } else {
       core::panic_caused_by(parseJsonResult3.error());
     }
-    auto decodeFromJsonResult2 = value->decodeFromJson(value2, core::to_base<temper_std::InterchangeContext>(temper_std::NullInterchangeContext::instance()));
+    auto decodeFromJsonResult2 = jsonAdapter->decodeFromJson(value, core::to_base<temper_std::InterchangeContext>(temper_std::NullInterchangeContext::instance()));
     if (decodeFromJsonResult2.has_value()) {
       notArray = std::to_string(core::List::length<int32_t>(*decodeFromJsonResult2));
     } else {
@@ -179,14 +177,14 @@ void global_init_init() {
     core::Str selectCodePoints = TEMPER_STR("\000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\t\n\u000B\u000C\r\u000E\u000F\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F -𐀀-\uE000-퟿\u2028\u2029\u0085", 54);
     std::shared_ptr<temper_std::JsonTextProducer> p2 = temper_std::JsonTextProducer::make(core::to_base<temper_std::InterchangeContext>(temper_std::NullInterchangeContext::instance()));
     p2->stringValue(selectCodePoints);
-    core::Str value3;
+    core::Str value2;
     auto toJsonStringResult = p2->toJsonString();
     if (toJsonStringResult.has_value()) {
-      value3 = *toJsonStringResult;
+      value2 = *toJsonStringResult;
     } else {
-      value3 = TEMPER_STR("?!");
+      value2 = TEMPER_STR("?!");
     }
-    core::Console::log(console, "string with select code points: " + value3);
+    core::Console::log(console, "string with select code points: " + value2);
     std::shared_ptr<temper_std::JsonTextProducer> p3 = temper_std::JsonTextProducer::make(core::to_base<temper_std::InterchangeContext>(temper_std::NullInterchangeContext::instance()));
     p3->startObject();
     std::shared_ptr<temper_std::OrNullJsonAdapter<int32_t>> intOrNullAdapter = temper_std::OrNullJsonAdapter<int32_t>::make(temper_std::int32JsonAdapter());
@@ -278,14 +276,14 @@ void global_init_init() {
       i6 = core::Int::add(i6, 1);
       core::Console::log(console, "`" + s7 + "` -> " + json_syntax_tree::parseOutcome(s7));
     }
-    std::shared_ptr<std::ostringstream> sb = core::StringBuilder::make();
+    std::shared_ptr<std::string> sb = core::StringBuilder::make();
     int32_t k = 0;
     while (k < 1000) {
       core::StringBuilder::append(sb, TEMPER_STR("ab"));
       k = core::Int::add(k, 1);
     }
     core::Str ab = core::StringBuilder::toString(sb);
-    std::shared_ptr<std::ostringstream> sb2 = core::StringBuilder::make();
+    std::shared_ptr<std::string> sb2 = core::StringBuilder::make();
     int32_t k2 = 0;
     while (k2 < 300) {
       core::StringBuilder::append(sb2, TEMPER_STR("é中😀"));

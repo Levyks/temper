@@ -17,6 +17,7 @@ lock itself, so C++ locks around the first statement alone.
     let limit = 3;
     export var total = 10;
     export var ticks = 0;
+    export var stored = 0;
     var local = 1;
     let prefixes = ["p-"];
 
@@ -35,6 +36,10 @@ lock itself, so C++ locks around the first statement alone.
 
     export let tick(): Void {
       ticks = ticks + 1;
+    }
+
+    export let store(n: Int): Void {
+      stored = n;
     }
 
     var steps = 0;
@@ -60,6 +65,8 @@ lock itself, so C++ locks around the first statement alone.
     console.log("local ${local.toString()}");
     console.log("${Palette.warm.name} ${favorite.name}");
     console.log("then ${stepTwice()}");
+    store(5);
+    console.log("stored ${stored.toString()}");
 
 Expected output:
 
@@ -69,4 +76,5 @@ hi 2 of 3 13
 local 4
 p-warm p-warm
 then 4
+stored 5
 ```

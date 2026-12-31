@@ -8,7 +8,7 @@ Test_ = {}
 function Test_.test_fails_in_an_async_block()
   temper.test("fails in an async block", function(test)
     local function fn()
-      temper.test_assert(test, temper.int32_add(1, 1) == 3, function() return "failed in async" end)
+      temper.test_assert(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 3, function() return "failed in async" end)
     end
     temper.async(temper.adapt_generator_fn(fn))
   end)
@@ -17,7 +17,7 @@ end
 function Test_.test_passes_in_an_async_block()
   temper.test("passes in an async block", function(test)
     local function fn()
-      temper.test_assert(test, temper.int32_add(1, 1) == 2, function() return "not shown" end)
+      temper.test_assert(test, (1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1) == 2, function() return "not shown" end)
     end
     temper.async(temper.adapt_generator_fn(fn))
   end)
@@ -46,7 +46,7 @@ end
 
 function Test_.test_passes_after_a_later_turn()
   temper.test("passes after a later turn", function(test)
-    local actual = temper.int32_add(1, 1)
+    local actual = 1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1
     local expected = 2
     temper.test_assert(test, actual == expected, function() return "expected 1 + 1 == (" .. expected .. ") not (" .. actual .. ")" end)
   end)
@@ -73,7 +73,7 @@ end
 
 function Test_.test_passes_after()
   temper.test("passes after", function(test)
-    local actual = temper.int32_add(1, 1)
+    local actual = 1 + 1 > 2147483647 and 1 + 1 - 4294967296 or 1 + 1
     local expected = 2
     temper.test_assert(test, actual == expected, function() return "expected 1 + 1 == (" .. expected .. ") not (" .. actual .. ")" end)
   end)

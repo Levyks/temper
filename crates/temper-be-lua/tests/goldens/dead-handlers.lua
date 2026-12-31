@@ -3,13 +3,13 @@ local temper = require("temper-core")
 ---@param n integer
 ---@return integer
 local function caught(n)
-  return temper.int32_add(n, 1)
+  return n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1
 end
 
 ---@param n integer
 ---@return integer
 local function orElse(n)
-  return temper.int32_add(n, 2)
+  return n + 2 > 2147483647 and n + 2 - 4294967296 or n + 2
 end
 
 temper.log(tostring(caught(1)))

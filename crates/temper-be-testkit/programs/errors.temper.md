@@ -8,6 +8,10 @@ interpreter, and panics there on statically typed ones, whose compilers
 would reject it. Each section here is a run of its own, as each ends
 at its error's panic:
 
+```text
+@meta:arg expectRunFailure = true,
+```
+
     export let good(x: Int): Int { x + 1 }
 
 A value that doesn't fit its place (a type-only error), an undeclared

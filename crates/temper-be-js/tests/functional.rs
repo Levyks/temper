@@ -115,6 +115,7 @@ fn cases() -> Vec<Case> {
             libraries: Vec::new(),
             host_files: Vec::new(),
             no_connected: false,
+            core_bodies: false,
             tests: None,
             absent: Vec::new(),
             fails: false,
@@ -1140,6 +1141,7 @@ export class Impl extends Sub {
             libraries: Vec::new(),
             host_files: Vec::new(),
             no_connected: false,
+            core_bodies: false,
             tests: None,
             absent: Vec::new(),
             fails: false,
@@ -1476,6 +1478,32 @@ fn errors_interop(
     script
 }
 
+fn host_bytes(node: &str, root: &Path, logged: &[String], failures: &mut Vec<String>) -> PathBuf {
+    let script = root.join("bytes.mjs");
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/host/bytes.mjs");
+    fs::copy(source, &script).unwrap();
+    let run = Command::new(node).arg(&script).output().unwrap();
+    let expected: Vec<String> = (logged.iter().cloned())
+        .chain(
+            [
+                "keep 010203",
+                "keepMaybe 090203",
+                "Box 090903",
+                "held 090203",
+                "heldIf 090203 null",
+                "Box.bytes 090903",
+                "same true",
+                "keepAll 06,07",
+                "Packet.payload 090909",
+                "Sink 090203",
+            ]
+            .map(String::from),
+        )
+        .collect();
+    kit::check_log(failures, "host bytes", &run, &expected);
+    script
+}
+
 /// `tests/host/copies.mjs`, host code that copies `modules`' `@data`
 /// classes with `with(changes)`, beside its package in `root`: with some
 /// properties changed, `undefined` or `null`, and as they are, leaving
@@ -1634,6 +1662,9 @@ fn runs() {
             }
             if case.key == "errors-interop" {
                 checked.push(errors_interop(&node, &root, &case.expected, &mut failures));
+            }
+            if case.key == "bytes-host" {
+                checked.push(host_bytes(&node, &root, &case.expected, &mut failures));
             }
             if case.key == "modules" {
                 checked.push(host_copies(&node, &root, &mut failures));

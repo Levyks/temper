@@ -35,6 +35,7 @@ impl NotPositive {
         }))
     }
 
+    #[allow(dead_code)]
     pub fn message(&self) -> Arc<String> {
         Arc::new(format!("not positive (n: {})", self.0.n))
     }
