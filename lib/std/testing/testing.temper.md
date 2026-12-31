@@ -89,6 +89,7 @@ manually at any desired point in your test.
 
       @connected
       public softFailToHard(): Void {
+        finishAwaiting();
         if (hasUnhandledFail) {
           _failedOnAssert = true;
           bail();
@@ -131,6 +132,33 @@ Additional helper methods to simplify backend code generation in some contexts.
 
       public get hasUnhandledFail(): Boolean { !(_failedOnAssert || _passing) }
 
+A test whose body awaits runs in an `async` block, between these two
+calls, so an error that leaves the body there still fails the test:
+`endAwaiting` is given its message, or null where the body ended.
+
+      @connected
+      public beginAwaiting(): Void { _awaiting = true; }
+
+      @connected
+      public endAwaiting(failure: String?): Void {
+        _awaiting = false;
+        if (failure != null) {
+          _passing = false;
+          _messages.add(failure);
+        }
+      }
+
+Called once the test's async work is done: a body still awaiting then
+never ends, so the test fails rather than pass without its last checks. A
+body that ended on `fail` or a hard assertion says so already.
+
+      public finishAwaiting(): Void {
+        if (_awaiting && !_failedOnAssert) {
+          _awaiting = false;
+          assert(false) { "the test still awaits a promise that nothing settles" };
+        }
+      }
+
 Simple helper to get multiple messages combined for now. We probably want to do
 fancier things in the future, but this can simplify backends for now.
 
@@ -145,6 +173,7 @@ fancier things in the future, but this can simplify backends for now.
 
       private var _failedOnAssert: Boolean = false;
       private var _passing: Boolean = true;
+      private var _awaiting: Boolean = false;
       private _messages: ListBuilder<String> = new ListBuilder<String>();
     }
 

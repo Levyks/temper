@@ -201,6 +201,7 @@ int main() {
       {"passes before", [] {
         auto test = temper_std::Test::make();
         test_fails::passesBefore(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -209,6 +210,7 @@ int main() {
       {"fails past an orelse", [] {
         auto test = temper_std::Test::make();
         test_fails::failsPastAnOrelse(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -217,6 +219,7 @@ int main() {
       {"narrows after fail", [] {
         auto test = temper_std::Test::make();
         test_fails::narrowsAfterFail(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -225,6 +228,7 @@ int main() {
       {"fails before narrowing", [] {
         auto test = temper_std::Test::make();
         test_fails::failsBeforeNarrowing(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -233,6 +237,7 @@ int main() {
       {"collects soft failures", [] {
         auto test = temper_std::Test::make();
         test_fails::collectsSoftFailures(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -241,6 +246,7 @@ int main() {
       {"fails hard after soft failures", [] {
         auto test = temper_std::Test::make();
         test_fails::failsHardAfterSoftFailures(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -249,6 +255,7 @@ int main() {
       {"fails a hard assertion past an orelse", [] {
         auto test = temper_std::Test::make();
         test_fails::failsAHardAssertionPastAnOrelse(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -257,6 +264,7 @@ int main() {
       {"hardens soft failures past an orelse", [] {
         auto test = temper_std::Test::make();
         test_fails::hardensSoftFailuresPastAnOrelse(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -265,6 +273,7 @@ int main() {
       {"passes after", [] {
         auto test = temper_std::Test::make();
         test_fails::passesAfter(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

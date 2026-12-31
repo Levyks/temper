@@ -556,6 +556,7 @@ int main() {
       {"list read", [] {
         auto test = temper_std::Test::make();
         host_errors::listRead(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -564,6 +565,7 @@ int main() {
       {"list read at the end", [] {
         auto test = temper_std::Test::make();
         host_errors::listReadAtTheEnd(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -572,6 +574,7 @@ int main() {
       {"negative index", [] {
         auto test = temper_std::Test::make();
         host_errors::negativeIndex(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -580,6 +583,7 @@ int main() {
       {"set", [] {
         auto test = temper_std::Test::make();
         host_errors::set(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -588,6 +592,7 @@ int main() {
       {"set at the end", [] {
         auto test = temper_std::Test::make();
         host_errors::setAtTheEnd(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -596,6 +601,7 @@ int main() {
       {"insert", [] {
         auto test = temper_std::Test::make();
         host_errors::insert2(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -604,6 +610,7 @@ int main() {
       {"insert past the end", [] {
         auto test = temper_std::Test::make();
         host_errors::insertPastTheEnd(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -612,6 +619,7 @@ int main() {
       {"insert at the end appends", [] {
         auto test = temper_std::Test::make();
         host_errors::insertAtTheEndAppends(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -620,6 +628,7 @@ int main() {
       {"remove last", [] {
         auto test = temper_std::Test::make();
         host_errors::removeLast2(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -628,6 +637,7 @@ int main() {
       {"remove first", [] {
         auto test = temper_std::Test::make();
         host_errors::removeFirst2(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -636,6 +646,7 @@ int main() {
       {"reduce", [] {
         auto test = temper_std::Test::make();
         host_errors::reduce(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -644,6 +655,7 @@ int main() {
       {"string read", [] {
         auto test = temper_std::Test::make();
         host_errors::stringRead(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -652,6 +664,7 @@ int main() {
       {"replace callback", [] {
         auto test = temper_std::Test::make();
         host_errors::replaceCallback(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -660,6 +673,7 @@ int main() {
       {"division by zero", [] {
         auto test = temper_std::Test::make();
         host_errors::divisionByZero(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -668,6 +682,7 @@ int main() {
       {"division by zero in a generic call", [] {
         auto test = temper_std::Test::make();
         host_errors::divisionByZeroInAGenericCall(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -676,6 +691,7 @@ int main() {
       {"remainder by zero", [] {
         auto test = temper_std::Test::make();
         host_errors::remainderByZero(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -684,6 +700,7 @@ int main() {
       {"failed cast", [] {
         auto test = temper_std::Test::make();
         host_errors::failedCast(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -692,6 +709,7 @@ int main() {
       {"generator step", [] {
         auto test = temper_std::Test::make();
         host_errors::generatorStep(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

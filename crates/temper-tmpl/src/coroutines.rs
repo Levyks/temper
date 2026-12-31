@@ -784,6 +784,7 @@ impl Machine<'_> {
             }
             _ => {}
         }
+        let leaves = self.leaves(id);
         let mut jumps = Vec::new();
         walk_own(self.p(), id, &mut |n| match self.p().nodes.get(n) {
             Node::Break { label } | Node::Continue { label } if self.loops.contains_key(&label) => {
@@ -811,16 +812,29 @@ impl Machine<'_> {
         }
         self.emit(id);
         // A `throw` or a `panic()` ends the state, as nothing after it
-        // runs.
-        if let Node::ExprStatement { expr } = self.p().nodes.get(id)
-            && matches!(
+        // runs, and so does a block that always leaves it.
+        if leaves
+            || matches!(self.p().nodes.get(id), Node::ExprStatement { expr } if matches!(
                 self.p().nodes.get(expr),
                 Node::Throw { .. } | Node::Panic { .. }
-            )
+            ))
         {
             self.end();
         }
         Ok(())
+    }
+
+    /// Whether a statement always leaves its state: a block that ends in a
+    /// jump out of it, after which no step to a next state is needed.
+    fn leaves(&self, id: NodeId) -> bool {
+        match self.p().nodes.get(id) {
+            Node::Block { stmts } => {
+                (self.p().nodes.list(stmts).last()).is_some_and(|&last| self.leaves(last))
+            }
+            Node::Return { .. } => true,
+            Node::Break { label } | Node::Continue { label } => self.loops.contains_key(&label),
+            _ => false,
+        }
     }
 
     /// Puts a value where `sink` says, pausing where it awaits.

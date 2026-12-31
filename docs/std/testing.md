@@ -85,6 +85,27 @@ runs tests with its own framework (see [target languages](../backends/README.md)
 and `temper test` runs them on any backend or on the interpreter
 ([the command line](../tools/cli.md)).
 
+A test may `await` in its own body, which then runs as an `async` block:
+
+```temper
+let answer(): Promise<Int> {
+  let pb = new PromiseBuilder<Int>();
+  pb.complete(42);
+  pb.promise
+}
+
+test("the answer comes") {
+  assert(try await answer() == 42);
+}
+// ✅
+```
+
+An error that leaves the body fails the test, a broken promise's
+included, and needs its `try` as in any function. So does a promise that
+nothing settles, since the rest of the test never runs. An `await`
+in a function inside the test, a block lambda's included, is that
+function's own.
+
 | Member | What it does |
 |---|---|
 | `Test` | A running test: what `assert` reports to |

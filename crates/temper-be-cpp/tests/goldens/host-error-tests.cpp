@@ -386,6 +386,7 @@ int main() {
       {"host errors are panics", [] {
         auto test = temper_std::Test::make();
         host_error_tests::hostErrorsArePanics(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -394,6 +395,7 @@ int main() {
       {"host test failure is no panic", [] {
         auto test = temper_std::Test::make();
         host_error_tests::hostTestFailureIsNoPanic(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -402,6 +404,7 @@ int main() {
       {"declared type handler", [] {
         auto test = temper_std::Test::make();
         host_error_tests::declaredTypeHandler(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -410,6 +413,7 @@ int main() {
       {"parse error handler", [] {
         auto test = temper_std::Test::make();
         host_error_tests::parseErrorHandler(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -418,6 +422,7 @@ int main() {
       {"several libraries handler", [] {
         auto test = temper_std::Test::make();
         host_error_tests::severalLibrariesHandler(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -426,6 +431,7 @@ int main() {
       {"generic call handler", [] {
         auto test = temper_std::Test::make();
         host_error_tests::genericCallHandler(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -434,6 +440,7 @@ int main() {
       {"generator step", [] {
         auto test = temper_std::Test::make();
         host_error_tests::generatorStep(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

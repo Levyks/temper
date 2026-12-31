@@ -172,6 +172,7 @@ module testing in "testing" {
     }
     connected private abstract method panics(block~2: PanicBlock): Boolean;
     connected method softFailToHard(): Void {
+      this.finishAwaiting();
       if (this.hasUnhandledFail()) {
         this._failedOnAssert = true;
         this.bail();
@@ -190,21 +191,41 @@ module testing in "testing" {
     get hasUnhandledFail(): Boolean {
       return %Boolean.not(this._failedOnAssert || this._passing);
     }
+    connected method beginAwaiting(): Void {
+      this._awaiting = true;
+    }
+    connected method endAwaiting(failure: String?): Void {
+      this._awaiting = false;
+      if (%Boolean.not(isNull(failure))) {
+        this._passing = false;
+        this._messages.add((nonNull(failure)): String, omitted);
+      }
+    }
+    method finishAwaiting(): Void {
+      if (this._awaiting && %Boolean.not(this._failedOnAssert)) {
+        this._awaiting = false;
+        this.assert(false, (fn ~fn(): String {
+          return "the test still awaits a promise that nothing settles";
+        }): Supplier<String, Never<Error>>);
+      }
+    }
     method messagesCombined(): String? {
       if (this._messages.isEmpty()) {
         return (null): String?;
       } else {
-        return (asNullable(listedJoin<String, Never<Error>>((upcast(this._messages)): Listed<String>, ", ", (fn ~fn(it: String): String {
+        return (asNullable(listedJoin<String, Never<Error>>((upcast(this._messages)): Listed<String>, ", ", (fn ~fn~2(it: String): String {
           return it;
         }): Mapper<String, String, Never<Error>>))): String?;
       }
     }
     private var _failedOnAssert: Boolean;
     private var _passing: Boolean;
+    private var _awaiting: Boolean;
     private let _messages: ListBuilder<String>;
     constructor constructor~7(): Test {
       this._failedOnAssert = false;
       this._passing = true;
+      this._awaiting = false;
       this._messages = new constructor<String>();
     }
   }
@@ -973,7 +994,7 @@ module json in "json" {
     }
     method produce~2(p~2: JsonProducer): Void {
       p~2.startObject();
-      mappedForEach<String, List<JsonSyntaxTree>, Never<Error>>(this.properties, (fn ~fn~2(k: String, vs: List<JsonSyntaxTree>): Void [p~2] {
+      mappedForEach<String, List<JsonSyntaxTree>, Never<Error>>(this.properties, (fn ~fn~3(k: String, vs: List<JsonSyntaxTree>): Void [p~2] {
         {
           let ~length: Int32 = vs.length();
           var ~i: Int32 = 0;

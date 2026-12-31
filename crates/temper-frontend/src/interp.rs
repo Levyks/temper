@@ -710,9 +710,19 @@ impl Interp<'_> {
         let thrown = match self.apply(s, fun, vec![test.clone()]) {
             Ok(_) => None,
             Err(Abrupt::Throw(error)) => Some(self.thrown_message(s, &error)),
-            Err(abrupt) => return Err(abrupt),
+            Err(abrupt) => {
+                // Its async work runs too, or the next test's would.
+                let _ = self.run_tasks(s);
+                return Err(abrupt);
+            }
         };
         self.run_tasks(s)?;
+        // A body that awaits and never ended fails it too.
+        if thrown.is_none() {
+            let finish = s.library.names.find("finishAwaiting");
+            let finish = finish.ok_or_else(|| fail("Test has no finishAwaiting"))?;
+            self.call_method(s, &test, finish, Vec::new(), None)?;
+        }
         let mut member = |name: &str, call: bool| -> R {
             let name = s
                 .library

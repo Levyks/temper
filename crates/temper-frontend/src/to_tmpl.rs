@@ -2022,6 +2022,9 @@ impl Translator<'_> {
                 let call = self.fit(call, TypeId::VOID);
                 self.b.expr_statement(call)
             }
+            NodeKind::Orelse if self.s.typing.is_unfailing_body(node) => {
+                return self.stmt(children[0], out);
+            }
             NodeKind::Orelse if self.or_else_jumps(node) => {
                 return self.or_else_jumping(node, None, out);
             }
@@ -3124,6 +3127,10 @@ impl Translator<'_> {
             }
             NodeKind::Fn => self.literal(node),
             NodeKind::Await => self.await_expr(node),
+            NodeKind::Orelse if self.s.typing.is_unfailing_body(node) => {
+                let body = self.children(node)[0];
+                self.expr(body)
+            }
             NodeKind::Orelse => self.or_else(node),
             NodeKind::Fail => self.throw(node),
             // `x = v` as a value, as `--i` in `for (…; --i >= 0;)`: the

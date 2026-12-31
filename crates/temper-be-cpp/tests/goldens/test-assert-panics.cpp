@@ -280,6 +280,7 @@ int main() {
       {"passes before", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesBefore(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -288,6 +289,7 @@ int main() {
       {"passes when the block panics", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesWhenTheBlockPanics(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -296,6 +298,7 @@ int main() {
       {"passes when division by zero or a cast panics", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesWhenDivisionByZeroOrACastPanics(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -304,6 +307,7 @@ int main() {
       {"passes past an orelse", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesPastAnOrelse(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -312,6 +316,7 @@ int main() {
       {"passes when the block panics for an error", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesWhenTheBlockPanicsForAnError(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -320,6 +325,7 @@ int main() {
       {"fails when the block returns", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::failsWhenTheBlockReturns(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -328,6 +334,7 @@ int main() {
       {"fails with its message", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::failsWithItsMessage(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -336,6 +343,7 @@ int main() {
       {"goes on after failing", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::goesOnAfterFailing(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -344,6 +352,7 @@ int main() {
       {"nests", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::nests(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -352,6 +361,7 @@ int main() {
       {"keeps what the block changed", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::keepsWhatTheBlockChanged(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -360,6 +370,7 @@ int main() {
       {"fails on a panic after the block", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::failsOnAPanicAfterTheBlock(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -368,6 +379,7 @@ int main() {
       {"ends on a fail in the block", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::endsOnAFailInTheBlock(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -376,6 +388,7 @@ int main() {
       {"fails when its body throws", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::failsWhenItsBodyThrows(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -384,6 +397,7 @@ int main() {
       {"fails when its body throws a core error", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::failsWhenItsBodyThrowsACoreError(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -392,6 +406,7 @@ int main() {
       {"passes after", [] {
         auto test = temper_std::Test::make();
         test_assert_panics::passesAfter(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

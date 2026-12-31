@@ -11,6 +11,8 @@
 //!   The first test in a module also adds `let { Test } =
 //!   import("std/testing")` to its file, as Kotlin does, so `Test` is in
 //!   scope there.
+//!   A body that awaits, not counting functions in it, runs in an `async`
+//!   block instead ([`Settle::awaiting_test`]), which the test waits for.
 //! - `assert(c, message)` is `t.assert(c, message)`, where `t` is the
 //!   nearest enclosing function's parameter named `test` or typed `Test`.
 //!   Without a message, it's `"expected c"`, from the source text, or for
@@ -24,12 +26,24 @@
 //!   time, each with a `Test` of its own.
 
 use crate::builtins::{Builtin, Function, Macro};
-use crate::core::{self, FN_OUT_TYPE, LET_INIT, LET_TYPE};
+use crate::core::{self, FN_OUT_TYPE, FN_SUPERS_SHIFT, LET_INIT, LET_TYPE, ORELSE_CATCH};
 use crate::library::{Message, ModuleId};
 use crate::scope::{ScopeId, ScopeKind, SymbolId};
 use crate::settle::Settle;
 use temper_syntax::ast::Value;
+use temper_syntax::names::NameId;
 use temper_syntax::tree::{NodeId, NodeKind, Span};
+
+/// The builtins whose block arguments are part of the function around
+/// them.
+const FLOW: [&str; 6] = ["if", "while", "for", "do", "when", "orelse"];
+
+/// What [`Settle::own_jumps`] finds.
+#[derive(Default)]
+struct Jumps {
+    first_await: Option<NodeId>,
+    returns: Vec<NodeId>,
+}
 
 impl Settle {
     /// `test(name) { … }`, at a module's top level.
@@ -63,8 +77,9 @@ impl Settle {
         let span = self.lib.tree.span(call);
         let f = match self.block_of(body) {
             Some(block) => {
-                let param = self.lib.names.temporary("test");
-                let param = self.lib.add_name(NodeKind::LeftName, param, span, call);
+                let test = self.lib.names.temporary("test");
+                let block = self.awaiting_test(block, test, call);
+                let param = self.lib.add_name(NodeKind::LeftName, test, span, call);
                 let ty = self.test_type(span, call);
                 let param = self.make_let(param, Some(ty), None, 0, span, call);
                 let result = self.test_result(span, call);
@@ -81,6 +96,14 @@ impl Settle {
                 let params = core::fn_parts(&self.lib.tree, body).0;
                 if let Some(&param) = params.first() {
                     let (left, ty, init) = core::let_parts(&self.lib.tree, param);
+                    if let Some(test) = self.lib.name(left)
+                        && let Some(block) = core::fn_parts(&self.lib.tree, body).2
+                    {
+                        let awaiting = self.awaiting_test(block, test, call);
+                        let mut children = self.lib.tree.children(body).to_vec();
+                        *children.last_mut().expect("a body") = awaiting;
+                        self.set_children(body, &children);
+                    }
                     if ty.is_none() {
                         let ty = self.test_type(span, call);
                         let flags = self.lib.tree.data(param) & !(LET_TYPE | LET_INIT);
@@ -125,6 +148,156 @@ impl Settle {
             self.test_runners.push((module, runner));
         }
         true
+    }
+
+    /// A test's body, `block`, where it awaits, runs in an `async` block,
+    /// `test` being its `Test`:
+    ///
+    /// ```text
+    /// let t# = test;
+    /// t#.beginAwaiting();
+    /// async fn (): GeneratorResult<Empty> extends GeneratorFn {
+    ///   do { block; t#.endAwaiting(null) }
+    ///     catch (e#) { t#.endAwaiting(e#.message) }
+    /// }
+    /// ```
+    ///
+    /// Each `return` in it is `do { t#.endAwaiting(null); return }`. What
+    /// fails in the body leaves the test, so it needs its `try` as if
+    /// that `catch` weren't there ([`Settle::async_bodies`]). A body that
+    /// doesn't await is as it is.
+    fn awaiting_test(&mut self, block: NodeId, test: NameId, call: NodeId) -> NodeId {
+        let mut jumps = Jumps::default();
+        self.own_jumps(block, &mut jumps);
+        let Some(first) = jumps.first_await else {
+            return block;
+        };
+        let span = self.lib.tree.span(first);
+        let held = self.lib.names.temporary("t");
+        let left = self.lib.add_name(NodeKind::LeftName, held, span, call);
+        let right = self.lib.add_name(NodeKind::RightName, test, span, call);
+        let hold = self.make_let(left, None, Some(right), 0, span, call);
+        let begin = self.test_call(held, "beginAwaiting", None, span, call);
+        for jump in jumps.returns {
+            let none = self.lib.add_value(Value::Null, span, call);
+            let end = self.test_call(held, "endAwaiting", Some(none), span, call);
+            let data = self.lib.tree.data(jump);
+            let children = self.lib.tree.children(jump).to_vec();
+            let jump_span = self.lib.tree.span(jump);
+            let again = (self.lib).add(NodeKind::Call, jump_span, data, &children, jump);
+            self.rewrite(jump, NodeKind::Block, 0, &[end, again]);
+        }
+        let none = self.lib.add_value(Value::Null, span, call);
+        let end = self.test_call(held, "endAwaiting", Some(none), span, call);
+        let run = self.lib.add(NodeKind::Block, span, 0, &[block, end], call);
+        let error = self.lib.names.temporary("e");
+        let message = self.member_of(error, "message", span, call);
+        let failed = self.test_call(held, "endAwaiting", Some(message), span, call);
+        let run = self.catch_all(run, error, failed, span, call);
+        let body = self.lib.add(NodeKind::Block, span, 0, &[run], call);
+        let start = self.async_call(body, span, call);
+        let whole = self.lib.tree.span(block);
+        (self.lib).add(NodeKind::Block, whole, 0, &[hold, begin, start], call)
+    }
+
+    /// `async fn (): GeneratorResult<Empty> extends GeneratorFn { body }`.
+    pub(crate) fn async_call(&mut self, body: NodeId, span: Span, like: NodeId) -> NodeId {
+        let name = |s: &mut Self, b: Builtin| {
+            let symbol = s.scopes.hidden(b);
+            s.builtin_name(symbol, span, like)
+        };
+        let named = |text| Builtin::named(text).expect("a builtin type");
+        let angle = name(self, Builtin::Function(Function::Angle));
+        let result = name(self, named("GeneratorResult"));
+        let empty = name(self, named("Empty"));
+        let out = [angle, result, empty];
+        let out = self.lib.add(NodeKind::Call, span, 0, &out, like);
+        let generator = name(self, named("GeneratorFn"));
+        let data = FN_OUT_TYPE | (1 << FN_SUPERS_SHIFT);
+        let f = (self.lib).add(NodeKind::Fn, span, data, &[out, generator, body], like);
+        let start = name(self, Builtin::Function(Function::Async));
+        self.lib.add(NodeKind::Call, span, 0, &[start, f], like)
+    }
+
+    /// `test.method()`, or `test.method(arg)`.
+    fn test_call(
+        &mut self,
+        test: NameId,
+        method: &str,
+        arg: Option<NodeId>,
+        span: Span,
+        like: NodeId,
+    ) -> NodeId {
+        let mut children = vec![self.member_of(test, method, span, like)];
+        children.extend(arg);
+        self.lib.add(NodeKind::Call, span, 0, &children, like)
+    }
+
+    /// `object.member`, of a local.
+    pub(crate) fn member_of(
+        &mut self,
+        object: NameId,
+        member: &str,
+        span: Span,
+        like: NodeId,
+    ) -> NodeId {
+        let dot = self.lib.names.intern(".");
+        let dot = self.lib.add_name(NodeKind::BuiltinName, dot, span, like);
+        let object = self.lib.add_name(NodeKind::RightName, object, span, like);
+        let key = Value::Symbol(self.lib.names.intern(member));
+        let key = self.lib.add_value(key, span, like);
+        (self.lib).add(NodeKind::Call, span, 0, &[dot, object, key], like)
+    }
+
+    /// `body catch (error) { handler }` around the whole body of an `async`
+    /// function or test, which nobody wrote ([`Settle::async_bodies`]).
+    pub(crate) fn catch_all(
+        &mut self,
+        body: NodeId,
+        error: NameId,
+        handler: NodeId,
+        span: Span,
+        like: NodeId,
+    ) -> NodeId {
+        let caught = self.scopes.hidden(Builtin::Function(Function::Caught));
+        let caught = self.builtin_name(caught, span, like);
+        let caught = self.lib.add(NodeKind::Call, span, 0, &[caught], like);
+        let left = self.lib.add_name(NodeKind::LeftName, error, span, like);
+        let bind = (self.lib).add(NodeKind::Let, span, LET_INIT, &[left, caught], like);
+        let handler = (self.lib).add(NodeKind::Block, span, 0, &[bind, handler], like);
+        let whole = [body, handler];
+        let whole = (self.lib).add(NodeKind::Orelse, span, ORELSE_CATCH, &whole, like);
+        self.async_bodies.insert(whole);
+        whole
+    }
+
+    /// The first `await`, and each `return`, of a function's body not yet
+    /// expanded, but not those of functions in it: a block argument is one
+    /// unless control flow (`if`, `orelse`, …) takes it.
+    fn own_jumps(&self, node: NodeId, found: &mut Jumps) {
+        let tree = &self.lib.tree;
+        let children = tree.children(node);
+        let callee = match tree.kind(node) {
+            NodeKind::Call => children.first().and_then(|&c| self.lib.name(c)),
+            NodeKind::Fn => return,
+            _ => None,
+        };
+        // What joined calls, as `if … else …`, call is a temporary.
+        let flow = callee.is_some_and(|n| {
+            self.lib.names.is_temporary(n) || FLOW.contains(&self.lib.names.get(n))
+        });
+        match callee.map(|n| self.lib.names.get(n)) {
+            Some("await") => found.first_await = found.first_await.or(Some(node)),
+            Some("return") => found.returns.push(node),
+            _ => {}
+        }
+        let is_call = tree.kind(node) == NodeKind::Call;
+        for &child in children {
+            if is_call && !flow && tree.kind(child) == NodeKind::Fun {
+                continue;
+            }
+            self.own_jumps(child, found);
+        }
     }
 
     /// `Void`, a test function's result type, whose errors are its

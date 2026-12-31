@@ -301,3 +301,19 @@ line 37: try lookup(k): This try marks nothing that propagates, as the orelse ar
 line 40: try lookup(a): This try marks nothing that propagates, as the orelse around it handles its errors; remove try
 line 43: try lookup(a): This try marks nothing that propagates, as the orelse around it handles its errors; remove try
 line 44: try lookup(a): This try marks nothing that propagates, as the orelse around it handles its errors; remove try
+
+=== a test that awaits needs try for what leaves it
+sealed interface E extends Error {}
+class Bad() extends E {}
+let f(): Int throws E { throw new Bad() }
+let p: Promise<Int> = new PromiseBuilder<Int>().promise;
+test("awaits") {
+  await p;
+  f();
+  try f();
+  (try await p) orelse 1;
+}
+--- settled
+line 6: await p: This await may fail with BrokenPromise; write try before it (or handle it with orelse or catch)
+line 7: f(): This call may fail with E; write try before it (or handle it with orelse or catch)
+line 9: try await p: This try marks nothing that propagates, as the orelse around it handles its errors; remove try, or write try (x orelse y) to cover the fallback

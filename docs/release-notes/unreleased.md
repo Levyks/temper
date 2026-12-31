@@ -62,6 +62,7 @@
 - [🚨Breaking change: `when` covers sealed types](#breaking-change-when-covers-sealed-types)
 - [🆕 Enums](#-enums)
 - [JavaScript: host classes that extend an interface](#javascript-host-classes-that-extend-an-interface)
+- [🆕 Tests wait for async work, and may `await`](#-tests-wait-for-async-work-and-may-await)
 
 ## 🆕 `temper bundle`
 
@@ -1689,3 +1690,22 @@ TypeScript hid the class's methods, so calling one failed with "read is
 not a function". Extending `type(Transport)`, as generated classes do,
 has always worked, and TypeScript accepts only that
 ([JavaScript](../backends/README.md#javascript-js)).
+## 🆕 Tests wait for async work, and may `await`
+
+A test now ends only once the async work it started has run as far as
+it can. Before, on some backends and the interpreter, an `assert` that
+failed in an `async` block came too late to fail its test, so the test
+passed. Such tests may start failing: they were already wrong.
+
+A test's own body may also `await`:
+
+```temper inert
+test("reads the reply") {
+  let reply = try await port.read();
+  assert(reply == 6);
+}
+```
+
+A broken promise that no `orelse` handles fails the test, which is why
+the `await` needs `try`, and so does a promise that nothing settles
+([`std/testing`](../std/testing.md)).

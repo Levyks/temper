@@ -229,8 +229,9 @@ impl Settle {
     /// Reports each call or `await` in function `f` that may fail, of
     /// `fails`, what propagates out of it, without a `try` that covers
     /// it, one before it or before an expression that holds it, in `f`
-    /// itself. `throw` needs none.
-    fn check_tried(&mut self, f: NodeId, fails: &[(NodeId, TypeId)]) {
+    /// itself. `throw` needs none. `f` may also be the `catch` around an
+    /// `async` body ([`Settle::async_bodies`]).
+    pub(super) fn check_tried(&mut self, f: NodeId, fails: &[(NodeId, TypeId)]) {
         for &(node, fail) in fails {
             let kind = self.lib.tree.kind(node);
             if fail == UNKNOWN || kind == NodeKind::Fail {
@@ -300,7 +301,7 @@ impl Settle {
         while let Some(parent) = self.typing.parent(at) {
             match tree.kind(parent) {
                 NodeKind::Orelse if tree.children(parent).first() == Some(&at) => {
-                    return Some(parent);
+                    return (!self.async_bodies.contains(&parent)).then_some(parent);
                 }
                 NodeKind::Fn if tree.data(parent) & core::FN_LOOP_BODY == 0 => return None,
                 _ => at = parent,
@@ -562,7 +563,13 @@ impl Settle {
         };
         self.wait_for_failures(body, forced)?;
         let failures = self.errors_under(body);
-        Ok(self.join_errors(&failures).unwrap_or(UNKNOWN))
+        // Nobody wrote the `catch` around an `async` body, so one that
+        // nothing in the body reaches is fine.
+        let none = match self.typing.parent(body) {
+            Some(handler) if self.async_bodies.contains(&handler) => ERROR,
+            _ => UNKNOWN,
+        };
+        Ok(self.join_errors(&failures).unwrap_or(none))
     }
 
     /// The operand of the `Orelse` whose error a `caught()` call binds:

@@ -482,6 +482,7 @@ pub fn test_main(p: &Program, namespace: &str, names: &HashMap<DeclId, String>) 
                 "      {{{}, [] {{
         auto test = temper_std::Test::make();
         {namespace}::{function}(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{{
             test->get_passing(),

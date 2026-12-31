@@ -198,6 +198,9 @@ pub struct Typing {
     /// fail with, its body's errors' join, where it may
     /// ([`Settle::test_fns`]).
     pub test_errors: HashMap<NodeId, TypeId>,
+    /// The `catch`es around `async` bodies ([`Settle::async_bodies`]) in
+    /// which nothing may fail, so tmpl has only the body.
+    unfailing_bodies: HashSet<NodeId>,
     /// The nullable type each place wants of a null there, by the null
     /// (or other expression typed [`NULL`]), as `String?` for `f(null)`
     /// with `f(s: String?)`, where checks find one ([`Typing::in_place`]).
@@ -244,6 +247,12 @@ impl Typing {
     /// What a call, operator or member read resolves to, if typing knows.
     pub fn resolved(&self, node: NodeId) -> Option<&Resolved> {
         self.resolved.get(&node)
+    }
+
+    /// Whether nothing may fail in the body of a `catch` around an `async`
+    /// body ([`Settle::async_bodies`]).
+    pub(crate) fn is_unfailing_body(&self, catch: NodeId) -> bool {
+        self.unfailing_bodies.contains(&catch)
     }
 
     /// Whether an `if`'s empty `else` is never reached ([`sealed`]).
@@ -1789,6 +1798,12 @@ impl Settle {
             }
             (NodeKind::Orelse, Some(body), _) if count == 2 => {
                 let fails = self.errors_under(body);
+                if self.async_bodies.contains(&node) {
+                    self.check_tried(node, &fails);
+                    if fails.is_empty() {
+                        self.typing.unfailing_bodies.insert(node);
+                    }
+                }
                 self.check_generic_errors(fails, false);
             }
             (NodeKind::Fail, Some(value), _) => self.check_value(ERROR, value, Site::Arg),

@@ -231,6 +231,7 @@ impl Settle {
             tests: Vec::new(),
             test_runners: Vec::new(),
             test_fns: HashSet::new(),
+            async_bodies: HashSet::new(),
             assert_messages: Vec::new(),
             passed: HashMap::new(),
             removed: HashSet::new(),
@@ -470,6 +471,10 @@ pub(crate) struct Settle {
     /// The test functions without a result type of their own, whose
     /// errors are what their bodies throw ([`Settle::expand_test`]).
     pub(crate) test_fns: HashSet<NodeId>,
+    /// The `catch`es around the whole bodies of tests that await
+    /// ([`Settle::awaiting_test`]): what they take leaves the function, as
+    /// written, so it needs `try`.
+    pub(crate) async_bodies: HashSet<NodeId>,
     /// Each `assert(a == b)`'s message showing both values, with its
     /// plain one, `"expected a == b"`, to use where a value can't be
     /// shown ([`Settle::settle_assert_messages`]).

@@ -149,6 +149,7 @@ int main() {
       {"passes before", [] {
         auto test = temper_std::Test::make();
         test_panics::passesBefore(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -157,6 +158,7 @@ int main() {
       {"panics reading past the end", [] {
         auto test = temper_std::Test::make();
         test_panics::panicsReadingPastTheEnd(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -165,6 +167,7 @@ int main() {
       {"dies outright", [] {
         auto test = temper_std::Test::make();
         test_panics::diesOutright(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -173,6 +176,7 @@ int main() {
       {"fails an assertion", [] {
         auto test = temper_std::Test::make();
         test_panics::failsAnAssertion(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -181,6 +185,7 @@ int main() {
       {"passes after", [] {
         auto test = temper_std::Test::make();
         test_panics::passesAfter(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -189,6 +194,7 @@ int main() {
       {"dies after failing", [] {
         auto test = temper_std::Test::make();
         test_panics::diesAfterFailing(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

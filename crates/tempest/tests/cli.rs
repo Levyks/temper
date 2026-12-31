@@ -2011,6 +2011,86 @@ fn test_a_library_on_each_backend() {
     }
 }
 
+/// Tests that fail only in the async work they start, or after an
+/// `await` of their own, fail on the interpreter and every backend, each
+/// alone and saying why: a soft `assert` in an `async` block and one in a
+/// later turn, and, where the test's body awaits, a soft and a hard
+/// assertion, a broken promise, and one that nothing settles. A backend
+/// whose tools are missing is skipped, as above.
+#[test]
+fn async_tests_fail_when_they_should() {
+    let tests = "\
+let soon(n: Int): Promise<Int> {
+  let pb = new PromiseBuilder<Int>();
+  async { (): GeneratorResult<Empty> extends GeneratorFn => pb.complete(n); }
+  pb.promise
+}
+let broken(): Promise<Int> {
+  let pb = new PromiseBuilder<Int>();
+  pb.breakPromise();
+  pb.promise
+}
+test(\"passes\") { assert(try await soon(1) == 1) }
+test(\"soft in async\") {
+  async { (): GeneratorResult<Empty> extends GeneratorFn =>
+    assert(1 + 1 == 3) { \"soft in block\" };
+  }
+}
+test(\"soft in a later turn\") {
+  async { (): GeneratorResult<Empty> extends GeneratorFn =>
+    let n = await soon(1) orelse -1;
+    assert(n == 2) { \"later turn got ${n}\" };
+  }
+}
+test(\"passes between\") { assert(1 + 1 == 2) }
+test(\"soft\") { let n = try await soon(1); assert(n == 2) { \"soft got ${n}\" }; }
+test(\"hard\") { test =>
+  let n = try await soon(1);
+  test.assertHard(n == 2) { \"hard got ${n}\" };
+  test.assert(false) { \"went on\" };
+}
+test(\"breaks\") { try await broken(); assert(false) { \"went on\" }; }
+test(\"never ends\") { try await new PromiseBuilder<Int>().promise; }
+test(\"passes last\") { assert(1 + 1 == 2) }
+";
+    let files = [("a.temper", tests)];
+    let one = |backend: Option<&str>| {
+        let name = backend.unwrap_or("interp");
+        with_library(&format!("async-tests-{name}"), &files, |dir| {
+            let args: Vec<&str> = match backend {
+                Some(b) => vec!["test", "-b", b, dir],
+                None => vec!["test", dir],
+            };
+            let (code, out, err) = tempest(&args);
+            let all = format!("{out}{err}");
+            if backend.is_some_and(|b| tools_missing(b, &all)) {
+                return;
+            }
+            for why in [
+                "- soft in block",
+                "- later turn got 1",
+                "- soft got 1",
+                "- hard got 1",
+                "- broken promise",
+                "- the test still awaits a promise that nothing settles",
+            ] {
+                assert!(out.contains(why), "{name}: {why}:\n{all}");
+            }
+            assert!(!out.contains("went on"), "{name}:\n{all}");
+            assert!(out.ends_with("Tests passed: 3 of 9\n"), "{name}:\n{all}");
+            assert_eq!(code, 1, "{name}");
+        });
+    };
+    std::thread::scope(|s| {
+        s.spawn(|| one(None));
+        for backend in ["cpp", "csharp", "java", "js", "lua", "py", "rust"] {
+            if built_in(backend) {
+                s.spawn(move || one(Some(backend)));
+            }
+        }
+    });
+}
+
 /// Kotlin's `connecteds` test: a connected class, `Bitset`, with no
 /// Temper implementation, whose host code wraps a package that the
 /// config's `dependencies` list for each backend (a Roaring bitmap),

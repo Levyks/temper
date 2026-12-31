@@ -3019,6 +3019,18 @@ function temper.test_failedonassert(test)
 
 end
 
+-- A test whose body awaits runs in an async block, between these two.
+function temper.test_beginawaiting(test)
+    test.awaiting = true
+end
+
+function temper.test_endawaiting(test, failure)
+    test.awaiting = false
+    if not temper.is_null(failure) then
+        test.failures[#test.failures + 1] = failure
+    end
+end
+
 -- Use for explicitly coordinating LuaUnit in generated test modules.
 temper.test_failure_prefix = 'temper test FAILURE: '
 
@@ -3031,6 +3043,10 @@ function temper.test(name, cb)
     local ok, err = pcall(function()
         cb(test)
     end)
+    -- The async work has run by now, so a body still awaiting never ends.
+    if ok and test.awaiting then
+        test.failures[#test.failures + 1] = "the test still awaits a promise that nothing settles"
+    end
 
     -- The body's own failure wins, but a test's failure, which says the
     -- test's messages; failures before it are said after it.

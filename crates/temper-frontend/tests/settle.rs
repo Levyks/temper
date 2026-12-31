@@ -1132,6 +1132,7 @@ fn tests_and_asserts() {
                          public failures: ListBuilder<String> = new ListBuilder<String>();\n\
                          public get passing(): Boolean { failures.isEmpty }\n\
                          public get failedOnAssert(): Boolean { false }\n\
+                         public finishAwaiting(): Void {}\n\
                          public messages(): List<String> { failures.toList() }\n}";
         library.add_file(
             "-std-/testing/testing.temper",
