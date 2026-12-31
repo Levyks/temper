@@ -54,20 +54,3 @@ export const type = (...superTypes) => {
 
   return Union;
 };
-
-/**
- * Removes the fields an interface declares its abstract members with, for
- * TypeScript, from an object of a host class that extends the interface
- * itself, `class Mine extends Transport`, where they would hide the class's
- * own methods and accessors. The interface's constructor calls it, before
- * the class's own fields are set. Generated classes, which extend
- * `type(Transport)`, never run that constructor.
- *
- * @param {object} self
- * @returns {void}
- */
-export const dropDeclaredFields = (self) => {
-  for (const key of Object.keys(self)) {
-    Reflect.deleteProperty(self, key);
-  }
-};

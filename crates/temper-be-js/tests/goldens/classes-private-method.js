@@ -1,4 +1,4 @@
-import { dropDeclaredFields, listedGet, type } from "@temperlang/core";
+import { listedGet, type } from "@temperlang/core";
 
 class C extends type() {
   /**
@@ -92,11 +92,6 @@ class Money extends type() {
 class Sink extends type() {
   /** @type {() => number} */
   end = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 class TenSink extends type(Sink) {

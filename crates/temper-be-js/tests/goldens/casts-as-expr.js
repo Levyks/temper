@@ -1,9 +1,4 @@
-import {
-  dropDeclaredFields,
-  requireInstanceOf,
-  requireNotNull,
-  type,
-} from "@temperlang/core";
+import { requireInstanceOf, requireNotNull, type } from "@temperlang/core";
 
 /**
  * @param {unknown | null} v
@@ -23,11 +18,6 @@ function describe(v) {
 class Apple extends type() {
   /** @type {string} */
   name = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 class Fuji extends type(Apple) {

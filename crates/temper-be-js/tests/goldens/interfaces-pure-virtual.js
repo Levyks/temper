@@ -1,13 +1,8 @@
-import { dropDeclaredFields, type } from "@temperlang/core";
+import { type } from "@temperlang/core";
 
 class Greeter extends type() {
   /** @type {() => void} */
   greet = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 class HiGreeter extends type(Greeter) {
@@ -20,11 +15,6 @@ class HiGreeter extends type(Greeter) {
 class Wrapper extends type() {
   /** @type {(item: T) => T} */
   wrap = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 class Box extends type() {

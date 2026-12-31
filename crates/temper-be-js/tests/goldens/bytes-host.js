@@ -5,7 +5,6 @@ import {
   bytesCopy,
   bytesGet,
   divIntInt,
-  dropDeclaredFields,
   listedJoin,
   listedMap,
   namedErrors,
@@ -222,11 +221,6 @@ export class Packet extends type() {
 export class Sink extends type() {
   /** @type {(data: Uint8Array) => void} */
   take = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 class CountError extends Error {}

@@ -1,4 +1,4 @@
-import { dropDeclaredFields, type } from "@temperlang/core";
+import { type } from "@temperlang/core";
 
 /**
  * @param {number} x
@@ -28,11 +28,6 @@ export class Box extends type() {
 export class Shape extends type() {
   /** @type {() => number} */
   area = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 export class Square extends type(Shape) {

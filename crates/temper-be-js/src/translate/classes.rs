@@ -19,11 +19,8 @@
 //!
 //! For TypeScript's checker, an interface declares its abstract members
 //! as fields with their types, initialized to an `undefined` cast to
-//! `any`, which no generated class stores: nothing generated makes an
-//! interface's instance, and the mixin copies only its prototype. A host
-//! class that extends the interface itself, rather than `type(I)`, does
-//! run its constructor, which removes them again
-//! (`dropDeclaredFields`). It declares the methods it
+//! `any`, which nothing stores: nothing makes an interface's instance,
+//! and the mixin copies only its prototype. It declares the methods it
 //! inherits from interfaces above it again, abstract or not, with the
 //! type arguments it supplies them (`Labeled<L, T> extends Holder<T>`
 //! declares `Holder`'s `held` as a `T`, its own). (TypeScript 7 no longer reads
@@ -748,7 +745,7 @@ impl Translator<'_> {
                         (_, None) => return not_yet("a method without a signature"),
                     };
                     // A value TypeScript takes as any type, which nothing
-                    // keeps ([`Translator::declared_fields_dropped`]).
+                    // stores, since nothing makes an interface's instance.
                     let nothing = Expr::Cast("any".into(), Box::new(Expr::Undefined));
                     // An inherited copy maps nothing, as its span; its
                     // name maps where it's declared.
@@ -840,9 +837,6 @@ impl Translator<'_> {
             }
         }
         self.type_args.clear();
-        if !declared.is_empty() {
-            constructor.push(self.declared_fields_dropped());
-        }
         if !interface {
             for winner in self.forwarded(class) {
                 methods.push(self.forwarder(winner)?);
@@ -852,29 +846,6 @@ impl Translator<'_> {
         fields.extend(accessors);
         fields.extend(methods);
         Ok(fields)
-    }
-
-    /// The constructor of an interface with abstract members, `constructor()
-    /// { super(); dropDeclaredFields(this); }`, which only a host class
-    /// that extends the interface itself runs: without it, the fields
-    /// would hide that class's methods.
-    fn declared_fields_dropped(&mut self) -> Member {
-        self.imports.insert("dropDeclaredFields");
-        let call = |name: &str, args| Stmt::Expr(Expr::name(name).call(args));
-        Member::Method {
-            span: Span::UNKNOWN,
-            is_static: false,
-            kind: MethodKind::Constructor,
-            name: "constructor".into(),
-            name_span: Span::UNKNOWN,
-            source_name: String::new(),
-            params: Vec::new(),
-            result: None,
-            body: vec![
-                call("super", Vec::new()),
-                call("dropDeclaredFields", vec![Expr::This]),
-            ],
-        }
     }
 
     /// A public constructor's factory, as Kotlin's: with two or more

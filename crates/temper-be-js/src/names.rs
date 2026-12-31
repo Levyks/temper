@@ -181,7 +181,6 @@ pub const PRINTED: &[&str] = &[
     "dequeRemoveFirst",
     "divInt64",
     "divIntInt",
-    "dropDeclaredFields",
     "empty",
     "endTest",
     "eqFloat64",

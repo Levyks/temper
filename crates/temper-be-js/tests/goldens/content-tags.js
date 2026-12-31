@@ -1,10 +1,4 @@
-import {
-  dropDeclaredFields,
-  listedGet,
-  modIntInt,
-  stringSplit,
-  type,
-} from "@temperlang/core";
+import { listedGet, modIntInt, stringSplit, type } from "@temperlang/core";
 
 /**
  * @param {string} problem
@@ -198,11 +192,6 @@ export class Buffer extends type() {
 export class Effect extends type() {
   /** @type {(c: Buffer) => void} */
   enactOn = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 export class AppendParseEffect extends type(Effect) {
@@ -314,11 +303,6 @@ export class Propagator extends type() {
 export class Escaper extends type() {
   /** @type {(x: string) => string} */
   applyString = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 /** @type {TextEscaper} */
@@ -435,11 +419,6 @@ export class Picker extends type() {
 export class ContextualAutoescapingAccumulator extends type() {
   /** @type {string} */
   accumulated = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 export class Quoting extends type(ContextualAutoescapingAccumulator) {

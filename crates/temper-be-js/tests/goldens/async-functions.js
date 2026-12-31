@@ -3,7 +3,6 @@ import {
   CoreError,
   PromiseBuilder,
   adaptAwaiter,
-  dropDeclaredFields,
   errorCause,
   namedErrors,
   panic,
@@ -380,11 +379,6 @@ function found(port, n) {
 export class Port extends type() {
   /** @type {(n: number) => Promise<number>} */
   ask = /** @type {any} */ (undefined);
-
-  constructor() {
-    super();
-    dropDeclaredFields(this);
-  }
 }
 
 export class AskError extends Error {}
