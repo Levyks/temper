@@ -638,6 +638,8 @@ fn describe(case: &Case, module: &str, map: &Map) -> (String, Vec<String>) {
                         t.strip_prefix("export ").unwrap_or(t)
                     }
                     let temper = unexported(temper);
+                    // Nor is it another declaration for being `async`.
+                    let temper = temper.strip_prefix("async ").unwrap_or(temper);
                     // What a JSDoc comment is before: a declaration, or a
                     // class's member, which its name's mapping checks.
                     let documented = (generated[i + 1..].iter())

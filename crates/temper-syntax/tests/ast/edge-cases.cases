@@ -1249,3 +1249,39 @@ let ß = 1; let ñÄ = 2; let ÿ = 3; let aé1 = "µs ª"; // µs ºx
   (Decl ^ÿ \init 3)
   (Decl ^aé1 \init "µs ª")
   #void)
+
+=== async before another word is a modifier, and a call otherwise
+async let f(): Promise<Int> { 1 }
+export async let g(): Promise<Int> { 1 }
+class C { public async m(): Promise<Int> { 1 } }
+async { x }
+async(f);
+--- ast
+(Block
+  (Call
+    @
+    async
+    (Call let \word ^f \outType (Call #<> Promise Int) (Fun (Block 1))))
+  (Call
+    @
+    export
+    (Call
+      @
+      async
+      (Call let \word ^g \outType (Call #<> Promise Int) (Fun (Block 1)))))
+  (Call
+    class
+    \word
+    ^C
+    (Fun
+      (Block
+        (Call
+          @
+          public
+          (Call
+            @
+            async
+            (Call m \outType (Call #<> Promise Int) (Fun (Block 1))))))))
+  (Call async (Fun (Block x)))
+  (Call async f)
+  #void)

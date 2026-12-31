@@ -88,6 +88,11 @@ pub enum Message {
     ReturnOutsideFunction,
     /// `yield` or `await` outside any function.
     YieldingOutsideGeneratorFn(&'static str),
+    /// Ours: an `async` function whose result type, if written, isn't
+    /// `Promise<…>`.
+    AsyncResult(Option<String>),
+    /// Ours: `async` on what isn't a function with a body; what it is.
+    AsyncNeedsBody,
     /// `for (x of xs)` without `let`.
     ExpectedDeclarationForOf,
     /// `for (let x = 1 of xs)`.
@@ -552,6 +557,16 @@ impl Message {
             Message::YieldingOutsideGeneratorFn(what) => {
                 format!("{what} outside generator function body")
             }
+            Message::AsyncResult(None) => {
+                "An async function's result type must be written, as Promise<T>".into()
+            }
+            Message::AsyncResult(Some(written)) => {
+                format!("An async function's result type must be Promise<T>, not {written}")
+            }
+            Message::AsyncNeedsBody => "Only a function or method with a body may be async; \
+                                        without one, give it a Promise result and leave out \
+                                        async"
+                .into(),
             Message::ExpectedDeclarationForOf => "Declaration required for `of`".into(),
             Message::OfDeclarationInitializer => {
                 "Initializer not allowed on `of` declaration".into()
