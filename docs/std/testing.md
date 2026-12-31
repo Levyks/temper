@@ -23,6 +23,26 @@ failure that escapes a block there fails the test that started it, not
 the next one. A block still awaiting a promise that nothing settles is
 left waiting, as at a program's end.
 
+A test may `await` in its own body, which then runs as an `async` block:
+
+```temper
+let answer(): Promise<Int> {
+  let pb = new PromiseBuilder<Int>();
+  pb.complete(42);
+  pb.promise
+}
+
+test("the answer comes") {
+  assert(await answer() == 42);
+}
+// ✅
+```
+
+A broken promise that no `orelse` handles fails the test, as does one
+that nothing settles, since the rest of the test never runs. An `await`
+in a function inside the test, a block lambda's included, is that
+function's own.
+
 | Member | What it does |
 |---|---|
 | `Test` | A running test: what `assert` reports to |

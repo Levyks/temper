@@ -144,6 +144,7 @@ int main() {
       {"twice works", [] {
         auto test = temper_std::Test::make();
         testing::twiceWorks(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -152,6 +153,7 @@ int main() {
       {"names: punctuation, 'quotes', and ünïcode", [] {
         auto test = temper_std::Test::make();
         testing::namesPunctuationQuotesAndNCode(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
@@ -160,6 +162,7 @@ int main() {
       {"locals a test assigns", [] {
         auto test = temper_std::Test::make();
         testing::localsATestAssigns(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),

@@ -1,20 +1,19 @@
 tmpl 1 model 1 library `test-async` 0.0.0
 
-uses std 0.0.0-alpha.0.0 {
-  module testing {
-    class Test {
-      connected method assert(success: Boolean, message: Supplier<String>): Void;
-    }
-  }
-}
-
 uses `temper-core` 0.0.0-alpha.0.0 {
+  class Promise<R> {}
+  class PromiseBuilder<R~2> {
+    connected constructor constructor(): PromiseBuilder<R~2>;
+    connected method complete(completion: R~2): Void;
+    connected get promise(): Promise<R~2>;
+    connected method breakPromise(): Void;
+  }
   connected fn async(generatorFactory: fn (): SafeGenerator<Empty>): Void;
   interface SafeGenerator<YIELD> extends Generator<YIELD> {}
   interface Generator<YIELD~2> {}
   class Empty {}
   class ValueResult<YIELD~3> extends GeneratorResult<YIELD~3> {
-    connected constructor constructor(value: YIELD~3): ValueResult<YIELD~3>;
+    connected constructor constructor~2(value: YIELD~3): ValueResult<YIELD~3>;
   }
   interface GeneratorResult<YIELD~4> {}
   connected fn doneResult<YIELD~5>(): DoneResult<YIELD~5>;
@@ -22,42 +21,84 @@ uses `temper-core` 0.0.0-alpha.0.0 {
   connected fn empty(): Empty;
   connected fn safeAdaptGeneratorFn<YIELD~7>(step: fn (SafeGenerator<YIELD~7>): GeneratorResult<YIELD~7>): SafeGenerator<YIELD~7>;
   connected fn awakeUpon<T>(promise: Promise<T>, generator: SafeGenerator<Empty>): Void;
-  class Promise<R> {}
   connected fn getPromiseResultSync<T~2>(promise: Promise<T~2>): T~2 throws Bubble;
   fun interface Supplier<T~3> {
     method apply(): T~3;
-  }
-  class PromiseBuilder<R~2> {
-    connected constructor constructor~2(): PromiseBuilder<R~2>;
-    connected get promise(): Promise<R~2>;
-    connected method complete(completion: R~2): Void;
   }
   class Int32 {
     connected method toString(radix?: Int32): String;
   }
 }
 
+uses std 0.0.0-alpha.0.0 {
+  module testing {
+    class Test {
+      connected method assert(success: Boolean, message: Supplier<String>): Void;
+      connected method beginAwaiting(): Void;
+      connected method endAwaiting(bubbled: Boolean): Void;
+    }
+  }
+}
+
 module `test-async` {
+  fn soon(n: Int32): Promise<Int32> {
+    let pb: PromiseBuilder<Int32> = new constructor<Int32>();
+    async((fn generator ~fn(): SafeGenerator<Empty> [n, pb] {
+      pb.complete(n);
+    }): fn (): SafeGenerator<Empty>);
+    return pb.promise();
+  }
+
+  fn broken(): Promise<Int32> {
+    let pb~2: PromiseBuilder<Int32> = new constructor<Int32>();
+    pb~2.breakPromise();
+    return pb~2.promise();
+  }
+
   init {}
 
   test "an async block" ~test(test: Test): Void throws Bubble {
-    async((fn generator ~fn(): SafeGenerator<Empty> [test] {
-      test.assert(%Int32.eq(%Int32.add(1, 1), 2), (fn ~fn~2(): String {
+    async((fn generator ~fn~2(): SafeGenerator<Empty> [test] {
+      test.assert(%Int32.eq(%Int32.add(1, 1), 2), (fn ~fn~3(): String {
         return "not shown";
       }): Supplier<String>);
     }): fn (): SafeGenerator<Empty>);
   }
 
   test "a later turn" ~test~2(test~2: Test): Void throws Bubble {
-    let pb: PromiseBuilder<Int32> = new constructor~2<Int32>();
-    async((fn generator ~fn~3(): SafeGenerator<Empty> [test~2, pb] {
-      let n: Int32 = (orelse((await(pb.promise())^): Int32, %Int32.neg(1))): Int32;
-      test~2.assert(%Int32.eq(n, 1), (fn ~fn~4(): String [n] {
-        return %String.cat("later turn got ", n.toString(omitted));
+    let pb~3: PromiseBuilder<Int32> = new constructor<Int32>();
+    async((fn generator ~fn~4(): SafeGenerator<Empty> [test~2, pb~3] {
+      let n~2: Int32 = (orelse((await(pb~3.promise())^): Int32, %Int32.neg(1))): Int32;
+      test~2.assert(%Int32.eq(n~2, 1), (fn ~fn~5(): String [n~2] {
+        return %String.cat("later turn got ", n~2.toString(omitted));
       }): Supplier<String>);
     }): fn (): SafeGenerator<Empty>);
-    async((fn generator ~fn~5(): SafeGenerator<Empty> [pb] {
-      pb.complete(1);
+    async((fn generator ~fn~6(): SafeGenerator<Empty> [pb~3] {
+      pb~3.complete(1);
+    }): fn (): SafeGenerator<Empty>);
+  }
+
+  test "awaits" ~test~3(test~3: Test): Void throws Bubble {
+    let t: Test = test~3;
+    t.beginAwaiting();
+    async((fn generator ~fn~7(): SafeGenerator<Empty> [test~3, t] {
+      (orelse((value { { let n~3: Int32 = (await(soon(1))^): Int32; { let actual: Int32 = n~3; let expected: Int32 = 1; test~3.assert(%Int32.eq(actual, expected), (fn ~fn~8(): String [actual, expected] { return %String.cat(%String.cat(%String.cat(%String.cat("expected n == (", expected.toString(omitted)), ") not ("), actual.toString(omitted)), ")"); }): Supplier<String>); } if (%Int32.eq((await(soon(n~3))^): Int32, 1)) { { let actual~2: Int32 = (await(soon(2))^): Int32; let expected~2: Int32 = 2; test~3.assert(%Int32.eq(actual~2, expected~2), (fn ~fn~9(): String [actual~2, expected~2] { return %String.cat(%String.cat(%String.cat(%String.cat("expected await soon(2) == (", expected~2.toString(omitted)), ") not ("), actual~2.toString(omitted)), ")"); }): Supplier<String>); } } else { test~3.assert(false, (fn ~fn~10(): String { return "expected false"; }): Supplier<String>); } let r: Int32 = (orelse((await(broken())^): Int32, 5)): Int32; { let actual~3: Int32 = r; let expected~3: Int32 = 5; test~3.assert(%Int32.eq(actual~3, expected~3), (fn ~fn~11(): String [actual~3, expected~3] { return %String.cat(%String.cat(%String.cat(%String.cat("expected r == (", expected~3.toString(omitted)), ") not ("), actual~3.toString(omitted)), ")"); }): Supplier<String>); } } t.endAwaiting(false) }): Void, t.endAwaiting(true))): Void;
+    }): fn (): SafeGenerator<Empty>);
+  }
+
+  test "returns after an await" ~test~4(t~2: Test): Void throws Bubble {
+    let t~3: Test = t~2;
+    t~3.beginAwaiting();
+    async((fn generator ~fn~12(): SafeGenerator<Empty> [t~2, t~3] {
+      (orelse((value { { if (%Int32.eq((await(soon(1))^): Int32, 1)) { { t~3.endAwaiting(false); return; } } t~2.assert(false, (fn ~fn~13(): String { return "unreached"; }): Supplier<String>); } t~3.endAwaiting(false) }): Void, t~3.endAwaiting(true))): Void;
+    }): fn (): SafeGenerator<Empty>);
+  }
+
+  test "awaits in a loop" ~test~5(test~4: Test): Void throws Bubble {
+    let t~4: Test = test~4;
+    t~4.beginAwaiting();
+    async((fn generator ~fn~14(): SafeGenerator<Empty> [test~4, t~4] {
+      (orelse((value { { var sum: Int32 = 0; { var i: Int32 = 0; ~loop: while (%Int32.lt(i, 4)) { if (%Int32.eq(i, 1)) { { i = %Int32.add(i, 1); continue ~loop; } } if (%Int32.eq(i, 3)) { break ~loop; } let k: Int32 = (orelse((await(soon(i))^): Int32, %Int32.neg(1))): Int32; { let actual~4: Int32 = k; let expected~4: Int32 = i; test~4.assert(%Int32.eq(actual~4, expected~4), (fn ~fn~15(): String [actual~4, expected~4] { return %String.cat(%String.cat(%String.cat(%String.cat("expected k == (", expected~4.toString(omitted)), ") not ("), actual~4.toString(omitted)), ")"); }): Supplier<String>); } sum = %Int32.add(sum, k); i = %Int32.add(i, 1); } } { let actual~5: Int32 = sum; let expected~5: Int32 = 2; test~4.assert(%Int32.eq(actual~5, expected~5), (fn ~fn~16(): String [actual~5, expected~5] { return %String.cat(%String.cat(%String.cat(%String.cat("expected sum == (", expected~5.toString(omitted)), ") not ("), actual~5.toString(omitted)), ")"); }): Supplier<String>); } } t~4.endAwaiting(false) }): Void, t~4.endAwaiting(true))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 }

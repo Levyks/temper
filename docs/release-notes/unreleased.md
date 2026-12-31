@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [🆕 Tests wait for async work, and may `await`](#-tests-wait-for-async-work-and-may-await)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,23 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## 🆕 Tests wait for async work, and may `await`
+
+A test now ends only once the async work it started has run as far as
+it can. Before, on some backends and the interpreter, an `assert` that
+failed in an `async` block came too late to fail its test, so the test
+passed. Such tests may start failing: they were already wrong.
+
+A test's own body may also `await`:
+
+```temper inert
+test("reads the reply") {
+  let reply = await port.read();
+  assert(reply == 6);
+}
+```
+
+A broken promise that no `orelse` handles fails the test, and so does a
+promise that nothing settles
+([`std/testing`](../std/testing.md)).

@@ -127,6 +127,7 @@ module testing in "testing" {
       }
     }
     method softFailToHard(): Void throws Bubble {
+      this.finishAwaiting();
       if (this.hasUnhandledFail()) {
         this._failedOnAssert = true;
         this.bail()^;
@@ -147,21 +148,46 @@ module testing in "testing" {
     get hasUnhandledFail(): Boolean {
       return %Boolean.not(this._failedOnAssert || this._passing);
     }
+    connected method beginAwaiting(): Void {
+      this._awaiting = true;
+    }
+    connected method endAwaiting(bubbled: Boolean): Void {
+      this._awaiting = false;
+      if (bubbled) {
+        if (this._failedOnAssert) {
+          this._failedOnAssert = false;
+        } else {
+          this.assert(false, (fn ~fn(): String {
+            return "Bubble";
+          }): Supplier<String>);
+        }
+      }
+    }
+    method finishAwaiting(): Void {
+      if (this._awaiting) {
+        this._awaiting = false;
+        this.assert(false, (fn ~fn~2(): String {
+          return "the test still awaits a promise that nothing settles";
+        }): Supplier<String>);
+      }
+    }
     method messagesCombined(): String? {
       if (this._messages.isEmpty()) {
         return (null): String?;
       } else {
-        return (asNullable(this._messages.join(", ", (fn ~fn(it: String): String {
+        return (asNullable(this._messages.join(", ", (fn ~fn~3(it: String): String {
           return it;
         }): Mapper<String, String>))): String?;
       }
     }
     private var _failedOnAssert: Boolean;
     private var _passing: Boolean;
+    private var _awaiting: Boolean;
     private let _messages: ListBuilder<String>;
     constructor constructor~6(): Test {
       this._failedOnAssert = false;
       this._passing = true;
+      this._awaiting = false;
       this._messages = new constructor<String>();
     }
   }
@@ -173,13 +199,14 @@ module testing in "testing" {
   fn finishAsyncWork(): Void {}
 
   export fn processTestCases(testCases: List<Pair<String, TestFun>>): List<Pair<String, List<String>>> {
-    return listedMap<Pair<String, TestFun>, Pair<String, List<String>>>((upcast(testCases)): Listed<Pair<String, TestFun>>, (fn ~fn~2(testCase: Pair<String, TestFun>): Pair<String, List<String>> {
+    return listedMap<Pair<String, TestFun>, Pair<String, List<String>>>((upcast(testCases)): Listed<Pair<String, TestFun>>, (fn ~fn~4(testCase: Pair<String, TestFun>): Pair<String, List<String>> {
       let key~2: String = testCase.key;
       let fun: TestFun = testCase.value;
       let test~2: Test = new constructor~6();
       var hadBubble: Boolean = false;
       (orelse(fun(test~2)^, (value { hadBubble = true; void }): Void)): Void;
       finishAsyncWork();
+      test~2.finishAwaiting();
       let messages~2: List<String> = test~2.messages();
       let failures: List<String> = (if (test~2.passing() && %Boolean.not(hadBubble)) (list()): List<String> else (if (hadBubble && %Boolean.not(test~2.failedOnAssert())) (value { let allMessages: ListBuilder<String> = messages~2.toListBuilder(); allMessages.add("Bubble", omitted); allMessages.toList() }): List<String> else messages~2): List<String>): List<String>;
       return new constructor~4<String, List<String>>(key~2, failures);
@@ -235,7 +262,7 @@ module testing in "testing" {
   export fn reportTestResults(testResults: List<Pair<String, List<String>>>, writeLine: Consumer<String>): Void {
     writeLine("<testsuites>");
     let total: String = testResults.length().toString~2(omitted);
-    let fails: String = listedReduceFrom<Pair<String, List<String>>, Int32>((upcast(testResults)): Listed<Pair<String, List<String>>>, 0, (fn ~fn~3(fails~2: Int32, testResult: Pair<String, List<String>>): Int32 {
+    let fails: String = listedReduceFrom<Pair<String, List<String>>, Int32>((upcast(testResults)): Listed<Pair<String, List<String>>>, 0, (fn ~fn~5(fails~2: Int32, testResult: Pair<String, List<String>>): Int32 {
       return %Int32.add(fails~2, (if (testResult.value.isEmpty()) 0 else 1): Int32);
     }): Accumulator<Int32, Pair<String, List<String>>>).toString~2(omitted);
     let totals: String = %String.cat(%String.cat(%String.cat(%String.cat("tests='", total), "' failures='"), fails), "'");
@@ -251,7 +278,7 @@ module testing in "testing" {
           writeLine(%String.cat(%String.cat("    <testcase ", basics), " />"));
         } else {
           writeLine(%String.cat(%String.cat("    <testcase ", basics), ">"));
-          let message~3: String = escapeXml(failureMessages.join(", ", (fn ~fn~4(it~2: String): String {
+          let message~3: String = escapeXml(failureMessages.join(", ", (fn ~fn~6(it~2: String): String {
             return it~2;
           }): Mapper<String, String>));
           writeLine(%String.cat(%String.cat("      <failure message='", message~3), "' />"));
@@ -266,7 +293,7 @@ module testing in "testing" {
 
   export fn runTestCases(testCases~2: List<Pair<String, TestFun>>): String {
     let report: StringBuilder = new constructor~3();
-    reportTestResults(processTestCases(testCases~2), (fn ~fn~5(line: String): Void [report] {
+    reportTestResults(processTestCases(testCases~2), (fn ~fn~7(line: String): Void [report] {
       report.append(line);
       report.append("\n");
     }): Consumer<String>);
@@ -275,7 +302,7 @@ module testing in "testing" {
 
   export fn runTest(testFun: TestFun): Void throws Bubble {
     let test~3: Test = new constructor~6();
-    (orelse(testFun(test~3)^, test~3.assert(false, (fn ~fn~6(): String {
+    (orelse(testFun(test~3)^, test~3.assert(false, (fn ~fn~8(): String {
       return "bubble during test running";
     }): Supplier<String>))): Void;
     test~3.softFailToHard()^;
@@ -995,7 +1022,7 @@ module json in "json" {
     }
     method produce~2(p~2: JsonProducer): Void {
       p~2.startObject();
-      this.properties.forEach((fn ~fn~7(k: String, vs: List<JsonSyntaxTree>): Void [p~2] {
+      this.properties.forEach((fn ~fn~9(k: String, vs: List<JsonSyntaxTree>): Void [p~2] {
         {
           let ~length: Int32 = vs.length();
           var ~i: Int32 = 0;

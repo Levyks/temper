@@ -202,6 +202,7 @@ int main() {
       {"test parts", [] {
         auto test = temper_std::Test::make();
         reach::testParts(test);
+        test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{
             test->get_passing(),
