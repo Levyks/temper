@@ -1,0 +1,329 @@
+=== covered: a function's result, several types to an arm, and sealed subtypes by their own
+sealed interface S {}
+sealed interface T extends S {}
+class A extends S {}
+class B extends T {}
+class C extends T {}
+let last(s: S): Int { when (s) { is A -> 1; is T -> 2; } }
+let deep(s: S): Int { when (s) { is A -> 1; is B -> 2; is C -> 3; } }
+let several(s: S): Int { when (s) { is A, is B -> 1; is C -> 2; } }
+let all(s: S): Int { when (s) { is S -> 4; } }
+console.log("${last(new C())} ${deep(new C())} ${several(new B())} ${several(new C())} ${all(new A())}");
+--- settled
+(Block
+  (Interface ^S)
+  (Interface ^T S)
+  (Class ^A S)
+  (Class ^B T)
+  (Class ^C T)
+  (Let
+    ^last
+    (Fn
+      (Let ^s S)
+      Int
+      (Block (Block (If (Call is s A) 1 (If (Call is s T) 2 (Block)))))))
+  (Let
+    ^deep
+    (Fn
+      (Let ^s~2 S)
+      Int
+      (Block
+        (Block
+          (If
+            (Call is s~2 A)
+            1
+            (If (Call is s~2 B) 2 (If (Call is s~2 C) 3 (Block))))))))
+  (Let
+    ^several
+    (Fn
+      (Let ^s~3 S)
+      Int
+      (Block
+        (Block
+          (If
+            (If (Call is s~3 A) #true (Call is s~3 B))
+            1
+            (If (Call is s~3 C) 2 (Block)))))))
+  (Let
+    ^all
+    (Fn (Let ^s~4 S) Int (Block (Block (If (Call is s~4 S) 4 (Block))))))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call last (Call new C))
+      " "
+      (Call deep (Call new C))
+      " "
+      (Call several (Call new B))
+      " "
+      (Call several (Call new C))
+      " "
+      (Call all (Call new A))))
+  #void)
+hint `S`#8: Unnecessary type check to S from expression with type S which is a subtype
+log 2 3 1 2 4
+
+=== covered: generic types and nullable subjects
+sealed interface R<T, E> {}
+class Ok<T, E>(public value: T) extends R<T, E> {}
+class Err<T, E>(public error: E) extends R<T, E> {}
+let show(r: R<Int, String>): String {
+  when (r) { is Ok<Int, String> -> r.value.toString(); is Err<Int, String> -> r.error; }
+}
+sealed interface S {}
+class A extends S {}
+class B extends S {}
+let maybe(s: S?): Int { when (s) { null -> 0; is A -> 1; is B -> 2; } }
+let after(s: S?): Int { when (s) { is A -> 1; is B -> 2; null -> 0; } }
+console.log("${show(new Ok<Int, String>(3))} ${show(new Err<Int, String>("no"))} ${maybe(null)} ${maybe(new B())} ${after(null)}");
+--- settled
+(Block
+  (Interface ^R (TypeParam ^T) (TypeParam ^E))
+  (Class
+    ^Ok
+    (TypeParam ^T~2)
+    (TypeParam ^E~2)
+    (Call <> R T~2 E~2)
+    (Param ^value T~2))
+  (Class
+    ^Err
+    (TypeParam ^T~3)
+    (TypeParam ^E~3)
+    (Call <> R T~3 E~3)
+    (Param ^error E~3))
+  (Let
+    ^show
+    (Fn
+      (Let ^r (Call <> R Int String))
+      String
+      (Block
+        (Block
+          (If
+            (Call is r (Call <> Ok Int String))
+            (Call (Call . (Call . r \value) \toString))
+            (If (Call is r (Call <> Err Int String)) (Call . r \error) (Block)))))))
+  (Interface ^S)
+  (Class ^A S)
+  (Class ^B S)
+  (Let
+    ^maybe
+    (Fn
+      (Let ^s (Call ? S))
+      Int
+      (Block
+        (Block
+          (If
+            (Call == s null)
+            0
+            (If (Call is s A) 1 (If (Call is s B) 2 (Block))))))))
+  (Let
+    ^after
+    (Fn
+      (Let ^s~2 (Call ? S))
+      Int
+      (Block
+        (Block
+          (If
+            (Call is s~2 A)
+            1
+            (If (Call is s~2 B) 2 (If (Call == s~2 null) 0 (Block))))))))
+  (Call
+    (Call . console \log)
+    (Call
+      cat
+      (Call show (Call new (Call <> Ok Int String) 3))
+      " "
+      (Call show (Call new (Call <> Err Int String) "no"))
+      " "
+      (Call maybe null)
+      " "
+      (Call maybe (Call new B))
+      " "
+      (Call after null)))
+  #void)
+log 3 no 0 2 0
+
+=== a missing case is named, for a value and a statement alike
+sealed interface S {}
+class A extends S {}
+class B extends S {}
+class C extends S {}
+let result(s: S): Int { when (s) { is A -> 1; is B -> 2; } }
+let returned(s: S): Int { return when (s) { is A -> 1; }; }
+let bound(s: S): Int { let n = when (s) { is A -> 1; is B -> 2; }; n }
+let statement(s: S): Void { when (s) { is A, is B -> console.log("ab"); } }
+statement(new A());
+--- settled
+(Block
+  (Interface ^S)
+  (Class ^A S)
+  (Class ^B S)
+  (Class ^C S)
+  (Let
+    ^result
+    (Fn
+      (Let ^s S)
+      Int
+      (Block (Block (If (Call is s A) 1 (If (Call is s B) 2 (Block)))))))
+  (Let
+    ^returned
+    (Fn
+      (Let ^s~2 S)
+      Int
+      (Block
+        (Return @`let returned(s: S): Int …A -> 1; }; }`
+          (Block (If (Call is s~2 A) 1 (Block))))
+        #void)))
+  (Let
+    ^bound
+    (Fn
+      (Let ^s~3 S)
+      Int
+      (Block
+        (Let ^n (Block (If (Call is s~3 A) 1 (If (Call is s~3 B) 2 (Block)))))
+        n)))
+  (Let
+    ^statement
+    (Fn
+      (Let ^s~4 S)
+      Void
+      (Block
+        (Block
+          (If
+            (If (Call is s~4 A) #true (Call is s~4 B))
+            (Call (Call . console \log) "ab")
+            (Block))))))
+  (Call statement (Call new A))
+  #void)
+error `s`#2: `when` doesn't cover `C`; add a case for each, or an `else`
+error `s`#4: `when` doesn't cover `B`, `C`; add a case for each, or an `else`
+error `s`#6: `when` doesn't cover `C`; add a case for each, or an `else`
+error `s`#8: `when` doesn't cover `C`; add a case for each, or an `else`
+log ab
+
+=== missing cases of nested sealed types, generic ones, and null
+sealed interface S {}
+sealed interface T extends S {}
+class A extends S {}
+class B extends T {}
+class C extends T {}
+sealed interface R<T> {}
+class Ok<T>(public value: T) extends R<T> {}
+class No<T> extends R<T> {}
+let part(s: S): Int { when (s) { is A -> 1; is B -> 2; } }
+let coarse(s: S): Int { when (s) { is A -> 1; } }
+let generic(r: R<Int>): Int { when (r) { is Ok<Int> -> r.value; } }
+let maybe(s: S?): Int { when (s) { is A -> 1; is T -> 2; } }
+let both(s: S?): Int { when (s) { is A -> 1; } }
+let param<X extends S>(x: X): Int { when (x) { is A -> 1; } }
+let whole<X extends S>(x: X): Int { when (x) { is A -> 1; is T -> 2; } }
+--- settled
+(Block
+  (Interface ^S)
+  (Interface ^T S)
+  (Class ^A S)
+  (Class ^B T)
+  (Class ^C T)
+  (Interface ^R (TypeParam ^T~2))
+  (Class ^Ok (TypeParam ^T~3) (Call <> R T~3) (Param ^value T~3))
+  (Class ^No (TypeParam ^T~4) (Call <> R T~4))
+  (Let
+    ^part
+    (Fn
+      (Let ^s S)
+      Int
+      (Block (Block (If (Call is s A) 1 (If (Call is s B) 2 (Block)))))))
+  (Let
+    ^coarse
+    (Fn (Let ^s~2 S) Int (Block (Block (If (Call is s~2 A) 1 (Block))))))
+  (Let
+    ^generic
+    (Fn
+      (Let ^r (Call <> R Int))
+      Int
+      (Block
+        (Block (If (Call is r (Call <> Ok Int)) (Call . r \value) (Block))))))
+  (Let
+    ^maybe
+    (Fn
+      (Let ^s~3 (Call ? S))
+      Int
+      (Block (Block (If (Call is s~3 A) 1 (If (Call is s~3 T) 2 (Block)))))))
+  (Let
+    ^both
+    (Fn
+      (Let ^s~4 (Call ? S))
+      Int
+      (Block (Block (If (Call is s~4 A) 1 (Block))))))
+  (Let
+    ^param
+    (Fn
+      (TypeParam ^X S)
+      (Let ^x X)
+      Int
+      (Block (Block (If (Call is x A) 1 (Block))))))
+  (Let
+    ^whole
+    (Fn
+      (TypeParam ^X~2 S)
+      (Let ^x~2 X~2)
+      Int
+      (Block (Block (If (Call is x~2 A) 1 (If (Call is x~2 T) 2 (Block))))))))
+error `s`#2: `when` doesn't cover `C`; add a case for each, or an `else`
+error `s`#4: `when` doesn't cover `T`; add a case for each, or an `else`
+error `r`#2: `when` doesn't cover `No`; add a case for each, or an `else`
+error `s`#6: `when` doesn't cover `null`; add a case for each, or an `else`
+error `s`#8: `when` doesn't cover `T`, `null`; add a case for each, or an `else`
+error `x`#2: `when` doesn't cover `T`; add a case for each, or an `else`
+
+=== not checked: else, unsealed types, ifs, and whens without is
+interface I {}
+class D extends I {}
+sealed interface S {}
+class A extends S {}
+class B extends S {}
+let other(s: S): Int { when (s) { is A -> 1; else -> 2; } }
+let open(i: I): Void { when (i) { is D -> console.log("d"); } }
+let chain(s: S): Void { if (s is A) { console.log("a"); } }
+let number(n: Int): Void { when (n) { 1 -> console.log("one"); } }
+other(new B()); open(new D()); chain(new B()); number(1);
+--- settled
+(Block
+  (Interface ^I)
+  (Class ^D I)
+  (Interface ^S)
+  (Class ^A S)
+  (Class ^B S)
+  (Let ^other (Fn (Let ^s S) Int (Block (Block (If (Call is s A) 1 2)))))
+  (Let
+    ^open
+    (Fn
+      (Let ^i I)
+      Void
+      (Block
+        (Block (If (Call is i D) (Call (Call . console \log) "d") (Block))))))
+  (Let
+    ^chain
+    (Fn
+      (Let ^s~2 S)
+      Void
+      (Block
+        (If
+          (Call is s~2 A)
+          (Block (Call (Call . console \log) "a") #void)
+          (Block)))))
+  (Let
+    ^number
+    (Fn
+      (Let ^n Int)
+      Void
+      (Block
+        (Block (If (Call == n 1) (Call (Call . console \log) "one") (Block))))))
+  (Call other (Call new B))
+  (Call open (Call new D))
+  (Call chain (Call new B))
+  (Call number 1)
+  #void)
+log d
+log one

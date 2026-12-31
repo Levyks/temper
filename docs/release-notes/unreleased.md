@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [🚨Breaking change: `when` covers sealed types](#breaking-change-when-covers-sealed-types)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,20 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## 🚨Breaking change: `when` covers sealed types
+
+A `when` with `is` cases for a sealed interface and no `else` must now
+cover each of its subtypes, and null if the subject may be null; if it
+doesn't, that's an error naming what's missing, "`when` doesn't cover
+`Ack`; add a case for each, or an `else`"
+([#25](https://github.com/temperlang/temper/issues/25)). Before, one
+used as a statement silently did nothing for the subtypes it left out,
+and one used as a value said only "Cannot assign to Int32 from Void".
+Where ignoring the rest is meant, add `else -> void;`.
+
+More `when`s count as covering their type, so they need no `else`: one
+that's a function's last expression, without `return`; one with several
+types to a case, as `is A, is B -> …`; one with cases for each subtype
+of a sealed subtype; and one whose subject is nullable, with a case for
+`null`.

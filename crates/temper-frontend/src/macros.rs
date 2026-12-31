@@ -1116,16 +1116,15 @@ impl Settle {
             };
             let otherwise = match chain {
                 Some(c) => c,
-                None => self.lib.add(
-                    NodeKind::Block,
-                    Span {
-                        start: span.end,
-                        end: span.end,
-                    },
-                    0,
-                    &[],
-                    call,
-                ),
+                None => {
+                    // At its closing brace, not after it, which may be
+                    // the end of the line, where source maps map nothing.
+                    let end = span.end.saturating_sub(1).max(span.start);
+                    let at = Span { start: end, end };
+                    let missing = self.lib.add(NodeKind::Block, at, 0, &[], call);
+                    self.when_subjects.insert(missing, subject);
+                    missing
+                }
             };
             chain = Some(self.lib.add(
                 NodeKind::If,

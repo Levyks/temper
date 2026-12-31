@@ -108,6 +108,9 @@ pub enum Message {
     InvalidBlockContent,
     /// A `when` case without `->` and a value.
     MissingCaseValue,
+    /// Ours: a `when` of a sealed type without `else` whose cases leave
+    /// these of its subtypes (or null) out.
+    WhenNotExhaustive(Vec<String>),
     /// A `when` case after `else`.
     ElseMustBeLast,
     /// A `when` case's test that isn't one, as a `case` without a pattern.
@@ -576,6 +579,13 @@ impl Message {
             }
             Message::InvalidBlockContent => "Invalid block content".into(),
             Message::MissingCaseValue => "Missing case value".into(),
+            Message::WhenNotExhaustive(missing) => {
+                let names: Vec<String> = missing.iter().map(|n| format!("`{n}`")).collect();
+                format!(
+                    "`when` doesn't cover {}; add a case for each, or an `else`",
+                    names.join(", ")
+                )
+            }
             Message::ElseMustBeLast => "Other cases are invalid after else".into(),
             Message::InvalidCaseCondition => "Invalid case condition".into(),
             Message::MultipleRenames => "Extra rename not allowed".into(),

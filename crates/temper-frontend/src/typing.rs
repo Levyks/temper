@@ -168,6 +168,9 @@ pub struct Typing {
     /// reached, as `is` checks before them cover a sealed type
     /// ([`sealed`]): `Never`, and a panic in tmpl, as Kotlin's.
     unreachable: HashSet<NodeId>,
+    /// Those of them whose `when` leaves some of a sealed type out, an
+    /// error, with the names of what's missing.
+    uncovered: HashMap<NodeId, Vec<String>>,
     /// Each sealed interface's subtypes, by its symbol, once one's needed.
     sealed_subtypes: Option<HashMap<SymbolId, Vec<SymbolId>>>,
     /// The nullable type each place wants of a null there, by the null
@@ -1616,6 +1619,7 @@ impl Settle {
                 self.check_connected_class(node);
                 self.check_data_defaults(node);
             }
+            (NodeKind::Block, None, _) => self.check_when_covers(node),
             (NodeKind::If, Some(condition), _) => {
                 let mut t = self.known_type(condition);
                 let mut mismatch = self.is_mismatch(t, BOOLEAN);
@@ -1815,11 +1819,16 @@ impl Settle {
 
     /// Whether a body can reach its end without a value, as Kotlin Temper
     /// sees it: where its result would be an empty block, as an `if`'s
-    /// missing `else`.
-    fn falls_off(&self, node: NodeId) -> bool {
-        let children = self.lib.tree.children(node);
+    /// missing `else`, unless that `else` is never reached, as a `when`'s
+    /// whose `is` checks cover a sealed type ([`sealed`]), however deep in
+    /// the result it is.
+    fn falls_off(&mut self, node: NodeId) -> bool {
+        let children = self.lib.tree.children(node).to_vec();
         match self.lib.tree.kind(node) {
-            NodeKind::Block => children.last().is_none_or(|&last| self.falls_off(last)),
+            NodeKind::Block => match children.last() {
+                Some(&last) => self.falls_off(last),
+                None => !self.unreachable_else(node, false).unwrap_or(false),
+            },
             NodeKind::If if children.len() == 3 => {
                 children[1..].iter().any(|&branch| self.falls_off(branch))
             }
