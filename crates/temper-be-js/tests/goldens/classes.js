@@ -1,5 +1,6 @@
 import {
   cmpInt32,
+  dropDeclaredFields,
   listedGet,
   listedJoin,
   panic,
@@ -127,6 +128,11 @@ function orFail(ok, x, f) {
 export class Shape extends type() {
   /** @type {number} */
   area = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 
   /** @returns {string} */
   describe() {
@@ -751,6 +757,11 @@ export class Limited extends type() {
   next = /** @type {any} */ (undefined);
   /** @type {() => number} */
   tooFar = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Stepper extends type(Limited) {
@@ -790,6 +801,11 @@ export class Stepper extends type(Limited) {
 class Failing extends type() {
   /** @type {() => T} */
   fail = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class IntFailing extends type(Failing) {

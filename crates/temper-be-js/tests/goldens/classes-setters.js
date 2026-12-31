@@ -1,4 +1,4 @@
-import { type } from "@temperlang/core";
+import { dropDeclaredFields, type } from "@temperlang/core";
 
 class Foo extends type() {
   /** @type {string} */
@@ -50,6 +50,11 @@ class Bar extends type() {
 export class Whatever extends type() {
   /** @type {number} */
   something = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class ConcreteWhatever extends type(Whatever) {

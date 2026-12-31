@@ -475,9 +475,27 @@ for [TypeScript][TS-compat], checked with `tsc --strict`.
 ### Translation notes
 
 Temper `interface` types translate to names that work with JavaScript's
-`instanceof` operator. Your JavaScript code may use
-[*InterfaceType.implementedBy*][temperlang-core-code] to make classes
-that implement Temper interfaces.
+`instanceof` operator. To implement one in your own JavaScript or
+TypeScript, extend `type(I)`, with `type` from
+[`@temperlang/core`][temperlang-core-code], as generated classes do.
+The class gets the interface's default methods, and its instances are
+`instanceof` the interface:
+
+```ts
+import { type } from "@temperlang/core";
+import { Transport } from "my-library/wire";
+
+class SerialTransport extends type(Transport) implements Transport {
+  read(count: number): number { /* … */ }
+}
+```
+
+`type(A, B)` implements several. TypeScript doesn't see the default
+methods through `type`, so `implements`, which has it check the class,
+asks for those too. In JavaScript, `/** @implements {Transport} */`
+does the same. A class may also extend the interface itself, `extends
+Transport`, but TypeScript rejects that, as the interface declares its
+abstract members as fields.
 
 A `@data` class with a `static new(props)` (two or more properties)
 also gets `with(changes)`, JavaScript's form of a spread: `p.with({ x:

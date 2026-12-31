@@ -1528,6 +1528,34 @@ fn host_copies(node: &str, root: &Path, failures: &mut Vec<String>) -> PathBuf {
     script
 }
 
+/// `tests/host/subclass.mjs`, host code whose classes implement `classes`'
+/// interfaces, beside its package in `root`, extending `type(I)` or the
+/// interface itself. Gives its path, for tsc to check.
+fn host_subclass(
+    node: &str,
+    root: &Path,
+    logged: &[String],
+    failures: &mut Vec<String>,
+) -> PathBuf {
+    let script = root.join("subclass.mjs");
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/host/subclass.mjs");
+    fs::copy(source, &script).unwrap();
+    let run = Command::new(node).arg(&script).output().unwrap();
+    let expected: Vec<String> = (logged.iter().cloned())
+        .chain(
+            [
+                "type(I) square of area 9 true",
+                "I shape of area 4 true",
+                "I's field shape of area 5",
+                "I's methods 2 9 true",
+            ]
+            .map(String::from),
+        )
+        .collect();
+    kit::check_log(failures, "host subclass", &run, &expected);
+    script
+}
+
 /// Runs a package's tests, as Kotlin's `RunJs` does with Mocha, with
 /// Node's test runner, as `temper test -b js` runs it (`tools.rs`), its
 /// failures, from its JUnit reporter, compared with its
@@ -1670,6 +1698,9 @@ fn runs() {
             }
             if case.key == "modules" {
                 checked.push(host_copies(&node, &root, &mut failures));
+            }
+            if case.key == "classes" {
+                checked.push(host_subclass(&node, &root, &case.expected, &mut failures));
             }
         }
         failures.extend(stack_trace(&node, &out));

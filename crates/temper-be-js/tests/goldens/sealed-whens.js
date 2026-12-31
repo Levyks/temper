@@ -1,4 +1,4 @@
-import { panic, type } from "@temperlang/core";
+import { dropDeclaredFields, panic, type } from "@temperlang/core";
 
 /**
  * @param {number} n
@@ -107,6 +107,11 @@ function told(o) {
 class Shape extends type() {
   /** @type {number} */
   size = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Dot extends type(Shape) {

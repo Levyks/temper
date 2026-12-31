@@ -1,8 +1,13 @@
-import { type } from "@temperlang/core";
+import { dropDeclaredFields, type } from "@temperlang/core";
 
 export class Stringable extends type() {
   /** @type {() => string} */
   toString = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Circle extends type(Stringable) {

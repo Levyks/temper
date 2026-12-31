@@ -1,4 +1,4 @@
-import { type } from "@temperlang/core";
+import { dropDeclaredFields, type } from "@temperlang/core";
 import { Ratio, ratioOf, share } from "./core.js";
 import { garage } from "./garage.js";
 import { applied, base, bump, calls, intDoubled, twice } from "./helpers.js";
@@ -90,27 +90,52 @@ class Engine extends type() {
 export class Applies extends type() {
   /** @type {(f: (arg0: string) => string) => string} */
   apply = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 /** @template T */
 export class On extends type() {
   /** @type {(f: T) => string} */
   apply = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Again extends type(On) {
   /** @type {(f: (arg0: string) => string) => string} */
   apply = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Plainly extends type(On) {
   /** @type {(f: (arg0: string) => string) => string} */
   apply = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Steps extends type() {
   /** @type {(f: (arg0: string) => string) => string} */
   apply = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class Paired extends type(Steps, On) {

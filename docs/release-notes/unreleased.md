@@ -61,6 +61,7 @@
 - [🆕 `panic` takes a message](#-panic-takes-a-message)
 - [🚨Breaking change: `when` covers sealed types](#breaking-change-when-covers-sealed-types)
 - [🆕 Enums](#-enums)
+- [JavaScript: host classes that extend an interface](#javascript-host-classes-that-extend-an-interface)
 
 ## 🆕 `temper bundle`
 
@@ -1678,3 +1679,13 @@ console.log("${Parity.Odd.name} ${Parity.Odd.checks}"); //!outputs "Odd true"
 Backends translate it as a class, not yet as their languages' enums. See
 [`enum`](../language/builtins.md#enum). `enum` is now a builtin name, as
 `class` is.
+
+## JavaScript: host classes that extend an interface
+
+A JavaScript class of your own that extends a generated interface
+itself, as `class SerialTransport extends Transport`, now works. Before,
+the fields by which the interface declares its abstract members for
+TypeScript hid the class's methods, so calling one failed with "read is
+not a function". Extending `type(Transport)`, as generated classes do,
+has always worked, and TypeScript accepts only that
+([JavaScript](../backends/README.md#javascript-js)).

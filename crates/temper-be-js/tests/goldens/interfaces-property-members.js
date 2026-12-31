@@ -1,4 +1,10 @@
-import { cmpString, listedGet, pairConstructor, type } from "@temperlang/core";
+import {
+  cmpString,
+  dropDeclaredFields,
+  listedGet,
+  pairConstructor,
+  type,
+} from "@temperlang/core";
 
 /**
  * @template {I} IT
@@ -17,11 +23,21 @@ function leastX(a, b) {
 export class I extends type() {
   /** @type {string} */
   x = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 export class J extends type(I) {
   /** @type {string} */
   x = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class C extends type(J) {
@@ -66,6 +82,11 @@ class D extends type() {
 export class SI extends type() {
   /** @type {T} */
   thing = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 /** @template {I} T */
@@ -90,6 +111,11 @@ class Holder extends type() {
   /** @type {T} */
   held = /** @type {any} */ (undefined);
 
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
+
   /**
    * @param {T} other
    * @returns {readonly T[]}
@@ -110,6 +136,11 @@ class Labeled extends type(Holder) {
   held = /** @type {any} */ (undefined);
   /** @type {(other: T) => readonly T[]} */
   heldAnd = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class LabeledSub extends type(Labeled) {
@@ -140,6 +171,11 @@ class Named extends type() {
   /** @type {string} */
   name = /** @type {any} */ (undefined);
 
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
+
   /** @returns {string} */
   greet() {
     return `Hi, ${this.name}`;
@@ -167,6 +203,11 @@ class High extends type() {
   toString = /** @type {any} */ (undefined);
   /** @type {(other: High) => boolean} */
   eq = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Low1 extends type(High) {
@@ -207,6 +248,11 @@ class Mid extends type(High) {
   toString = /** @type {any} */ (undefined);
   /** @type {(other: High) => boolean} */
   eq = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 class Low2 extends type(Mid) {

@@ -1,5 +1,6 @@
 import {
   ParseError,
+  dropDeclaredFields,
   panic,
   requireInstanceOf,
   type,
@@ -377,6 +378,11 @@ class Shape extends type() {
   /** @type {(p: JsonProducer) => void} */
   encodeToJson = /** @type {any} */ (undefined);
 
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
+
   /**
    * @param {JsonSyntaxTree} t
    * @param {InterchangeContext} ic
@@ -595,6 +601,11 @@ class HelloJsonAdapter extends type(JsonAdapter) {
 class Message extends type() {
   /** @type {(p: JsonProducer) => void} */
   encodeToJson = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 
   /**
    * @param {JsonSyntaxTree} t

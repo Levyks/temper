@@ -1,5 +1,6 @@
 import {
   MissingKey,
+  dropDeclaredFields,
   listBuilderAdd,
   listBuilderRemoveLast,
   listBuilderSet,
@@ -313,6 +314,11 @@ function firstSame(a, b) {
 export class Holder extends type() {
   /** @type {T} */
   held = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 /** @template T */

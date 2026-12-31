@@ -1,4 +1,10 @@
-import { listedGet, listedJoin, panic, type } from "@temperlang/core";
+import {
+  dropDeclaredFields,
+  listedGet,
+  listedJoin,
+  panic,
+  type,
+} from "@temperlang/core";
 import { LinkStep } from "./link.js";
 
 /**
@@ -31,6 +37,11 @@ function local() {
 export class Described extends type() {
   /** @type {() => string} */
   describe = /** @type {any} */ (undefined);
+
+  constructor() {
+    super();
+    dropDeclaredFields(this);
+  }
 }
 
 /** @type {Level} */
