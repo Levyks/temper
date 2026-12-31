@@ -33,11 +33,8 @@ fn bytes_benchmarks() {
             &modules,
             std.iter().map(|f| (f.path.as_str(), f.text.as_str())),
         );
-        let core = modules.join("core");
-        if !core.exists() {
-            let runtime = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("runtime/temper-core");
-            std::os::unix::fs::symlink(runtime, &core).unwrap();
-        }
+        let runtime = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("runtime/temper-core");
+        kit::copy_dir(&runtime, &modules.join("core"), &["node_modules"]);
         fs::copy(benchmarks.join("bench.mjs"), out.join("bench.mjs")).unwrap();
         let run = Command::new(node)
             .arg(out.join("bench.mjs"))
