@@ -456,9 +456,11 @@ error `d`: Layout P's property d of type Map<Int, Int> has no fixed size
   (Class ^P (TypeParam ^T) (Param ^a Int) (Let ^b Int 1))
   (Interface ^I)
   (Class ^Q (Constructor ^constructor (Fn (Block)))))
+error `b: Int`: @data class P may declare only its constructor's properties, methods, and statics, not property b
 error `P`: Layout P can't have type parameters, as its size is fixed
 error `b: Int`: Layout P may declare only its constructor's properties, not property b
 error `I`: @layout applies to @data classes, not interface I
+error `constructor`: @data class Q may declare only its constructor's properties, methods, and statics, not a constructor
 error `constructor`: Layout Q can't declare a constructor: its properties are its constructor's, which checks their ranges
 
 === not-in-v1: a layout containing itself, directly or not

@@ -376,101 +376,87 @@ end
 
 ---@param b temper.BytesBuilder
 local function fn2(b)
-  do
-    local length = temper.list_length(u16s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(u16s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendu16be(b, v)
-      temper.bytesbuilder_appendu16le(b, v)
-    end
+  local length = temper.list_length(u16s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(u16s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendu16be(b, v)
+    temper.bytesbuilder_appendu16le(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn3(b)
-  do
-    local length = temper.list_length(i16s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(i16s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendi16be(b, v)
-      temper.bytesbuilder_appendi16le(b, v)
-    end
+  local length = temper.list_length(i16s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(i16s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendi16be(b, v)
+    temper.bytesbuilder_appendi16le(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn4(b)
-  do
-    local length = temper.list_length(i32s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(i32s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendi32be(b, v)
-      temper.bytesbuilder_appendi32le(b, v)
-    end
+  local length = temper.list_length(i32s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(i32s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendi32be(b, v)
+    temper.bytesbuilder_appendi32le(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn5(b)
-  do
-    local length = temper.list_length(u32s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(u32s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendu32be(b, v)
-      temper.bytesbuilder_appendu32le(b, v)
-    end
+  local length = temper.list_length(u32s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(u32s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendu32be(b, v)
+    temper.bytesbuilder_appendu32le(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn6(b)
-  do
-    local length = temper.list_length(i64s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(i64s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendi64be(b, v)
-      temper.bytesbuilder_appendi64le(b, v)
-      temper.bytesbuilder_appendu64bitsbe(b, v)
-      temper.bytesbuilder_appendu64bitsle(b, v)
-    end
+  local length = temper.list_length(i64s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(i64s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendi64be(b, v)
+    temper.bytesbuilder_appendi64le(b, v)
+    temper.bytesbuilder_appendu64bitsbe(b, v)
+    temper.bytesbuilder_appendu64bitsle(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn7(b)
-  do
-    local length = temper.list_length(f32s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(f32s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      bytesBuilderAppendF32Be(b, v)
-      bytesBuilderAppendF32Le(b, v)
-    end
+  local length = temper.list_length(f32s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(f32s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    bytesBuilderAppendF32Be(b, v)
+    bytesBuilderAppendF32Le(b, v)
   end
 end
 
 ---@param b temper.BytesBuilder
 local function fn8(b)
-  do
-    local length = temper.list_length(f64s)
-    local i = 0
-    while i < length do
-      local v = temper.list_get(f64s, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendf64be(b, v)
-      temper.bytesbuilder_appendf64le(b, v)
-    end
+  local length = temper.list_length(f64s)
+  local i = 0
+  while i < length do
+    local v = temper.list_get(f64s, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendf64be(b, v)
+    temper.bytesbuilder_appendf64le(b, v)
   end
 end
 
@@ -565,13 +551,11 @@ g6 = temper.list_get(goldens, 6)
 
 ---@param b temper.BytesBuilder
 local function fn10(b)
-  do
-    local at = 0
-    while at < #g6 do
-      bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at))
-      bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, at + 4 > 2147483647 and at + 4 - 4294967296 or at + 4))
-      at = at + 8 > 2147483647 and at + 8 - 4294967296 or at + 8
-    end
+  local at = 0
+  while at < #g6 do
+    bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at))
+    bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, at + 4 > 2147483647 and at + 4 - 4294967296 or at + 4))
+    at = at + 8 > 2147483647 and at + 8 - 4294967296 or at + 8
   end
 end
 
@@ -580,13 +564,11 @@ g7 = temper.list_get(goldens, 7)
 
 ---@param b temper.BytesBuilder
 local function fn11(b)
-  do
-    local at = 0
-    while at < #g7 do
-      temper.bytesbuilder_appendf64be(b, temper.bytes_getf64be(g7, at))
-      temper.bytesbuilder_appendf64le(b, temper.bytes_getf64le(g7, at + 8 > 2147483647 and at + 8 - 4294967296 or at + 8))
-      at = at + 16 > 2147483647 and at + 16 - 4294967296 or at + 16
-    end
+  local at = 0
+  while at < #g7 do
+    temper.bytesbuilder_appendf64be(b, temper.bytes_getf64be(g7, at))
+    temper.bytesbuilder_appendf64le(b, temper.bytes_getf64le(g7, at + 8 > 2147483647 and at + 8 - 4294967296 or at + 8))
+    at = at + 16 > 2147483647 and at + 16 - 4294967296 or at + 16
   end
 end
 
@@ -614,14 +596,12 @@ edges = { 0.3333333333333333, 1.0 + two ^ -24.0, 1.0 + 3.0 * two ^ -24.0, larges
 
 ---@param b temper.BytesBuilder
 local function fn12(b)
-  do
-    local length = temper.list_length(edges)
-    local i = 0
-    while i < length do
-      local x = temper.list_get(edges, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendi32be(b, float64ToFloat32Bits(x))
-    end
+  local length = temper.list_length(edges)
+  local i = 0
+  while i < length do
+    local x = temper.list_get(edges, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendi32be(b, float64ToFloat32Bits(x))
   end
 end
 
@@ -629,14 +609,12 @@ temper.log(toHex(written(fn12)))
 
 ---@param b temper.BytesBuilder
 local function fn13(b)
-  do
-    local length = temper.list_length(edges)
-    local i = 0
-    while i < length do
-      local x = temper.list_get(edges, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-      temper.bytesbuilder_appendf64be(b, float64RoundToFloat32(x))
-    end
+  local length = temper.list_length(edges)
+  local i = 0
+  while i < length do
+    local x = temper.list_get(edges, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+    temper.bytesbuilder_appendf64be(b, float64RoundToFloat32(x))
   end
 end
 

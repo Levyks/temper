@@ -343,14 +343,12 @@ end
 local function bad(values)
   ---@param b temper.BytesBuilder
   local function fn(b)
-    do
-      local length = temper.list_length(values)
-      local i = 0
-      while i < length do
-        local v = temper.list_get(values, i)
-        i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-        temper.bytesbuilder_appendu8(b, v)
-      end
+    local length = temper.list_length(values)
+    local i = 0
+    while i < length do
+      local v = temper.list_get(values, i)
+      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
+      temper.bytesbuilder_appendu8(b, v)
     end
   end
   return built(fn)
@@ -386,12 +384,10 @@ local every = bytes4
 
 ---@param b temper.BytesBuilder
 local function fn4(b)
-  do
-    local i = 0
-    while i < 256 do
-      temper.bytesbuilder_appendu8(b, i)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-    end
+  local i = 0
+  while i < 256 do
+    temper.bytesbuilder_appendu8(b, i)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
 end
 

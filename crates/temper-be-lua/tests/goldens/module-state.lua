@@ -9,6 +9,9 @@ local count
 local limit
 ---@type string[]
 local prefixes
+---@type integer
+local steps
+local step
 
 ---@class module-state.Palette
 ---@field name string
@@ -46,6 +49,19 @@ local function store(n)
   exports.stored = n
 end
 
+---@return integer
+local function stepTwice()
+  steps = steps + 1 > 2147483647 and steps + 1 - 4294967296 or steps + 1
+  local stepped = step()
+  return stepped + steps < -2147483648 and stepped + steps + 4294967296 or (stepped + steps > 2147483647 and stepped + steps - 4294967296 or stepped + steps)
+end
+
+---@return integer
+function step()
+  steps = steps + 1 > 2147483647 and steps + 1 - 4294967296 or steps + 1
+  return steps
+end
+
 ---@return string
 local function report()
   return greeting .. " " .. bump() .. " of " .. limit .. " " .. exports.total
@@ -61,11 +77,13 @@ local local_ = 1
 prefixes = { "p-" }
 Palette.warm = Palette.named("warm")
 local favorite = Palette.warm
+steps = 0
 local_ = local_ + limit < -2147483648 and local_ + limit + 4294967296 or (local_ + limit > 2147483647 and local_ + limit - 4294967296 or local_ + limit)
 temper.log(report())
 temper.log(report())
 temper.log("local " .. local_)
 temper.log(Palette.warm.name .. " " .. favorite.name)
+temper.log("then " .. stepTwice())
 store(5)
 temper.log("stored " .. exports.stored)
 

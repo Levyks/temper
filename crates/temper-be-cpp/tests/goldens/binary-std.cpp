@@ -35,14 +35,12 @@ namespace core = temper::core;
 
 static std::shared_ptr<std::vector<uint8_t> const> bytesOf(std::shared_ptr<std::vector<int32_t>> const & values) {
   std::shared_ptr<std::vector<uint8_t>> b = core::BytesBuilder::make();
-  {
-    int32_t length = core::List::length<int32_t>(values);
-    int32_t i = 0;
-    while (i < length) {
-      int32_t v = core::List::get<int32_t>(values, i);
-      i = core::Int::add(i, 1);
-      core::BytesBuilder::appendU8(b, v);
-    }
+  int32_t length = core::List::length<int32_t>(values);
+  int32_t i = 0;
+  while (i < length) {
+    int32_t v = core::List::get<int32_t>(values, i);
+    i = core::Int::add(i, 1);
+    core::BytesBuilder::appendU8(b, v);
   }
   return core::BytesBuilder::toBytes(b);
 }
@@ -51,28 +49,26 @@ void global_init_init() {
   core::init_once([] {
     temper_std::global_init_binary();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
-    {
-      int32_t n = 0;
-      while (n <= 6) {
-        std::shared_ptr<std::vector<uint8_t> const> bytes = core::Bytes::slice(core::Bytes::toUtf8(TEMPER_STR("foobar")), 0, n);
-        core::Str base64 = temper_std::toBase64(bytes);
-        std::shared_ptr<std::vector<uint8_t> const> back;
-        try {
-          back = temper_std::fromBase64(base64);
-        } catch (core::TemperBubble const &) {
-          back = binary_std::bytesOf(core::List::make<int32_t>(238));
-        }
-        core::Str digits = temper_std::toHex(bytes);
-        std::shared_ptr<std::vector<uint8_t> const> again;
-        try {
-          again = temper_std::fromHex(digits);
-        } catch (core::TemperBubble const &) {
-          again = binary_std::bytesOf(core::List::make<int32_t>(238));
-        }
-        bool eq = core::Bytes::eq(back, bytes);
-        core::Console::log(console, "[" + base64 + "] [" + digits + "] " + core::Boolean::toString(eq) + " " + core::Boolean::toString(core::Bytes::eq(again, bytes)));
-        n = core::Int::add(n, 1);
+    int32_t n = 0;
+    while (n <= 6) {
+      std::shared_ptr<std::vector<uint8_t> const> bytes = core::Bytes::slice(core::Bytes::toUtf8(TEMPER_STR("foobar")), 0, n);
+      core::Str base64 = temper_std::toBase64(bytes);
+      std::shared_ptr<std::vector<uint8_t> const> back;
+      try {
+        back = temper_std::fromBase64(base64);
+      } catch (core::TemperBubble const &) {
+        back = binary_std::bytesOf(core::List::make<int32_t>(238));
       }
+      core::Str digits = temper_std::toHex(bytes);
+      std::shared_ptr<std::vector<uint8_t> const> again;
+      try {
+        again = temper_std::fromHex(digits);
+      } catch (core::TemperBubble const &) {
+        again = binary_std::bytesOf(core::List::make<int32_t>(238));
+      }
+      bool eq = core::Bytes::eq(back, bytes);
+      core::Console::log(console, "[" + base64 + "] [" + digits + "] " + core::Boolean::toString(eq) + " " + core::Boolean::toString(core::Bytes::eq(again, bytes)));
+      n = core::Int::add(n, 1);
     }
     std::shared_ptr<std::vector<uint8_t> const> foobar = core::Bytes::toUtf8(TEMPER_STR("foobar"));
     std::shared_ptr<std::vector<uint8_t> const> upper;
@@ -82,21 +78,19 @@ void global_init_init() {
       upper = binary_std::bytesOf(core::List::make<int32_t>());
     }
     core::Console::log(console, core::Boolean::toString(core::Bytes::eq(upper, foobar)));
-    {
-      std::shared_ptr<std::vector<core::Str>> list = core::List::make<core::Str>(TEMPER_STR("Zm9v YmFy"), TEMPER_STR("Zg="), TEMPER_STR("Zg==="), TEMPER_STR("Zm9vYg==Zg=="), TEMPER_STR("Zh=="), TEMPER_STR("Zm8_"), TEMPER_STR("Z"));
-      int32_t length = core::List::length<core::Str>(list);
-      int32_t i3 = 0;
-      while (i3 < length) {
-        core::Str text = core::List::get<core::Str>(list, i3);
-        i3 = core::Int::add(i3, 1);
-        std::shared_ptr<std::vector<uint8_t> const> value2;
-        try {
-          value2 = temper_std::fromBase64(text);
-        } catch (core::TemperBubble const &) {
-          value2 = binary_std::bytesOf(core::List::make<int32_t>());
-        }
-        core::Console::log(console, text + ": " + std::to_string(core::Bytes::length(value2)));
+    std::shared_ptr<std::vector<core::Str>> list = core::List::make<core::Str>(TEMPER_STR("Zm9v YmFy"), TEMPER_STR("Zg="), TEMPER_STR("Zg==="), TEMPER_STR("Zm9vYg==Zg=="), TEMPER_STR("Zh=="), TEMPER_STR("Zm8_"), TEMPER_STR("Z"));
+    int32_t length = core::List::length<core::Str>(list);
+    int32_t i3 = 0;
+    while (i3 < length) {
+      core::Str text = core::List::get<core::Str>(list, i3);
+      i3 = core::Int::add(i3, 1);
+      std::shared_ptr<std::vector<uint8_t> const> value2;
+      try {
+        value2 = temper_std::fromBase64(text);
+      } catch (core::TemperBubble const &) {
+        value2 = binary_std::bytesOf(core::List::make<int32_t>());
       }
+      core::Console::log(console, text + ": " + std::to_string(core::Bytes::length(value2)));
     }
     std::shared_ptr<std::vector<uint8_t> const> ff = binary_std::bytesOf(core::List::make<int32_t>(255, 254));
     std::shared_ptr<std::vector<uint8_t> const> urlDecoded;
@@ -140,15 +134,13 @@ void global_init_init() {
     temper_std::appendUleb128(out, int64_t{624485});
     temper_std::appendUleb128(out, int64_t{150});
     temper_std::appendUleb128(out, int64_t{-1});
-    {
-      std::shared_ptr<std::vector<int64_t>> list2 = core::List::make<int64_t>(int64_t{0}, int64_t{-1}, int64_t{1}, int64_t{-2}, int64_t{2147483647}, int64_t{-2147483648});
-      int32_t length2 = core::List::length<int64_t>(list2);
-      int32_t i4 = 0;
-      while (i4 < length2) {
-        int64_t v = core::List::get<int64_t>(list2, i4);
-        i4 = core::Int::add(i4, 1);
-        temper_std::appendZigzag(out, v);
-      }
+    std::shared_ptr<std::vector<int64_t>> list2 = core::List::make<int64_t>(int64_t{0}, int64_t{-1}, int64_t{1}, int64_t{-2}, int64_t{2147483647}, int64_t{-2147483648});
+    int32_t length2 = core::List::length<int64_t>(list2);
+    int32_t i4 = 0;
+    while (i4 < length2) {
+      int64_t v = core::List::get<int64_t>(list2, i4);
+      i4 = core::Int::add(i4, 1);
+      temper_std::appendZigzag(out, v);
     }
     std::shared_ptr<std::vector<uint8_t> const> varints = core::BytesBuilder::toBytes(out);
     core::Console::log(console, temper_std::toHex(varints));
@@ -176,18 +168,16 @@ void global_init_init() {
     core::Str unsignedString = temper_std::toUnsignedString(value7);
     core::Console::log(console, string + unsignedString + " " + std::to_string(reader->get_position()));
     std::shared_ptr<std::string> zigzags = core::StringBuilder::make();
-    {
-      int32_t i = 0;
-      while (i < 6) {
-        int64_t value8;
-        try {
-          value8 = reader->readZigzag();
-        } catch (core::TemperBubble const &) {
-          value8 = int64_t{-9};
-        }
-        core::StringBuilder::append(zigzags, " " + std::to_string(value8));
-        i = core::Int::add(i, 1);
+    int32_t i = 0;
+    while (i < 6) {
+      int64_t value8;
+      try {
+        value8 = reader->readZigzag();
+      } catch (core::TemperBubble const &) {
+        value8 = int64_t{-9};
       }
+      core::StringBuilder::append(zigzags, " " + std::to_string(value8));
+      i = core::Int::add(i, 1);
     }
     core::Str value9 = core::StringBuilder::toString(zigzags);
     core::Console::log(console, "zigzag:" + value9 + " " + std::to_string(reader->get_remaining()));
@@ -195,12 +185,10 @@ void global_init_init() {
     int64_t value10 = temper_std::zigzagEncode(int64_t{-2147483648});
     core::Console::log(console, std::to_string(int64) + " " + std::to_string(value10) + " " + std::to_string(temper_std::zigzagDecode(int64_t{4294967295})));
     std::shared_ptr<std::vector<uint8_t>> sixtyFiveBits = core::BytesBuilder::make();
-    {
-      int32_t i2 = 0;
-      while (i2 < 9) {
-        core::BytesBuilder::appendU8(sixtyFiveBits, 128);
-        i2 = core::Int::add(i2, 1);
-      }
+    int32_t i2 = 0;
+    while (i2 < 9) {
+      core::BytesBuilder::appendU8(sixtyFiveBits, 128);
+      i2 = core::Int::add(i2, 1);
     }
     core::BytesBuilder::appendU8(sixtyFiveBits, 2);
     std::shared_ptr<temper_std::BytesReader> tooLong = temper_std::BytesReader::make(core::BytesBuilder::toBytes(sixtyFiveBits));

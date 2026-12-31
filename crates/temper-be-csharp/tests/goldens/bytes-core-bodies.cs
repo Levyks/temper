@@ -338,18 +338,16 @@ public static class BytesGlobal
     internal static string ToHex(byte[] b)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (i < b.Length)
         {
-            int i = 0;
-            while (i < b.Length)
+            int v = BytesSupport.Get(b, i);
+            if (v < 16)
             {
-                int v = BytesSupport.Get(b, i);
-                if (v < 16)
-                {
-                    @out.Append('0');
-                }
-                @out.Append(Core.ConvertToString(v, 16));
-                i = i + 1;
+                @out.Append('0');
             }
+            @out.Append(Core.ConvertToString(v, 16));
+            i = i + 1;
         }
         return @out.ToString();
     }
@@ -365,14 +363,12 @@ public static class BytesGlobal
     internal static string Codes(string s)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (StringUtil.HasIndex(s, i))
         {
-            int i = 0;
-            while (StringUtil.HasIndex(s, i))
-            {
-                int c = StringUtil.Get(s, i);
-                i = StringUtil.Next(s, i);
-                @out.Append(" " + Core.ConvertToString(c, 16));
-            }
+            int c = StringUtil.Get(s, i);
+            i = StringUtil.Next(s, i);
+            @out.Append(" " + Core.ConvertToString(c, 16));
         }
         return @out.ToString();
     }
@@ -381,15 +377,13 @@ public static class BytesGlobal
     {
         void fn(BytesBuilder b)
         {
+            int length = values.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = values.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    int v = Listed.Get(values, i);
-                    i = i + 1;
-                    BytesSupport.AppendU8(b, v);
-                }
+                int v = Listed.Get(values, i);
+                i = i + 1;
+                BytesSupport.AppendU8(b, v);
             }
         }
         return Built(fn);
@@ -441,13 +435,11 @@ public static class BytesGlobal
         byte[] every = bytes4;
         void fn4(BytesBuilder b)
         {
+            int i = 0;
+            while (i < 256)
             {
-                int i = 0;
-                while (i < 256)
-                {
-                    BytesSupport.AppendU8(b, i);
-                    i = i + 1;
-                }
+                BytesSupport.AppendU8(b, i);
+                i = i + 1;
             }
         }
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{every.Length} {BytesSupport.Get(every, 0)} {BytesSupport.Get(every, 127)} {BytesSupport.Get(every, 255)} {(BytesSupport.Eq(every, Built(fn4)) ? "true" : "false")}"));
@@ -567,27 +559,25 @@ public static class BytesGlobal
             t1 = "invalid";
         }
         console.Log(@string + (t1 == text ? "true" : "false"));
+        IReadOnlyList<IReadOnlyList<int>> list = Listed.CreateReadOnlyList<IReadOnlyList<int>>(Listed.CreateReadOnlyList<int>(192, 175), Listed.CreateReadOnlyList<int>(237, 160, 128), Listed.CreateReadOnlyList<int>(244, 144, 128, 128), Listed.CreateReadOnlyList<int>(226, 130));
+        int length = list.Count;
+        int i2 = 0;
+        while (i2 < length)
         {
-            IReadOnlyList<IReadOnlyList<int>> list = Listed.CreateReadOnlyList<IReadOnlyList<int>>(Listed.CreateReadOnlyList<int>(192, 175), Listed.CreateReadOnlyList<int>(237, 160, 128), Listed.CreateReadOnlyList<int>(244, 144, 128, 128), Listed.CreateReadOnlyList<int>(226, 130));
-            int length = list.Count;
-            int i2 = 0;
-            while (i2 < length)
+            IReadOnlyList<int> input = Listed.Get(list, i2);
+            i2 = i2 + 1;
+            byte[] bytes = Bad(input);
+            string value1 = ToHex(bytes) + ": ";
+            string t2;
+            try
             {
-                IReadOnlyList<int> input = Listed.Get(list, i2);
-                i2 = i2 + 1;
-                byte[] bytes = Bad(input);
-                string value1 = ToHex(bytes) + ": ";
-                string t2;
-                try
-                {
-                    t2 = StringFromUtf8(bytes);
-                }
-                catch
-                {
-                    t2 = "invalid";
-                }
-                console.Log(value1 + t2 + Codes(StringFromUtf8_Lossy(bytes)));
+                t2 = StringFromUtf8(bytes);
             }
+            catch
+            {
+                t2 = "invalid";
+            }
+            console.Log(value1 + t2 + Codes(StringFromUtf8_Lossy(bytes)));
         }
         string lossy = StringFromUtf8_Lossy(Bad(Listed.CreateReadOnlyList<int>(225, 128, 226, 240, 145, 146, 241, 191, 65)));
         console.Log("lossy:" + Codes(lossy));

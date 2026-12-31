@@ -12,15 +12,13 @@ public static class BinaryStdGlobal
     internal static byte[] BytesOf(IReadOnlyList<int> values)
     {
         BytesBuilder b = BytesSupport.NewBuilder();
+        int length = values.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = values.Count;
-            int i = 0;
-            while (i < length)
-            {
-                int v = Listed.Get(values, i);
-                i = i + 1;
-                BytesSupport.AppendU8(b, v);
-            }
+            int v = Listed.Get(values, i);
+            i = i + 1;
+            BytesSupport.AppendU8(b, v);
         }
         return BytesSupport.ToBytes(b);
     }
@@ -28,34 +26,32 @@ public static class BinaryStdGlobal
     static BinaryStdGlobal()
     {
         ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("BinaryStd");
+        int n = 0;
+        while (n <= 6)
         {
-            int n = 0;
-            while (n <= 6)
+            byte[] bytes = BytesSupport.Slice(BytesSupport.ToUtf8("foobar"), 0, n);
+            string base64 = BinaryGlobal.ToBase64(bytes);
+            byte[] back;
+            try
             {
-                byte[] bytes = BytesSupport.Slice(BytesSupport.ToUtf8("foobar"), 0, n);
-                string base64 = BinaryGlobal.ToBase64(bytes);
-                byte[] back;
-                try
-                {
-                    back = BinaryGlobal.FromBase64(base64);
-                }
-                catch
-                {
-                    back = BytesOf(Listed.CreateReadOnlyList<int>(238));
-                }
-                string digits = BinaryGlobal.ToHex(bytes);
-                byte[] again;
-                try
-                {
-                    again = BinaryGlobal.FromHex(digits);
-                }
-                catch
-                {
-                    again = BytesOf(Listed.CreateReadOnlyList<int>(238));
-                }
-                console.Log("[" + base64 + "] [" + digits + "] " + (BytesSupport.Eq(back, bytes) ? "true" : "false") + " " + (BytesSupport.Eq(again, bytes) ? "true" : "false"));
-                n = n + 1;
+                back = BinaryGlobal.FromBase64(base64);
             }
+            catch
+            {
+                back = BytesOf(Listed.CreateReadOnlyList<int>(238));
+            }
+            string digits = BinaryGlobal.ToHex(bytes);
+            byte[] again;
+            try
+            {
+                again = BinaryGlobal.FromHex(digits);
+            }
+            catch
+            {
+                again = BytesOf(Listed.CreateReadOnlyList<int>(238));
+            }
+            console.Log("[" + base64 + "] [" + digits + "] " + (BytesSupport.Eq(back, bytes) ? "true" : "false") + " " + (BytesSupport.Eq(again, bytes) ? "true" : "false"));
+            n = n + 1;
         }
         byte[] foobar = BytesSupport.ToUtf8("foobar");
         byte[] upper;
@@ -68,25 +64,23 @@ public static class BinaryStdGlobal
             upper = BytesOf(Listed.CreateReadOnlyList<int>());
         }
         console.Log(BytesSupport.Eq(upper, foobar) ? "true" : "false");
+        IReadOnlyList<string> list = Listed.CreateReadOnlyList<string>("Zm9v YmFy", "Zg=", "Zg===", "Zm9vYg==Zg==", "Zh==", "Zm8_", "Z");
+        int length = list.Count;
+        int i3 = 0;
+        while (i3 < length)
         {
-            IReadOnlyList<string> list = Listed.CreateReadOnlyList<string>("Zm9v YmFy", "Zg=", "Zg===", "Zm9vYg==Zg==", "Zh==", "Zm8_", "Z");
-            int length = list.Count;
-            int i3 = 0;
-            while (i3 < length)
+            string text = Listed.Get(list, i3);
+            i3 = i3 + 1;
+            byte[] t1;
+            try
             {
-                string text = Listed.Get(list, i3);
-                i3 = i3 + 1;
-                byte[] t1;
-                try
-                {
-                    t1 = BinaryGlobal.FromBase64(text);
-                }
-                catch
-                {
-                    t1 = BytesOf(Listed.CreateReadOnlyList<int>());
-                }
-                console.Log(text + ": " + t1.Length.ToString(CultureInfo.InvariantCulture));
+                t1 = BinaryGlobal.FromBase64(text);
             }
+            catch
+            {
+                t1 = BytesOf(Listed.CreateReadOnlyList<int>());
+            }
+            console.Log(text + ": " + t1.Length.ToString(CultureInfo.InvariantCulture));
         }
         byte[] ff = BytesOf(Listed.CreateReadOnlyList<int>(255, 254));
         byte[] urlDecoded;
@@ -140,16 +134,14 @@ public static class BinaryStdGlobal
         BinaryGlobal.AppendUleb128(@out, 624485L);
         BinaryGlobal.AppendUleb128(@out, 150L);
         BinaryGlobal.AppendUleb128(@out, -1L);
+        IReadOnlyList<long> list2 = Listed.CreateReadOnlyList<long>(0L, -1L, 1L, -2L, 2147483647L, -2147483648L);
+        int length2 = list2.Count;
+        int i4 = 0;
+        while (i4 < length2)
         {
-            IReadOnlyList<long> list2 = Listed.CreateReadOnlyList<long>(0L, -1L, 1L, -2L, 2147483647L, -2147483648L);
-            int length2 = list2.Count;
-            int i4 = 0;
-            while (i4 < length2)
-            {
-                long v = Listed.Get(list2, i4);
-                i4 = i4 + 1;
-                BinaryGlobal.AppendZigzag(@out, v);
-            }
+            long v = Listed.Get(list2, i4);
+            i4 = i4 + 1;
+            BinaryGlobal.AppendZigzag(@out, v);
         }
         byte[] varints = BytesSupport.ToBytes(@out);
         console.Log(BinaryGlobal.ToHex(varints));
@@ -185,33 +177,29 @@ public static class BinaryStdGlobal
         }
         console.Log(@string + BinaryGlobal.ToUnsignedString(t4) + " " + reader.Position.ToString(CultureInfo.InvariantCulture));
         StringBuilder zigzags = new StringBuilder();
+        int i = 0;
+        while (i < 6)
         {
-            int i = 0;
-            while (i < 6)
+            long t5;
+            try
             {
-                long t5;
-                try
-                {
-                    t5 = reader.ReadZigzag();
-                }
-                catch
-                {
-                    t5 = -9L;
-                }
-                zigzags.Append(" " + t5.ToString(CultureInfo.InvariantCulture));
-                i = i + 1;
+                t5 = reader.ReadZigzag();
             }
+            catch
+            {
+                t5 = -9L;
+            }
+            zigzags.Append(" " + t5.ToString(CultureInfo.InvariantCulture));
+            i = i + 1;
         }
         console.Log("zigzag:" + zigzags.ToString() + " " + reader.Remaining.ToString(CultureInfo.InvariantCulture));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{BinaryGlobal.ZigzagEncode(2147483647L)} {BinaryGlobal.ZigzagEncode(-2147483648L)} {BinaryGlobal.ZigzagDecode(4294967295L)}"));
         BytesBuilder sixtyFiveBits = BytesSupport.NewBuilder();
+        int i2 = 0;
+        while (i2 < 9)
         {
-            int i2 = 0;
-            while (i2 < 9)
-            {
-                BytesSupport.AppendU8(sixtyFiveBits, 128);
-                i2 = i2 + 1;
-            }
+            BytesSupport.AppendU8(sixtyFiveBits, 128);
+            i2 = i2 + 1;
         }
         BytesSupport.AppendU8(sixtyFiveBits, 2);
         BytesReader tooLong = new BytesReader(BytesSupport.ToBytes(sixtyFiveBits));

@@ -25,18 +25,16 @@ public static class BytesMatrixGlobal
     internal static string ToHex(byte[] b)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (i < b.Length)
         {
-            int i = 0;
-            while (i < b.Length)
+            int v = BytesSupport.Get(b, i);
+            if (v < 16)
             {
-                int v = BytesSupport.Get(b, i);
-                if (v < 16)
-                {
-                    @out.Append('0');
-                }
-                @out.Append(Core.ConvertToString(v, 16));
-                i = i + 1;
+                @out.Append('0');
             }
+            @out.Append(Core.ConvertToString(v, 16));
+            i = i + 1;
         }
         return @out.ToString();
     }
@@ -117,102 +115,88 @@ public static class BytesMatrixGlobal
         }
         void fn2(BytesBuilder b)
         {
+            int length = u16s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = u16s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    int v = Listed.Get(u16s, i);
-                    i = i + 1;
-                    BytesSupport.AppendU16Be(b, v);
-                    BytesSupport.AppendU16Le(b, v);
-                }
+                int v = Listed.Get(u16s, i);
+                i = i + 1;
+                BytesSupport.AppendU16Be(b, v);
+                BytesSupport.AppendU16Le(b, v);
             }
         }
         void fn3(BytesBuilder b)
         {
+            int length = i16s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = i16s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    int v = Listed.Get(i16s, i);
-                    i = i + 1;
-                    BytesSupport.AppendI16Be(b, v);
-                    BytesSupport.AppendI16Le(b, v);
-                }
+                int v = Listed.Get(i16s, i);
+                i = i + 1;
+                BytesSupport.AppendI16Be(b, v);
+                BytesSupport.AppendI16Le(b, v);
             }
         }
         void fn4(BytesBuilder b)
         {
+            int length = i32s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = i32s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    int v = Listed.Get(i32s, i);
-                    i = i + 1;
-                    BytesSupport.AppendI32Be(b, v);
-                    BytesSupport.AppendI32Le(b, v);
-                }
+                int v = Listed.Get(i32s, i);
+                i = i + 1;
+                BytesSupport.AppendI32Be(b, v);
+                BytesSupport.AppendI32Le(b, v);
             }
         }
         void fn5(BytesBuilder b)
         {
+            int length = u32s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = u32s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    long v = Listed.Get(u32s, i);
-                    i = i + 1;
-                    BytesSupport.AppendU32Be(b, v);
-                    BytesSupport.AppendU32Le(b, v);
-                }
+                long v = Listed.Get(u32s, i);
+                i = i + 1;
+                BytesSupport.AppendU32Be(b, v);
+                BytesSupport.AppendU32Le(b, v);
             }
         }
         void fn6(BytesBuilder b)
         {
+            int length = i64s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = i64s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    long v = Listed.Get(i64s, i);
-                    i = i + 1;
-                    BytesSupport.AppendI64Be(b, v);
-                    BytesSupport.AppendI64Le(b, v);
-                    BytesSupport.AppendI64Be(b, v);
-                    BytesSupport.AppendI64Le(b, v);
-                }
+                long v = Listed.Get(i64s, i);
+                i = i + 1;
+                BytesSupport.AppendI64Be(b, v);
+                BytesSupport.AppendI64Le(b, v);
+                BytesSupport.AppendI64Be(b, v);
+                BytesSupport.AppendI64Le(b, v);
             }
         }
         void fn7(BytesBuilder b)
         {
+            int length = f32s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = f32s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    double v = Listed.Get(f32s, i);
-                    i = i + 1;
-                    BytesSupport.AppendF32Be(b, v);
-                    BytesSupport.AppendF32Le(b, v);
-                }
+                double v = Listed.Get(f32s, i);
+                i = i + 1;
+                BytesSupport.AppendF32Be(b, v);
+                BytesSupport.AppendF32Le(b, v);
             }
         }
         void fn8(BytesBuilder b)
         {
+            int length = f64s.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = f64s.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    double v = Listed.Get(f64s, i);
-                    i = i + 1;
-                    BytesSupport.AppendF64Be(b, v);
-                    BytesSupport.AppendF64Le(b, v);
-                }
+                double v = Listed.Get(f64s, i);
+                i = i + 1;
+                BytesSupport.AppendF64Be(b, v);
+                BytesSupport.AppendF64Le(b, v);
             }
         }
         IReadOnlyList<byte[]> groups = Listed.CreateReadOnlyList<byte[]>(Written(fn), Written(fn2), Written(fn3), Written(fn4), Written(fn5), Written(fn6), Written(fn7), Written(fn8), Written((BytesBuilder b) => BytesSupport.AppendUtf8(b, text)));
@@ -247,95 +231,79 @@ public static class BytesMatrixGlobal
                 at = at + 1;
             }
         }
+        int at2 = 5;
+        while (at2 < 10)
         {
-            int at2 = 5;
-            while (at2 < 10)
-            {
-                line.Append(" " + BytesSupport.GetI8(g0, at2).ToString(CultureInfo.InvariantCulture));
-                at2 = at2 + 1;
-            }
+            line.Append(" " + BytesSupport.GetI8(g0, at2).ToString(CultureInfo.InvariantCulture));
+            at2 = at2 + 1;
         }
         console.Log("u8 i8:" + line.ToString());
         byte[] g1 = Listed.Get(goldens, 1);
         StringBuilder u16Line = new StringBuilder();
+        int at3 = 0;
+        while (at3 < g1.Length)
         {
-            int at3 = 0;
-            while (at3 < g1.Length)
-            {
-                u16Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetU16Be(g1, at3)}/{BytesSupport.GetU16Le(g1, at3 + 2)}"));
-                at3 = at3 + 4;
-            }
+            u16Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetU16Be(g1, at3)}/{BytesSupport.GetU16Le(g1, at3 + 2)}"));
+            at3 = at3 + 4;
         }
         console.Log("u16:" + u16Line.ToString());
         byte[] g2 = Listed.Get(goldens, 2);
         StringBuilder i16Line = new StringBuilder();
+        int at4 = 0;
+        while (at4 < g2.Length)
         {
-            int at4 = 0;
-            while (at4 < g2.Length)
-            {
-                i16Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI16Be(g2, at4)}/{BytesSupport.GetI16Le(g2, at4 + 2)}"));
-                at4 = at4 + 4;
-            }
+            i16Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI16Be(g2, at4)}/{BytesSupport.GetI16Le(g2, at4 + 2)}"));
+            at4 = at4 + 4;
         }
         console.Log("i16:" + i16Line.ToString());
         byte[] g3 = Listed.Get(goldens, 3);
         StringBuilder i32Line = new StringBuilder();
+        int at5 = 0;
+        while (at5 < g3.Length)
         {
-            int at5 = 0;
-            while (at5 < g3.Length)
-            {
-                i32Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI32Be(g3, at5)}/{BytesSupport.GetI32Le(g3, at5 + 4)}"));
-                at5 = at5 + 8;
-            }
+            i32Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI32Be(g3, at5)}/{BytesSupport.GetI32Le(g3, at5 + 4)}"));
+            at5 = at5 + 8;
         }
         console.Log("i32:" + i32Line.ToString());
         byte[] g4 = Listed.Get(goldens, 4);
         StringBuilder u32Line = new StringBuilder();
+        int at6 = 0;
+        while (at6 < g4.Length)
         {
-            int at6 = 0;
-            while (at6 < g4.Length)
-            {
-                u32Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetU32Be(g4, at6)}/{BytesSupport.GetU32Le(g4, at6 + 4)}"));
-                at6 = at6 + 8;
-            }
+            u32Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetU32Be(g4, at6)}/{BytesSupport.GetU32Le(g4, at6 + 4)}"));
+            at6 = at6 + 8;
         }
         console.Log("u32:" + u32Line.ToString());
         byte[] g5 = Listed.Get(goldens, 5);
         StringBuilder i64Line = new StringBuilder();
+        int at7 = 0;
+        while (at7 < g5.Length)
         {
-            int at7 = 0;
-            while (at7 < g5.Length)
-            {
-                i64Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI64Be(g5, at7)}/{BytesSupport.GetI64Le(g5, at7 + 8)}/{BytesSupport.GetI64Be(g5, at7 + 16)}/{BytesSupport.GetI64Le(g5, at7 + 24)}"));
-                at7 = at7 + 32;
-            }
+            i64Line.Append(string.Create(CultureInfo.InvariantCulture, $" {BytesSupport.GetI64Be(g5, at7)}/{BytesSupport.GetI64Le(g5, at7 + 8)}/{BytesSupport.GetI64Be(g5, at7 + 16)}/{BytesSupport.GetI64Le(g5, at7 + 24)}"));
+            at7 = at7 + 32;
         }
         console.Log("i64 u64:" + i64Line.ToString());
         g6 = Listed.Get(goldens, 6);
         void fn10(BytesBuilder b)
         {
+            int at = 0;
+            while (at < g6.Length)
             {
-                int at = 0;
-                while (at < g6.Length)
-                {
-                    BytesSupport.AppendF32Be(b, BytesSupport.GetF32Be(g6, at));
-                    BytesSupport.AppendF32Le(b, BytesSupport.GetF32Le(g6, at + 4));
-                    at = at + 8;
-                }
+                BytesSupport.AppendF32Be(b, BytesSupport.GetF32Be(g6, at));
+                BytesSupport.AppendF32Le(b, BytesSupport.GetF32Le(g6, at + 4));
+                at = at + 8;
             }
         }
         byte[] f32Back = Written(fn10);
         g7 = Listed.Get(goldens, 7);
         void fn11(BytesBuilder b)
         {
+            int at = 0;
+            while (at < g7.Length)
             {
-                int at = 0;
-                while (at < g7.Length)
-                {
-                    BytesSupport.AppendF64Be(b, BytesSupport.GetF64Be(g7, at));
-                    BytesSupport.AppendF64Le(b, BytesSupport.GetF64Le(g7, at + 8));
-                    at = at + 16;
-                }
+                BytesSupport.AppendF64Be(b, BytesSupport.GetF64Be(g7, at));
+                BytesSupport.AppendF64Le(b, BytesSupport.GetF64Le(g7, at + 8));
+                at = at + 16;
             }
         }
         byte[] f64Back = Written(fn11);
@@ -350,43 +318,37 @@ public static class BytesMatrixGlobal
             decoded = "invalid";
         }
         StringBuilder codes = new StringBuilder();
+        int i3 = 0;
+        while (StringUtil.HasIndex(decoded, i3))
         {
-            int i3 = 0;
-            while (StringUtil.HasIndex(decoded, i3))
-            {
-                int c = StringUtil.Get(decoded, i3);
-                i3 = StringUtil.Next(decoded, i3);
-                codes.Append(" " + Core.ConvertToString(c, 16));
-            }
+            int c = StringUtil.Get(decoded, i3);
+            i3 = StringUtil.Next(decoded, i3);
+            codes.Append(" " + Core.ConvertToString(c, 16));
         }
         console.Log("utf-8 " + (decoded == text ? "true" : "false") + ":" + codes.ToString());
         double largest32 = (two - Math.Pow(two, -23.0)) * Math.Pow(two, 127.0);
         edges = Listed.CreateReadOnlyList<double>(0.3333333333333333, 1.0 + Math.Pow(two, -24.0), 1.0 + 3.0 * Math.Pow(two, -24.0), largest32 + Math.Pow(two, 102.0), largest32 + Math.Pow(two, 103.0), -0.0, double.PositiveInfinity, double.NegativeInfinity, double.NaN);
         void fn12(BytesBuilder b)
         {
+            int length = edges.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = edges.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    double x = Listed.Get(edges, i);
-                    i = i + 1;
-                    BytesSupport.AppendI32Be(b, Float64.ToFloat32Bits(x));
-                }
+                double x = Listed.Get(edges, i);
+                i = i + 1;
+                BytesSupport.AppendI32Be(b, Float64.ToFloat32Bits(x));
             }
         }
         console.Log(ToHex(Written(fn12)));
         void fn13(BytesBuilder b)
         {
+            int length = edges.Count;
+            int i = 0;
+            while (i < length)
             {
-                int length = edges.Count;
-                int i = 0;
-                while (i < length)
-                {
-                    double x = Listed.Get(edges, i);
-                    i = i + 1;
-                    BytesSupport.AppendF64Be(b, Float64.RoundToFloat32(x));
-                }
+                double x = Listed.Get(edges, i);
+                i = i + 1;
+                BytesSupport.AppendF64Be(b, Float64.RoundToFloat32(x));
             }
         }
         console.Log(ToHex(Written(fn13)));

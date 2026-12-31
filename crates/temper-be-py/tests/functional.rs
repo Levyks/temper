@@ -61,13 +61,14 @@ use temper_be_py::{OutFile, PY, translate};
 use temper_be_testkit::{self as kit, Case, Goldens};
 
 /// The shared programs that Python's translation covers so far.
-const PROGRAMS: [&str; 26] = [
+const PROGRAMS: [&str; 28] = [
     "bytes",
     "binary-std",
     "layouts",
     "bytes-host",
     "bytes-matrix",
     "classes",
+    "spreads",
     "nullables",
     "generics",
     "functions",
@@ -87,6 +88,7 @@ const PROGRAMS: [&str; 26] = [
     "generic-null-checks",
     "core-numbers",
     "callback-changes",
+    "blocks",
     "generic-references",
 ];
 

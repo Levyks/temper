@@ -176,12 +176,10 @@ end
 ---@param this locals.Hub
 ---@param item any
 function Hub.methods.actionPerformed(this, item)
-  do
-    local i = 0
-    while i < temper.listbuilder_length(this.handlers) do
-      temper.listed_get(this.handlers, i)(item)
-      i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
-    end
+  local i = 0
+  while i < temper.listbuilder_length(this.handlers) do
+    temper.listed_get(this.handlers, i)(item)
+    i = i + 1 > 2147483647 and i + 1 - 4294967296 or i + 1
   end
 end
 

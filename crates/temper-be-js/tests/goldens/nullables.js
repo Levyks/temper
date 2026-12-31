@@ -112,12 +112,10 @@ export function stops() {
  * @returns {number}
  */
 function orZero(x) {
-  {
-    if (x == null) {
-      return 0;
-    } else {
-      return x;
-    }
+  if (x == null) {
+    return 0;
+  } else {
+    return x;
   }
 }
 

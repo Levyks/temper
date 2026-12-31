@@ -1,8 +1,10 @@
 import { type } from "@temperlang/core";
 import { Ratio, ratioOf, share } from "./core.js";
+import { garage } from "./garage.js";
 import { applied, base, bump, calls, intDoubled, twice } from "./helpers.js";
 import { greet } from "./helpers/deep.js";
 import { describe } from "./machine.js";
+import { Both, Spot, Tag } from "./state.js";
 
 /**
  * @param {number} n
@@ -70,3 +72,29 @@ let t$2;
   t$2 = right == null ? false : left2.eq(right);
 }
 console.log(`${t$1} ${t$0} ${!t$2}`);
+/** @type {Spot} */
+let t$3;
+{
+  const spread = new Spot(1, 2);
+  t$3 = new Spot(spread.x, 5);
+}
+const moved = t$3;
+/** @type {Tag} */
+let t$4;
+{
+  const spread2 = new Tag("t");
+  t$4 = new Tag(spread2.name, 3);
+}
+const tag = t$4;
+/** @type {Both<string | null>} */
+let t$5;
+{
+  /** @type {Both<string | null>} */
+  const spread3 = new Both(null, "b");
+  t$5 = new Both(spread3.first, "c");
+}
+/** @type {Both<string | null>} */
+const both = t$5;
+const names = `${tag.name ?? "-"} ${both.first ?? "-"} ${both.second ?? "-"}`;
+console.log(`spot ${moved.x} ${moved.y} ${names} ${tag.with_(1)}`);
+console.log(garage());

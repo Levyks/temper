@@ -17,17 +17,15 @@ import {
  */
 function toHex(b) {
   const out = [""];
-  {
-    let i = 0;
-    while (i < b.length) {
-      const v = bytesGet(b, i);
-      if (v < 16) {
-        out[0] += "0";
-      }
-      const t$0 = v.toString(16);
-      out[0] += t$0;
-      i = (i + 1) | 0;
+  let i = 0;
+  while (i < b.length) {
+    const v = bytesGet(b, i);
+    if (v < 16) {
+      out[0] += "0";
     }
+    const t$0 = v.toString(16);
+    out[0] += t$0;
+    i = (i + 1) | 0;
   }
   return out[0];
 }

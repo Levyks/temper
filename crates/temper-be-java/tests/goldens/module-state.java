@@ -16,6 +16,7 @@ public final class ModuleStateGlobal {
     public static volatile int stored;
     static final List<String> prefixes;
     public static final Palette favorite;
+    static volatile int steps;
 
     static int bump() {
         synchronized (ModuleStateGlobal.class) {
@@ -33,6 +34,21 @@ public final class ModuleStateGlobal {
 
     public static void store(int n) {
         stored = n;
+    }
+
+    static int stepTwice() {
+        synchronized (ModuleStateGlobal.class) {
+            steps = steps + 1;
+        }
+        int stepped = step();
+        return stepped + steps;
+    }
+
+    static int step() {
+        synchronized (ModuleStateGlobal.class) {
+            steps = steps + 1;
+        }
+        return steps;
     }
 
     public static String report() {
@@ -53,11 +69,13 @@ public final class ModuleStateGlobal {
         prefixes = List.<String>of("p-");
         Palette.warm = Palette.named("warm");
         favorite = Palette.warm;
+        steps = 0;
         local = local + limit;
         console.log(report());
         console.log(report());
         console.log("local " + local);
         console.log(Palette.warm.name + " " + favorite.name);
+        console.log("then " + stepTwice());
         store(5);
         console.log("stored " + stored);
     }

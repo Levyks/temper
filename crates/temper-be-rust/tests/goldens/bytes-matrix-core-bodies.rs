@@ -133,14 +133,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 .unwrap_or_else(|_| panic!());
             let groups: temper_core::List<Arc<[u8]>> = Arc::new(vec![
                 written(Arc::new(move |b: Arc<std::sync::RwLock<Vec<u8>>>| {
-                    {
-                        let length = temper_core::ListedTrait::len(&u8_s());
-                        let mut i: i32 = 0;
-                        while i < length {
-                            let v = temper_core::ListedTrait::get(&u8_s(), i);
-                            i = i.wrapping_add(1);
-                            temper_core::bytes::builder::append_u8(&b, v);
-                        }
+                    let length = temper_core::ListedTrait::len(&u8_s());
+                    let mut i: i32 = 0;
+                    while i < length {
+                        let v = temper_core::ListedTrait::get(&u8_s(), i);
+                        i = i.wrapping_add(1);
+                        temper_core::bytes::builder::append_u8(&b, v);
                     }
                     let length = temper_core::ListedTrait::len(&i8_s());
                     let mut i: i32 = 0;
@@ -226,14 +224,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     temper_core::bytes::builder::append_utf8(&b, text());
                 })),
             ]);
-            {
-                let length = temper_core::ListedTrait::len(&groups);
-                let mut i2: i32 = 0;
-                while i2 < length {
-                    let g = temper_core::ListedTrait::get(&groups, i2);
-                    i2 = i2.wrapping_add(1);
-                    println!("{}", to_hex(g.clone()));
-                }
+            let length = temper_core::ListedTrait::len(&groups);
+            let mut i2: i32 = 0;
+            while i2 < length {
+                let g = temper_core::ListedTrait::get(&groups, i2);
+                i2 = i2.wrapping_add(1);
+                println!("{}", to_hex(g.clone()));
             }
             let goldens: temper_core::List<Arc<[u8]>> = Arc::new(vec![
                 bytes.clone(),
@@ -247,123 +243,107 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 bytes9.clone(),
             ]);
             let mut same = true;
-            {
-                let mut i: i32 = 0;
-                while i < temper_core::ListedTrait::len(&groups) {
-                    same = same && temper_core::ListedTrait::get(&groups, i)
-                        == temper_core::ListedTrait::get(&goldens, i);
-                    i = i.wrapping_add(1);
-                }
+            let mut i: i32 = 0;
+            while i < temper_core::ListedTrait::len(&groups) {
+                same = same && temper_core::ListedTrait::get(&groups, i)
+                    == temper_core::ListedTrait::get(&goldens, i);
+                i = i.wrapping_add(1);
             }
             println!("same {same}");
             let line = Arc::new(std::sync::RwLock::new(String::new()));
             let g0 = temper_core::ListedTrait::get(&goldens, 0);
-            {
-                let mut at: i32 = 0;
-                while at < 5 {
-                    temper_core::string::builder::append(
-                        &line,
-                        Arc::new(format!(" {}", temper_core::bytes::get(&g0, at))),
-                    );
-                    at = at.wrapping_add(1);
-                }
+            let mut at: i32 = 0;
+            while at < 5 {
+                temper_core::string::builder::append(
+                    &line,
+                    Arc::new(format!(" {}", temper_core::bytes::get(&g0, at))),
+                );
+                at = at.wrapping_add(1);
             }
-            {
-                let mut at2: i32 = 5;
-                while at2 < 10 {
-                    temper_core::string::builder::append(
-                        &line,
-                        Arc::new(format!(" {}", temper_core::bytes::get_i8(&g0, at2))),
-                    );
-                    at2 = at2.wrapping_add(1);
-                }
+            let mut at2: i32 = 5;
+            while at2 < 10 {
+                temper_core::string::builder::append(
+                    &line,
+                    Arc::new(format!(" {}", temper_core::bytes::get_i8(&g0, at2))),
+                );
+                at2 = at2.wrapping_add(1);
             }
             println!("u8 i8:{}", temper_core::string::builder::to_string(&line));
             let g1 = temper_core::ListedTrait::get(&goldens, 1);
             let u16_line = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut at3: i32 = 0;
-                while at3 < temper_core::bytes::len(&g1) {
-                    temper_core::string::builder::append(
-                        &u16_line,
-                        Arc::new(format!(
-                            " {}/{}",
-                            temper_core::bytes::get_u16_be(&g1, at3),
-                            temper_core::bytes::get_u16_le(&g1, at3.wrapping_add(2))
-                        )),
-                    );
-                    at3 = at3.wrapping_add(4);
-                }
+            let mut at3: i32 = 0;
+            while at3 < temper_core::bytes::len(&g1) {
+                temper_core::string::builder::append(
+                    &u16_line,
+                    Arc::new(format!(
+                        " {}/{}",
+                        temper_core::bytes::get_u16_be(&g1, at3),
+                        temper_core::bytes::get_u16_le(&g1, at3.wrapping_add(2))
+                    )),
+                );
+                at3 = at3.wrapping_add(4);
             }
             println!("u16:{}", temper_core::string::builder::to_string(&u16_line));
             let g2 = temper_core::ListedTrait::get(&goldens, 2);
             let i16_line = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut at4: i32 = 0;
-                while at4 < temper_core::bytes::len(&g2) {
-                    temper_core::string::builder::append(
-                        &i16_line,
-                        Arc::new(format!(
-                            " {}/{}",
-                            temper_core::bytes::get_i16_be(&g2, at4),
-                            temper_core::bytes::get_i16_le(&g2, at4.wrapping_add(2))
-                        )),
-                    );
-                    at4 = at4.wrapping_add(4);
-                }
+            let mut at4: i32 = 0;
+            while at4 < temper_core::bytes::len(&g2) {
+                temper_core::string::builder::append(
+                    &i16_line,
+                    Arc::new(format!(
+                        " {}/{}",
+                        temper_core::bytes::get_i16_be(&g2, at4),
+                        temper_core::bytes::get_i16_le(&g2, at4.wrapping_add(2))
+                    )),
+                );
+                at4 = at4.wrapping_add(4);
             }
             println!("i16:{}", temper_core::string::builder::to_string(&i16_line));
             let g3 = temper_core::ListedTrait::get(&goldens, 3);
             let i32_line = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut at5: i32 = 0;
-                while at5 < temper_core::bytes::len(&g3) {
-                    temper_core::string::builder::append(
-                        &i32_line,
-                        Arc::new(format!(
-                            " {}/{}",
-                            temper_core::bytes::get_i32_be(&g3, at5),
-                            temper_core::bytes::get_i32_le(&g3, at5.wrapping_add(4))
-                        )),
-                    );
-                    at5 = at5.wrapping_add(8);
-                }
+            let mut at5: i32 = 0;
+            while at5 < temper_core::bytes::len(&g3) {
+                temper_core::string::builder::append(
+                    &i32_line,
+                    Arc::new(format!(
+                        " {}/{}",
+                        temper_core::bytes::get_i32_be(&g3, at5),
+                        temper_core::bytes::get_i32_le(&g3, at5.wrapping_add(4))
+                    )),
+                );
+                at5 = at5.wrapping_add(8);
             }
             println!("i32:{}", temper_core::string::builder::to_string(&i32_line));
             let g4 = temper_core::ListedTrait::get(&goldens, 4);
             let u32_line = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut at6: i32 = 0;
-                while at6 < temper_core::bytes::len(&g4) {
-                    temper_core::string::builder::append(
-                        &u32_line,
-                        Arc::new(format!(
-                            " {}/{}",
-                            temper_core::bytes::get_u32_be(&g4, at6),
-                            temper_core::bytes::get_u32_le(&g4, at6.wrapping_add(4))
-                        )),
-                    );
-                    at6 = at6.wrapping_add(8);
-                }
+            let mut at6: i32 = 0;
+            while at6 < temper_core::bytes::len(&g4) {
+                temper_core::string::builder::append(
+                    &u32_line,
+                    Arc::new(format!(
+                        " {}/{}",
+                        temper_core::bytes::get_u32_be(&g4, at6),
+                        temper_core::bytes::get_u32_le(&g4, at6.wrapping_add(4))
+                    )),
+                );
+                at6 = at6.wrapping_add(8);
             }
             println!("u32:{}", temper_core::string::builder::to_string(&u32_line));
             let g5 = temper_core::ListedTrait::get(&goldens, 5);
             let i64_line = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut at7: i32 = 0;
-                while at7 < temper_core::bytes::len(&g5) {
-                    temper_core::string::builder::append(
-                        &i64_line,
-                        Arc::new(format!(
-                            " {}/{}/{}/{}",
-                            temper_core::bytes::get_i64_be(&g5, at7),
-                            temper_core::bytes::get_i64_le(&g5, at7.wrapping_add(8)),
-                            temper_core::bytes::get_i64_be(&g5, at7.wrapping_add(16)),
-                            temper_core::bytes::get_i64_le(&g5, at7.wrapping_add(24))
-                        )),
-                    );
-                    at7 = at7.wrapping_add(32);
-                }
+            let mut at7: i32 = 0;
+            while at7 < temper_core::bytes::len(&g5) {
+                temper_core::string::builder::append(
+                    &i64_line,
+                    Arc::new(format!(
+                        " {}/{}/{}/{}",
+                        temper_core::bytes::get_i64_be(&g5, at7),
+                        temper_core::bytes::get_i64_le(&g5, at7.wrapping_add(8)),
+                        temper_core::bytes::get_i64_be(&g5, at7.wrapping_add(16)),
+                        temper_core::bytes::get_i64_le(&g5, at7.wrapping_add(24))
+                    )),
+                );
+                at7 = at7.wrapping_add(32);
             }
             println!(
                 "i64 u64:{}",
@@ -409,16 +389,14 @@ pub(crate) fn init() -> temper_core::Result<()> {
             let decoded = string_from_utf8(temper_core::ListedTrait::get(&goldens, 8))
                 .unwrap_or_else(|_| Arc::new("invalid".to_string()));
             let codes = Arc::new(std::sync::RwLock::new(String::new()));
-            {
-                let mut i3: usize = 0usize;
-                while temper_core::string::has_index(&decoded, i3) {
-                    let c = temper_core::string::get(&decoded, i3);
-                    i3 = temper_core::string::next(&decoded, i3);
-                    temper_core::string::builder::append(
-                        &codes,
-                        Arc::new(format!(" {}", temper_core::int_to_string(c, Some(16)))),
-                    );
-                }
+            let mut i3: usize = 0usize;
+            while temper_core::string::has_index(&decoded, i3) {
+                let c = temper_core::string::get(&decoded, i3);
+                i3 = temper_core::string::next(&decoded, i3);
+                temper_core::string::builder::append(
+                    &codes,
+                    Arc::new(format!(" {}", temper_core::int_to_string(c, Some(16)))),
+                );
             }
             println!(
                 "utf-8 {}:{}",
@@ -718,16 +696,14 @@ pub(crate) fn float64_round_to_float32(float64: f64) -> f64 {
 
 pub(crate) fn to_hex(b: Arc<[u8]>) -> Arc<String> {
     let out = Arc::new(std::sync::RwLock::new(String::new()));
-    {
-        let mut i: i32 = 0;
-        while i < temper_core::bytes::len(&b) {
-            let v = temper_core::bytes::get(&b, i);
-            if v < 16 {
-                temper_core::string::builder::append(&out, Arc::new("0".to_string()));
-            }
-            temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
-            i = i.wrapping_add(1);
+    let mut i: i32 = 0;
+    while i < temper_core::bytes::len(&b) {
+        let v = temper_core::bytes::get(&b, i);
+        if v < 16 {
+            temper_core::string::builder::append(&out, Arc::new("0".to_string()));
         }
+        temper_core::string::builder::append(&out, temper_core::int_to_string(v, Some(16)));
+        i = i.wrapping_add(1);
     }
     temper_core::string::builder::to_string(&out)
 }

@@ -108,16 +108,14 @@ public final class BytesHostGlobal {
 
     static String toHex(byte[] b) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (i < Core.bytesLength(b)) {
-                int v = Core.bytesGet(b, i);
-                if (v < 16) {
-                    out.append("0");
-                }
-                out.append(Integer.toString(v, 16));
-                i = i + 1;
+        int i = 0;
+        while (i < Core.bytesLength(b)) {
+            int v = Core.bytesGet(b, i);
+            if (v < 16) {
+                out.append("0");
             }
+            out.append(Integer.toString(v, 16));
+            i = i + 1;
         }
         return out.toString();
     }

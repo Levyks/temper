@@ -13,41 +13,37 @@ public final class BinaryStdGlobal {
 
     static byte[] bytesOf(List<Integer> values) {
         BytesBuilder b = Core.bytesBuilderConstructor();
-        {
-            int length = values.size();
-            int i = 0;
-            while (i < length) {
-                int v = Core.listGet(values, i);
-                i = i + 1;
-                Core.bytesBuilderAppendU8(b, v);
-            }
+        int length = values.size();
+        int i = 0;
+        while (i < length) {
+            int v = Core.listGet(values, i);
+            i = i + 1;
+            Core.bytesBuilderAppendU8(b, v);
         }
         return Core.bytesBuilderToBytes(b);
     }
 
     static {
         Console console = Core.getConsole(Logger.getLogger("binary_std"));
-        {
-            int n = 0;
-            while (n <= 6) {
-                byte[] bytes = Core.bytesSlice(Core.stringToUtf8("foobar"), 0, n);
-                String base64 = BinaryGlobal.toBase64(bytes);
-                byte[] back;
-                try {
-                    back = BinaryGlobal.fromBase64(base64);
-                } catch (RuntimeException ignored) {
-                    back = bytesOf(List.<Integer>of(238));
-                }
-                String digits = BinaryGlobal.toHex(bytes);
-                byte[] again;
-                try {
-                    again = BinaryGlobal.fromHex(digits);
-                } catch (RuntimeException ignored2) {
-                    again = bytesOf(List.<Integer>of(238));
-                }
-                console.log("[" + base64 + "] [" + digits + "] " + Core.bytesEq(back, bytes) + " " + Core.bytesEq(again, bytes));
-                n = n + 1;
+        int n = 0;
+        while (n <= 6) {
+            byte[] bytes = Core.bytesSlice(Core.stringToUtf8("foobar"), 0, n);
+            String base64 = BinaryGlobal.toBase64(bytes);
+            byte[] back;
+            try {
+                back = BinaryGlobal.fromBase64(base64);
+            } catch (RuntimeException ignored) {
+                back = bytesOf(List.<Integer>of(238));
             }
+            String digits = BinaryGlobal.toHex(bytes);
+            byte[] again;
+            try {
+                again = BinaryGlobal.fromHex(digits);
+            } catch (RuntimeException ignored2) {
+                again = bytesOf(List.<Integer>of(238));
+            }
+            console.log("[" + base64 + "] [" + digits + "] " + Core.bytesEq(back, bytes) + " " + Core.bytesEq(again, bytes));
+            n = n + 1;
         }
         byte[] foobar = Core.stringToUtf8("foobar");
         byte[] upper;
@@ -57,22 +53,20 @@ public final class BinaryStdGlobal {
             upper = bytesOf(List.<Integer>of());
         }
         console.log(Boolean.toString(Core.bytesEq(upper, foobar)));
-        {
-            List<String> list = List.<String>of("Zm9v YmFy", "Zg=", "Zg===", "Zm9vYg==Zg==", "Zh==", "Zm8_", "Z");
-            int length = list.size();
-            int i3 = 0;
-            while (i3 < length) {
-                String text = Core.listGet(list, i3);
-                i3 = i3 + 1;
-                String t = text + ": ";
-                byte[] t2;
-                try {
-                    t2 = BinaryGlobal.fromBase64(text);
-                } catch (RuntimeException ignored4) {
-                    t2 = bytesOf(List.<Integer>of());
-                }
-                console.log(t + Core.bytesLength(t2));
+        List<String> list = List.<String>of("Zm9v YmFy", "Zg=", "Zg===", "Zm9vYg==Zg==", "Zh==", "Zm8_", "Z");
+        int length = list.size();
+        int i3 = 0;
+        while (i3 < length) {
+            String text = Core.listGet(list, i3);
+            i3 = i3 + 1;
+            String t = text + ": ";
+            byte[] t2;
+            try {
+                t2 = BinaryGlobal.fromBase64(text);
+            } catch (RuntimeException ignored4) {
+                t2 = bytesOf(List.<Integer>of());
             }
+            console.log(t + Core.bytesLength(t2));
         }
         byte[] ff = bytesOf(List.<Integer>of(255, 254));
         byte[] urlDecoded;
@@ -111,15 +105,13 @@ public final class BinaryStdGlobal {
         BinaryGlobal.appendUleb128(out, 624485L);
         BinaryGlobal.appendUleb128(out, 150L);
         BinaryGlobal.appendUleb128(out, -1L);
-        {
-            List<Long> list2 = List.<Long>of(0L, -1L, 1L, -2L, 2147483647L, -2147483648L);
-            int length2 = list2.size();
-            int i4 = 0;
-            while (i4 < length2) {
-                long v = Core.listGet(list2, i4);
-                i4 = i4 + 1;
-                BinaryGlobal.appendZigzag(out, v);
-            }
+        List<Long> list2 = List.<Long>of(0L, -1L, 1L, -2L, 2147483647L, -2147483648L);
+        int length2 = list2.size();
+        int i4 = 0;
+        while (i4 < length2) {
+            long v = Core.listGet(list2, i4);
+            i4 = i4 + 1;
+            BinaryGlobal.appendZigzag(out, v);
         }
         byte[] varints = Core.bytesBuilderToBytes(out);
         console.log(BinaryGlobal.toHex(varints));
@@ -146,28 +138,24 @@ public final class BinaryStdGlobal {
         }
         console.log(t6 + BinaryGlobal.toUnsignedString(t7) + " " + reader.getPosition());
         StringBuilder zigzags = new StringBuilder();
-        {
-            int i = 0;
-            while (i < 6) {
-                long t8;
-                try {
-                    t8 = reader.readZigzag();
-                } catch (RuntimeException ignored13) {
-                    t8 = -9L;
-                }
-                zigzags.append(" " + Long.toString(t8));
-                i = i + 1;
+        int i = 0;
+        while (i < 6) {
+            long t8;
+            try {
+                t8 = reader.readZigzag();
+            } catch (RuntimeException ignored13) {
+                t8 = -9L;
             }
+            zigzags.append(" " + Long.toString(t8));
+            i = i + 1;
         }
         console.log("zigzag:" + zigzags.toString() + " " + reader.getRemaining());
         console.log(Long.toString(BinaryGlobal.zigzagEncode(2147483647L)) + " " + Long.toString(BinaryGlobal.zigzagEncode(-2147483648L)) + " " + Long.toString(BinaryGlobal.zigzagDecode(4294967295L)));
         BytesBuilder sixtyFiveBits = Core.bytesBuilderConstructor();
-        {
-            int i2 = 0;
-            while (i2 < 9) {
-                Core.bytesBuilderAppendU8(sixtyFiveBits, 128);
-                i2 = i2 + 1;
-            }
+        int i2 = 0;
+        while (i2 < 9) {
+            Core.bytesBuilderAppendU8(sixtyFiveBits, 128);
+            i2 = i2 + 1;
         }
         Core.bytesBuilderAppendU8(sixtyFiveBits, 2);
         BytesReader tooLong = new BytesReader(Core.bytesBuilderToBytes(sixtyFiveBits));

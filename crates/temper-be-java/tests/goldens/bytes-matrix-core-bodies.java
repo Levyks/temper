@@ -268,16 +268,14 @@ public final class BytesMatrixGlobal {
 
     static String toHex(byte[] b) {
         StringBuilder out = new StringBuilder();
-        {
-            int i = 0;
-            while (i < Core.bytesLength(b)) {
-                int v = Core.bytesGet(b, i);
-                if (v < 16) {
-                    out.append("0");
-                }
-                out.append(Integer.toString(v, 16));
-                i = i + 1;
+        int i = 0;
+        while (i < Core.bytesLength(b)) {
+            int v = Core.bytesGet(b, i);
+            if (v < 16) {
+                out.append("0");
             }
+            out.append(Integer.toString(v, 16));
+            i = i + 1;
         }
         return out.toString();
     }
@@ -333,89 +331,75 @@ public final class BytesMatrixGlobal {
             }
         };
         Consumer<BytesBuilder> fn2 = b -> {
-            {
-                int length = u16s.size();
-                int i = 0;
-                while (i < length) {
-                    int v = Core.listGet(u16s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendU16Be(b, v);
-                    Core.bytesBuilderAppendU16Le(b, v);
-                }
+            int length = u16s.size();
+            int i = 0;
+            while (i < length) {
+                int v = Core.listGet(u16s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendU16Be(b, v);
+                Core.bytesBuilderAppendU16Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn3 = b -> {
-            {
-                int length = i16s.size();
-                int i = 0;
-                while (i < length) {
-                    int v = Core.listGet(i16s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendI16Be(b, v);
-                    Core.bytesBuilderAppendI16Le(b, v);
-                }
+            int length = i16s.size();
+            int i = 0;
+            while (i < length) {
+                int v = Core.listGet(i16s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendI16Be(b, v);
+                Core.bytesBuilderAppendI16Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn4 = b -> {
-            {
-                int length = i32s.size();
-                int i = 0;
-                while (i < length) {
-                    int v = Core.listGet(i32s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendI32Be(b, v);
-                    Core.bytesBuilderAppendI32Le(b, v);
-                }
+            int length = i32s.size();
+            int i = 0;
+            while (i < length) {
+                int v = Core.listGet(i32s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendI32Be(b, v);
+                Core.bytesBuilderAppendI32Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn5 = b -> {
-            {
-                int length = u32s.size();
-                int i = 0;
-                while (i < length) {
-                    long v = Core.listGet(u32s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendU32Be(b, v);
-                    Core.bytesBuilderAppendU32Le(b, v);
-                }
+            int length = u32s.size();
+            int i = 0;
+            while (i < length) {
+                long v = Core.listGet(u32s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendU32Be(b, v);
+                Core.bytesBuilderAppendU32Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn6 = b -> {
-            {
-                int length = i64s.size();
-                int i = 0;
-                while (i < length) {
-                    long v = Core.listGet(i64s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendI64Be(b, v);
-                    Core.bytesBuilderAppendI64Le(b, v);
-                    Core.bytesBuilderAppendI64Be(b, v);
-                    Core.bytesBuilderAppendI64Le(b, v);
-                }
+            int length = i64s.size();
+            int i = 0;
+            while (i < length) {
+                long v = Core.listGet(i64s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendI64Be(b, v);
+                Core.bytesBuilderAppendI64Le(b, v);
+                Core.bytesBuilderAppendI64Be(b, v);
+                Core.bytesBuilderAppendI64Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn7 = b -> {
-            {
-                int length = f32s.size();
-                int i = 0;
-                while (i < length) {
-                    double v = Core.listGet(f32s, i);
-                    i = i + 1;
-                    bytesBuilderAppendF32Be(b, v);
-                    bytesBuilderAppendF32Le(b, v);
-                }
+            int length = f32s.size();
+            int i = 0;
+            while (i < length) {
+                double v = Core.listGet(f32s, i);
+                i = i + 1;
+                bytesBuilderAppendF32Be(b, v);
+                bytesBuilderAppendF32Le(b, v);
             }
         };
         Consumer<BytesBuilder> fn8 = b -> {
-            {
-                int length = f64s.size();
-                int i = 0;
-                while (i < length) {
-                    double v = Core.listGet(f64s, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendF64Be(b, v);
-                    Core.bytesBuilderAppendF64Le(b, v);
-                }
+            int length = f64s.size();
+            int i = 0;
+            while (i < length) {
+                double v = Core.listGet(f64s, i);
+                i = i + 1;
+                Core.bytesBuilderAppendF64Be(b, v);
+                Core.bytesBuilderAppendF64Le(b, v);
             }
         };
         List<byte[]> groups = List.<byte[]>of(written(fn), written(fn2), written(fn3), written(fn4), written(fn5), written(fn6), written(fn7), written(fn8), written(b -> Core.bytesBuilderAppendUtf8(b, text)));
@@ -447,85 +431,69 @@ public final class BytesMatrixGlobal {
                 at = at + 1;
             }
         }
-        {
-            int at2 = 5;
-            while (at2 < 10) {
-                line.append(" " + Core.bytesGetI8(g0, at2));
-                at2 = at2 + 1;
-            }
+        int at2 = 5;
+        while (at2 < 10) {
+            line.append(" " + Core.bytesGetI8(g0, at2));
+            at2 = at2 + 1;
         }
         console.log("u8 i8:" + line.toString());
         byte[] g1 = Core.listGet(goldens, 1);
         StringBuilder u16Line = new StringBuilder();
-        {
-            int at3 = 0;
-            while (at3 < Core.bytesLength(g1)) {
-                u16Line.append(" " + Core.bytesGetU16Be(g1, at3) + "/" + Core.bytesGetU16Le(g1, at3 + 2));
-                at3 = at3 + 4;
-            }
+        int at3 = 0;
+        while (at3 < Core.bytesLength(g1)) {
+            u16Line.append(" " + Core.bytesGetU16Be(g1, at3) + "/" + Core.bytesGetU16Le(g1, at3 + 2));
+            at3 = at3 + 4;
         }
         console.log("u16:" + u16Line.toString());
         byte[] g2 = Core.listGet(goldens, 2);
         StringBuilder i16Line = new StringBuilder();
-        {
-            int at4 = 0;
-            while (at4 < Core.bytesLength(g2)) {
-                i16Line.append(" " + Core.bytesGetI16Be(g2, at4) + "/" + Core.bytesGetI16Le(g2, at4 + 2));
-                at4 = at4 + 4;
-            }
+        int at4 = 0;
+        while (at4 < Core.bytesLength(g2)) {
+            i16Line.append(" " + Core.bytesGetI16Be(g2, at4) + "/" + Core.bytesGetI16Le(g2, at4 + 2));
+            at4 = at4 + 4;
         }
         console.log("i16:" + i16Line.toString());
         byte[] g3 = Core.listGet(goldens, 3);
         StringBuilder i32Line = new StringBuilder();
-        {
-            int at5 = 0;
-            while (at5 < Core.bytesLength(g3)) {
-                i32Line.append(" " + Core.bytesGetI32Be(g3, at5) + "/" + Core.bytesGetI32Le(g3, at5 + 4));
-                at5 = at5 + 8;
-            }
+        int at5 = 0;
+        while (at5 < Core.bytesLength(g3)) {
+            i32Line.append(" " + Core.bytesGetI32Be(g3, at5) + "/" + Core.bytesGetI32Le(g3, at5 + 4));
+            at5 = at5 + 8;
         }
         console.log("i32:" + i32Line.toString());
         byte[] g4 = Core.listGet(goldens, 4);
         StringBuilder u32Line = new StringBuilder();
-        {
-            int at6 = 0;
-            while (at6 < Core.bytesLength(g4)) {
-                u32Line.append(" " + Long.toString(Core.bytesGetU32Be(g4, at6)) + "/" + Long.toString(Core.bytesGetU32Le(g4, at6 + 4)));
-                at6 = at6 + 8;
-            }
+        int at6 = 0;
+        while (at6 < Core.bytesLength(g4)) {
+            u32Line.append(" " + Long.toString(Core.bytesGetU32Be(g4, at6)) + "/" + Long.toString(Core.bytesGetU32Le(g4, at6 + 4)));
+            at6 = at6 + 8;
         }
         console.log("u32:" + u32Line.toString());
         byte[] g5 = Core.listGet(goldens, 5);
         StringBuilder i64Line = new StringBuilder();
-        {
-            int at7 = 0;
-            while (at7 < Core.bytesLength(g5)) {
-                i64Line.append(" " + Long.toString(Core.bytesGetI64Be(g5, at7)) + "/" + Long.toString(Core.bytesGetI64Le(g5, at7 + 8)) + "/" + Long.toString(Core.bytesGetI64Be(g5, at7 + 16)) + "/" + Long.toString(Core.bytesGetI64Le(g5, at7 + 24)));
-                at7 = at7 + 32;
-            }
+        int at7 = 0;
+        while (at7 < Core.bytesLength(g5)) {
+            i64Line.append(" " + Long.toString(Core.bytesGetI64Be(g5, at7)) + "/" + Long.toString(Core.bytesGetI64Le(g5, at7 + 8)) + "/" + Long.toString(Core.bytesGetI64Be(g5, at7 + 16)) + "/" + Long.toString(Core.bytesGetI64Le(g5, at7 + 24)));
+            at7 = at7 + 32;
         }
         console.log("i64 u64:" + i64Line.toString());
         g6 = Core.listGet(goldens, 6);
         Consumer<BytesBuilder> fn10 = b -> {
-            {
-                int at = 0;
-                while (at < Core.bytesLength(g6)) {
-                    bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at));
-                    bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, at + 4));
-                    at = at + 8;
-                }
+            int at = 0;
+            while (at < Core.bytesLength(g6)) {
+                bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at));
+                bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, at + 4));
+                at = at + 8;
             }
         };
         byte[] f32Back = written(fn10);
         g7 = Core.listGet(goldens, 7);
         Consumer<BytesBuilder> fn11 = b -> {
-            {
-                int at = 0;
-                while (at < Core.bytesLength(g7)) {
-                    Core.bytesBuilderAppendF64Be(b, Core.bytesGetF64Be(g7, at));
-                    Core.bytesBuilderAppendF64Le(b, Core.bytesGetF64Le(g7, at + 8));
-                    at = at + 16;
-                }
+            int at = 0;
+            while (at < Core.bytesLength(g7)) {
+                Core.bytesBuilderAppendF64Be(b, Core.bytesGetF64Be(g7, at));
+                Core.bytesBuilderAppendF64Le(b, Core.bytesGetF64Le(g7, at + 8));
+                at = at + 16;
             }
         };
         byte[] f64Back = written(fn11);
@@ -537,38 +505,32 @@ public final class BytesMatrixGlobal {
             decoded = "invalid";
         }
         StringBuilder codes = new StringBuilder();
-        {
-            int i3 = 0;
-            while (Core.stringHasIndex(decoded, i3)) {
-                int c = Core.stringGet(decoded, i3);
-                i3 = Core.stringNext(decoded, i3);
-                codes.append(" " + Integer.toString(c, 16));
-            }
+        int i3 = 0;
+        while (Core.stringHasIndex(decoded, i3)) {
+            int c = Core.stringGet(decoded, i3);
+            i3 = Core.stringNext(decoded, i3);
+            codes.append(" " + Integer.toString(c, 16));
         }
         console.log("utf-8 " + decoded.equals(text) + ":" + codes.toString());
         double largest32 = (two - Math.pow(two, -23.0)) * Math.pow(two, 127.0);
         edges = List.<Double>of(0.3333333333333333, 1.0 + Math.pow(two, -24.0), 1.0 + 3.0 * Math.pow(two, -24.0), largest32 + Math.pow(two, 102.0), largest32 + Math.pow(two, 103.0), -0.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN);
         Consumer<BytesBuilder> fn12 = b -> {
-            {
-                int length = edges.size();
-                int i = 0;
-                while (i < length) {
-                    double x = Core.listGet(edges, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendI32Be(b, float64ToFloat32Bits(x));
-                }
+            int length = edges.size();
+            int i = 0;
+            while (i < length) {
+                double x = Core.listGet(edges, i);
+                i = i + 1;
+                Core.bytesBuilderAppendI32Be(b, float64ToFloat32Bits(x));
             }
         };
         console.log(toHex(written(fn12)));
         Consumer<BytesBuilder> fn13 = b -> {
-            {
-                int length = edges.size();
-                int i = 0;
-                while (i < length) {
-                    double x = Core.listGet(edges, i);
-                    i = i + 1;
-                    Core.bytesBuilderAppendF64Be(b, float64RoundToFloat32(x));
-                }
+            int length = edges.size();
+            int i = 0;
+            while (i < length) {
+                double x = Core.listGet(edges, i);
+                i = i + 1;
+                Core.bytesBuilderAppendF64Be(b, float64RoundToFloat32(x));
             }
         };
         console.log(toHex(written(fn13)));

@@ -55,17 +55,15 @@ import {
  */
 function toHex(b) {
   const out = [""];
-  {
-    let i = 0;
-    while (i < b.length) {
-      const v = bytesGet(b, i);
-      if (v < 16) {
-        out[0] += "0";
-      }
-      const t$0 = v.toString(16);
-      out[0] += t$0;
-      i = (i + 1) | 0;
+  let i = 0;
+  while (i < b.length) {
+    const v = bytesGet(b, i);
+    if (v < 16) {
+      out[0] += "0";
     }
+    const t$0 = v.toString(16);
+    out[0] += t$0;
+    i = (i + 1) | 0;
   }
   return out[0];
 }
@@ -136,101 +134,87 @@ function fn(b) {
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn2(b) {
-  {
-    const length = u16s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (u16s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendU16Be(b, v);
-      bytesBuilderAppendU16Le(b, v);
-    }
+  const length = u16s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (u16s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendU16Be(b, v);
+    bytesBuilderAppendU16Le(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn3(b) {
-  {
-    const length = i16s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (i16s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendI16Be(b, v);
-      bytesBuilderAppendI16Le(b, v);
-    }
+  const length = i16s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (i16s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendI16Be(b, v);
+    bytesBuilderAppendI16Le(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn4(b) {
-  {
-    const length = i32s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (i32s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendI32Be(b, v);
-      bytesBuilderAppendI32Le(b, v);
-    }
+  const length = i32s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (i32s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendI32Be(b, v);
+    bytesBuilderAppendI32Le(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn5(b) {
-  {
-    const length = u32s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {bigint[]} */ (u32s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendU32Be(b, v);
-      bytesBuilderAppendU32Le(b, v);
-    }
+  const length = u32s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {bigint[]} */ (u32s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendU32Be(b, v);
+    bytesBuilderAppendU32Le(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn6(b) {
-  {
-    const length = i64s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {bigint[]} */ (i64s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendI64Be(b, v);
-      bytesBuilderAppendI64Le(b, v);
-      bytesBuilderAppendU64BitsBe(b, v);
-      bytesBuilderAppendU64BitsLe(b, v);
-    }
+  const length = i64s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {bigint[]} */ (i64s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendI64Be(b, v);
+    bytesBuilderAppendI64Le(b, v);
+    bytesBuilderAppendU64BitsBe(b, v);
+    bytesBuilderAppendU64BitsLe(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn7(b) {
-  {
-    const length = f32s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (f32s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendF32Be(b, v);
-      bytesBuilderAppendF32Le(b, v);
-    }
+  const length = f32s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (f32s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendF32Be(b, v);
+    bytesBuilderAppendF32Le(b, v);
   }
 }
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn8(b) {
-  {
-    const length = f64s.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (f64s), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendF64Be(b, v);
-      bytesBuilderAppendF64Le(b, v);
-    }
+  const length = f64s.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (f64s), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendF64Be(b, v);
+    bytesBuilderAppendF64Le(b, v);
   }
 }
 
@@ -271,81 +255,67 @@ const g0 = listedGet(/** @type {Uint8Array[]} */ (goldens), 0);
     at = (at + 1) | 0;
   }
 }
-{
-  let at2 = 5;
-  while (at2 < 10) {
-    const t$2 = ` ${bytesGetI8(g0, at2)}`;
-    line[0] += t$2;
-    at2 = (at2 + 1) | 0;
-  }
+let at2 = 5;
+while (at2 < 10) {
+  const t$2 = ` ${bytesGetI8(g0, at2)}`;
+  line[0] += t$2;
+  at2 = (at2 + 1) | 0;
 }
 console.log(`u8 i8:${line[0]}`);
 const g1 = listedGet(/** @type {Uint8Array[]} */ (goldens), 1);
 const u16Line = [""];
-{
-  let at3 = 0;
-  while (at3 < g1.length) {
-    const t$3 = ` ${bytesGetU16Be(g1, at3)}/${bytesGetU16Le(g1, (at3 + 2) | 0)}`;
-    u16Line[0] += t$3;
-    at3 = (at3 + 4) | 0;
-  }
+let at3 = 0;
+while (at3 < g1.length) {
+  const t$3 = ` ${bytesGetU16Be(g1, at3)}/${bytesGetU16Le(g1, (at3 + 2) | 0)}`;
+  u16Line[0] += t$3;
+  at3 = (at3 + 4) | 0;
 }
 console.log(`u16:${u16Line[0]}`);
 const g2 = listedGet(/** @type {Uint8Array[]} */ (goldens), 2);
 const i16Line = [""];
-{
-  let at4 = 0;
-  while (at4 < g2.length) {
-    const t$4 = ` ${bytesGetI16Be(g2, at4)}/${bytesGetI16Le(g2, (at4 + 2) | 0)}`;
-    i16Line[0] += t$4;
-    at4 = (at4 + 4) | 0;
-  }
+let at4 = 0;
+while (at4 < g2.length) {
+  const t$4 = ` ${bytesGetI16Be(g2, at4)}/${bytesGetI16Le(g2, (at4 + 2) | 0)}`;
+  i16Line[0] += t$4;
+  at4 = (at4 + 4) | 0;
 }
 console.log(`i16:${i16Line[0]}`);
 const g3 = listedGet(/** @type {Uint8Array[]} */ (goldens), 3);
 const i32Line = [""];
-{
-  let at5 = 0;
-  while (at5 < g3.length) {
-    const t$5 = ` ${bytesGetI32Be(g3, at5)}/${bytesGetI32Le(g3, (at5 + 4) | 0)}`;
-    i32Line[0] += t$5;
-    at5 = (at5 + 8) | 0;
-  }
+let at5 = 0;
+while (at5 < g3.length) {
+  const t$5 = ` ${bytesGetI32Be(g3, at5)}/${bytesGetI32Le(g3, (at5 + 4) | 0)}`;
+  i32Line[0] += t$5;
+  at5 = (at5 + 8) | 0;
 }
 console.log(`i32:${i32Line[0]}`);
 const g4 = listedGet(/** @type {Uint8Array[]} */ (goldens), 4);
 const u32Line = [""];
-{
-  let at6 = 0;
-  while (at6 < g4.length) {
-    const t$6 = ` ${bytesGetU32Be(g4, at6).toString()}/${bytesGetU32Le(g4, (at6 + 4) | 0).toString()}`;
-    u32Line[0] += t$6;
-    at6 = (at6 + 8) | 0;
-  }
+let at6 = 0;
+while (at6 < g4.length) {
+  const t$6 = ` ${bytesGetU32Be(g4, at6).toString()}/${bytesGetU32Le(g4, (at6 + 4) | 0).toString()}`;
+  u32Line[0] += t$6;
+  at6 = (at6 + 8) | 0;
 }
 console.log(`u32:${u32Line[0]}`);
 const g5 = listedGet(/** @type {Uint8Array[]} */ (goldens), 5);
 const i64Line = [""];
-{
-  let at7 = 0;
-  while (at7 < g5.length) {
-    const t$7 = ` ${bytesGetI64Be(g5, at7).toString()}/${bytesGetI64Le(g5, (at7 + 8) | 0).toString()}/${bytesGetU64BitsBe(g5, (at7 + 16) | 0).toString()}/${bytesGetU64BitsLe(g5, (at7 + 24) | 0).toString()}`;
-    i64Line[0] += t$7;
-    at7 = (at7 + 32) | 0;
-  }
+let at7 = 0;
+while (at7 < g5.length) {
+  const t$7 = ` ${bytesGetI64Be(g5, at7).toString()}/${bytesGetI64Le(g5, (at7 + 8) | 0).toString()}/${bytesGetU64BitsBe(g5, (at7 + 16) | 0).toString()}/${bytesGetU64BitsLe(g5, (at7 + 24) | 0).toString()}`;
+  i64Line[0] += t$7;
+  at7 = (at7 + 32) | 0;
 }
 console.log(`i64 u64:${i64Line[0]}`);
 const g6 = listedGet(/** @type {Uint8Array[]} */ (goldens), 6);
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn10(b) {
-  {
-    let at = 0;
-    while (at < g6.length) {
-      bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at));
-      bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, (at + 4) | 0));
-      at = (at + 8) | 0;
-    }
+  let at = 0;
+  while (at < g6.length) {
+    bytesBuilderAppendF32Be(b, bytesGetF32Be(g6, at));
+    bytesBuilderAppendF32Le(b, bytesGetF32Le(g6, (at + 4) | 0));
+    at = (at + 8) | 0;
   }
 }
 
@@ -354,13 +324,11 @@ const g7 = listedGet(/** @type {Uint8Array[]} */ (goldens), 7);
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn11(b) {
-  {
-    let at = 0;
-    while (at < g7.length) {
-      bytesBuilderAppendF64Be(b, bytesGetF64Be(g7, at));
-      bytesBuilderAppendF64Le(b, bytesGetF64Le(g7, (at + 8) | 0));
-      at = (at + 16) | 0;
-    }
+  let at = 0;
+  while (at < g7.length) {
+    bytesBuilderAppendF64Be(b, bytesGetF64Be(g7, at));
+    bytesBuilderAppendF64Le(b, bytesGetF64Le(g7, (at + 8) | 0));
+    at = (at + 16) | 0;
   }
 }
 
@@ -374,14 +342,12 @@ try {
   decoded = "invalid";
 }
 const codes = [""];
-{
-  let i3 = 0;
-  while (decoded.length > i3) {
-    const c = stringGet(decoded, i3);
-    i3 = stringNext(decoded, i3);
-    const t$8 = ` ${c.toString(16)}`;
-    codes[0] += t$8;
-  }
+let i3 = 0;
+while (decoded.length > i3) {
+  const c = stringGet(decoded, i3);
+  i3 = stringNext(decoded, i3);
+  const t$8 = ` ${c.toString(16)}`;
+  codes[0] += t$8;
 }
 console.log(`utf-8 ${decoded === text}:${codes[0]}`);
 const largest32 = (two - two ** -23.0) * two ** 127.0;
@@ -390,14 +356,12 @@ const edges = Object.freeze([0.3333333333333333, 1.0 + two ** -24.0, 1.0 + 3.0 *
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn12(b) {
-  {
-    const length = edges.length;
-    let i = 0;
-    while (i < length) {
-      const x = listedGet(/** @type {number[]} */ (edges), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendI32Be(b, float64ToFloat32Bits(x));
-    }
+  const length = edges.length;
+  let i = 0;
+  while (i < length) {
+    const x = listedGet(/** @type {number[]} */ (edges), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendI32Be(b, float64ToFloat32Bits(x));
   }
 }
 
@@ -405,14 +369,12 @@ console.log(toHex(written(fn12)));
 
 /** @param {import("@temperlang/core/bytes.js").BytesBuilder} b */
 function fn13(b) {
-  {
-    const length = edges.length;
-    let i = 0;
-    while (i < length) {
-      const x = listedGet(/** @type {number[]} */ (edges), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendF64Be(b, Math.fround(x));
-    }
+  const length = edges.length;
+  let i = 0;
+  while (i < length) {
+    const x = listedGet(/** @type {number[]} */ (edges), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendF64Be(b, Math.fround(x));
   }
 }
 

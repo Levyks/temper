@@ -1894,14 +1894,8 @@ impl<'a> Translator<'a> {
     fn stmt_here(&mut self, id: NodeId, out: &mut Vec<Stmt>) -> R<()> {
         let p = self.p;
         match p.nodes.get(id) {
-            // A block inside a block keeps its scope, if it declares
-            // anything.
-            Node::Block { stmts }
-                if !(p.nodes.list(stmts).iter())
-                    .any(|&s| matches!(p.nodes.get(s), Node::Let { .. })) =>
-            {
-                out.extend(self.stmts(id)?)
-            }
+            // A block inside a block, which `temper_tmpl::blocks` left
+            // where it declares locals, as `do … end`.
             Node::Block { .. } => out.push(Stmt::Do(self.stmts(id)?)),
             Node::Let {
                 local,
@@ -1972,22 +1966,23 @@ impl<'a> Translator<'a> {
                         then,
                         els: Vec::new(),
                     });
-                    // Not null from here on: its type, or where that names
-                    // a function's type parameter, which a body's
-                    // annotations can't, its parameter's type less
-                    // `temper.Null`, so `T|temper.Null` is still a `T`.
+                    // Not null from here on, and cast whether or not its
+                    // type is nullable: LuaLS doesn't see `is_null` narrow,
+                    // so an optional parameter (`?`) would still read as
+                    // possibly nil. Cast to its type, or where that names a
+                    // function's type parameter, which a body's annotations
+                    // can't, its parameter's type less `temper.Null`, so
+                    // `T|temper.Null` is still a `T`.
                     let ty = p.decls.get(local).ty;
-                    if !p.types.is_nullable(ty) {
-                        let full = self.ty(ty)?;
-                        let ty = match self.local_ty(ty)? {
-                            local if local == full => full,
-                            _ => "-temper.Null".to_string(),
-                        };
-                        out.push(Stmt::Cast {
-                            name: self.name(param),
-                            ty,
-                        });
-                    }
+                    let full = self.ty(ty)?;
+                    let ty = match self.local_ty(ty)? {
+                        local if local == full => full,
+                        _ => "-temper.Null".to_string(),
+                    };
+                    out.push(Stmt::Cast {
+                        name: self.name(param),
+                        ty,
+                    });
                 }
             }
             Node::Let { local, init } => {
@@ -2030,6 +2025,12 @@ impl<'a> Translator<'a> {
                     let target = self.access(target);
                     let t = self.or_else_into(target, value)?;
                     out.extend(t);
+                    return Ok(());
+                }
+                // `bubble()` and `panic()` give nothing to assign.
+                if matches!(p.nodes.get(value), Node::Bubble { .. } | Node::Panic { .. }) {
+                    let target = self.access(target);
+                    out.extend(self.assigning(&target, value)?);
                     return Ok(());
                 }
                 let value = self.expr(value)?;
