@@ -105,8 +105,13 @@ function told(o) {
 }
 
 class Shape extends type() {
-  /** @type {number} */
-  size = /** @type {any} */ (undefined);
+  constructor() {
+    super();
+    if (false) {
+      /** @type {number} */
+      this.size = /** @type {any} */ (undefined);
+    }
+  }
 }
 
 class Dot extends type(Shape) {

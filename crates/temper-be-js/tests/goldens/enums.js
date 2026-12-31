@@ -1,4 +1,11 @@
-import { listedGet, listedJoin, panic, type } from "@temperlang/core";
+import {
+  listedGet,
+  listedJoin,
+  markAbstract,
+  panic,
+  type,
+  unimplementedMethod,
+} from "@temperlang/core";
 import { LinkStep } from "./link.js";
 
 /**
@@ -29,10 +36,13 @@ function local() {
 }
 
 export class Described extends type() {
-  /** @type {() => string} */
-  describe = /** @type {any} */ (undefined);
+  /** @returns {string} */
+  describe() {
+    return unimplementedMethod("Described.describe");
+  }
 }
 
+markAbstract(Described, "describe");
 /** @type {Level} */
 let Level$Low;
 /** @type {Level} */

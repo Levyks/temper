@@ -1,4 +1,4 @@
-import { type } from "@temperlang/core";
+import { markAbstract, type, unimplementedMethod } from "@temperlang/core";
 import { Ratio, ratioOf, share } from "./core.js";
 import { garage } from "./garage.js";
 import { applied, base, bump, calls, intDoubled, twice } from "./helpers.js";
@@ -88,30 +88,65 @@ class Engine extends type() {
 }
 
 export class Applies extends type() {
-  /** @type {(f: (arg0: string) => string) => string} */
-  apply = /** @type {any} */ (undefined);
+  /**
+   * @param {(arg0: string) => string} f
+   * @returns {string}
+   */
+  apply(f) {
+    return unimplementedMethod("Applies.apply");
+  }
 }
+
+markAbstract(Applies, "apply");
 
 /** @template T */
 export class On extends type() {
-  /** @type {(f: T) => string} */
-  apply = /** @type {any} */ (undefined);
+  /**
+   * @param {T} f
+   * @returns {string}
+   */
+  apply(f) {
+    return unimplementedMethod("On.apply");
+  }
 }
+
+markAbstract(On, "apply");
 
 export class Again extends type(On) {
-  /** @type {(f: (arg0: string) => string) => string} */
-  apply = /** @type {any} */ (undefined);
+  /**
+   * @param {(arg0: string) => string} f
+   * @returns {string}
+   */
+  apply(f) {
+    return unimplementedMethod("Again.apply");
+  }
 }
+
+markAbstract(Again, "apply");
 
 export class Plainly extends type(On) {
-  /** @type {(f: (arg0: string) => string) => string} */
-  apply = /** @type {any} */ (undefined);
+  /**
+   * @param {(arg0: string) => string} f
+   * @returns {string}
+   */
+  apply(f) {
+    return unimplementedMethod("Plainly.apply");
+  }
 }
 
+markAbstract(Plainly, "apply");
+
 export class Steps extends type() {
-  /** @type {(f: (arg0: string) => string) => string} */
-  apply = /** @type {any} */ (undefined);
+  /**
+   * @param {(arg0: string) => string} f
+   * @returns {string}
+   */
+  apply(f) {
+    return unimplementedMethod("Steps.apply");
+  }
 }
+
+markAbstract(Steps, "apply");
 
 export class Paired extends type(Steps, On) {
   /** @type {string} */

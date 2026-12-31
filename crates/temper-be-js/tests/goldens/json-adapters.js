@@ -1,8 +1,10 @@
 import {
   ParseError,
+  markAbstract,
   panic,
   requireInstanceOf,
   type,
+  unimplementedMethod,
   withCause,
 } from "@temperlang/core";
 import {
@@ -374,8 +376,10 @@ class CircleJsonAdapter extends type(JsonAdapter) {
 }
 
 class Shape extends type() {
-  /** @type {(p: JsonProducer) => void} */
-  encodeToJson = /** @type {any} */ (undefined);
+  /** @param {JsonProducer} p */
+  encodeToJson(p) {
+    unimplementedMethod("Shape.encodeToJson");
+  }
 
   /**
    * @param {JsonSyntaxTree} t
@@ -400,6 +404,8 @@ class Shape extends type() {
     return /** @type {JsonAdapter<Shape>} */ (/** @type {unknown} */ (new ShapeJsonAdapter()));
   }
 }
+
+markAbstract(Shape, "encodeToJson");
 
 class Circle extends type(Shape) {
   /** @type {number} */
@@ -593,8 +599,10 @@ class HelloJsonAdapter extends type(JsonAdapter) {
 }
 
 class Message extends type() {
-  /** @type {(p: JsonProducer) => void} */
-  encodeToJson = /** @type {any} */ (undefined);
+  /** @param {JsonProducer} p */
+  encodeToJson(p) {
+    unimplementedMethod("Message.encodeToJson");
+  }
 
   /**
    * @param {JsonSyntaxTree} t
@@ -621,6 +629,8 @@ class Message extends type() {
     return /** @type {JsonAdapter<Message>} */ (/** @type {unknown} */ (new MessageJsonAdapter()));
   }
 }
+
+markAbstract(Message, "encodeToJson");
 
 class Hello extends type(Message) {
   /** @type {string} */

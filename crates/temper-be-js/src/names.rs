@@ -230,6 +230,7 @@ pub const PRINTED: &[&str] = &[
     "mappedToList",
     "mappedToListWith",
     "mappedToMap",
+    "markAbstract",
     "modInt64",
     "modIntInt",
     "namedErrors",
@@ -268,6 +269,7 @@ pub const PRINTED: &[&str] = &[
     "stringToInt64",
     "stringToUtf8",
     "undefined",
+    "unimplementedMethod",
     "withCause",
 ];
 

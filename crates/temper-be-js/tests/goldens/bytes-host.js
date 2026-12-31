@@ -7,10 +7,12 @@ import {
   divIntInt,
   listedJoin,
   listedMap,
+  markAbstract,
   namedErrors,
   stringFromUtf8,
   stringFromUtf8Lossy,
   type,
+  unimplementedMethod,
 } from "@temperlang/core";
 
 /**
@@ -219,9 +221,13 @@ export class Packet extends type() {
 }
 
 export class Sink extends type() {
-  /** @type {(data: Uint8Array) => void} */
-  take = /** @type {any} */ (undefined);
+  /** @param {Uint8Array} data */
+  take(data) {
+    unimplementedMethod("Sink.take");
+  }
 }
+
+markAbstract(Sink, "take");
 
 class CountError extends Error {}
 

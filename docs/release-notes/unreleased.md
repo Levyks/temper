@@ -64,6 +64,7 @@
 - [🆕 Tests wait for async work, and may `await`](#-tests-wait-for-async-work-and-may-await)
 - [🆕 `async` functions](#-async-functions)
 - [🆕 `std/cancellation`](#-stdcancellation)
+- [JavaScript: extend an interface to implement it](#javascript-extend-an-interface-to-implement-it)
 
 ## 🆕 `temper bundle`
 
@@ -1743,3 +1744,20 @@ let reply = await cancellable(port.read(), source.token) orelse noReply;
 ```
 
 What `await` throws then has a `Cancelled` as its `cause`.
+
+## JavaScript: extend an interface to implement it
+
+Your own JavaScript and TypeScript classes can now implement a Temper
+interface by extending it, `class SerialTransport extends Transport`
+([JavaScript](../backends/README.md#javascript-js)). Before, the fields
+that declared the interface's abstract members hid the class's own
+methods, so a call failed with "read is not a function", and TypeScript
+rejected the class. Only `extends type(Transport)` worked, which still
+does.
+
+An abstract method that a class doesn't define now throws an error that
+names it, as "Transport.read is abstract".
+
+Also, a class that inherits two default bodies for a method with an
+optional parameter now passes that parameter on as it was given. It
+passed an array of it.

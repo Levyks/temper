@@ -4,10 +4,12 @@ import {
   PromiseBuilder,
   adaptAwaiter,
   errorCause,
+  markAbstract,
   namedErrors,
   panic,
   runAsync,
   type,
+  unimplementedMethod,
 } from "@temperlang/core";
 
 /**
@@ -377,9 +379,16 @@ function found(port, n) {
 }
 
 export class Port extends type() {
-  /** @type {(n: number) => Promise<number>} */
-  ask = /** @type {any} */ (undefined);
+  /**
+   * @param {number} n
+   * @returns {Promise<number>}
+   */
+  ask(n) {
+    return unimplementedMethod("Port.ask");
+  }
 }
+
+markAbstract(Port, "ask");
 
 export class AskError extends Error {}
 

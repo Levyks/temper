@@ -2,10 +2,12 @@ import {
   BrokenPromise,
   PromiseBuilder,
   adaptAwaiter,
+  markAbstract,
   namedErrors,
   panic,
   runAsync,
   type,
+  unimplementedMethod,
 } from "@temperlang/core";
 
 /**
@@ -325,9 +327,13 @@ function rescued(b, n) {
 }
 
 class Sized extends type() {
-  /** @type {() => number} */
-  area = /** @type {any} */ (undefined);
+  /** @returns {number} */
+  area() {
+    return unimplementedMethod("Sized.area");
+  }
 }
+
+markAbstract(Sized, "area");
 
 class Box extends type(Sized) {
   /** @type {number} */
