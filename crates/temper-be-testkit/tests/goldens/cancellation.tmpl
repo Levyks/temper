@@ -1,0 +1,122 @@
+tmpl 1 model 1 library cancellation 0.0.0
+
+uses std 0.0.0-alpha.0.0 {
+  module cancellation {
+    class CancelSource {
+      constructor constructor(): CancelSource;
+      get token(): CancelToken;
+      method cancel(): Void;
+    }
+    interface CancelToken {
+      get isCancelled(): Boolean;
+      method onCancel(callback: CancelCallback): CancelRegistration;
+      method check(): Void throws Bubble;
+    }
+    interface CancelRegistration {
+      method remove(): Void;
+    }
+    fun interface CancelCallback {
+      method apply(): Void;
+    }
+    fn cancellable<T>(promise: Promise<T>, token: CancelToken): Promise<T>;
+  }
+}
+
+uses `temper-core` 0.0.0-alpha.0.0 {
+  class PromiseBuilder<R> {
+    connected constructor constructor~2(): PromiseBuilder<R>;
+    connected get promise(): Promise<R>;
+    connected method complete(completion: R): Void;
+  }
+  interface Console {
+    connected method log(message: String): Void;
+  }
+  class Boolean {
+    connected method toString(): String;
+  }
+  connected fn async(generatorFactory: fn (): SafeGenerator<Empty>): Void;
+  interface SafeGenerator<YIELD> extends Generator<YIELD> {}
+  interface Generator<YIELD~2> {}
+  class Empty {}
+  class ValueResult<YIELD~3> extends GeneratorResult<YIELD~3> {
+    connected constructor constructor~3(value: YIELD~3): ValueResult<YIELD~3>;
+  }
+  interface GeneratorResult<YIELD~4> {}
+  connected fn doneResult<YIELD~5>(): DoneResult<YIELD~5>;
+  class DoneResult<YIELD~6> extends GeneratorResult<YIELD~6> {}
+  connected fn empty(): Empty;
+  connected fn safeAdaptGeneratorFn<YIELD~7>(step: fn (SafeGenerator<YIELD~7>): GeneratorResult<YIELD~7>): SafeGenerator<YIELD~7>;
+  connected fn awakeUpon<T~2>(promise: Promise<T~2>, generator: SafeGenerator<Empty>): Void;
+  class Promise<R~2> {}
+  connected fn getPromiseResultSync<T~3>(promise: Promise<T~3>): T~3 throws Bubble;
+  class Int32 {
+    connected method toString~2(radix?: Int32): String;
+  }
+  connected fn getConsole(name?: String): Console;
+}
+
+module cancellation~2 {
+  let ~console: Console;
+
+  let source: CancelSource;
+
+  let token~2: CancelToken;
+
+  let gone: CancelRegistration;
+
+  fn checked(token~3: CancelToken): String {
+    return (orelse((value { token~3.check()^; "goes on" }): String, "stops")): String;
+  }
+
+  let quick: PromiseBuilder<Int32>;
+
+  let slow: PromiseBuilder<Int32>;
+
+  let stuck: PromiseBuilder<Int32>;
+
+  let other: CancelSource;
+
+  init {
+    init ~console = getConsole(omitted);
+    init source = new constructor();
+    init token~2 = source.token();
+    ~console.log(%String.cat("cancelled ", token~2.isCancelled().toString()));
+    token~2.onCancel((fn ~fn(): Void {
+      ~console.log("one");
+    }): CancelCallback);
+    init gone = token~2.onCancel((fn ~fn~2(): Void {
+      ~console.log("not shown");
+    }): CancelCallback);
+    token~2.onCancel((fn ~fn~3(): Void {
+      ~console.log(%String.cat("three ", token~2.isCancelled().toString()));
+      token~2.onCancel((fn ~fn~4(): Void {
+        ~console.log("nested, at once");
+      }): CancelCallback);
+    }): CancelCallback);
+    gone.remove();
+    gone.remove();
+    ~console.log(checked(token~2));
+    init quick = new constructor~2<Int32>();
+    init slow = new constructor~2<Int32>();
+    init stuck = new constructor~2<Int32>();
+    init other = new constructor();
+    async((fn generator ~fn~5(): SafeGenerator<Empty> {
+      ~console.log(%String.cat("quick ", ((orelse((await(cancellable<Int32>(quick.promise(), other.token()))^): Int32, %Int32.neg(1))): Int32).toString~2(omitted)));
+      ~console.log(%String.cat("stuck ", ((orelse((await(cancellable<Int32>(stuck.promise(), token~2))^): Int32, %Int32.neg(1))): Int32).toString~2(omitted)));
+      ~console.log(%String.cat("slow ", ((orelse((await(cancellable<Int32>(slow.promise(), token~2))^): Int32, %Int32.neg(1))): Int32).toString~2(omitted)));
+    }): fn (): SafeGenerator<Empty>);
+    async((fn generator ~fn~6(): SafeGenerator<Empty> {
+      quick.complete(1);
+      let got: Int32 = (orelse((await(quick.promise())^): Int32, 0)): Int32;
+      ~console.log(%String.cat("got ", got.toString~2(omitted)));
+      source.cancel();
+      source.cancel();
+      ~console.log(checked(token~2));
+      token~2.onCancel((fn ~fn~7(): Void {
+        ~console.log("late, at once");
+      }): CancelCallback);
+      slow.complete(9);
+      stuck.complete(9);
+    }): fn (): SafeGenerator<Empty>);
+  }
+}

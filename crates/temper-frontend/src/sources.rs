@@ -351,6 +351,7 @@ mod tests {
         assert_eq!(
             names(&sources, "-std-"),
             [
+                "cancellation/",
                 "collections/",
                 "config.temper.md",
                 "json/",

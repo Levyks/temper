@@ -14,10 +14,11 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method join(separator: String, stringify: Mapper<T~3, String>): String;
     connected method getOr(index: Int32, fallback: T~3): T~3;
     connected method get~2(index: Int32): T~3;
+    connected method toList(): List<T~3>;
   }
   class ListBuilder<T~4> extends Listed<T~4> {
     connected method add(newValue: T~4, at?: Int32): Void;
-    connected method toList(): List<T~4>;
+    connected method toList~2(): List<T~4>;
     connected constructor constructor(): ListBuilder<T~4>;
     connected get length~2(): Int32;
     connected method set(index: Int32, newValue: T~4): Void;
@@ -41,8 +42,9 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method getOr~2(key: K~2, fallback: V~2): V~2;
     connected method has(key: K~2): Boolean;
     connected method get~3(key: K~2): V~2 throws Bubble;
-    connected method toList~2(): List<Pair<K~2, V~2>>;
+    connected method toList~3(): List<Pair<K~2, V~2>>;
     connected method toMap(): Map<K~2, V~2>;
+    connected method keys(): Listed<K~2>;
   }
   class StringBuilder {
     connected constructor constructor~3(): StringBuilder;
@@ -52,10 +54,15 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method appendCodePoint(cp: Int32): Void throws Bubble;
   }
   class Promise<R> {}
-  class Pair<K~3, V~3> {
-    let key: K~3;
-    let value: V~3;
-    connected constructor constructor~4(key: K~3, value: V~3): Pair<K~3, V~3>;
+  class MapBuilder<K~3 extends MapKey<K~3>, V~3> extends Mapped<K~3, V~3> {
+    connected constructor constructor~4(): MapBuilder<K~3, V~3>;
+    connected method set~2(key: K~3, newValue: V~3): Void;
+    connected method remove(key: K~3): V~3 throws Bubble;
+  }
+  class Pair<K~4, V~4> {
+    let key: K~4;
+    let value: V~4;
+    connected constructor constructor~5(key: K~4, value: V~4): Pair<K~4, V~4>;
   }
   fun interface Consumer<T~5> {
     method apply~2(item: T~5): Void;
@@ -90,8 +97,8 @@ uses `temper-core` 0.7.0-alpha.0.0 {
   fun interface Accumulator<A, T~9> {
     method apply~4(accumulated: A, item: T~9): A;
   }
-  fun interface EntryConsumer<K~4, V~4> {
-    method apply~5(key: K~4, value: V~4): Void;
+  fun interface EntryConsumer<K~5, V~5> {
+    method apply~5(key: K~5, value: V~5): Void;
   }
   class Int64 {
     connected method toString~3(radix?: Int32): String;
@@ -104,11 +111,27 @@ uses `temper-core` 0.7.0-alpha.0.0 {
     connected method toInt32~3(): Int32 throws Bubble;
     connected method toInt64~3(): Int64 throws Bubble;
   }
-  class MapBuilder<K~5 extends MapKey<K~5>, V~5> extends Mapped<K~5, V~5> {
-    connected constructor constructor~5(): MapBuilder<K~5, V~5>;
-    connected method set~2(key: K~5, newValue: V~5): Void;
-  }
   class NoStringIndex extends StringIndexOption {}
+  class PromiseBuilder<R~3> {
+    connected constructor constructor~6(): PromiseBuilder<R~3>;
+    connected method breakPromise(): Void;
+    connected method complete(completion: R~3): Void;
+    connected get promise(): Promise<R~3>;
+  }
+  connected fn async(generatorFactory: fn (): SafeGenerator<Empty>): Void;
+  interface SafeGenerator<YIELD> extends Generator<YIELD> {}
+  interface Generator<YIELD~2> {}
+  class Empty {}
+  class ValueResult<YIELD~3> extends GeneratorResult<YIELD~3> {
+    connected constructor constructor~7(value: YIELD~3): ValueResult<YIELD~3>;
+  }
+  interface GeneratorResult<YIELD~4> {}
+  connected fn doneResult<YIELD~5>(): DoneResult<YIELD~5>;
+  class DoneResult<YIELD~6> extends GeneratorResult<YIELD~6> {}
+  connected fn empty(): Empty;
+  connected fn safeAdaptGeneratorFn<YIELD~7>(step: fn (SafeGenerator<YIELD~7>): GeneratorResult<YIELD~7>): SafeGenerator<YIELD~7>;
+  connected fn awakeUpon<T~10>(promise: Promise<T~10>, generator: SafeGenerator<Empty>): Void;
+  connected fn getPromiseResultSync<T~11>(promise: Promise<T~11>): T~11 throws Bubble;
 }
 
 module testing in "testing" {
@@ -139,7 +162,7 @@ module testing in "testing" {
       return this._passing;
     }
     connected method messages(): List<String> {
-      return this._messages.toList();
+      return this._messages.toList~2();
     }
     connected get failedOnAssert(): Boolean {
       return this._failedOnAssert;
@@ -159,7 +182,7 @@ module testing in "testing" {
     private var _failedOnAssert: Boolean;
     private var _passing: Boolean;
     private let _messages: ListBuilder<String>;
-    constructor constructor~6(): Test {
+    constructor constructor~8(): Test {
       this._failedOnAssert = false;
       this._passing = true;
       this._messages = new constructor<String>();
@@ -174,12 +197,12 @@ module testing in "testing" {
     return listedMap<Pair<String, TestFun>, Pair<String, List<String>>>((upcast(testCases)): Listed<Pair<String, TestFun>>, (fn ~fn~2(testCase: Pair<String, TestFun>): Pair<String, List<String>> {
       let key~2: String = testCase.key;
       let fun: TestFun = testCase.value;
-      let test~2: Test = new constructor~6();
+      let test~2: Test = new constructor~8();
       var hadBubble: Boolean = false;
       (orelse(fun(test~2)^, (value { hadBubble = true; void }): Void)): Void;
       let messages~2: List<String> = test~2.messages();
-      let failures: List<String> = (if (test~2.passing() && %Boolean.not(hadBubble)) (list()): List<String> else (if (hadBubble && %Boolean.not(test~2.failedOnAssert())) (value { let allMessages: ListBuilder<String> = messages~2.toListBuilder(); allMessages.add("Bubble", omitted); allMessages.toList() }): List<String> else messages~2): List<String>): List<String>;
-      return new constructor~4<String, List<String>>(key~2, failures);
+      let failures: List<String> = (if (test~2.passing() && %Boolean.not(hadBubble)) (list()): List<String> else (if (hadBubble && %Boolean.not(test~2.failedOnAssert())) (value { let allMessages: ListBuilder<String> = messages~2.toListBuilder(); allMessages.add("Bubble", omitted); allMessages.toList~2() }): List<String> else messages~2): List<String>): List<String>;
+      return new constructor~5<String, List<String>>(key~2, failures);
     }): Mapper<Pair<String, TestFun>, Pair<String, List<String>>>);
   }
 
@@ -271,7 +294,7 @@ module testing in "testing" {
   }
 
   export fn runTest(testFun: TestFun): Void throws Bubble {
-    let test~3: Test = new constructor~6();
+    let test~3: Test = new constructor~8();
     (orelse(testFun(test~3)^, test~3.assert(false, (fn ~fn~6(): String {
       return "bubble during test running";
     }): Supplier<String>))): Void;
@@ -285,7 +308,7 @@ module regex in "regex" {
   export class Capture extends RegexNode {
     let name~2: String;
     let item: RegexNode;
-    constructor constructor~7(name~3: String, item~2: RegexNode): Capture {
+    constructor constructor~9(name~3: String, item~2: RegexNode): Capture {
       this.name~2 = name~3;
       this.item = item~2;
     }
@@ -306,7 +329,7 @@ module regex in "regex" {
 
   export class CodePoints extends CodePart {
     let value~2: String;
-    constructor constructor~8(value~3: String): CodePoints {
+    constructor constructor~10(value~3: String): CodePoints {
       this.value~2 = value~3;
     }
     auto operator("==") method eq~3(other~2: RegexNode): Boolean {
@@ -321,7 +344,7 @@ module regex in "regex" {
   export class CodeRange extends CodePart {
     let min: Int32;
     let max: Int32;
-    constructor constructor~9(min~2: Int32, max~2: Int32): CodeRange {
+    constructor constructor~11(min~2: Int32, max~2: Int32): CodeRange {
       this.min = min~2;
       this.max = max~2;
     }
@@ -341,7 +364,7 @@ module regex in "regex" {
   export class CodeSet extends RegexNode {
     let items: List<CodePart>;
     let negated: Boolean;
-    constructor constructor~10(items~2: List<CodePart>, negated~2?: Boolean?): CodeSet {
+    constructor constructor~12(items~2: List<CodePart>, negated~2?: Boolean?): CodeSet {
       let negated~3: Boolean = (coalesce(negated~2, false)): Boolean;
       this.items = items~2;
       this.negated = negated~3;
@@ -385,7 +408,7 @@ module regex in "regex" {
 
   export class Or extends RegexNode {
     let items~3: List<RegexNode>;
-    constructor constructor~11(items~4: List<RegexNode>): Or {
+    constructor constructor~13(items~4: List<RegexNode>): Or {
       this.items~3 = items~4;
     }
     operator("==") method eq~6(other~5: RegexNode): Boolean {
@@ -402,7 +425,7 @@ module regex in "regex" {
     let min~3: Int32;
     let max~3: Int32?;
     let reluctant: Boolean;
-    constructor constructor~12(item~4: RegexNode, min~4: Int32, max~4: Int32?, reluctant~2?: Boolean?): Repeat {
+    constructor constructor~14(item~4: RegexNode, min~4: Int32, max~4: Int32?, reluctant~2?: Boolean?): Repeat {
       let reluctant~3: Boolean = (coalesce(reluctant~2, false)): Boolean;
       this.item~3 = item~4;
       this.min~3 = min~4;
@@ -432,7 +455,7 @@ module regex in "regex" {
 
   export class Sequence extends RegexNode {
     let items~5: List<RegexNode>;
-    constructor constructor~13(items~6: List<RegexNode>): Sequence {
+    constructor constructor~15(items~6: List<RegexNode>): Sequence {
       this.items~5 = items~6;
     }
     operator("==") method eq~8(other~7: RegexNode): Boolean {
@@ -447,7 +470,7 @@ module regex in "regex" {
   export interface Special extends RegexNode {}
 
   class Begin extends Special {
-    constructor constructor~14(): Begin {}
+    constructor constructor~16(): Begin {}
     auto operator("==") method eq~9(other~8: RegexNode): Boolean {
       return is(other~8, Begin);
     }
@@ -456,7 +479,7 @@ module regex in "regex" {
   export let Begin~2: Special;
 
   class Dot extends Special {
-    constructor constructor~15(): Dot {}
+    constructor constructor~17(): Dot {}
     auto operator("==") method eq~10(other~9: RegexNode): Boolean {
       return is(other~9, Dot);
     }
@@ -465,7 +488,7 @@ module regex in "regex" {
   export let Dot~2: Special;
 
   class End extends Special {
-    constructor constructor~16(): End {}
+    constructor constructor~18(): End {}
     auto operator("==") method eq~11(other~10: RegexNode): Boolean {
       return is(other~10, End);
     }
@@ -474,7 +497,7 @@ module regex in "regex" {
   export let End~2: Special;
 
   class WordBoundary extends Special {
-    constructor constructor~17(): WordBoundary {}
+    constructor constructor~19(): WordBoundary {}
     auto operator("==") method eq~12(other~11: RegexNode): Boolean {
       return is(other~11, WordBoundary);
     }
@@ -485,7 +508,7 @@ module regex in "regex" {
   export interface SpecialSet extends CodePart, Special {}
 
   class Digit extends SpecialSet {
-    constructor constructor~18(): Digit {}
+    constructor constructor~20(): Digit {}
     auto operator("==") method eq~13(other~12: RegexNode): Boolean {
       return is(other~12, Digit);
     }
@@ -494,7 +517,7 @@ module regex in "regex" {
   export let Digit~2: SpecialSet;
 
   class Space extends SpecialSet {
-    constructor constructor~19(): Space {}
+    constructor constructor~21(): Space {}
     auto operator("==") method eq~14(other~13: RegexNode): Boolean {
       return is(other~13, Space);
     }
@@ -503,7 +526,7 @@ module regex in "regex" {
   export let Space~2: SpecialSet;
 
   class Word extends SpecialSet {
-    constructor constructor~20(): Word {}
+    constructor constructor~22(): Word {}
     auto operator("==") method eq~15(other~14: RegexNode): Boolean {
       return is(other~14, Word);
     }
@@ -512,7 +535,7 @@ module regex in "regex" {
   export let Word~2: SpecialSet;
 
   class Codes {
-    constructor constructor~21(): Codes {}
+    constructor constructor~23(): Codes {}
     static let ampersand: Int32;
     static let backslash: Int32;
     static let caret: Int32;
@@ -565,7 +588,7 @@ module regex in "regex" {
         code = %Int32.add(code, 1);
       }
     }
-    return escapeNeeds.toList();
+    return escapeNeeds.toList~2();
   }
 
   let escapeNeeds~2: List<Int32>;
@@ -575,7 +598,7 @@ module regex in "regex" {
     let value~4: String;
     let begin~2: StringIndex;
     let end~3: StringIndex;
-    constructor constructor~22(name~5: String, value~5: String, begin~3: StringIndex, end~4: StringIndex): Group {
+    constructor constructor~24(name~5: String, value~5: String, begin~3: StringIndex, end~4: StringIndex): Group {
       this.name~4 = name~5;
       this.value~4 = value~5;
       this.begin~2 = begin~3;
@@ -586,7 +609,7 @@ module regex in "regex" {
   export class Match {
     let full: Group;
     let groups: Map<String, Group>;
-    constructor constructor~23(full~2: Group, groups~2: Map<String, Group>): Match {
+    constructor constructor~25(full~2: Group, groups~2: Map<String, Group>): Match {
       this.full = full~2;
       this.groups = groups~2;
     }
@@ -597,11 +620,11 @@ module regex in "regex" {
     let group: Group;
     let match: Match;
     let orObject: Or;
-    constructor constructor~24(codePoints~2?: CodePoints?, group~2?: Group?, match~2?: Match?, orObject~2?: Or?): RegexRefs {
-      let codePoints~3: CodePoints = (coalesce(codePoints~2, new constructor~8(""))): CodePoints;
-      let group~3: Group = (coalesce(group~2, new constructor~22("", "", begin, begin))): Group;
-      let match~3: Match = (coalesce(match~2, new constructor~23(group~3, new constructor~2<String, Group>((list(new constructor~4<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
-      let orObject~3: Or = (coalesce(orObject~2, new constructor~11((list()): List<RegexNode>))): Or;
+    constructor constructor~26(codePoints~2?: CodePoints?, group~2?: Group?, match~2?: Match?, orObject~2?: Or?): RegexRefs {
+      let codePoints~3: CodePoints = (coalesce(codePoints~2, new constructor~10(""))): CodePoints;
+      let group~3: Group = (coalesce(group~2, new constructor~24("", "", begin, begin))): Group;
+      let match~3: Match = (coalesce(match~2, new constructor~25(group~3, new constructor~2<String, Group>((list(new constructor~5<String, Group>("", group~3))): List<Pair<String, Group>>)))): Match;
+      let orObject~3: Or = (coalesce(orObject~2, new constructor~13((list()): List<RegexNode>))): Or;
       this.codePoints = codePoints~3;
       this.group = group~3;
       this.match = match~3;
@@ -613,12 +636,12 @@ module regex in "regex" {
 
   class RegexFormatter {
     private let out: StringBuilder;
-    constructor constructor~25(): RegexFormatter {
+    constructor constructor~27(): RegexFormatter {
       this.out = new constructor~3();
     }
     connected static fn regexCompileFormatted(data: RegexNode, formatted: String): AnyValue;
     connected static fn regexFormat(data~2: RegexNode): String {
-      return new constructor~25().format(data~2);
+      return new constructor~27().format(data~2);
     }
     method format(regex~2: RegexNode): String {
       this.pushRegex(regex~2);
@@ -824,7 +847,7 @@ module regex in "regex" {
 
   export class Regex {
     let data~3: RegexNode;
-    constructor constructor~26(data~4: RegexNode): Regex {
+    constructor constructor~28(data~4: RegexNode): Regex {
       this.data~3 = data~4;
       let formatted~2: String = regexFormat(data~4);
       this.compiled = regexCompileFormatted(data~4, formatted~2);
@@ -851,7 +874,7 @@ module regex in "regex" {
 
   export interface RegexNode {
     method compiled~6(): Regex {
-      return new constructor~26(this);
+      return new constructor~28(this);
     }
     method found~2(text~9: String): Boolean {
       return this.compiled~6().found(text~9);
@@ -869,27 +892,27 @@ module regex in "regex" {
   }
 
   export fn entire(item~5: RegexNode): RegexNode {
-    return (upcast(new constructor~13((list((upcast(Begin~2)): RegexNode, item~5, (upcast(End~2)): RegexNode)): List<RegexNode>))): RegexNode;
+    return (upcast(new constructor~15((list((upcast(Begin~2)): RegexNode, item~5, (upcast(End~2)): RegexNode)): List<RegexNode>))): RegexNode;
   }
 
   export fn oneOrMore(item~6: RegexNode, reluctant~4?: Boolean?): Repeat {
     let reluctant~5: Boolean = (coalesce(reluctant~4, false)): Boolean;
-    return new constructor~12(item~6, 1, (null): Int32?, (asNullable(reluctant~5)): Boolean?);
+    return new constructor~14(item~6, 1, (null): Int32?, (asNullable(reluctant~5)): Boolean?);
   }
 
   export fn optional(item~7: RegexNode, reluctant~6?: Boolean?): Repeat {
     let reluctant~7: Boolean = (coalesce(reluctant~6, false)): Boolean;
-    return new constructor~12(item~7, 0, (asNullable(1)): Int32?, (asNullable(reluctant~7)): Boolean?);
+    return new constructor~14(item~7, 0, (asNullable(1)): Int32?, (asNullable(reluctant~7)): Boolean?);
   }
 
   init {
-    init Begin~2 = (upcast(new constructor~14())): Special;
-    init Dot~2 = (upcast(new constructor~15())): Special;
-    init End~2 = (upcast(new constructor~16())): Special;
-    init WordBoundary~2 = (upcast(new constructor~17())): Special;
-    init Digit~2 = (upcast(new constructor~18())): SpecialSet;
-    init Space~2 = (upcast(new constructor~19())): SpecialSet;
-    init Word~2 = (upcast(new constructor~20())): SpecialSet;
+    init Begin~2 = (upcast(new constructor~16())): Special;
+    init Dot~2 = (upcast(new constructor~17())): Special;
+    init End~2 = (upcast(new constructor~18())): Special;
+    init WordBoundary~2 = (upcast(new constructor~19())): Special;
+    init Digit~2 = (upcast(new constructor~20())): SpecialSet;
+    init Space~2 = (upcast(new constructor~21())): SpecialSet;
+    init Word~2 = (upcast(new constructor~22())): SpecialSet;
     init ampersand = 38;
     init backslash = 92;
     init caret = 94;
@@ -929,7 +952,7 @@ module regex in "regex" {
     init needsSimpleEscape = 2;
     init needsNumericEscape = 1;
     init escapeNeeds~2 = buildEscapeNeeds();
-    init regexRefs = new constructor~24(omitted, omitted, omitted, omitted);
+    init regexRefs = new constructor~26(omitted, omitted, omitted, omitted);
   }
 }
 
@@ -939,7 +962,7 @@ module json in "json" {
   }
 
   export class NullInterchangeContext extends InterchangeContext {
-    constructor constructor~27(): NullInterchangeContext {}
+    constructor constructor~29(): NullInterchangeContext {}
     method getHeader~2(headerName~2: String): String? {
       return (null): String?;
     }
@@ -975,7 +998,7 @@ module json in "json" {
 
   export class JsonObject extends JsonSyntaxTree {
     let properties: Map<String, List<JsonSyntaxTree>>;
-    constructor constructor~28(properties~2: Map<String, List<JsonSyntaxTree>>): JsonObject {
+    constructor constructor~30(properties~2: Map<String, List<JsonSyntaxTree>>): JsonObject {
       this.properties = properties~2;
     }
     method propertyValueOrNull(propertyKey: String): JsonSyntaxTree? {
@@ -1010,7 +1033,7 @@ module json in "json" {
 
   export class JsonArray extends JsonSyntaxTree {
     let elements: List<JsonSyntaxTree>;
-    constructor constructor~29(elements~2: List<JsonSyntaxTree>): JsonArray {
+    constructor constructor~31(elements~2: List<JsonSyntaxTree>): JsonArray {
       this.elements = elements~2;
     }
     method produce~3(p~3: JsonProducer): Void {
@@ -1031,7 +1054,7 @@ module json in "json" {
 
   export class JsonBoolean extends JsonSyntaxTree {
     let content: Boolean;
-    constructor constructor~30(content~2: Boolean): JsonBoolean {
+    constructor constructor~32(content~2: Boolean): JsonBoolean {
       this.content = content~2;
     }
     method produce~4(p~4: JsonProducer): Void {
@@ -1040,7 +1063,7 @@ module json in "json" {
   }
 
   export class JsonNull extends JsonSyntaxTree {
-    constructor constructor~31(): JsonNull {}
+    constructor constructor~33(): JsonNull {}
     method produce~5(p~5: JsonProducer): Void {
       p~5.nullValue();
     }
@@ -1048,7 +1071,7 @@ module json in "json" {
 
   export class JsonString extends JsonSyntaxTree {
     let content~3: String;
-    constructor constructor~32(content~4: String): JsonString {
+    constructor constructor~34(content~4: String): JsonString {
       this.content~3 = content~4;
     }
     method produce~6(p~6: JsonProducer): Void {
@@ -1065,7 +1088,7 @@ module json in "json" {
 
   export class JsonInt32 extends JsonNumeric {
     let content~5: Int32;
-    constructor constructor~33(content~6: Int32): JsonInt32 {
+    constructor constructor~35(content~6: Int32): JsonInt32 {
       this.content~5 = content~6;
     }
     method produce~7(p~7: JsonProducer): Void {
@@ -1096,7 +1119,7 @@ module json in "json" {
 
   export class JsonInt64 extends JsonNumeric {
     let content~7: Int64;
-    constructor constructor~34(content~8: Int64): JsonInt64 {
+    constructor constructor~36(content~8: Int64): JsonInt64 {
       this.content~7 = content~8;
     }
     method produce~8(p~8: JsonProducer): Void {
@@ -1121,7 +1144,7 @@ module json in "json" {
 
   export class JsonFloat64 extends JsonNumeric {
     let content~9: Float64;
-    constructor constructor~35(content~10: Float64): JsonFloat64 {
+    constructor constructor~37(content~10: Float64): JsonFloat64 {
       this.content~9 = content~10;
     }
     method produce~9(p~9: JsonProducer): Void {
@@ -1146,7 +1169,7 @@ module json in "json" {
 
   export class JsonNumericToken extends JsonNumeric {
     let content~11: String;
-    constructor constructor~36(content~12: String): JsonNumericToken {
+    constructor constructor~38(content~12: String): JsonNumericToken {
       this.content~11 = content~12;
     }
     method produce~10(p~10: JsonProducer): Void {
@@ -1220,7 +1243,7 @@ module json in "json" {
     private let buffer~3: StringBuilder;
     private let stack: ListBuilder<Int32>;
     private var wellFormed: Boolean;
-    constructor constructor~37(interchangeContext~3?: InterchangeContext?): JsonTextProducer {
+    constructor constructor~39(interchangeContext~3?: InterchangeContext?): JsonTextProducer {
       let interchangeContext~4: InterchangeContext = (coalesce(interchangeContext~3, (upcast(instance)): InterchangeContext)): InterchangeContext;
       this.interchangeContext~2 = interchangeContext~4;
       this.buffer~3 = new constructor~3();
@@ -1333,7 +1356,7 @@ module json in "json" {
     get interchangeContext~5(): InterchangeContext {
       return (upcast(instance)): InterchangeContext;
     }
-    constructor constructor~38(): JsonSyntaxTreeProducer {
+    constructor constructor~40(): JsonSyntaxTreeProducer {
       this.stack~2 = new constructor<ListBuilder<JsonSyntaxTree>>();
       this.stack~2.add(new constructor<JsonSyntaxTree>(), omitted);
       this.error = (null): String?;
@@ -1351,7 +1374,7 @@ module json in "json" {
         return;
       }
       let ls: ListBuilder<JsonSyntaxTree> = this.stack~2.removeLast();
-      let m: MapBuilder<String, List<JsonSyntaxTree>> = new constructor~5<String, List<JsonSyntaxTree>>();
+      let m: MapBuilder<String, List<JsonSyntaxTree>> = new constructor~4<String, List<JsonSyntaxTree>>();
       var multis: MapBuilder<String, ListBuilder<JsonSyntaxTree>>? = (null): MapBuilder<String, ListBuilder<JsonSyntaxTree>>?;
       {
         var i~9: Int32 = 0;
@@ -1365,7 +1388,7 @@ module json in "json" {
           let value~8: JsonSyntaxTree = ls.get~2((value { let t~2: Int32 = i~9; i~9 = %Int32.add(t~2, 1); t~2 }): Int32);
           if (m.has(key~5)) {
             if (isNull(multis)) {
-              multis = (asNullable(new constructor~5<String, ListBuilder<JsonSyntaxTree>>())): MapBuilder<String, ListBuilder<JsonSyntaxTree>>?;
+              multis = (asNullable(new constructor~4<String, ListBuilder<JsonSyntaxTree>>())): MapBuilder<String, ListBuilder<JsonSyntaxTree>>?;
             }
             let mb: MapBuilder<String, ListBuilder<JsonSyntaxTree>> = (orelse((as(multis)^): MapBuilder<String, ListBuilder<JsonSyntaxTree>>, (panic()): MapBuilder<String, ListBuilder<JsonSyntaxTree>>)): MapBuilder<String, ListBuilder<JsonSyntaxTree>>;
             if (%Boolean.not(mb.has(key~5))) {
@@ -1380,20 +1403,20 @@ module json in "json" {
       let multis~2: MapBuilder<String, ListBuilder<JsonSyntaxTree>>? = multis;
       if (%Boolean.not(isNull(multis~2))) {
         {
-          let ~list~2: List<Pair<String, ListBuilder<JsonSyntaxTree>>> = ((nonNull(multis~2)): MapBuilder<String, ListBuilder<JsonSyntaxTree>>).toList~2();
+          let ~list~2: List<Pair<String, ListBuilder<JsonSyntaxTree>>> = ((nonNull(multis~2)): MapBuilder<String, ListBuilder<JsonSyntaxTree>>).toList~3();
           let ~length~3: Int32 = ~list~2.length();
           var ~i~3: Int32 = 0;
           ~loop~15: while (%Int32.lt(~i~3, ~length~3)) {
             let entry: Pair<String, ListBuilder<JsonSyntaxTree>> = ~list~2.get(~i~3);
             ~i~3 = %Int32.add(~i~3, 1);
-            m.set~2(entry.key, entry.value.toList());
+            m.set~2(entry.key, entry.value.toList~2());
           }
         }
       }
-      this.storeValue((upcast(new constructor~28(m.toMap()))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~30(m.toMap()))): JsonSyntaxTree);
     }
     method objectKey~3(key~6: String): Void {
-      this.storeValue((upcast(new constructor~32(key~6))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~34(key~6))): JsonSyntaxTree);
     }
     method startArray~3(): Void {
       this.stack~2.add(new constructor<JsonSyntaxTree>(), omitted);
@@ -1403,28 +1426,28 @@ module json in "json" {
         return;
       }
       let ls~2: ListBuilder<JsonSyntaxTree> = this.stack~2.removeLast();
-      this.storeValue((upcast(new constructor~29(ls~2.toList()))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~31(ls~2.toList~2()))): JsonSyntaxTree);
     }
     method nullValue~3(): Void {
-      this.storeValue((upcast(new constructor~31())): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~33())): JsonSyntaxTree);
     }
     method booleanValue~3(x~14: Boolean): Void {
-      this.storeValue((upcast(new constructor~30(x~14))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~32(x~14))): JsonSyntaxTree);
     }
     method int32Value~3(x~15: Int32): Void {
-      this.storeValue((upcast(new constructor~33(x~15))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~35(x~15))): JsonSyntaxTree);
     }
     method int64Value~3(x~16: Int64): Void {
-      this.storeValue((upcast(new constructor~34(x~16))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~36(x~16))): JsonSyntaxTree);
     }
     method float64Value~3(x~17: Float64): Void {
-      this.storeValue((upcast(new constructor~35(x~17))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~37(x~17))): JsonSyntaxTree);
     }
     method numericTokenValue~3(x~18: String): Void {
-      this.storeValue((upcast(new constructor~36(x~18))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~38(x~18))): JsonSyntaxTree);
     }
     method stringValue~3(x~19: String): Void {
-      this.storeValue((upcast(new constructor~32(x~19))): JsonSyntaxTree);
+      this.storeValue((upcast(new constructor~34(x~19))): JsonSyntaxTree);
     }
     method toJsonSyntaxTree(): JsonSyntaxTree throws Bubble {
       if (%Boolean.not(%Int32.eq(this.stack~2.length~2(), 1)) || %Boolean.not(isNull(this.error))) {
@@ -1723,18 +1746,18 @@ module json in "json" {
   }
 
   export fn parseJson(sourceText~13: String): JsonSyntaxTree throws Bubble {
-    let p~11: JsonSyntaxTreeProducer = new constructor~38();
+    let p~11: JsonSyntaxTreeProducer = new constructor~40();
     parseJsonToProducer(sourceText~13, (upcast(p~11)): JsonProducer);
     return p~11.toJsonSyntaxTree()^;
   }
 
-  export interface JsonAdapter<T~10> {
-    abstract method encodeToJson(x~20: T~10, p~12: JsonProducer): Void;
-    abstract method decodeFromJson(t~3: JsonSyntaxTree, ic: InterchangeContext): T~10 throws Bubble;
+  export interface JsonAdapter<T~12> {
+    abstract method encodeToJson(x~20: T~12, p~12: JsonProducer): Void;
+    abstract method decodeFromJson(t~3: JsonSyntaxTree, ic: InterchangeContext): T~12 throws Bubble;
   }
 
   class BooleanJsonAdapter extends JsonAdapter<Boolean> {
-    constructor constructor~39(): BooleanJsonAdapter {}
+    constructor constructor~41(): BooleanJsonAdapter {}
     method encodeToJson~2(x~21: Boolean, p~13: JsonProducer): Void {
       p~13.booleanValue(x~21);
     }
@@ -1744,11 +1767,11 @@ module json in "json" {
   }
 
   export fn booleanJsonAdapter(): JsonAdapter<Boolean> {
-    return (upcast(new constructor~39())): JsonAdapter<Boolean>;
+    return (upcast(new constructor~41())): JsonAdapter<Boolean>;
   }
 
   class Float64JsonAdapter extends JsonAdapter<Float64> {
-    constructor constructor~40(): Float64JsonAdapter {}
+    constructor constructor~42(): Float64JsonAdapter {}
     method encodeToJson~3(x~22: Float64, p~14: JsonProducer): Void {
       p~14.float64Value(x~22);
     }
@@ -1758,11 +1781,11 @@ module json in "json" {
   }
 
   export fn float64JsonAdapter(): JsonAdapter<Float64> {
-    return (upcast(new constructor~40())): JsonAdapter<Float64>;
+    return (upcast(new constructor~42())): JsonAdapter<Float64>;
   }
 
   class Int32JsonAdapter extends JsonAdapter<Int32> {
-    constructor constructor~41(): Int32JsonAdapter {}
+    constructor constructor~43(): Int32JsonAdapter {}
     method encodeToJson~4(x~23: Int32, p~15: JsonProducer): Void {
       p~15.int32Value(x~23);
     }
@@ -1772,11 +1795,11 @@ module json in "json" {
   }
 
   export fn int32JsonAdapter(): JsonAdapter<Int32> {
-    return (upcast(new constructor~41())): JsonAdapter<Int32>;
+    return (upcast(new constructor~43())): JsonAdapter<Int32>;
   }
 
   class Int64JsonAdapter extends JsonAdapter<Int64> {
-    constructor constructor~42(): Int64JsonAdapter {}
+    constructor constructor~44(): Int64JsonAdapter {}
     method encodeToJson~5(x~24: Int64, p~16: JsonProducer): Void {
       p~16.int64Value(x~24);
     }
@@ -1786,11 +1809,11 @@ module json in "json" {
   }
 
   export fn int64JsonAdapter(): JsonAdapter<Int64> {
-    return (upcast(new constructor~42())): JsonAdapter<Int64>;
+    return (upcast(new constructor~44())): JsonAdapter<Int64>;
   }
 
   class StringJsonAdapter extends JsonAdapter<String> {
-    constructor constructor~43(): StringJsonAdapter {}
+    constructor constructor~45(): StringJsonAdapter {}
     method encodeToJson~6(x~25: String, p~17: JsonProducer): Void {
       p~17.stringValue(x~25);
     }
@@ -1800,29 +1823,29 @@ module json in "json" {
   }
 
   export fn stringJsonAdapter(): JsonAdapter<String> {
-    return (upcast(new constructor~43())): JsonAdapter<String>;
+    return (upcast(new constructor~45())): JsonAdapter<String>;
   }
 
-  class ListJsonAdapter<T~11> extends JsonAdapter<List<T~11>> {
-    private let adapterForT: JsonAdapter<T~11>;
-    constructor constructor~44(adapterForT~2: JsonAdapter<T~11>): ListJsonAdapter<T~11> {
+  class ListJsonAdapter<T~13> extends JsonAdapter<List<T~13>> {
+    private let adapterForT: JsonAdapter<T~13>;
+    constructor constructor~46(adapterForT~2: JsonAdapter<T~13>): ListJsonAdapter<T~13> {
       this.adapterForT = adapterForT~2;
     }
-    method encodeToJson~7(x~26: List<T~11>, p~18: JsonProducer): Void {
+    method encodeToJson~7(x~26: List<T~13>, p~18: JsonProducer): Void {
       p~18.startArray();
       {
         let ~length~4: Int32 = x~26.length();
         var ~i~4: Int32 = 0;
         ~loop~26: while (%Int32.lt(~i~4, ~length~4)) {
-          let el: T~11 = x~26.get(~i~4);
+          let el: T~13 = x~26.get(~i~4);
           ~i~4 = %Int32.add(~i~4, 1);
           this.adapterForT.encodeToJson(el, p~18);
         }
       }
       p~18.endArray();
     }
-    method decodeFromJson~7(t~9: JsonSyntaxTree, ic~7: InterchangeContext): List<T~11> throws Bubble {
-      let b~2: ListBuilder<T~11> = new constructor<T~11>();
+    method decodeFromJson~7(t~9: JsonSyntaxTree, ic~7: InterchangeContext): List<T~13> throws Bubble {
+      let b~2: ListBuilder<T~13> = new constructor<T~13>();
       let elements~3: List<JsonSyntaxTree> = ((as(t~9)^): JsonArray).elements;
       let n~4: Int32 = elements~3.length();
       var i~23: Int32 = 0;
@@ -1831,37 +1854,37 @@ module json in "json" {
         i~23 = %Int32.add(i~23, 1);
         b~2.add(this.adapterForT.decodeFromJson(el~2, ic~7)^, omitted);
       }
-      return b~2.toList();
+      return b~2.toList~2();
     }
   }
 
-  export fn listJsonAdapter<T~12>(adapterForT~3: JsonAdapter<T~12>): JsonAdapter<List<T~12>> {
-    return (upcast(new constructor~44<T~12>(adapterForT~3))): JsonAdapter<List<T~12>>;
+  export fn listJsonAdapter<T~14>(adapterForT~3: JsonAdapter<T~14>): JsonAdapter<List<T~14>> {
+    return (upcast(new constructor~46<T~14>(adapterForT~3))): JsonAdapter<List<T~14>>;
   }
 
-  export class OrNullJsonAdapter<T~13> extends JsonAdapter<T~13?> {
-    private let adapterForT~4: JsonAdapter<T~13>;
-    constructor constructor~45(adapterForT~5: JsonAdapter<T~13>): OrNullJsonAdapter<T~13> {
+  export class OrNullJsonAdapter<T~15> extends JsonAdapter<T~15?> {
+    private let adapterForT~4: JsonAdapter<T~15>;
+    constructor constructor~47(adapterForT~5: JsonAdapter<T~15>): OrNullJsonAdapter<T~15> {
       this.adapterForT~4 = adapterForT~5;
     }
-    method encodeToJson~8(x~27: T~13?, p~19: JsonProducer): Void {
+    method encodeToJson~8(x~27: T~15?, p~19: JsonProducer): Void {
       if (isNull(x~27)) {
         p~19.nullValue();
       } else {
-        this.adapterForT~4.encodeToJson((nonNull(x~27)): T~13, p~19);
+        this.adapterForT~4.encodeToJson((nonNull(x~27)): T~15, p~19);
       }
     }
-    method decodeFromJson~8(t~10: JsonSyntaxTree, ic~8: InterchangeContext): T~13? throws Bubble {
+    method decodeFromJson~8(t~10: JsonSyntaxTree, ic~8: InterchangeContext): T~15? throws Bubble {
       if (is(t~10, JsonNull)) {
-        return (null): T~13?;
+        return (null): T~15?;
       } else {
-        return (asNullable(this.adapterForT~4.decodeFromJson(t~10, ic~8)^)): T~13?;
+        return (asNullable(this.adapterForT~4.decodeFromJson(t~10, ic~8)^)): T~15?;
       }
     }
   }
 
   init {
-    init instance = new constructor~27();
+    init instance = new constructor~29();
     init JSON_STATE_OPEN_OBJECT = 0;
     init JSON_STATE_AFTER_KEY = 1;
     init JSON_STATE_AFTER_PROPERTY = 2;
@@ -1913,7 +1936,7 @@ module temporal in "temporal" {
     connected let year~2: Int32;
     connected let month: Int32;
     connected let day: Int32;
-    connected constructor constructor~46(year~3: Int32, month~2: Int32, day~2: Int32): Date throws Bubble {
+    connected constructor constructor~48(year~3: Int32, month~2: Int32, day~2: Int32): Date throws Bubble {
       if (%Int32.le(1, month~2) && (%Int32.le(month~2, 12) && (%Int32.le(1, day~2) && (if (%Boolean.not(%Int32.eq(month~2, 2)) || %Boolean.not(%Int32.eq(day~2, 29))) %Int32.le(day~2, daysInMonth.get(month~2)) else isLeapYear(year~3)): Boolean))) {
         this.year~2 = year~3;
         this.month = month~2;
@@ -1949,7 +1972,7 @@ module temporal in "temporal" {
       let day~3: Int32 = isoString.slice(beforeDay, end~7).toInt32(10)^;
       let month~3: Int32 = isoString.slice(beforeMonth, afterMonth).toInt32(10)^;
       let year~4: Int32 = isoString.slice(begin, strIndex).toInt32(10)^;
-      return new constructor~46(year~4, month~3, day~3)^;
+      return new constructor~48(year~4, month~3, day~3)^;
     }
     connected static fn yearsBetween(start~3: Date, end~8: Date): Int32 {
       let yearDelta: Int32 = %Int32.sub(end~8.year~2, start~3.year~2);
@@ -2002,7 +2025,7 @@ module net in "net" {
     private var method~2: String;
     private var bodyContent~3: String?;
     private var bodyMimeType~2: String?;
-    constructor constructor~47(url~3: String): NetRequest {
+    constructor constructor~49(url~3: String): NetRequest {
       this.url~2 = url~3;
       this.method~2 = "GET";
       this.bodyContent~3 = (null): String?;
@@ -2022,21 +2045,21 @@ module net in "net" {
 }
 
 module collections in "collections" {
-  connected export class Queue<T~14> {
-    private let items~7: ListBuilder<T~14>;
+  connected export class Queue<T~16> {
+    private let items~7: ListBuilder<T~16>;
     private var head: Int32;
-    connected constructor constructor~48(): Queue<T~14> {
-      this.items~7 = new constructor<T~14>();
+    connected constructor constructor~50(): Queue<T~16> {
+      this.items~7 = new constructor<T~16>();
       this.head = 0;
     }
-    connected method add~2(element: T~14): Void {
+    connected method add~2(element: T~16): Void {
       this.items~7.add(element, omitted);
     }
     connected get isEmpty~3(): Boolean {
       return %Int32.ge(this.head, this.items~7.length~2());
     }
-    connected method removeFirst(): T~14 {
-      let first: T~14 = this.items~7.get~2(this.head);
+    connected method removeFirst(): T~16 {
+      let first: T~16 = this.items~7.get~2(this.head);
       this.head = %Int32.add(this.head, 1);
       let length~3: Int32 = this.items~7.length~2();
       if (%Int32.eq(this.head, length~3)) {
@@ -2052,7 +2075,7 @@ module collections in "collections" {
 
   connected export class BitVector {
     private let bits: ListBuilder<Boolean>;
-    connected constructor constructor~49(capacity: Int32): BitVector {
+    connected constructor constructor~51(capacity: Int32): BitVector {
       this.bits = new constructor<Boolean>();
       {
         var i~24: Int32 = 0;
@@ -2089,4 +2112,116 @@ module collections in "collections" {
   }
 
   init {}
+}
+
+module cancellation in "cancellation" {
+  export fun interface CancelCallback {
+    abstract method apply~8(): Void;
+  }
+
+  export interface CancelRegistration {
+    abstract method remove~2(): Void;
+  }
+
+  export interface CancelToken {
+    abstract get isCancelled(): Boolean;
+    abstract method onCancel(callback: CancelCallback): CancelRegistration;
+    method check(): Void throws Bubble {
+      if (this.isCancelled()) {
+        (bubble()^): Void;
+      }
+    }
+  }
+
+  class SourceRegistration extends CancelRegistration {
+    private let token: SourceToken;
+    private let id: Int32;
+    constructor constructor~52(token~2: SourceToken, id~2: Int32): SourceRegistration {
+      this.token = token~2;
+      this.id = id~2;
+    }
+    method remove~3(): Void {
+      this.token.forget(this.id);
+    }
+  }
+
+  let noCallback: CancelCallback;
+
+  class SourceToken extends CancelToken {
+    private var cancelled: Boolean;
+    private var nextId: Int32;
+    private let callbacks: MapBuilder<Int32, CancelCallback>;
+    constructor constructor~53(): SourceToken {
+      this.cancelled = false;
+      this.nextId = 0;
+      this.callbacks = new constructor~4<Int32, CancelCallback>();
+    }
+    get isCancelled~2(): Boolean {
+      return this.cancelled;
+    }
+    method onCancel~2(callback~2: CancelCallback): CancelRegistration {
+      let id~3: Int32 = this.nextId;
+      this.nextId = %Int32.add(this.nextId, 1);
+      if (this.cancelled) {
+        callback~2();
+      } else {
+        this.callbacks.set~2(id~3, callback~2);
+      }
+      return (upcast(new constructor~52(this, id~3))): CancelRegistration;
+    }
+    method forget(id~4: Int32): Void {
+      (orelse(this.callbacks.remove(id~4)^, void)): Void;
+    }
+    method cancel(): Void {
+      if (this.cancelled) {
+        return;
+      }
+      this.cancelled = true;
+      {
+        let ~list~3: List<Int32> = this.callbacks.keys().toList();
+        let ~length~5: Int32 = ~list~3.length();
+        var ~i~5: Int32 = 0;
+        ~loop~31: while (%Int32.lt(~i~5, ~length~5)) {
+          let id~5: Int32 = ~list~3.get(~i~5);
+          ~i~5 = %Int32.add(~i~5, 1);
+          let callback~3: CancelCallback = this.callbacks.getOr~2(id~5, noCallback);
+          (orelse(this.callbacks.remove(id~5)^, void)): Void;
+          callback~3();
+        }
+      }
+    }
+  }
+
+  export class CancelSource {
+    private let state~2: SourceToken;
+    constructor constructor~54(): CancelSource {
+      this.state~2 = new constructor~53();
+    }
+    get token~3(): CancelToken {
+      return (upcast(this.state~2)): CancelToken;
+    }
+    method cancel~2(): Void {
+      this.state~2.cancel();
+    }
+  }
+
+  export fn cancellable<T~17>(promise~2: Promise<T~17>, token~4: CancelToken): Promise<T~17> {
+    let result: PromiseBuilder<T~17> = new constructor~6<T~17>();
+    var settled: Boolean = false;
+    let registration: CancelRegistration = token~4.onCancel((fn ~fn~8(): Void [result, settled] {
+      if (%Boolean.not(settled)) {
+        settled = true;
+        result.breakPromise();
+      }
+    }): CancelCallback);
+    async((fn generator ~fn~9(): SafeGenerator<Empty> [promise~2, result, settled, registration] {
+      (orelse((value { let value~10: T~17 = (await(promise~2)^): T~17; if (%Boolean.not(settled)) { settled = true; result.complete(value~10); } void }): Void, (value { if (%Boolean.not(settled)) { settled = true; result.breakPromise(); } void }): Void)): Void;
+      registration.remove~2();
+    }): fn (): SafeGenerator<Empty>);
+    return result.promise();
+  }
+
+  init {
+    init noCallback = (fn ~fn~10(): Void {}): CancelCallback;
+  }
 }
