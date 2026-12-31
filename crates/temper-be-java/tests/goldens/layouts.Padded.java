@@ -50,27 +50,23 @@ final class Padded {
         if (Core.bytesLength(bytes) - offset < 7) {
             truncated();
         }
-        {
-            int i2 = 0;
-            while (i2 < 3) {
-                if (Core.bytesGet(bytes, offset + i2) != 0) {
-                    badPadding();
-                }
-                i2 = i2 + 1;
+        int i2 = 0;
+        while (i2 < 3) {
+            if (Core.bytesGet(bytes, offset + i2) != 0) {
+                badPadding();
             }
+            i2 = i2 + 1;
         }
         List<Boolean> flagsBuilder = new ArrayList<>();
-        {
-            int i3 = 0;
-            while (i3 < 2) {
-                int byte_ = Core.bytesGet(bytes, offset + 3 + i3 * 1);
-                if (byte_ > 1) {
-                    badBoolean();
-                }
-                boolean item = byte_ == 1;
-                flagsBuilder.add(item);
-                i3 = i3 + 1;
+        int i3 = 0;
+        while (i3 < 2) {
+            int byte_ = Core.bytesGet(bytes, offset + 3 + i3 * 1);
+            if (byte_ > 1) {
+                badBoolean();
             }
+            boolean item = byte_ == 1;
+            flagsBuilder.add(item);
+            i3 = i3 + 1;
         }
         List<Boolean> flags2 = List.copyOf(flagsBuilder);
         return new Padded(flags2);

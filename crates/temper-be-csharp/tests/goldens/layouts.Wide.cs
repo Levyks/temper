@@ -43,24 +43,22 @@ internal class Wide
             Environment.FailFast("Wide.e needs length 2, not " + e.Count.ToString(CultureInfo.InvariantCulture));
             throw new InvalidOperationException();
         }
+        int length = e.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = e.Count;
-            int i = 0;
-            while (i < length)
+            double e2_2 = Listed.Get(e, i);
+            i = i + 1;
+            double rounded2 = Float64.RoundToFloat32(e2_2);
+            if (Float64.Compare(rounded2, 3.4028234663852886e38) > 0 && Float64.Compare(e2_2, rounded2) < 0)
             {
-                double e2_2 = Listed.Get(e, i);
-                i = i + 1;
-                double rounded2 = Float64.RoundToFloat32(e2_2);
-                if (Float64.Compare(rounded2, 3.4028234663852886e38) > 0 && Float64.Compare(e2_2, rounded2) < 0)
-                {
-                    Environment.FailFast("value " + LayoutsGlobal.FormatFloat64(e2_2) + " out of range for f32");
-                    throw new InvalidOperationException();
-                }
-                if (Float64.Compare(rounded2, -3.4028234663852886e38) < 0 && Float64.Compare(e2_2, rounded2) > 0)
-                {
-                    Environment.FailFast("value " + LayoutsGlobal.FormatFloat64(e2_2) + " out of range for f32");
-                    throw new InvalidOperationException();
-                }
+                Environment.FailFast("value " + LayoutsGlobal.FormatFloat64(e2_2) + " out of range for f32");
+                throw new InvalidOperationException();
+            }
+            if (Float64.Compare(rounded2, -3.4028234663852886e38) < 0 && Float64.Compare(e2_2, rounded2) > 0)
+            {
+                Environment.FailFast("value " + LayoutsGlobal.FormatFloat64(e2_2) + " out of range for f32");
+                throw new InvalidOperationException();
             }
         }
         this.e = Listed.Map(e, (double e2) => Float64.RoundToFloat32(e2));
@@ -112,16 +110,14 @@ internal class Wide
         BytesSupport.AppendI64Le(@out, value.b);
         BytesSupport.AppendF32Le(@out, value.c);
         BytesSupport.AppendF64Be(@out, value.d);
+        IReadOnlyList<double> list = value.e;
+        int length = list.Count;
+        int i = 0;
+        while (i < length)
         {
-            IReadOnlyList<double> list = value.e;
-            int length = list.Count;
-            int i = 0;
-            while (i < length)
-            {
-                double e2 = Listed.Get(list, i);
-                i = i + 1;
-                BytesSupport.AppendF32Be(@out, e2);
-            }
+            double e2 = Listed.Get(list, i);
+            i = i + 1;
+            BytesSupport.AppendF32Be(@out, e2);
         }
     }
 
@@ -141,14 +137,12 @@ internal class Wide
         double c2 = BytesSupport.GetF32Le(bytes, offset + 16);
         double d2 = BytesSupport.GetF64Be(bytes, offset + 20);
         IList<double> eBuilder = new List<double>();
+        int i2 = 0;
+        while (i2 < 2)
         {
-            int i2 = 0;
-            while (i2 < 2)
-            {
-                double item = BytesSupport.GetF32Be(bytes, offset + 28 + i2 * 4);
-                eBuilder.Add(item);
-                i2 = i2 + 1;
-            }
+            double item = BytesSupport.GetF32Be(bytes, offset + 28 + i2 * 4);
+            eBuilder.Add(item);
+            i2 = i2 + 1;
         }
         IReadOnlyList<double> e2 = Listed.ToReadOnlyList(eBuilder);
         return new Wide(a2, b2, c2, d2, e2);

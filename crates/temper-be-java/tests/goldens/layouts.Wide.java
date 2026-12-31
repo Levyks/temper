@@ -29,19 +29,17 @@ final class Wide {
         if (e.size() != 2) {
             throw new AssertionError("Wide.e needs length 2, not " + e.size());
         }
-        {
-            int length = e.size();
-            int i = 0;
-            while (i < length) {
-                double e2_2 = Core.listGet(e, i);
-                i = i + 1;
-                double rounded2 = Core.float64RoundToFloat32(e2_2);
-                if (Double.compare(rounded2, 3.4028234663852886e38) > 0 && Double.compare(e2_2, rounded2) < 0) {
-                    throw new AssertionError("value " + Core.float64ToString(e2_2) + " out of range for f32");
-                }
-                if (Double.compare(rounded2, -3.4028234663852886e38) < 0 && Double.compare(e2_2, rounded2) > 0) {
-                    throw new AssertionError("value " + Core.float64ToString(e2_2) + " out of range for f32");
-                }
+        int length = e.size();
+        int i = 0;
+        while (i < length) {
+            double e2_2 = Core.listGet(e, i);
+            i = i + 1;
+            double rounded2 = Core.float64RoundToFloat32(e2_2);
+            if (Double.compare(rounded2, 3.4028234663852886e38) > 0 && Double.compare(e2_2, rounded2) < 0) {
+                throw new AssertionError("value " + Core.float64ToString(e2_2) + " out of range for f32");
+            }
+            if (Double.compare(rounded2, -3.4028234663852886e38) < 0 && Double.compare(e2_2, rounded2) > 0) {
+                throw new AssertionError("value " + Core.float64ToString(e2_2) + " out of range for f32");
             }
         }
         this.e = Core.listMapDoubleToDouble(e, e2 -> Core.float64RoundToFloat32(e2));
@@ -52,15 +50,13 @@ final class Wide {
         Core.bytesBuilderAppendI64Le(out, value.b);
         Core.bytesBuilderAppendF32Le(out, value.c);
         Core.bytesBuilderAppendF64Be(out, value.d);
-        {
-            List<Double> list = value.e;
-            int length = list.size();
-            int i = 0;
-            while (i < length) {
-                double e2 = Core.listGet(list, i);
-                i = i + 1;
-                Core.bytesBuilderAppendF32Be(out, e2);
-            }
+        List<Double> list = value.e;
+        int length = list.size();
+        int i = 0;
+        while (i < length) {
+            double e2 = Core.listGet(list, i);
+            i = i + 1;
+            Core.bytesBuilderAppendF32Be(out, e2);
         }
     }
 
@@ -76,13 +72,11 @@ final class Wide {
         double c2 = Core.bytesGetF32Le(bytes, offset + 16);
         double d2 = Core.bytesGetF64Be(bytes, offset + 20);
         List<Double> eBuilder = new ArrayList<>();
-        {
-            int i2 = 0;
-            while (i2 < 2) {
-                double item = Core.bytesGetF32Be(bytes, offset + 28 + i2 * 4);
-                eBuilder.add(item);
-                i2 = i2 + 1;
-            }
+        int i2 = 0;
+        while (i2 < 2) {
+            double item = Core.bytesGetF32Be(bytes, offset + 28 + i2 * 4);
+            eBuilder.add(item);
+            i2 = i2 + 1;
         }
         List<Double> e2 = List.copyOf(eBuilder);
         return new Wide(a2, b2, c2, d2, e2);

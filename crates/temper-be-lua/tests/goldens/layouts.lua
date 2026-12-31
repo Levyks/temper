@@ -7,8 +7,9 @@ local int64_1 = temper.int64_constructor(1)
 local int64_neg1 = temper.int64_constructor(-1)
 local int64_2143289345 = temper.int64_constructor(2143289345)
 local int64_9218868437227405313 = temper.int64_constructor(2146435072, 1)
-local int64_4294967296 = temper.int64_constructor(1, 0)
+local int64_100 = temper.int64_constructor(100)
 local int64_78 = temper.int64_constructor(78)
+local int64_4294967296 = temper.int64_constructor(1, 0)
 
 ---@type string
 local shapeBytes
@@ -1450,7 +1451,10 @@ temper.log("Padded " .. Padded.byteSize .. ": " .. hex(paddedBytes))
 temper.log("wide checked padding: " .. paddedChanged(2))
 temper.log("bad Boolean in a list: " .. paddedChanged(4))
 temper.log("unchecked trailing padding: " .. paddedChanged(6))
-local tooWide = Ihdr(int64_4294967296, int64_78, 8, 6, 0, 0, 0)
+local small = Ihdr(int64_100, int64_78, 8, 6, 0, 0, 0)
+local wider = Ihdr(int64_4294967295, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod)
+temper.log("spread " .. temper.int64_tostring(small.width) .. " " .. temper.int64_tostring(wider.width) .. " " .. temper.int64_tostring(wider.height))
+local tooWide = Ihdr(int64_4294967296, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod)
 temper.log("made " .. temper.int64_tostring(tooWide.width))
 
 return {}

@@ -25,18 +25,16 @@ public static class LayoutsGlobal
     internal static string Hex(byte[] b)
     {
         StringBuilder @out = new StringBuilder();
+        int i = 0;
+        while (i < b.Length)
         {
-            int i = 0;
-            while (i < b.Length)
+            int v = BytesSupport.Get(b, i);
+            if (v < 16)
             {
-                int v = BytesSupport.Get(b, i);
-                if (v < 16)
-                {
-                    @out.Append('0');
-                }
-                @out.Append(Core.ConvertToString(v, 16));
-                i = i + 1;
+                @out.Append('0');
             }
+            @out.Append(Core.ConvertToString(v, 16));
+            i = i + 1;
         }
         return @out.ToString();
     }
@@ -44,15 +42,13 @@ public static class LayoutsGlobal
     internal static byte[] BytesOf(IReadOnlyList<int> values)
     {
         BytesBuilder b = BytesSupport.NewBuilder();
+        int length = values.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = values.Count;
-            int i = 0;
-            while (i < length)
-            {
-                int v = Listed.Get(values, i);
-                i = i + 1;
-                BytesSupport.AppendU8(b, v);
-            }
+            int v = Listed.Get(values, i);
+            i = i + 1;
+            BytesSupport.AppendU8(b, v);
         }
         return BytesSupport.ToBytes(b);
     }
@@ -353,7 +349,10 @@ public static class LayoutsGlobal
         console.Log("wide checked padding: " + PaddedChanged(2));
         console.Log("bad Boolean in a list: " + PaddedChanged(4));
         console.Log("unchecked trailing padding: " + PaddedChanged(6));
-        Ihdr tooWide = new Ihdr(4294967296L, 78L, 8, 6, 0, 0, 0);
+        Ihdr small = new Ihdr(100L, 78L, 8, 6, 0, 0, 0);
+        Ihdr wider = new Ihdr(4294967295L, small.Height, small.BitDepth, small.ColorType, small.CompressionMethod, small.FilterMethod, small.InterlaceMethod);
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"spread {small.Width} {wider.Width} {wider.Height}"));
+        Ihdr tooWide = new Ihdr(4294967296L, small.Height, small.BitDepth, small.ColorType, small.CompressionMethod, small.FilterMethod, small.InterlaceMethod);
         console.Log("made " + tooWide.Width.ToString(CultureInfo.InvariantCulture));
     }
 }

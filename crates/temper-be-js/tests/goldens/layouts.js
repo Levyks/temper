@@ -53,17 +53,15 @@ import {
  */
 function hex(b) {
   const out = [""];
-  {
-    let i = 0;
-    while (i < b.length) {
-      const v = bytesGet(b, i);
-      if (v < 16) {
-        out[0] += "0";
-      }
-      const t$0 = v.toString(16);
-      out[0] += t$0;
-      i = (i + 1) | 0;
+  let i = 0;
+  while (i < b.length) {
+    const v = bytesGet(b, i);
+    if (v < 16) {
+      out[0] += "0";
     }
+    const t$0 = v.toString(16);
+    out[0] += t$0;
+    i = (i + 1) | 0;
   }
   return out[0];
 }
@@ -74,14 +72,12 @@ function hex(b) {
  */
 function bytesOf(values) {
   const b = bytesBuilderConstructor();
-  {
-    const length = values.length;
-    let i = 0;
-    while (i < length) {
-      const v = listedGet(/** @type {number[]} */ (values), i);
-      i = (i + 1) | 0;
-      bytesBuilderAppendU8(b, v);
-    }
+  const length = values.length;
+  let i = 0;
+  while (i < length) {
+    const v = listedGet(/** @type {number[]} */ (values), i);
+    i = (i + 1) | 0;
+    bytesBuilderAppendU8(b, v);
   }
   return bytesBuilderToBytes(b);
 }
@@ -404,19 +400,17 @@ class Wide extends type() {
     if (e.length !== 2) {
       panic(`Wide.e needs length 2, not ${e.length}`);
     }
-    {
-      const length = e.length;
-      let i = 0;
-      while (i < length) {
-        const e2_2 = listedGet(/** @type {number[]} */ (e), i);
-        i = (i + 1) | 0;
-        const rounded2 = Math.fround(e2_2);
-        if (cmpFloat64(rounded2, 3.4028234663852886e38) > 0 && cmpFloat64(e2_2, rounded2) < 0) {
-          panic(`value ${float64ToString(e2_2)} out of range for f32`);
-        }
-        if (cmpFloat64(rounded2, -3.4028234663852886e38) < 0 && cmpFloat64(e2_2, rounded2) > 0) {
-          panic(`value ${float64ToString(e2_2)} out of range for f32`);
-        }
+    const length = e.length;
+    let i = 0;
+    while (i < length) {
+      const e2_2 = listedGet(/** @type {number[]} */ (e), i);
+      i = (i + 1) | 0;
+      const rounded2 = Math.fround(e2_2);
+      if (cmpFloat64(rounded2, 3.4028234663852886e38) > 0 && cmpFloat64(e2_2, rounded2) < 0) {
+        panic(`value ${float64ToString(e2_2)} out of range for f32`);
+      }
+      if (cmpFloat64(rounded2, -3.4028234663852886e38) < 0 && cmpFloat64(e2_2, rounded2) > 0) {
+        panic(`value ${float64ToString(e2_2)} out of range for f32`);
       }
     }
     this.#e = listedMap(/** @type {number[]} */ (e), (e2) => Math.fround(e2));
@@ -456,16 +450,14 @@ class Wide extends type() {
     bytesBuilderAppendU64BitsLe(out, value.#b);
     bytesBuilderAppendF32Le(out, value.#c);
     bytesBuilderAppendF64Be(out, value.#d);
-    {
-      /** @type {readonly number[]} */
-      const list = value.#e;
-      const length = list.length;
-      let i = 0;
-      while (i < length) {
-        const e2 = listedGet(/** @type {number[]} */ (list), i);
-        i = (i + 1) | 0;
-        bytesBuilderAppendF32Be(out, e2);
-      }
+    /** @type {readonly number[]} */
+    const list = value.#e;
+    const length = list.length;
+    let i = 0;
+    while (i < length) {
+      const e2 = listedGet(/** @type {number[]} */ (list), i);
+      i = (i + 1) | 0;
+      bytesBuilderAppendF32Be(out, e2);
     }
   }
 
@@ -487,13 +479,11 @@ class Wide extends type() {
     const d2 = bytesGetF64Be(bytes, (offset + 20) | 0);
     /** @type {number[]} */
     const eBuilder = [];
-    {
-      let i2 = 0;
-      while (i2 < 2) {
-        const item = bytesGetF32Be(bytes, (((offset + 28) | 0) + Math.imul(i2, 4)) | 0);
-        eBuilder.push(item);
-        i2 = (i2 + 1) | 0;
-      }
+    let i2 = 0;
+    while (i2 < 2) {
+      const item = bytesGetF32Be(bytes, (((offset + 28) | 0) + Math.imul(i2, 4)) | 0);
+      eBuilder.push(item);
+      i2 = (i2 + 1) | 0;
     }
     /** @type {readonly number[]} */
     const e2 = listBuilderToList(eBuilder);
@@ -688,15 +678,13 @@ class Shape extends type() {
     if (weights.length !== 3) {
       panic(`Shape.weights needs length 3, not ${weights.length}`);
     }
-    {
-      const length = weights.length;
-      let i = 0;
-      while (i < length) {
-        const e2 = listedGet(/** @type {number[]} */ (weights), i);
-        i = (i + 1) | 0;
-        if (e2 < 0 || e2 > 65535) {
-          panic(`value ${e2} out of range for u16`);
-        }
+    const length = weights.length;
+    let i = 0;
+    while (i < length) {
+      const e2 = listedGet(/** @type {number[]} */ (weights), i);
+      i = (i + 1) | 0;
+      if (e2 < 0 || e2 > 65535) {
+        panic(`value ${e2} out of range for u16`);
       }
     }
     this.#weights = weights;
@@ -818,42 +806,36 @@ class Shape extends type() {
     const origin2 = Point.decode(bytes, (offset + 6) | 0);
     /** @type {Point[]} */
     const cornersBuilder = [];
-    {
-      let i2 = 0;
-      while (i2 < 2) {
-        const item = Point.decode(bytes, (((((offset + 6) | 0) + Point.byteSize) | 0) + Math.imul(i2, Point.byteSize)) | 0);
-        cornersBuilder.push(item);
-        i2 = (i2 + 1) | 0;
-      }
+    let i2 = 0;
+    while (i2 < 2) {
+      const item = Point.decode(bytes, (((((offset + 6) | 0) + Point.byteSize) | 0) + Math.imul(i2, Point.byteSize)) | 0);
+      cornersBuilder.push(item);
+      i2 = (i2 + 1) | 0;
     }
     /** @type {readonly Point[]} */
     const corners2 = listBuilderToList(cornersBuilder);
     const tag2 = bytesSlice(bytes, (((offset + 6) | 0) + Math.imul(Point.byteSize, 3)) | 0, (((((offset + 6) | 0) + Math.imul(Point.byteSize, 3)) | 0) + 3) | 0);
     /** @type {number[]} */
     const weightsBuilder = [];
-    {
-      let i3 = 0;
-      while (i3 < 3) {
-        const item2 = bytesGetU16Le(bytes, (((((offset + 9) | 0) + Math.imul(Point.byteSize, 3)) | 0) + Math.imul(i3, 2)) | 0);
-        weightsBuilder.push(item2);
-        i3 = (i3 + 1) | 0;
-      }
+    let i3 = 0;
+    while (i3 < 3) {
+      const item2 = bytesGetU16Le(bytes, (((((offset + 9) | 0) + Math.imul(Point.byteSize, 3)) | 0) + Math.imul(i3, 2)) | 0);
+      weightsBuilder.push(item2);
+      i3 = (i3 + 1) | 0;
     }
     /** @type {readonly number[]} */
     const weights2 = listBuilderToList(weightsBuilder);
     /** @type {boolean[]} */
     const flagsBuilder = [];
-    {
-      let i4 = 0;
-      while (i4 < 2) {
-        const byte2 = bytesGetU8(bytes, (((((offset + 15) | 0) + Math.imul(Point.byteSize, 3)) | 0) + Math.imul(i4, 1)) | 0);
-        if (byte2 > 1) {
-          Shape.badBoolean();
-        }
-        const item3 = byte2 === 1;
-        flagsBuilder.push(item3);
-        i4 = (i4 + 1) | 0;
+    let i4 = 0;
+    while (i4 < 2) {
+      const byte2 = bytesGetU8(bytes, (((((offset + 15) | 0) + Math.imul(Point.byteSize, 3)) | 0) + Math.imul(i4, 1)) | 0);
+      if (byte2 > 1) {
+        Shape.badBoolean();
       }
+      const item3 = byte2 === 1;
+      flagsBuilder.push(item3);
+      i4 = (i4 + 1) | 0;
     }
     /** @type {readonly boolean[]} */
     const flags2 = listBuilderToList(flagsBuilder);
@@ -1473,28 +1455,24 @@ class Padded extends type() {
     if (((bytes.length - offset) | 0) < 7) {
       Padded.truncated();
     }
-    {
-      let i2 = 0;
-      while (i2 < 3) {
-        if (bytesGetU8(bytes, (offset + i2) | 0) !== 0) {
-          Padded.badPadding();
-        }
-        i2 = (i2 + 1) | 0;
+    let i2 = 0;
+    while (i2 < 3) {
+      if (bytesGetU8(bytes, (offset + i2) | 0) !== 0) {
+        Padded.badPadding();
       }
+      i2 = (i2 + 1) | 0;
     }
     /** @type {boolean[]} */
     const flagsBuilder = [];
-    {
-      let i3 = 0;
-      while (i3 < 2) {
-        const byte = bytesGetU8(bytes, (((offset + 3) | 0) + Math.imul(i3, 1)) | 0);
-        if (byte > 1) {
-          Padded.badBoolean();
-        }
-        const item = byte === 1;
-        flagsBuilder.push(item);
-        i3 = (i3 + 1) | 0;
+    let i3 = 0;
+    while (i3 < 2) {
+      const byte = bytesGetU8(bytes, (((offset + 3) | 0) + Math.imul(i3, 1)) | 0);
+      if (byte > 1) {
+        Padded.badBoolean();
       }
+      const item = byte === 1;
+      flagsBuilder.push(item);
+      i3 = (i3 + 1) | 0;
     }
     /** @type {readonly boolean[]} */
     const flags2 = listBuilderToList(flagsBuilder);
@@ -1690,5 +1668,8 @@ console.log(`Padded ${Padded.byteSize}: ${hex(paddedBytes)}`);
 console.log(`wide checked padding: ${paddedChanged(2)}`);
 console.log(`bad Boolean in a list: ${paddedChanged(4)}`);
 console.log(`unchecked trailing padding: ${paddedChanged(6)}`);
-const tooWide = new Ihdr(4294967296n, 78n, 8, 6, 0, 0, 0);
+const small = new Ihdr(100n, 78n, 8, 6, 0, 0, 0);
+const wider = new Ihdr(4294967295n, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod);
+console.log(`spread ${small.width.toString()} ${wider.width.toString()} ${wider.height.toString()}`);
+const tooWide = new Ihdr(4294967296n, small.height, small.bitDepth, small.colorType, small.compressionMethod, small.filterMethod, small.interlaceMethod);
 console.log(`made ${tooWide.width.toString()}`);

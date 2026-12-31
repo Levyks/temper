@@ -50,18 +50,16 @@ internal class Shape
             Environment.FailFast("Shape.weights needs length 3, not " + weights.Count.ToString(CultureInfo.InvariantCulture));
             throw new InvalidOperationException();
         }
+        int length = weights.Count;
+        int i = 0;
+        while (i < length)
         {
-            int length = weights.Count;
-            int i = 0;
-            while (i < length)
+            int e2 = Listed.Get(weights, i);
+            i = i + 1;
+            if (e2 < 0 || e2 > 65535)
             {
-                int e2 = Listed.Get(weights, i);
-                i = i + 1;
-                if (e2 < 0 || e2 > 65535)
-                {
-                    Environment.FailFast("value " + e2.ToString(CultureInfo.InvariantCulture) + " out of range for u16");
-                    throw new InvalidOperationException();
-                }
+                Environment.FailFast("value " + e2.ToString(CultureInfo.InvariantCulture) + " out of range for u16");
+                throw new InvalidOperationException();
             }
         }
         this.weights = weights;
@@ -204,42 +202,36 @@ internal class Shape
         }
         Point origin2 = Point.Decode(bytes, offset + 6);
         IList<Point> cornersBuilder = new List<Point>();
+        int i2 = 0;
+        while (i2 < 2)
         {
-            int i2 = 0;
-            while (i2 < 2)
-            {
-                Point item = Point.Decode(bytes, offset + 6 + Point.ByteSize + i2 * Point.ByteSize);
-                cornersBuilder.Add(item);
-                i2 = i2 + 1;
-            }
+            Point item = Point.Decode(bytes, offset + 6 + Point.ByteSize + i2 * Point.ByteSize);
+            cornersBuilder.Add(item);
+            i2 = i2 + 1;
         }
         IReadOnlyList<Point> corners2 = Listed.ToReadOnlyList(cornersBuilder);
         byte[] tag2 = BytesSupport.Slice(bytes, offset + 6 + Point.ByteSize * 3, offset + 6 + Point.ByteSize * 3 + 3);
         IList<int> weightsBuilder = new List<int>();
+        int i3 = 0;
+        while (i3 < 3)
         {
-            int i3 = 0;
-            while (i3 < 3)
-            {
-                int item2 = BytesSupport.GetU16Le(bytes, offset + 9 + Point.ByteSize * 3 + i3 * 2);
-                weightsBuilder.Add(item2);
-                i3 = i3 + 1;
-            }
+            int item2 = BytesSupport.GetU16Le(bytes, offset + 9 + Point.ByteSize * 3 + i3 * 2);
+            weightsBuilder.Add(item2);
+            i3 = i3 + 1;
         }
         IReadOnlyList<int> weights2 = Listed.ToReadOnlyList(weightsBuilder);
         IList<bool> flagsBuilder = new List<bool>();
+        int i4 = 0;
+        while (i4 < 2)
         {
-            int i4 = 0;
-            while (i4 < 2)
+            int byte2 = BytesSupport.Get(bytes, offset + 15 + Point.ByteSize * 3 + i4 * 1);
+            if (byte2 > 1)
             {
-                int byte2 = BytesSupport.Get(bytes, offset + 15 + Point.ByteSize * 3 + i4 * 1);
-                if (byte2 > 1)
-                {
-                    BadBoolean();
-                }
-                bool item3 = byte2 == 1;
-                flagsBuilder.Add(item3);
-                i4 = i4 + 1;
+                BadBoolean();
             }
+            bool item3 = byte2 == 1;
+            flagsBuilder.Add(item3);
+            i4 = i4 + 1;
         }
         IReadOnlyList<bool> flags2 = Listed.ToReadOnlyList(flagsBuilder);
         if (BytesSupport.Get(bytes, offset + 17 + Point.ByteSize * 3) != 0)
