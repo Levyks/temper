@@ -330,8 +330,9 @@ pub fn without_net(cases: &mut [Case]) {
 /// locals set by an `if`'s branches after they're declared;
 /// `generic-references` generic functions and methods as values, each
 /// specialized to the `@fun` interface its place wants, as hosts'
-/// function values can't be generic.
-pub const PROGRAMS: [&str; 28] = [
+/// function values can't be generic; `cancellation` std's module of that
+/// name.
+pub const PROGRAMS: [&str; 29] = [
     "classes",
     "spreads",
     "nullables",
@@ -360,6 +361,7 @@ pub const PROGRAMS: [&str; 28] = [
     "callback-changes",
     "blocks",
     "generic-references",
+    "cancellation",
 ];
 
 /// The shared programs that run as tests, as a functional test with

@@ -48,6 +48,7 @@
 - [🚨Breaking change: `;` between statements](#breaking-change--between-statements)
 - [🆕 `temper fmt`](#-temper-fmt)
 - [🚨Breaking change: `\x` escapes are ASCII](#breaking-change-x-escapes-are-ascii)
+- [🆕 `std/cancellation`](#-stdcancellation)
 
 ## 🆕 `temper bundle`
 
@@ -1037,3 +1038,18 @@ Bad escapes are also reported where they are, with what's wrong: an
 unknown one, as `\q`; one cut short; or a UTF-16 surrogate, which a
 string can't hold, where the error for `\uD83D\uDE00` suggests
 `\u{1F600}`. They were errors before, reported only as malformed code.
+
+## 🆕 `std/cancellation`
+
+std has a new module for asking async work to stop
+([`std/cancellation`](../std/cancellation.md)). A `CancelSource` cancels
+its token, which work can look at or be called back by, and
+`cancellable(promise, token)` stops waiting for a promise once the token
+is cancelled:
+
+```temper inert
+let { CancelSource, cancellable } = import("std/cancellation");
+
+let source = new CancelSource();
+let reply = await cancellable(port.read(), source.token) orelse noReply;
+```
