@@ -1045,7 +1045,8 @@ std has a new module for asking async work to stop
 ([`std/cancellation`](../std/cancellation.md)). A `CancelSource` cancels
 its token, which work can look at or be called back by, and
 `cancellable(promise, token)` stops waiting for a promise once the token
-is cancelled:
+is cancelled, even one that nothing ever settles, which then doesn't keep
+the program from exiting:
 
 ```temper inert
 let { CancelSource, cancellable } = import("std/cancellation");

@@ -625,8 +625,9 @@ fn string_index_eq(t: &mut Translator<'_>, args: &[NodeId]) -> Result<Expr, NotY
 /// (`temper_tmpl::qname::std_key`): Kotlin's Lua (`LuaSupportNetwork.kt`)
 /// connects every std key, to the runtime function the key spells
 /// (`temper.test_bail`), so a std `@connected` member never uses its
-/// Temper body here. Which std keys a backend connects is its own
-/// (notes/tmpl/open-questions.md, 48).
+/// Temper body here, but for `std/cancellation`'s, which only targets that
+/// wait for every block before they exit connect. Which std keys a backend
+/// connects is its own (notes/tmpl/open-questions.md, 48).
 pub fn connects_std(key: &str) -> bool {
-    key.starts_with("std/")
+    key.starts_with("std/") && !key.starts_with("std/cancellation.")
 }

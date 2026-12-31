@@ -15,7 +15,7 @@ from abc import abstractmethod
 from array import array
 from collections import deque
 from contextlib import contextmanager
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from functools import cmp_to_key, reduce
 from itertools import islice
 from logging import getLogger, INFO
@@ -1261,6 +1261,10 @@ class TemperFuture(Future[_tfT]):
     rather than deadlocking: the code that would settle it may need the turn.
     """
 
+    # Whether the unresolved count has it, until it settles or is let go.
+    # _unresolved_count_lock guards it.
+    _counted = False
+
     def __await__(self) -> Generator[Any, None, _tfT]:
         import asyncio
 
@@ -1306,17 +1310,26 @@ def _decrement_unresolved_count() -> None:
             _all_resolved.set()
 
 
+def _uncount_promise(p: Future[Any]) -> None:
+    "Takes a promise out of the unresolved count, once, if it's in it."
+    if not isinstance(p, TemperFuture):
+        return
+    with _unresolved_count_lock:
+        if not p._counted:
+            return
+        p._counted = False
+    _decrement_unresolved_count()
+
+
 _nbuT = TypeVar("_nbuT")
 
 
 # Support for Temper `new PromiseBuilder()`.
 def new_unbound_promise() -> TemperFuture[_nbuT]:  # FTS [T] -> Future[T]
-    global _unresolved_count
-    with _unresolved_count_lock:
-        _unresolved_count += 1
-        _all_resolved.clear()
     p: TemperFuture[_nbuT] = TemperFuture()  # FTS [T]
-    p.add_done_callback(lambda _: _decrement_unresolved_count())
+    p._counted = True
+    _increment_unresolved_count()
+    p.add_done_callback(_uncount_promise)
     return p
 
 
@@ -1470,6 +1483,33 @@ def break_promise(p: Future[T], exc: Union[BaseException, None] = None) -> None:
         # The illegal state exception is not public in concurrent.futures.
     except Exception:
         pass
+
+
+_fpT = TypeVar("_fpT")
+
+
+# Support for std/cancellation's `Waits.follow`.
+def follow_promise(p: Future[_fpT], result: Future[_fpT]) -> None:
+    """
+    Settles `result` as `p` does, in the turns an async block that awaits
+    `p` would take, but without its place in what await_safe_to_exit waits
+    for: `result` has one of its own.  If `result` is settled first, some
+    other way, nothing here needs `p` any more, so the wait for exit lets
+    it go too; blocks that await it still count themselves.
+    """
+
+    def settle() -> None:
+        try:
+            exc = p.exception()
+        except CancelledError as e:
+            exc = e
+        if exc is None:
+            complete_promise(result, p.result())
+        else:
+            break_promise(result, exc)
+
+    _schedule(lambda: p.add_done_callback(lambda _: _schedule(settle)))
+    result.add_done_callback(lambda _: _uncount_promise(p))
 
 
 class NetResponse:

@@ -2,8 +2,8 @@
 
 std's `cancellation`: a token's callbacks, in order, once each, and not
 those removed; `check`; and `cancellable`, whose promise settles first by
-its value or by cancellation. What it waited for settles in the end, as
-Python waits for every block before it exits.
+its value or by cancellation. What it waited for settles late, which does
+nothing.
 
     let { CancelSource, CancelToken, cancellable } = import("std/cancellation");
 
