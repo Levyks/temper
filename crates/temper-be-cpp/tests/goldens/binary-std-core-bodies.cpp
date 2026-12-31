@@ -17,10 +17,12 @@ void global_init_init();
 
 #include <temper-core/temper_bubble.hpp>
 #include <temper-core/str.hpp>
+#include <temper-core/base_types.hpp>
 #include <temper-core/list.hpp>
 #include <temper-core/module_init.hpp>
 #include <temper-core/boolean.hpp>
 #include <temper-core/int.hpp>
+#include <temper-core/int64.hpp>
 #include <temper-core/console.hpp>
 #include <temper-core/string_builder.hpp>
 #include <temper-core/bytes.hpp>
@@ -49,26 +51,28 @@ void global_init_init() {
   core::init_once([] {
     temper_std::global_init_binary();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
-    int32_t n = 0;
-    while (n <= 6) {
-      std::shared_ptr<std::vector<uint8_t> const> bytes = core::Bytes::slice(core::Bytes::toUtf8(TEMPER_STR("foobar")), 0, n);
-      core::Str base64 = temper_std::toBase64(bytes);
-      std::shared_ptr<std::vector<uint8_t> const> back;
-      try {
-        back = temper_std::fromBase64(base64);
-      } catch (core::TemperBubble const &) {
-        back = binary_std_core_bodies::bytesOf(core::List::make<int32_t>(238));
+    {
+      int32_t n = 0;
+      while (n <= 6) {
+        std::shared_ptr<std::vector<uint8_t> const> bytes = core::Bytes::slice(core::Bytes::toUtf8(TEMPER_STR("foobar")), 0, n);
+        core::Str base64 = temper_std::toBase64(bytes);
+        std::shared_ptr<std::vector<uint8_t> const> back;
+        try {
+          back = temper_std::fromBase64(base64);
+        } catch (core::TemperBubble const &) {
+          back = binary_std_core_bodies::bytesOf(core::List::make<int32_t>(238));
+        }
+        core::Str digits = temper_std::toHex(bytes);
+        std::shared_ptr<std::vector<uint8_t> const> again;
+        try {
+          again = temper_std::fromHex(digits);
+        } catch (core::TemperBubble const &) {
+          again = binary_std_core_bodies::bytesOf(core::List::make<int32_t>(238));
+        }
+        bool eq = core::Bytes::eq(back, bytes);
+        core::Console::log(console, "[" + base64 + "] [" + digits + "] " + core::Boolean::toString(eq) + " " + core::Boolean::toString(core::Bytes::eq(again, bytes)));
+        n = core::Int::add(n, 1);
       }
-      core::Str digits = temper_std::toHex(bytes);
-      std::shared_ptr<std::vector<uint8_t> const> again;
-      try {
-        again = temper_std::fromHex(digits);
-      } catch (core::TemperBubble const &) {
-        again = binary_std_core_bodies::bytesOf(core::List::make<int32_t>(238));
-      }
-      bool eq = core::Bytes::eq(back, bytes);
-      core::Console::log(console, "[" + base64 + "] [" + digits + "] " + core::Boolean::toString(eq) + " " + core::Boolean::toString(core::Bytes::eq(again, bytes)));
-      n = core::Int::add(n, 1);
     }
     std::shared_ptr<std::vector<uint8_t> const> foobar = core::Bytes::toUtf8(TEMPER_STR("foobar"));
     std::shared_ptr<std::vector<uint8_t> const> upper;
@@ -181,9 +185,9 @@ void global_init_init() {
     }
     core::Str value9 = core::StringBuilder::toString(zigzags);
     core::Console::log(console, "zigzag:" + value9 + " " + std::to_string(reader->get_remaining()));
-    int64_t int64 = temper_std::zigzagEncode(int64_t{2147483647});
-    int64_t value10 = temper_std::zigzagEncode(int64_t{-2147483648LL});
-    core::Console::log(console, std::to_string(int64) + " " + std::to_string(value10) + " " + std::to_string(temper_std::zigzagDecode(int64_t{4294967295})));
+    int64_t value10 = temper_std::zigzagEncode(int64_t{2147483647});
+    int64_t value11 = temper_std::zigzagEncode(int64_t{-2147483648LL});
+    core::Console::log(console, std::to_string(value10) + " " + std::to_string(value11) + " " + std::to_string(temper_std::zigzagDecode(int64_t{4294967295})));
     std::shared_ptr<std::vector<uint8_t>> sixtyFiveBits = core::BytesBuilder::make();
     int32_t i2 = 0;
     while (i2 < 9) {
@@ -193,69 +197,123 @@ void global_init_init() {
     core::BytesBuilder::appendU8(sixtyFiveBits, 2);
     std::shared_ptr<temper_std::BytesReader> tooLong = temper_std::BytesReader::make(core::BytesBuilder::toBytes(sixtyFiveBits));
     std::shared_ptr<temper_std::BytesReader> truncated = temper_std::BytesReader::make(binary_std_core_bodies::bytesOf(core::List::make<int32_t>(1, 229, 142)), 1);
-    int64_t value11;
-    try {
-      value11 = tooLong->readUleb128();
-    } catch (core::TemperBubble const &) {
-      value11 = int64_t{-9};
-    }
-    core::Str string2 = std::to_string(value11) + " " + std::to_string(tooLong->get_position()) + " ";
     int64_t value12;
     try {
-      value12 = truncated->readUleb128();
+      value12 = tooLong->readUleb128();
     } catch (core::TemperBubble const &) {
       value12 = int64_t{-9};
     }
-    core::Console::log(console, string2 + std::to_string(value12) + " " + std::to_string(truncated->get_position()));
-    std::shared_ptr<temper_std::BytesReader> r = temper_std::BytesReader::make(binary_std_core_bodies::bytesOf(core::List::make<int32_t>(1, 2, 3, 4, 5)));
-    int32_t value13;
+    core::Str string2 = std::to_string(value12) + " " + std::to_string(tooLong->get_position()) + " ";
+    int64_t value13;
     try {
-      value13 = r->readU16Be();
+      value13 = truncated->readUleb128();
     } catch (core::TemperBubble const &) {
-      value13 = -1;
+      value13 = int64_t{-9};
     }
-    core::Str string5 = std::to_string(value13) + " ";
+    core::Console::log(console, string2 + std::to_string(value13) + " " + std::to_string(truncated->get_position()));
+    std::shared_ptr<temper_std::BytesReader> r = temper_std::BytesReader::make(binary_std_core_bodies::bytesOf(core::List::make<int32_t>(1, 2, 3, 4, 5)));
     int32_t value14;
     try {
-      value14 = r->readU16Le();
+      value14 = r->readU16Be();
     } catch (core::TemperBubble const &) {
       value14 = -1;
     }
-    core::Str string4 = string5 + std::to_string(value14) + " ";
+    core::Str string5 = std::to_string(value14) + " ";
     int32_t value15;
     try {
-      value15 = r->readU16Be();
+      value15 = r->readU16Le();
     } catch (core::TemperBubble const &) {
       value15 = -1;
     }
-    int32_t value16 = r->get_position();
-    core::Str string3 = string4 + std::to_string(value15) + " " + std::to_string(value16) + " " + std::to_string(r->get_remaining()) + " ";
-    std::shared_ptr<std::vector<uint8_t> const> value17;
+    core::Str string4 = string5 + std::to_string(value15) + " ";
+    int32_t value16;
     try {
-      value17 = r->readBytes(1);
+      value16 = r->readU16Be();
     } catch (core::TemperBubble const &) {
-      value17 = binary_std_core_bodies::bytesOf(core::List::make<int32_t>());
+      value16 = -1;
     }
-    core::Str value18 = temper_std::toHex(value17);
-    core::Console::log(console, string3 + value18 + " " + std::to_string(r->get_remaining()));
+    int32_t value17 = r->get_position();
+    core::Str string3 = string4 + std::to_string(value16) + " " + std::to_string(value17) + " " + std::to_string(r->get_remaining()) + " ";
+    std::shared_ptr<std::vector<uint8_t> const> value18;
+    try {
+      value18 = r->readBytes(1);
+    } catch (core::TemperBubble const &) {
+      value18 = binary_std_core_bodies::bytesOf(core::List::make<int32_t>());
+    }
+    core::Str value19 = temper_std::toHex(value18);
+    core::Console::log(console, string3 + value19 + " " + std::to_string(r->get_remaining()));
     std::shared_ptr<temper_std::BytesReader> past = temper_std::BytesReader::make(binary_std_core_bodies::bytesOf(core::List::make<int32_t>(1)), 5);
-    int32_t value19;
+    int32_t value20;
     try {
-      value19 = past->readU8();
+      value20 = past->readU8();
     } catch (core::TemperBubble const &) {
-      value19 = -1;
+      value20 = -1;
     }
-    int32_t value20 = past->get_position();
-    core::Console::log(console, std::to_string(value19) + " " + std::to_string(value20) + " " + std::to_string(past->get_remaining()));
-    core::Str value21 = temper_std::toUnsignedString(int64_t{-1});
-    int32_t value22 = temper_std::compareUnsigned(int64_t{-1}, int64_t{1});
-    int32_t value23 = temper_std::compareUnsigned(int64_t{1}, int64_t{-1});
-    core::Console::log(console, value21 + " " + std::to_string(value22) + " " + std::to_string(value23) + " " + std::to_string(temper_std::compareUnsigned(int64_t{-2}, int64_t{-2})));
+    int32_t value21 = past->get_position();
+    core::Console::log(console, std::to_string(value20) + " " + std::to_string(value21) + " " + std::to_string(past->get_remaining()));
+    core::Str value22 = temper_std::toUnsignedString(int64_t{-1});
+    int32_t value23 = temper_std::compareUnsigned(int64_t{-1}, int64_t{1});
+    int32_t value24 = temper_std::compareUnsigned(int64_t{1}, int64_t{-1});
+    core::Console::log(console, value22 + " " + std::to_string(value23) + " " + std::to_string(value24) + " " + std::to_string(temper_std::compareUnsigned(int64_t{-2}, int64_t{-2})));
     int64_t tenth = temper_std::divUnsigned(int64_t{-1}, int64_t{10});
     int64_t lastDigit = temper_std::remUnsigned(int64_t{-1}, int64_t{10});
     int64_t byHuge = temper_std::divUnsigned(int64_t{-1}, int64_t{-2});
     int64_t smallByHuge = temper_std::divUnsigned(int64_t{5}, int64_t{-2});
     core::Console::log(console, std::to_string(tenth) + " " + std::to_string(lastDigit) + " " + std::to_string(byHuge) + " " + std::to_string(smallByHuge));
+    std::shared_ptr<std::vector<int32_t>> edges = core::List::make<int32_t>(0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, INT32_MIN, -2147483647, -10, -2, -1);
+    int32_t pairs = 0;
+    int32_t wrong = 0;
+    int32_t length3 = core::List::length<int32_t>(edges);
+    int32_t i5 = 0;
+    while (i5 < length3) {
+      int32_t a = core::List::get<int32_t>(edges, i5);
+      i5 = core::Int::add(i5, 1);
+      int32_t length4 = core::List::length<int32_t>(edges);
+      int32_t i6 = 0;
+      while (i6 < length4) {
+        int32_t b = core::List::get<int32_t>(edges, i6);
+        i6 = core::Int::add(i6, 1);
+        int64_t wideA = temper_std::toUnsigned64(a);
+        int64_t wideB = temper_std::toUnsigned64(b);
+        int32_t order = wideA < wideB ? -1 : wideA > wideB ? 1 : 0;
+        if (temper_std::compareUnsigned32(a, b) != order) {
+          wrong = core::Int::add(wrong, 1);
+        }
+        if (b != 0) {
+          int32_t quotient = temper_std::divUnsigned32(a, b);
+          int32_t rest = temper_std::remUnsigned32(a, b);
+          int64_t unsigned64 = temper_std::toUnsigned64(quotient);
+          int64_t value25;
+          try {
+            value25 = core::Int64::div_wrap(wideA, wideB);
+          } catch (core::TemperBubble const &) {
+            core::panic();
+          }
+          if (unsigned64 != value25) {
+            wrong = core::Int::add(wrong, 1);
+          }
+          int64_t int64 = temper_std::toUnsigned64(rest);
+          int64_t value26;
+          try {
+            value26 = core::Int64::mod_wrap(wideA, wideB);
+          } catch (core::TemperBubble const &) {
+            core::panic();
+          }
+          if (int64 != value26) {
+            wrong = core::Int::add(wrong, 1);
+          }
+        }
+        pairs = core::Int::add(pairs, 1);
+      }
+    }
+    core::Console::log(console, std::to_string(pairs) + " pairs, " + std::to_string(wrong) + " wrong");
+    core::Str shown = core::List::join(edges, TEMPER_STR(" "), [](int32_t n) -> core::Str { return temper_std::toUnsignedString32(n); });
+    core::Console::log(console, shown);
+    int32_t value27 = temper_std::divUnsigned32(-1, 10);
+    int32_t value28 = temper_std::remUnsigned32(-1, 10);
+    int32_t value29 = temper_std::divUnsigned32(-1, -2);
+    int32_t value30 = temper_std::divUnsigned32(5, -2);
+    core::Console::log(console, std::to_string(value27) + " " + std::to_string(value28) + " " + std::to_string(value29) + " " + std::to_string(value30) + " " + std::to_string(temper_std::toUnsigned64(INT32_MIN)));
   });
 }
 

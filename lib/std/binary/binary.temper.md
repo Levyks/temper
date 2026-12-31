@@ -2,8 +2,8 @@
 
 Reading and writing binary data beyond core's `Bytes` and
 `BytesBuilder`: a reader that takes values in order, hex, base64,
-LEB128 varints and zigzag, and unsigned arithmetic on `Int64`s that
-hold 64-bit unsigned values.
+LEB128 varints and zigzag, and unsigned arithmetic on `Int`s and
+`Int64`s that hold 32-bit and 64-bit unsigned values.
 
 ```temper inert
 let { BytesReader, toHex, fromHex, toBase64, fromBase64 } = import("std/binary");
@@ -464,6 +464,64 @@ answer or one less.
       } else {
         let quotient = divUnsigned(value, 10i64);
         let digit = value - quotient * 10i64;
+        "${quotient}${digit}"
+      }
+    }
+
+## Unsigned Int
+
+The same on `Int`s that hold 32-bit unsigned values, as an i32 read
+gives a u32's bits: a value of 2^31 or more is the negative `Int` with
+the same bits. `Bytes.getU32Be` gives a u32 as an `Int64` instead, which
+is a `bigint` on JavaScript, so code that works on 32 bits at a time, as
+a checksum does, is faster on `Int`s with these. Adding, subtracting,
+multiplying, and the bitwise operators give the same bits signed or
+unsigned, so they need no helper.
+
+    let signBit32 = -2147483647 - 1;
+
+[i]'s bits as an unsigned value, 0 to 4294967295.
+
+    export let toUnsigned64(i: Int): Int64 { i.toInt64() & 0xFFFFFFFFi64 }
+
+-1, 0, or 1 as [a] is less than, equal to, or greater than [b], both
+unsigned.
+
+    export let compareUnsigned32(a: Int, b: Int): Int {
+      let x = a ^ signBit32;
+      let y = b ^ signBit32;
+      if (x < y) { -1 } else if (x > y) { 1 } else { 0 }
+    }
+
+[a] divided by [b], both unsigned, as `divUnsigned`; a zero [b] panics.
+
+    export let divUnsigned32(a: Int, b: Int): Int {
+      if (b == 0) {
+        panic("division by zero");
+      }
+      if (b < 0) {
+        if (compareUnsigned32(a, b) < 0) { 0 } else { 1 }
+      } else if (a >= 0) {
+        a / b orelse panic()
+      } else {
+        let quotient = ((a >>> 1) / b orelse panic()) << 1;
+        let rest = a - quotient * b;
+        if (compareUnsigned32(rest, b) >= 0) { quotient + 1 } else { quotient }
+      }
+    }
+
+    export let remUnsigned32(a: Int, b: Int): Int {
+      a - divUnsigned32(a, b) * b
+    }
+
+[value], unsigned, in decimal.
+
+    export let toUnsignedString32(value: Int): String {
+      if (value >= 0) {
+        value.toString()
+      } else {
+        let quotient = divUnsigned32(value, 10);
+        let digit = value - quotient * 10;
         "${quotient}${digit}"
       }
     }

@@ -8,7 +8,7 @@ Reading and writing binary data beyond core's
 [`Bytes`](../language/types.md#class-bytes) and
 [`BytesBuilder`](../language/types.md#class-bytesbuilder): a reader
 that takes values in order, hex, base64, varints, unsigned arithmetic
-on `Int64`s, and layouts, which declare a fixed record once. It's all
+on `Int`s and `Int64`s, and layouts, which declare a fixed record once. It's all
 Temper, so it gives the same bytes on every backend.
 
 Input from outside may be short or malformed, so that's a failure code
@@ -102,6 +102,32 @@ console.log(divUnsigned(most, 10i64).toString()); //!outputs "184467440737095516
 | `compareUnsigned(a, b)` | -1, 0, or 1 |
 | `divUnsigned(a, b)`, `remUnsigned(a, b)` | The quotient, rounded toward zero, and the remainder; each panics for a zero divisor |
 | `toUnsignedString(value)` | In decimal |
+
+## Unsigned `Int`
+
+A u32 read, as `getU32Be`, gives an `Int64`, which on JavaScript is a
+`bigint`. Code that works on 32 bits at a time, as a checksum or a hash
+does, can read `getI32Be` instead, the same bits as an `Int`, and treat
+them as unsigned with these. `+`, `-`, `*`, and the bitwise operators
+(`>>>` for a shift that fills with zeros) already give the right bits.
+
+```temper
+let { compareUnsigned32, divUnsigned32, toUnsigned64, toUnsignedString32 } = import("std/binary");
+
+let most = -1; // All 32 bits set.
+console.log(toUnsignedString32(most)); //!outputs "4294967295"
+console.log(compareUnsigned32(most, 1).toString()); //!outputs "1"
+console.log(divUnsigned32(most, 10).toString()); //!outputs "429496729"
+console.log(toUnsigned64(most).toString()); //!outputs "4294967295"
+// ✅
+```
+
+| Function | What it does |
+|---|---|
+| `toUnsigned64(i)` | An `Int64` from 0 to 4294967295, as `getU32Be` gives |
+| `compareUnsigned32(a, b)` | -1, 0, or 1 |
+| `divUnsigned32(a, b)`, `remUnsigned32(a, b)` | The quotient, rounded toward zero, and the remainder; each panics for a zero divisor |
+| `toUnsignedString32(value)` | In decimal |
 
 ## Layouts
 

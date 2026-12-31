@@ -26,6 +26,11 @@ local zigzagDecode = require("std/binary").zigzagDecode
 local compareUnsigned = require("std/binary").compareUnsigned
 local divUnsigned = require("std/binary").divUnsigned
 local remUnsigned = require("std/binary").remUnsigned
+local toUnsigned64 = require("std/binary").toUnsigned64
+local compareUnsigned32 = require("std/binary").compareUnsigned32
+local divUnsigned32 = require("std/binary").divUnsigned32
+local remUnsigned32 = require("std/binary").remUnsigned32
+local toUnsignedString32 = require("std/binary").toUnsignedString32
 
 ---@param values integer[]
 ---@return string
@@ -264,5 +269,61 @@ local lastDigit = remUnsigned(int64_neg1, int64_10)
 local byHuge = divUnsigned(int64_neg1, int64_neg2)
 local smallByHuge = divUnsigned(int64_5, int64_neg2)
 temper.log(temper.int64_tostring(tenth) .. " " .. temper.int64_tostring(lastDigit) .. " " .. temper.int64_tostring(byHuge) .. " " .. temper.int64_tostring(smallByHuge))
+local edges = { 0, 1, 2, 9, 10, 65535, 65536, 2147483646, 2147483647, -2147483648, -2147483647, -10, -2, -1 }
+local pairs_ = 0
+local wrong = 0
+do
+  local length3 = temper.list_length(edges)
+  local i5 = 0
+  while i5 < length3 do
+    local a = temper.list_get(edges, i5)
+    i5 = i5 + 1 > 2147483647 and i5 + 1 - 4294967296 or i5 + 1
+    do
+      local length4 = temper.list_length(edges)
+      local i6 = 0
+      while i6 < length4 do
+        local b = temper.list_get(edges, i6)
+        i6 = i6 + 1 > 2147483647 and i6 + 1 - 4294967296 or i6 + 1
+        local wideA = toUnsigned64(a)
+        local wideB = toUnsigned64(b)
+        local order = wideA < wideB and -1 or (wideA > wideB and 1 or 0)
+        if compareUnsigned32(a, b) ~= order then
+          wrong = wrong + 1 > 2147483647 and wrong + 1 - 4294967296 or wrong + 1
+        end
+        if b ~= 0 then
+          local quotient = divUnsigned32(a, b)
+          local rest = remUnsigned32(a, b)
+          local unsigned64 = toUnsigned64(quotient)
+          ---@type integer
+          local t_12
+          if not temper.pcall(function()
+            t_12 = temper.int64_div(wideA, wideB)
+          end) then
+            error("panic")
+          end
+          if unsigned64 ~= t_12 then
+            wrong = wrong + 1 > 2147483647 and wrong + 1 - 4294967296 or wrong + 1
+          end
+          local int64 = toUnsigned64(rest)
+          ---@type integer
+          local t_13
+          if not temper.pcall(function()
+            t_13 = temper.int64_mod(wideA, wideB)
+          end) then
+            error("panic")
+          end
+          if int64 ~= t_13 then
+            wrong = wrong + 1 > 2147483647 and wrong + 1 - 4294967296 or wrong + 1
+          end
+        end
+        pairs_ = pairs_ + 1 > 2147483647 and pairs_ + 1 - 4294967296 or pairs_ + 1
+      end
+    end
+  end
+end
+temper.log(pairs_ .. " pairs, " .. wrong .. " wrong")
+local shown = temper.listed_join(edges, " ", function(n) return toUnsignedString32(n) end)
+temper.log(shown)
+temper.log(divUnsigned32(-1, 10) .. " " .. remUnsigned32(-1, 10) .. " " .. divUnsigned32(-1, -2) .. " " .. divUnsigned32(5, -2) .. " " .. temper.int64_tostring(toUnsigned64(-2147483648)))
 
 return {}

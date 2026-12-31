@@ -3,6 +3,7 @@ from collections.abc import Sequence as _Sequence
 from temper_core import (
     arith_bit_shl32 as _arith_bit_shl32,
     arith_bit_shl64 as _arith_bit_shl64,
+    arith_bit_ushr32 as _arith_bit_ushr32,
     arith_bit_ushr64 as _arith_bit_ushr64,
     arith_int_mod as _arith_int_mod,
     bytes_builder_append_u8 as _bytes_builder_append_u8,
@@ -33,6 +34,7 @@ from temper_core import (
     int64_sub as _int64_sub,
     int64_to_int32_unsafe as _int64_to_int32_unsafe,
     int_add as _int_add,
+    int_div as _int_div,
     int_mul as _int_mul,
     int_sub as _int_sub,
     list_get as _list_get,
@@ -73,6 +75,11 @@ __all__ = (
     'div_unsigned',
     'rem_unsigned',
     'to_unsigned_string',
+    'to_unsigned64',
+    'compare_unsigned32',
+    'div_unsigned32',
+    'rem_unsigned32',
+    'to_unsigned_string32',
 )
 
 
@@ -465,6 +472,61 @@ def to_unsigned_string(value: int, /) -> str:
         return str(quotient) + str(digit)
 
 
+def to_unsigned64(i: int, /) -> int:
+    return i & 4294967295
+
+
+def compare_unsigned32(a: int, b: int, /) -> int:
+    x = a ^ _sign_bit32
+    y = b ^ _sign_bit32
+    if x < y:
+        return -1
+    elif x > y:
+        return 1
+    else:
+        return 0
+
+
+def div_unsigned32(a: int, b: int, /) -> int:
+    if b == 0:
+        raise BaseException('division by zero')
+    if b < 0:
+        if compare_unsigned32(a, b) < 0:
+            return 0
+        else:
+            return 1
+    elif a >= 0:
+        try:
+            return _int_div(a, b)
+        except Exception:
+            raise BaseException('panic')
+    else:
+        t_0: int
+        try:
+            t_0 = _int_div(_arith_bit_ushr32(a, 1), b)
+        except Exception:
+            raise BaseException('panic')
+        quotient = _arith_bit_shl32(t_0, 1)
+        rest = _int_sub(a, _int_mul(quotient, b))
+        if compare_unsigned32(rest, b) >= 0:
+            return _int_add(quotient, 1)
+        else:
+            return quotient
+
+
+def rem_unsigned32(a: int, b: int, /) -> int:
+    return _int_sub(a, _int_mul(div_unsigned32(a, b), b))
+
+
+def to_unsigned_string32(value: int, /) -> str:
+    if value >= 0:
+        return str(value)
+    else:
+        quotient = div_unsigned32(value, 10)
+        digit = _int_sub(value, _int_mul(quotient, 10))
+        return str(quotient) + str(digit)
+
+
 _hex_digits: _Sequence[int] = (48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102)
 layout: str = 'layout'
 be: str = 'be'
@@ -483,3 +545,4 @@ pad: str = 'pad'
 checked_pad: str = 'checkedPad'
 count: str = 'count'
 _sign_bit: int = _int64_sub(-9223372036854775807, 1)
+_sign_bit32: int = _int_sub(-2147483647, 1)
