@@ -141,13 +141,12 @@ pub(crate) fn sum_present(ys: impl temper_core::ToList<Option<i32>>) -> i32 {
     while i < temper_core::ListedTrait::len(&ys) {
         sum = sum.wrapping_add({
             let subject = temper_core::ListedTrait::get(&ys, i);
-            let t = if let Some(subject) = subject {
+            if let Some(subject) = subject {
                 subject
             } else {
                 i = i.wrapping_add(1);
                 continue;
-            };
-            t
+            }
         });
         i = i.wrapping_add(1);
     }
@@ -165,12 +164,11 @@ pub(crate) fn sum_until_bad(words: impl temper_core::ToList<Arc<String>>) -> i32
                 held = Some(parse(temper_core::ListedTrait::get(&words, i))?);
                 Ok::<_, temper_core::ParseError>(())
             })();
-            let t = if let Some(held) = held {
+            if let Some(held) = held {
                 held
             } else {
                 break;
-            };
-            t
+            }
         });
         i = i.wrapping_add(1);
     }
@@ -185,12 +183,7 @@ pub(crate) fn parsed_or(s: impl ToArcString) -> i32 {
             held = Some(parse(s.clone())?);
             Ok::<_, temper_core::ParseError>(())
         })();
-        let t = if let Some(held) = held {
-            held
-        } else {
-            return -1;
-        };
-        t
+        held.unwrap_or(-1)
     }
 }
 
@@ -362,14 +355,13 @@ pub(crate) fn ordered(ys: impl temper_core::ToList<Option<i32>>) -> i32 {
             step(10i32.wrapping_add(i)),
             {
                 let subject = temper_core::ListedTrait::get(&ys, i);
-                let t = if let Some(subject) = subject {
+                if let Some(subject) = subject {
                     subject
                 } else {
                     step(20i32.wrapping_add(i));
                     i = i.wrapping_add(1);
                     continue;
-                };
-                t
+                }
             },
             step(30i32.wrapping_add(i)),
         ));

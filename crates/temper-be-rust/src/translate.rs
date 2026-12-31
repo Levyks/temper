@@ -1487,21 +1487,9 @@ impl<'a> Translator<'a> {
         if let Some(Stmt::Return(None)) = stmts.last() {
             stmts.pop();
         }
-        // `let x = e; x` is `e`, as clippy wants.
-        if let (
-            Some(Stmt::Let {
-                name,
-                value: Some(_),
-                ..
-            }),
-            Some(Expr::Path(read)),
-        ) = (stmts.last(), &tail)
-            && name == read
-            && let Some(Stmt::Let { value, .. }) = stmts.pop()
-        {
-            tail = value;
-        }
-        tail = tail.map(tail_returns);
+        tail = tail
+            .map(|tail| let_as_tail(&mut stmts, tail))
+            .map(tail_returns);
         if let Some(fail) = self.fails {
             if typed {
                 result = Some(self.result_of(result, fail)?);
@@ -2802,6 +2790,7 @@ impl<'a> Translator<'a> {
                     true => None,
                     false => Some(self.expr(value, want)?),
                 };
+                let tail = tail.map(|tail| let_as_tail(&mut out, tail));
                 Expr::Block(Block::new(out, tail))
             }
             Node::Throw { value, cause, .. } if !self.orelse.is_empty() => {
@@ -3195,6 +3184,27 @@ fn float(value: f64) -> Expr {
     }
 }
 
+/// A block's value: what its last statement gives, for `let x = e; x`,
+/// which then is `e`, as clippy's `let_and_return` wants.
+fn let_as_tail(stmts: &mut Vec<Stmt>, tail: Expr) -> Expr {
+    if let (
+        Some(Stmt::Let {
+            name,
+            value: Some(_),
+            ..
+        }),
+        Expr::Path(read),
+    ) = (stmts.last(), &tail)
+        && name == read
+        && let Some(Stmt::Let {
+            value: Some(value), ..
+        }) = stmts.pop()
+    {
+        return value;
+    }
+    tail
+}
+
 /// Whether a `return` continues in a function's last statement, so it
 /// may end the function as its value instead: a `return` with a value,
 /// or an `if` … `else`, or a `match`, whose branches each end so, or
@@ -3321,8 +3331,13 @@ fn assignments(tr: &Translator, id: NodeId) -> Assignments {
 /// A function's value: in an `if`, as `let x = if …; x` gives, each
 /// branch's last `return v;` as its value `v` ([`tail_of`]), as clippy's
 /// `needless_return` wants, and then, as there, an `if let` that's
-/// `unwrap_or` as that ([`nullables::unwrap_or`]).
+/// `unwrap_or` as that ([`nullables::unwrap_or`]); a block's by its own
+/// value.
 fn tail_returns(e: Expr) -> Expr {
+    if let Expr::Block(mut b) = e {
+        b.tail = b.tail.map(|tail| Box::new(tail_returns(*tail)));
+        return Expr::Block(b);
+    }
     let Expr::If(cond, mut then, mut els) = e else {
         return e;
     };
