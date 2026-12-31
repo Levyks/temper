@@ -167,7 +167,7 @@ void global_init_init() {
     and64(int64_t{3}, int64_t{1});
     and64(int64_t{2}, int64_t{3});
     and64(int64_t{-2}, int64_t{7});
-    and64(int64_t{297421889964898413}, int64_t{-3505189831424144594});
+    and64(int64_t{297421889964898413}, int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("or32"));
     or32(0, 0);
     or32(0, 1);
@@ -185,7 +185,7 @@ void global_init_init() {
     or64(int64_t{3}, int64_t{1});
     or64(int64_t{2}, int64_t{3});
     or64(int64_t{-2}, int64_t{7});
-    or64(int64_t{297421889964898413}, int64_t{-3505189831424144594});
+    or64(int64_t{297421889964898413}, int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("bComp32"));
     bComp32(0);
     bComp32(1);
@@ -201,7 +201,7 @@ void global_init_init() {
     bComp64(int64_t{2});
     bComp64(int64_t{-2});
     bComp64(int64_t{297421889964898413});
-    bComp64(int64_t{-3505189831424144594});
+    bComp64(int64_t{-3505189831424144594LL});
     core::Console::log(temper_globals::console.value, TEMPER_STR("shl32"));
     shl32(5, 0);
     shl32(5, 1);

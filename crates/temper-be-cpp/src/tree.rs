@@ -141,7 +141,8 @@ pub enum Expr {
     /// An `int32_t` literal, `INT32_MIN` for the one C++ can't write as a
     /// literal.
     Int(i32),
-    /// An `int64_t` literal: `int64_t{5}`, or `INT64_MIN`.
+    /// An `int64_t` literal: `int64_t{5}`, `int64_t{-2147483648LL}`, or
+    /// `INT64_MIN`.
     Long(i64),
     Float(f64),
     /// A string literal: a `TEMPER_STR("…")`, the runtime's `core::Str`
@@ -626,6 +627,10 @@ pub fn expr(e: &Expr, min: u8) -> String {
         Expr::Int(i32::MIN) => "INT32_MIN".into(),
         Expr::Int(n) => n.to_string(),
         Expr::Long(i64::MIN) => "INT64_MIN".into(),
+        // Suffixed where the digits after a `-` don't fit an `int`: MSVC,
+        // whose `long` has 32 bits too, reads those as an `unsigned long`,
+        // so `-2147483648` would be 2147483648, and `-4294967295`, 1.
+        Expr::Long(n) if *n < -i64::from(i32::MAX) => format!("int64_t{{{n}LL}}"),
         Expr::Long(n) => format!("int64_t{{{n}}}"),
         Expr::Float(f) => float_literal(*f),
         Expr::Str(s) => str_literal(s),
@@ -1247,6 +1252,8 @@ mod tests {
         assert_eq!(expr(&Expr::unary(Unary::Neg, Expr::Int(-2)), 0), "-(-2)");
         assert_eq!(expr(&Expr::Int(i32::MIN), 0), "INT32_MIN");
         assert_eq!(expr(&Expr::Long(-5), 0), "int64_t{-5}");
+        assert_eq!(expr(&Expr::Long(-2147483647), 0), "int64_t{-2147483647}");
+        assert_eq!(expr(&Expr::Long(-2147483648), 0), "int64_t{-2147483648LL}");
         assert_eq!(expr(&Expr::Long(i64::MIN), 0), "INT64_MIN");
         assert_eq!(
             expr(&Expr::Float(f64::NAN), 0),

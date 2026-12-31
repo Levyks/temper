@@ -1001,6 +1001,9 @@ the compiler's phases took, per library
   code page.
 - `temper build`'s JavaScript source maps name sources on another drive
   than `temper.out` by `file:` URL.
+- C++ built by MSVC reads negative `Int64` literals below
+  `-2147483647i64` right: `-2147483648i64` was 2147483648, and
+  `-4294967295i64` was 1.
 
 ## 🚨Breaking change: `;` between statements
 

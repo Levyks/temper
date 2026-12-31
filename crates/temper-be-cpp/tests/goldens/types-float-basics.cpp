@@ -195,7 +195,7 @@ void global_init_init() {
     core::Console::log(temper_globals::console.value, "NaN to int: " + value2);
     int64_t oneInt64 = core::Float64::toInt64Unsafe(one);
     int64_t notSoBig = core::Int64::mul(int64_t{2147483647}, oneInt64);
-    int64_t notSoSmall = core::Int64::mul(int64_t{-2147483648}, oneInt64);
+    int64_t notSoSmall = core::Int64::mul(int64_t{-2147483648LL}, oneInt64);
     int64_t slightlyBigger = core::Float64::toInt64Unsafe(core::Int64::toFloat64Unsafe(notSoBig) + 1.5);
     int64_t slightlySmaller = core::Float64::toInt64Unsafe(core::Int64::toFloat64Unsafe(notSoSmall) - 1.5);
     int64_t tooBigForFloat64 = core::Int64::mul(int64_t{9007199254740992}, core::Float64::toInt64(one));

@@ -134,7 +134,7 @@ void global_init_init() {
     temper_std::appendUleb128(out, int64_t{624485});
     temper_std::appendUleb128(out, int64_t{150});
     temper_std::appendUleb128(out, int64_t{-1});
-    std::shared_ptr<std::vector<int64_t>> list2 = core::List::make<int64_t>(int64_t{0}, int64_t{-1}, int64_t{1}, int64_t{-2}, int64_t{2147483647}, int64_t{-2147483648});
+    std::shared_ptr<std::vector<int64_t>> list2 = core::List::make<int64_t>(int64_t{0}, int64_t{-1}, int64_t{1}, int64_t{-2}, int64_t{2147483647}, int64_t{-2147483648LL});
     int32_t length2 = core::List::length<int64_t>(list2);
     int32_t i4 = 0;
     while (i4 < length2) {
@@ -182,7 +182,7 @@ void global_init_init() {
     core::Str value9 = core::StringBuilder::toString(zigzags);
     core::Console::log(console, "zigzag:" + value9 + " " + std::to_string(reader->get_remaining()));
     int64_t int64 = temper_std::zigzagEncode(int64_t{2147483647});
-    int64_t value10 = temper_std::zigzagEncode(int64_t{-2147483648});
+    int64_t value10 = temper_std::zigzagEncode(int64_t{-2147483648LL});
     core::Console::log(console, std::to_string(int64) + " " + std::to_string(value10) + " " + std::to_string(temper_std::zigzagDecode(int64_t{4294967295})));
     std::shared_ptr<std::vector<uint8_t>> sixtyFiveBits = core::BytesBuilder::make();
     int32_t i2 = 0;
