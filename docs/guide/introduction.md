@@ -15,6 +15,7 @@ flowchart LR
    Temper["Temper source"] --> Compiler["Temper compiler"]
    Compiler --> CPP["C++"]
    Compiler --> CS["C#"]
+   Compiler --> Dart
    Compiler --> Java
    Compiler --> JSTS["JS/TS"]
    Compiler --> Lua
@@ -88,6 +89,12 @@ export let half(x: Int): Int {
           return x / 2;
       }
   }
+  ```
+
+- Dart
+
+  ```dart
+  int half(int x) => (x ~/ 2).toSigned(32);
   ```
 
 - JS / TS

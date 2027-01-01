@@ -52,7 +52,7 @@ NET = {"run-temper", "tempest"}
 # The `tempest` crate's binary is `temper`; its rows keep the crate's
 # name, as the earlier rows have it.
 FILES = {"tempest": "temper"}
-BACKENDS = ["py", "rust", "js", "java", "csharp", "cpp", "lua"]
+BACKENDS = ["py", "rust", "js", "java", "csharp", "cpp", "lua", "dart"]
 WASM = ROOT / "target/wasm32-unknown-unknown/small-wasm/temper_wasm.wasm"
 
 

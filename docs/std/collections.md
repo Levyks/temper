@@ -12,6 +12,7 @@ code as that type:
 |---|---|---|
 | C++ | `std::shared_ptr<std::deque<T>>` | `std::shared_ptr<std::vector<bool>>` |
 | C# | `Queue<T>` | `BitArray` |
+| Dart | `dart:collection`'s `Queue<T>` | `temper_core`'s `BitVector` |
 | Java | `java.util.Deque<T>` | `java.util.BitSet` |
 | JavaScript | an array | the runtime's `BitVector` |
 | Lua | the runtime's `temper.Queue` | the runtime's `temper.BitVector` |

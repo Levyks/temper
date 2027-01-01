@@ -32,7 +32,7 @@ Every backend crate has much the same files:
 | `tools.rs` | Natively, how the language runs built libraries' tests, for `temper test -b`, and a library's top level, for `temper run -b`: finding its tools, their command lines, and reading their results; a captured step that fails says so with `tools::tool_failed` (how it ended and the end of its output) |
 | `config.temper` | Its config class, as Temper (`export class RustConfig(public name: String? = null, …) {}`), which `lib.rs`'s `CONFIG` gives |
 
-Which lowerings each backend runs, in what order, and how the seven
+Which lowerings each backend runs, in what order, and how the eight
 differ: [the pipeline](detail/06-backends.md#the-pipeline-each-backend-runs)
 and [per-backend choices](detail/06-backends.md#per-backend-choices).
 
@@ -84,6 +84,7 @@ The same two lines of Temper, in each language:
 |---|---|---|
 | [C++](../../crates/temper-be-cpp/tests/goldens/triple.cpp) | `core::Int::mul(n, 3)` | `core::Console::log(console, "triple(14) = " + std::to_string(triple(14)));` |
 | [C#](../../crates/temper-be-csharp/tests/goldens/triple.cs) | `n * 3` | `console.Log("triple(14) = " + Triple(14).ToString(CultureInfo.InvariantCulture));` |
+| [Dart](../../crates/temper-be-dart/tests/goldens/triple.dart) | `temper.int32Mul(n, 3)` | `print('triple(14) = ${triple(14)}');` |
 | [Java](../../crates/temper-be-java/tests/goldens/triple.java) | `n * 3` | `console.log("triple(14) = " + triple(14));` |
 | [JavaScript](../../crates/temper-be-js/tests/goldens/triple.js) | `Math.imul(n, 3)` | ``console.log(`triple(14) = ${triple(14)}`);`` |
 | [Lua](../../crates/temper-be-lua/tests/goldens/triple.lua) | `temper.int32_mul(n, 3)` | `temper.log("triple(14) = " .. triple(14))` |
@@ -92,8 +93,8 @@ The same two lines of Temper, in each language:
 
 Temper's `Int` is a 32-bit integer that wraps on overflow, so each
 language gets what gives that: Java's and C#'s `*` already do, Rust
-asks for `wrapping_mul`, JavaScript uses `Math.imul`, and C++, Lua, and
-Python call the runtime. Strings follow the runtime too: in C++ a
+asks for `wrapping_mul`, JavaScript uses `Math.imul`, and C++, Dart, Lua,
+and Python call the runtime. Strings follow the runtime too: in C++ a
 `String` is `temper::core::Str`, shared, immutable text whose copies
 bump a count, with each literal made once (`TEMPER_STR("…")`), while
 `+` above makes a `std::string` that converts to it. Names follow each
@@ -108,7 +109,7 @@ writes them as they are. The others move the statements out, just
 before the statement that holds the expression, and keep earlier
 operands in temporaries so that everything still runs in order. The
 shared [`spill`](../../crates/temper-tmpl/src/spill.rs) pass does the
-ordering part for C#, C++, and Lua; each backend's translator does the
+ordering part for C#, C++, Dart, and Lua; each backend's translator does the
 rest. C++ also keeps its own order of evaluation explicit, since C++
 leaves the order of a call's arguments open
 ([`effects`](../../crates/temper-be-cpp/src/effects.rs)). Which
@@ -121,6 +122,7 @@ translator hoists what:
 |---|---|---|---|---|
 | C++ | [`BACKEND`](../../crates/temper-be-cpp/src/lib.rs) | [`translate`](../../crates/temper-be-cpp/src/lib.rs) | [`RULES`](../../crates/temper-be-cpp/src/names.rs) | [`module`](../../crates/temper-be-cpp/src/translate.rs) |
 | C# | [`BACKEND`](../../crates/temper-be-csharp/src/lib.rs) | [`translate`](../../crates/temper-be-csharp/src/lib.rs) | [`RULES`](../../crates/temper-be-csharp/src/names.rs) | [`module`](../../crates/temper-be-csharp/src/translate.rs) |
+| Dart | [`BACKEND`](../../crates/temper-be-dart/src/lib.rs) | [`translate`](../../crates/temper-be-dart/src/lib.rs) | [`RULES`](../../crates/temper-be-dart/src/names.rs) | [`module`](../../crates/temper-be-dart/src/translate/module.rs) |
 | Java | [`BACKEND`](../../crates/temper-be-java/src/lib.rs) | [`translate`](../../crates/temper-be-java/src/lib.rs) | [`RULES`](../../crates/temper-be-java/src/names.rs) | [`module`](../../crates/temper-be-java/src/translate.rs) |
 | JavaScript | [`BACKEND`](../../crates/temper-be-js/src/lib.rs) | [`translate`](../../crates/temper-be-js/src/lib.rs) | [`RULES`](../../crates/temper-be-js/src/names.rs) | [`module`](../../crates/temper-be-js/src/translate.rs) |
 | Lua | [`BACKEND`](../../crates/temper-be-lua/src/lib.rs) | [`translate`](../../crates/temper-be-lua/src/lib.rs) | [`RULES`](../../crates/temper-be-lua/src/names.rs) | [`module`](../../crates/temper-be-lua/src/translate.rs) |
@@ -145,7 +147,7 @@ backend keeps.
 
 ## In detail
 
-[Backends, in detail](detail/06-backends.md): the decisions all seven
+[Backends, in detail](detail/06-backends.md): the decisions all eight
 share, with alternatives and trade-offs; each backend's pipeline,
 choices, and naming rules side by side; the tests; and known
 weaknesses.

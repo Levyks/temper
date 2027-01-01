@@ -157,7 +157,7 @@ jobs:
         --exclude temper-be-cpp --exclude temper-be-csharp
         --exclude temper-be-java --exclude temper-be-js
         --exclude temper-be-lua --exclude temper-be-py
-        --exclude temper-be-rust
+        --exclude temper-be-rust --exclude temper-be-dart
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@fb72c7dba8678c49f2203198a77b99871dcab9f6 # 1.100.0 branch, 2026-12-16
@@ -321,7 +321,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: ./.github/actions/toolchains
         with:
-          backends: py js lua java csharp cpp rust
+          backends: py js lua java csharp cpp rust dart
       # CMake's C++ builds through ccache (.github/actions/ccache), in
       # the temporary directories the tests make.
       - uses: ./.github/actions/ccache
@@ -345,7 +345,7 @@ jobs:
   # with only its group's toolchains set up (.github/actions/toolchains
   # says why each tool), a step each, so a failure names its backend and
   # doesn't stop the rest. Two groups, about even: the backends checked
-  # by checkers (Python, JS, and Lua) with Rust, and the compiled ones
+  # by checkers (Python, JS, Lua, and Dart) with Rust, and the compiled ones
   # (Java, C#, and C++, the slowest), which share the C++ crate's build
   # between its two steps.
   backends:
@@ -360,8 +360,8 @@ jobs:
           # for `rockspecs_install`, which installs rocks by their
           # rockspecs.
           - id: checked
-            name: py, js, lua, rust
-            backends: py js lua rust
+            name: py, js, lua, rust, dart
+            backends: py js lua rust dart
             apt: lua5.1 luarocks
           - id: compiled
             name: java, csharp, cpp
@@ -403,6 +403,19 @@ jobs:
       - name: Lua
         if: ${{ !cancelled() && contains(matrix.backends, 'lua') }}
         run: cargo test --locked -p temper-be-lua
+      # With the Dart runtime's own checks, on the VM and compiled to
+      # JavaScript.
+      - name: Dart
+        if: ${{ !cancelled() && contains(matrix.backends, 'dart') }}
+        run: |
+          cargo test --locked -p temper-be-dart
+          cd crates/temper-be-dart/runtime/temper-core
+          dart pub get
+          dart format --output none --set-exit-if-changed .
+          dart analyze --fatal-infos
+          dart run tool/check.dart | tee /dev/stderr | grep -qx ok
+          dart compile js -o "$RUNNER_TEMP/check.js" tool/check.dart
+          node "$RUNNER_TEMP/check.js" | tee /dev/stderr | grep -qx ok
       # Generated Lua again under LuaJIT 2.1 (Neovim's and OpenResty's
       # Lua), which has no integers, so temper-core's fallbacks are used.
       # LuaJIT is a rolling release with no binaries: built from a pinned

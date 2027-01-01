@@ -185,7 +185,7 @@ no other name to reach them by then.
   the Temper module that `translate` translates; and `"tmpl"`, that
   module as tmpl, what the backends translate.
 - **`translate(n, lang)`** prints input `n` translated into `cpp`,
-  `csharp`, `java`, `js`, `lua`, `py`, or `rust`, each file of its own
+  `csharp`, `dart`, `java`, `js`, `lua`, `py`, or `rust`, each file of its own
   code after a line with its path; `translate(n)` gives every
   language.
 - **`runTests()`** runs input 0's tests again, once the input calling

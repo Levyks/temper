@@ -88,8 +88,8 @@ TREND = "GitHub's shared runners, nightly: a trend, not a benchmark"
 PER_LINES = "over the files at each commit; runs that recorded no line count are only on the raw chart"
 # measure_size.BACKENDS's, as named on the charts; a backend added there
 # needs a line here too.
-BACKENDS = [("C++", "cpp"), ("C#", "csharp"), ("Java", "java"), ("JavaScript", "js"),
-            ("Lua", "lua"), ("Python", "py"), ("Rust", "rust")]
+BACKENDS = [("C++", "cpp"), ("C#", "csharp"), ("Dart", "dart"), ("Java", "java"),
+            ("JavaScript", "js"), ("Lua", "lua"), ("Python", "py"), ("Rust", "rust")]
 BUILDS = [("release, clean", "build-tempest-release-s"), ("release, incremental", "build-tempest-incremental-s"),
           ("clippy", "clippy-s"), ("wasm (small)", "build-wasm-small-s")]
 
@@ -237,11 +237,11 @@ def gather(rows: list[dict[str, str]], chart: Chart) -> Data:
 STYLE = """
   svg { --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --grid: #e4e3df;
         --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
-        --s5: #e87ba4; --s6: #008300; --s7: #6250d6; }
+        --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #ec4647; }
   @media (prefers-color-scheme: dark) {
     svg { --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --grid: #34342f;
           --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
-          --s5: #d55181; --s6: #008300; --s7: #9085e9; }
+          --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #eb6263; }
   }
   text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); }
   .title { font-size: 14px; font-weight: 600; fill: var(--ink); }

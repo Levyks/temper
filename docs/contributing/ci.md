@@ -25,7 +25,7 @@ request; with no base to compare with, every job runs.
 | --- | --- |
 | `lint, core` | formatting; clippy, with and without default features; the workflows parse as YAML; the docs' links; Temper's functional tests on the interpreter; the size and speed charts, drawn from the `stats` branch's data, and the tests of the scripts that write its rows and commit them, with stats.yml's permissions; the rules for release tags; then every crate's tests but the backends' and `tempest`'s, and again without default features, `tempest`'s included (temper-syntax's once, as it has no features); and, by that build, `temper fmt --check` on the repository's Temper code and the docs' examples (after the script's self-test) |
 | `cli` | The `tempest` crate's tests with every backend, so every toolchain |
-| `py, js, lua, rust` | those backends' tests, with mypy, pyright, TypeScript, Node's test runner, LuaLS, Lua 5.4.6 and LuaSocket, and again on LuaJIT and on Lua 5.1.5 with LuaSocket; the Rust runtime's own, its warnings errors, and its clippy; and the version's spellings, sorted by each ecosystem's comparator |
+| `py, js, lua, rust, dart` | those backends' tests, with mypy, pyright, TypeScript, Node's test runner, LuaLS, Lua 5.4.6 and LuaSocket, and again on LuaJIT and on Lua 5.1.5 with LuaSocket; `dart analyze`, and generated Dart compiled ahead of time and to JavaScript, and the Dart runtime's own checks; the Rust runtime's own, its warnings errors, and its clippy; and the version's spellings, sorted by each ecosystem's comparator |
 | `java, csharp, cpp` | those backends' tests, with Java 21, JUnit, and NullAway, .NET 6, and g++ 13, sanitized too, and libcurl; clang++ for the runtime's `Expected` tests; and `strict`: all generated C++ at -O2 by clang++ (g++ 12 and 14, and 14 at -O3, nightly) |
 | `lints, Rust 1.100.1` | clippy on a newer Rust, pinned (below): the workspace, with and without default features, generated Rust (the Rust backend's `runs_and_lints`), and the Rust runtime, which it also checks (`cargo check`) on its declared floor, 1.71.1; it checks that 1.100.1 is the default, and checks the runtime in a copy outside the repository, as cargo 1.71.1 can't parse the repository's workspace above it |
 | `release, playground` | `temper`'s release build, the VS Code extension (tested in a real VS Code), the docs' examples, and the docs site; the wasm build, the playground, and its smoke test in headless Chromium |
@@ -183,6 +183,7 @@ last step, `temper`'s tests with backends, builds without, as
 | LuaRocks | Ubuntu's | Homebrew's | **skipped** | **none** |
 | LuaLS | **skipped** | **skipped** | **skipped** | **none** |
 | Java, JUnit, NullAway | 21, 5.9.2, 0.14.4 | 21, 5.9.2, 0.14.4 | 21, 5.9.2, 0.14.4 | 21, 5.9.2, 0.14.4 |
+| Dart | 3.13.7 | 3.13.7 | 3.13.7 | 3.13.7 |
 | .NET | 6 | 6 | 6 | 6 |
 | C++ | g++ 13, sanitized, and `strict` by g++ 12 and 14 and clang++ | Apple's clang, through CMake | MSVC, through CMake (Ninja) | MSVC, through CMake (Ninja) |
 | Rust | 1.100.0 | 1.100.0 | 1.100.0 | 1.100.0 |
@@ -316,6 +317,11 @@ the GitHub release, a pre-release for an alpha, beta, or rc tag
   --ignore-scripts`; mypy at an exact version by `uv tool install`; and
   LuaLS at an exact version, its download checked against a recorded
   SHA-256.
+- **Dart's SDK,** at an exact version, its download checked against its
+  SHA-256 for each platform
+  ([install-dart.sh](../../.github/ci-tools/install-dart.sh)). pub
+  fetches `package:test` at the newest version that generated packages
+  allow.
 - **Lua and LuaSocket,** from Ubuntu's archive (`lua5.4` and
   `lua-socket`), by pinning the jobs that install them to
   `ubuntu-24.04`, whose packages are Lua 5.4.6 and LuaSocket 3.1.0, the
@@ -472,6 +478,8 @@ baseline says.
 - **TypeScript, pyright:** the version in
   [package.json](../../.github/ci-tools/package.json), then `npm install
   --package-lock-only --ignore-scripts` there.
+- **Dart:** `VERSION` in install-dart.sh, and each platform's SHA-256,
+  from the `.sha256sum` beside its zip in Dart's archive.
 - **mypy, LuaLS:** `MYPY`, `LUALS`, and `LUALS_SHA256` in
   [install.py](../../.github/ci-tools/install.py); each hash is
   `sha256sum` of that platform's asset from LuaLS's release, as

@@ -1,6 +1,7 @@
 # Unreleased
 
 - [🆕 `temper bundle`](#-temper-bundle)
+- [🆕 Dart](#-dart)
 - [🚨Breaking change: file names every system can hold](#breaking-change-file-names-every-system-can-hold)
 - [A library's `version` may be any semantic version](#a-librarys-version-may-be-any-semantic-version)
 - [🚨Breaking change: a module's top-level names are declared once](#breaking-change-a-modules-top-level-names-are-declared-once)
@@ -73,6 +74,16 @@ libraries for publishing.
 [Temper RFC 719](https://github.com/temperlang/rfcs/blob/main/rfcs/719-library-bundles/README.md)
 describes bundles and publishing, and `temper help bundle`, or
 [`bundle`](../tools/cli.md#bundle), its options.
+
+## 🆕 Dart
+
+`temper build` also writes Dart 3.5 and later, for Flutter too: a pub
+package with `sealed` classes that a `switch` is checked against,
+interfaces that host code extends, mixes in, or implements, `Future`s, and
+`Uint8List`s. `temper test -b dart` runs tests by `package:test`, `temper
+run -b dart` runs programs, and host code goes in `_connected.dart`, its
+packages in a `DartConfig`'s `dependencies`
+([Dart](../backends/README.md#dart-dart)).
 
 ## 🚨Breaking change: file names every system can hold
 

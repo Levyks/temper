@@ -542,6 +542,7 @@ library's tests with what that backend's `tools` module says
 |---|---|---|
 | C++ | CMake on the generated `CMakeLists.txt`, then the test program | `CMAKE`, `CXX` |
 | C# | `dotnet build` and `dotnet test --logger:junit` over a solution of every library's tests (`prepare`), with no build servers | `DOTNET` |
+| Dart | `dart pub get` once, for `package:test` and what configs list, into `temper.out/dart/.deps` (`prepare`), then `package:test`'s runner with its JSON reporter | `DART` |
 | Java | `javac` against JUnit 5's jars in `~/.m2`, and a small launcher runner | `JAVAC`, `JAVA` |
 | JS | `node --enable-source-maps --test --test-isolation=none` (`--experimental-test-isolation` before Node 23.6; Node 22.8 or later) with its JUnit reporter, stack traces at Temper lines, packages linked into `node_modules` (`prepare`) | `NODE` |
 | Lua | `tests/init-test.lua` with LuaUnit written beside (`prepare`) | `LUA` |
@@ -550,7 +551,7 @@ library's tests with what that backend's `tools` module says
 
 Results come back as JUnit XML where the tool writes it
 ([`junit_file`](../../../crates/temper-tmpl/src/tools.rs), [`junit`](../../../crates/temper-tmpl/src/tools.rs)),
-or from `cargo test`'s lines, into the same
+or from `cargo test`'s lines or Dart's JSON events, into the same
 [`Tally`](../../../crates/temper-frontend/src/library_tests.rs) as the
 interpreter's, so both print alike.
 

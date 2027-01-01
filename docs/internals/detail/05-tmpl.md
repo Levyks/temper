@@ -1,6 +1,6 @@
 # tmpl, in detail
 
-tmpl is the one form between the frontend and the seven backends: a
+tmpl is the one form between the frontend and the eight backends: a
 settled, typed, fully explicit program that a backend translates
 without asking the frontend anything. This page covers its crate,
 [`temper-tmpl`](../../../crates/temper-tmpl/src/lib.rs) (about 14,900
@@ -108,7 +108,7 @@ its type's own ([`Op`](../../../crates/temper-tmpl/src/ops.rs), such as
 Kotlin's backends do.
 
 **Pros:** a backend never infers or re-resolves; one fact read the same
-way by seven translators; whole classes of Kotlin bugs ruled out by
+way by eight translators; whole classes of Kotlin bugs ruled out by
 construction (its `Boolean ==` in Lua, JS, and Python; overview.md,
 "Lessons from Kotlin Temper's tmpl").
 
@@ -318,7 +318,7 @@ tmpl itself holds no output names. Another library's names come from
 its [`Interface`](../../../crates/temper-tmpl/src/naming.rs), so a
 dependent spells exactly what that library's own pass chose.
 
-**Pros:** no `x__123` names; one resolver instead of seven; stable
+**Pros:** no `x__123` names; one resolver instead of eight; stable
 output; the same names whichever order libraries build in.
 
 **Cons:** rules grow by switches as targets need them; a backend that
@@ -416,13 +416,13 @@ already have errors).
 
 | Lowering | What it does | Why it's shared | Called by |
 |---|---|---|---|
-| [`errors::settle`](../../../crates/temper-tmpl/src/errors.rs) | Type-only errors run as written or fail there, by profile | One rule for "what runs after an error" | all seven |
-| [`drop_dead_handlers`](../../../crates/temper-tmpl/src/declared_errors.rs) | An `orelse` or `catch` whose body can't fail is its body alone, as `to_tmpl` writes one | No translator handles a dead handler | all seven |
+| [`errors::settle`](../../../crates/temper-tmpl/src/errors.rs) | Type-only errors run as written or fail there, by profile | One rule for "what runs after an error" | all eight |
+| [`drop_dead_handlers`](../../../crates/temper-tmpl/src/declared_errors.rs) | An `orelse` or `catch` whose body can't fail is its body alone, as `to_tmpl` writes one | No translator handles a dead handler | all eight |
 | [`coroutines::lower`](../../../crates/temper-tmpl/src/coroutines.rs) | Generator literals as state machines: a factory whose step function is a `Switch` on the state, folded so no unreachable states remain | Kotlin's `CoroutineStrategy`, done once | C++, Java, Rust |
 | [`copy_captured_params`](../../../crates/temper-tmpl/src/cells.rs) | A parameter a closure captures and reassigns becomes a local, so it can be a cell | Targets whose closures copy captures | C++, Java, Rust |
 | [`to_if_chains`](../../../crates/temper-tmpl/src/switches.rs) and [`to_if_chains_where`](../../../crates/temper-tmpl/src/switches.rs) | A `Switch` as `if`s, its scrutinee held once | Targets without `switch`, or Java's without `long` | JS, Lua, Python; Java for `Int64` |
 | [`spill`](../../../crates/temper-tmpl/src/spill.rs) and [`spill_with`](../../../crates/temper-tmpl/src/spill.rs) | Operands that run before an `orelse` or a block's value are held first, so order survives hoisting; choices and loop conditions that need statements become statements | Step 1 of the planned `hoist` pass | C#, C++, Lua |
-| [`naming::assign`](../../../crates/temper-tmpl/src/naming.rs) | Pretty, collision-free names | One resolver | all seven |
+| [`naming::assign`](../../../crates/temper-tmpl/src/naming.rs) | Pretty, collision-free names | One resolver | all eight |
 | [`blocks::denest`](../../../crates/temper-tmpl/src/blocks.rs) | A block standing as a statement joins its parent where no name changes meaning ([below](#denesting-blocks)) | Lowerings make blocks freely; one rule for when braces can go | all but Python |
 
 Shared analyses ([`analysis`](../../../crates/temper-tmpl/src/analysis.rs))
@@ -612,7 +612,7 @@ each pass without any language's tools.
   tests, as profiles.md designs, as its own restructuring change.
 - **Hoisting is in every backend.** `spill` is step 1 of the planned
   `hoist` pass; steps 2 and 3 (statements out of expressions, values
-  delivered to their target) are still done seven ways
+  delivered to their target) are still done eight ways
   ([roadmap.md](../../../notes/tmpl/roadmap.md) lists each backend's
   copy). Then profiles could honestly say which backends keep
   statements inside expressions.
@@ -623,7 +623,7 @@ each pass without any language's tools.
   `to_tmpl`; constants such as an `Op::BOOLEAN_NOT` would be checked at
   compile time.
 - **One `NotYet` per crate.** The frontend's carries a position; the
-  seven backends' are copies of one struct, each with its own
+  eight backends' are copies of one struct, each with its own
   `Display`. One shared type in tmpl would do.
 - **Each importer re-settles its dependencies,** owned by path prefix
   in `homes`. The planned library cache settles each library once and

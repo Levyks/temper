@@ -15,10 +15,11 @@ by writing a very simple library.
 
 - [Set up Temper tools and VS Code support](#set-up-temper-tools-and-vs-code-support)
 - [Write a simple library in Temper](#write-a-simple-library-in-temper)
-- [Compile the library to C\#, Java, JavaScript (JS), Lua, Python, & Rust](#compile-the-library-to-c-java-js-lua-python--rust)
+- [Compile the library to C\#, Dart, Java, JavaScript (JS), Lua, Python, & Rust](#compile-the-library-to-c-dart-java-js-lua-python--rust)
 - [Use the library from C\#](#use-the-library-from-c)
 - [Use the library from Java](#use-the-library-from-java)
 - [Use the library from JS](#use-the-library-from-js)
+- [Use the library from Dart](#use-the-library-from-dart)
 - [Use the library from Lua](#use-the-library-from-lua)
 - [Use the library from Python](#use-the-library-from-python)
 - [Use the library from Rust](#use-the-library-from-rust)
@@ -58,7 +59,7 @@ Extensions view's `...` menu, "Install from VSIX...". It isn't in the
 VS Code Marketplace yet ([editors](../tools/editors.md)).
 
 To build and test for each language, you need that language's own
-tools: `dotnet` for C#, a JDK and Maven for Java, Node and npm for JS,
+tools: `dotnet` for C#, Dart's or Flutter's SDK for Dart, a JDK and Maven for Java, Node and npm for JS,
 Lua, Python, and Cargo for Rust (and CMake and a C++ compiler for C++,
 with `-b cpp`).
 
@@ -114,7 +115,7 @@ With this code (still indented):
 
 Congratulations! You've now written your first library in Temper.
 
-## Compile the library to C\#, Java, JS, Lua, Python, & Rust
+## Compile the library to C\#, Dart, Java, JS, Lua, Python, & Rust
 
 Now that we have a library, we can build it:
 
@@ -128,6 +129,11 @@ This command creates several output files, including the following:
 # C#
 ./temper.out/csharp/hello/src/Hello.csproj
 ./temper.out/csharp/hello/src/HelloGlobal.cs
+
+# Dart
+./temper.out/dart/hello/pubspec.yaml
+./temper.out/dart/hello/lib/hello.dart
+./temper.out/dart/hello/lib/src/hello.dart
 
 # Java
 ./temper.out/java/hello/pom.xml
@@ -158,8 +164,8 @@ This command creates several output files, including the following:
 > `temper build` overwrites these generated files each time it runs.
 > Don't change them by hand.
 
-Default backends are C#, Java 17, JS, Lua 5.1, Python, and Rust. These are identified
-by backend names "csharp", "java", "js", "lua", "py", and "rust".
+Default backends are C#, Dart, Java 17, JS, Lua 5.1, Python, and Rust. These are identified
+by backend names "csharp", "dart", "java", "js", "lua", "py", and "rust".
 
 Each language's package depends on Temper's runtime for that language,
 `temper-core`, at exactly this compiler's version, and on Temper's
@@ -298,6 +304,43 @@ Hello, world!
 ```
 
 Congratulations! You've used a Temper-built library in JS.
+
+## Use the library from Dart
+
+Make a Dart project, such as by `dart create greet_dart`, and add the
+library and the runtime to its "pubspec.yaml" by their paths:
+
+```yaml
+dependencies:
+  hello:
+    path: ../hello/temper.out/dart/hello
+dependency_overrides:
+  temper_core:
+    path: ../hello/temper.out/dart/temper-core
+```
+
+Overrides for "temper_core", and for "temper_std"
+("../hello/temper.out/dart/std") if the library imports std, are needed
+until they're on pub.dev. Flutter's projects take the same lines.
+
+Then put this content in "bin/greet_dart.dart":
+
+```dart
+import 'package:hello/hello.dart';
+
+void main() {
+  print(greetingFor('world'));
+}
+```
+
+And run it:
+
+```
+$ dart run
+Hello, world!
+```
+
+Congratulations! You've used a Temper-built library in Dart.
 
 ## Use the library from Lua
 
