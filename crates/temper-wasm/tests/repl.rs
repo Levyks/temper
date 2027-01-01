@@ -112,6 +112,7 @@ fn frontend_cases_run_as_in_the_cli() {
 #[cfg(all(
     feature = "cpp",
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "lua",

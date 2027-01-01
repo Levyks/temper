@@ -1,0 +1,5 @@
+dependency_overrides:
+  temper_core:
+    path: "../temper-core"
+  temper_std:
+    path: "../std"

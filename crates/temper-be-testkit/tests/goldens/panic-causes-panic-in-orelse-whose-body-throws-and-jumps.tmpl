@@ -19,7 +19,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `panic-causes-panic-in-orelse-whose-body-throws-and-jumps` {
   let ~console: Console;
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class NotPositive extends Problem {
     let n: Int32;

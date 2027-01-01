@@ -809,6 +809,7 @@ mod tests {
                     "java" => ("main/src/main/java/main/MainGlobal.java", "java"),
                     "csharp" => ("main/src/MainGlobal.cs", "cs"),
                     "cpp" => ("main/init.cpp", "cpp"),
+                    "dart" => ("main/lib/src/main.dart", "dart"),
                     "lua" => ("main/init.lua", "lua"),
                     _ => ("main/main.internal.js", "js"),
                 };
@@ -870,7 +871,7 @@ mod tests {
                 }
             }
         }
-        assert!(generate_source(String::new(), 7).contains("no backend 7"));
+        assert!(generate_source(String::new(), 8).contains("no backend 8"));
     }
 
     /// `compile`'s JSON for source, natively, with room to recurse.

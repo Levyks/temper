@@ -195,7 +195,7 @@ dies in an async block: Panicked: panic
 dies in an async block: explicit panic
 ```
 
-```failures csharp java js lua py
+```failures csharp dart java js lua py
 dies in an async block: panic
 ```
 

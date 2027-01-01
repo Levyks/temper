@@ -1953,6 +1953,8 @@ pub fn panicked(backend: &str, out: &Output, message: &str) -> bool {
         "py" => code == Some(1) && line("BaseException: "),
         // `throw Error(…)`, as an uncaught error's.
         "js" => code == Some(1) && (stderr.lines()).any(|l| l == format!("Error: {message}")),
+        // A `Panic`, as the program's `runProgram` reports it.
+        "dart" => code == Some(1) && line("Panic: "),
         // An `AssertionError`, maybe in a class's initializer.
         "java" => code == Some(1) && line("java.lang.AssertionError: "),
         // `std::terminate()` after the message, which aborts.

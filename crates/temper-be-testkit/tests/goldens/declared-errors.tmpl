@@ -70,7 +70,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `declared-errors` {
   let ~console: Console;
 
-  interface DeclaredErrorsError extends Error {}
+  sealed interface DeclaredErrorsError extends Error {}
 
   class NotFound extends DeclaredErrorsError {
     let key: String;
@@ -152,7 +152,7 @@ module `declared-errors` {
 
   let unready: Int32;
 
-  interface SignError extends Error {}
+  sealed interface SignError extends Error {}
 
   class EmptyText extends SignError {
     constructor constructor~8(): EmptyText {}
@@ -335,7 +335,7 @@ module `declared-errors` {
 
   let wrapped: Wrapped;
 
-  interface SyntaxProblem extends DeclaredErrorsError {}
+  sealed interface SyntaxProblem extends DeclaredErrorsError {}
 
   class Unexpected extends SyntaxProblem {
     let offset: Int32;

@@ -25,7 +25,7 @@ uses `count-errors` 0.0.0 {
 module `host-declared-errors-several-libraries` {
   let ~console: Console;
 
-  export interface HostDeclaredErrorsError extends Error {}
+  export sealed interface HostDeclaredErrorsError extends Error {}
 
   export class NotFound extends HostDeclaredErrorsError {
     let key: String;
@@ -64,7 +64,7 @@ module `host-declared-errors-several-libraries` {
 
   let r: Int32;
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class Zero extends Problem {
     constructor constructor~3(): Zero {}

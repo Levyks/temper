@@ -14,7 +14,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `panic-causes-panic-with-a-message-in-orelse` {
   let ~console: Console;
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class NotPositive extends Problem {
     let n: Int32;

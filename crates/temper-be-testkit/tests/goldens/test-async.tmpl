@@ -66,7 +66,7 @@ module `test-async` {
     return pb~2.promise();
   }
 
-  interface PortError extends Error {}
+  sealed interface PortError extends Error {}
 
   class PortClosed extends PortError {
     let port: Int32;

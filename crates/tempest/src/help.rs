@@ -103,8 +103,8 @@ const IGNOREFILE: &str = "    -ign, --ignorefile FILE
 ";
 
 const BACKEND: &str = "    -b, --backend BACKEND
-            A backend; may be given more than once: cpp, csharp, java,
-            js, lua, py, or rust.
+            A backend; may be given more than once: cpp, csharp, dart,
+            java, js, lua, py, or rust.
 ";
 
 const NO_CONNECTED: &str = "    --no-connected
@@ -167,7 +167,7 @@ pub fn command(name: &str) -> Option<String> {
              \x20           Write each backend's directory under DIR instead of the\n\
              \x20           work root's temper.out.\n\
              {BACKEND}\
-             \x20           Defaults to csharp, java, js, lua, py, and rust.\n\
+             \x20           Defaults to csharp, dart, java, js, lua, py, and rust.\n\
              {NO_CONNECTED}{PROD}{VERBOSE}{LOGFORMAT}{STD}{TIMINGS}"
         ),
         "bump" => format!(
@@ -229,7 +229,7 @@ pub fn command(name: &str) -> Option<String> {
              \x20           file the build read is untracked or unstaged: each\n\
              \x20           is as the commit checked out has it.\n\
              {BACKEND}\
-             \x20           Defaults to csharp, java, js, lua, py, and rust.\n\
+             \x20           Defaults to csharp, dart, java, js, lua, py, and rust.\n\
              \x20   -o, --output-directory DIR\n\
              \x20           Where to write the bundles. Required: the current\n\
              \x20           directory is often the work root, where the next\n\
@@ -269,7 +269,7 @@ pub fn command(name: &str) -> Option<String> {
              \x20   --library NAME\n\
              \x20           The library to run, by its dashed name (required).\n\
              \x20   -b, --backend BACKEND\n\
-             \x20           cpp, csharp, java, js, lua, py, rust, or interp (required).\n\
+             \x20           cpp, csharp, dart, java, js, lua, py, rust, or interp (required).\n\
              {WORKROOT}{IGNOREFILE}\
              \x20   -o, --output-directory DIR\n\
              \x20           As for build.\n\

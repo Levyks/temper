@@ -128,7 +128,7 @@ module `async-turns` {
     }): Predicate<Int32, Never<Error>>;
   }
 
-  export interface HalveError extends Error {}
+  export sealed interface HalveError extends Error {}
 
   export class Odd extends HalveError {
     let n~4: Int32;

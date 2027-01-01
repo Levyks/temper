@@ -8,8 +8,8 @@
 //! ([`temper_tmpl::Tools`]); `temper init`'s skeleton ([`init`]); and
 //! the build's version, from git ([`version`]).
 //!
-//! Each built-in backend is a cargo feature (`cpp`, `csharp`, `java`,
-//! `js`, `lua`, `py`, and `rust`), all on by default.
+//! Each built-in backend is a cargo feature (`cpp`, `csharp`, `dart`,
+//! `java`, `js`, `lua`, `py`, and `rust`), all on by default.
 
 pub mod build;
 // Not in the wasm, which writes no files.
@@ -41,7 +41,7 @@ use temper_tmpl::{Backend, Profile, Program, SourceLinks, validate};
 /// Every backend's name, alphabetically, whether or not this build has
 /// it, so a name left out can say so; the playground's wasm numbers
 /// backends by their places here.
-pub const KNOWN: [&str; 7] = ["cpp", "csharp", "java", "js", "lua", "py", "rust"];
+pub const KNOWN: [&str; 8] = ["cpp", "csharp", "dart", "java", "js", "lua", "py", "rust"];
 
 /// Kotlin Temper's backends that tempest doesn't have yet, alphabetically,
 /// so the command can say so rather than that there's no such backend:
@@ -66,6 +66,8 @@ impl Registry {
             &temper_be_cpp::BACKEND,
             #[cfg(feature = "csharp")]
             &temper_be_csharp::BACKEND,
+            #[cfg(feature = "dart")]
+            &temper_be_dart::BACKEND,
             #[cfg(feature = "java")]
             &temper_be_java::BACKEND,
             #[cfg(feature = "js")]

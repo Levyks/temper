@@ -1,0 +1,9 @@
+name: modules
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  temper_core: "0.0.0-alpha.0.0"
+  temper_std: "0.0.0-alpha.0.0"

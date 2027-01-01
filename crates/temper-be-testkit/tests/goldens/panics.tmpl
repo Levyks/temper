@@ -130,7 +130,7 @@ module panics {
     constructor constructor~9(): Circle {}
   }
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class Positive extends Problem {
     let n: Int32;

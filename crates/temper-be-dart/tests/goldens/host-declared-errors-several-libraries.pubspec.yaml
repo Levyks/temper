@@ -1,0 +1,9 @@
+name: host_declared_errors_several_libraries
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  count_errors: any
+  temper_core: "0.0.0-alpha.0.0"

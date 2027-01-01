@@ -1,6 +1,7 @@
 #![cfg(all(
     feature = "cpp",
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "lua",
@@ -127,6 +128,16 @@ fn meta(backend: &str, library: &str, dir: &Path) -> Vec<(&'static str, String)>
             vec![
                 ("name", inner("RootNamespace")),
                 ("version", inner("Version")),
+            ]
+        }
+        "dart" => {
+            let text = read(dir.join(library).join("pubspec.yaml"));
+            vec![
+                ("name", field(&text, "name: ", '\n').map(str::to_string)),
+                (
+                    "version",
+                    field(&text, "version: \"", '"').map(str::to_string),
+                ),
             ]
         }
         "lua" => {

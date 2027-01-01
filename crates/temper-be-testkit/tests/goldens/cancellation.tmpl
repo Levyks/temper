@@ -77,7 +77,7 @@ module cancellation~2 {
     return (catch((value { token~3.check()^; "goes on" }): String, e: Cancelled, %String.cat("stops: ", ((upcast(e)): Error).message()))): String;
   }
 
-  interface PortError extends Error {}
+  sealed interface PortError extends Error {}
 
   class PortLost extends PortError {
     let port: Int32;

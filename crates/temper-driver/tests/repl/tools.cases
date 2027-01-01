@@ -17,7 +17,7 @@ The REPL's own functions:
       "module"  the module translate shows: input n after the inputs it uses
       "tmpl"    that module as tmpl, what backends translate
   translate(n, lang)  that module translated into lang, which is cpp, csharp,
-                      java, js, lua, py, or rust; translate(n) into each
+                      dart, java, js, lua, py, or rust; translate(n) into each
   runTests()          input 0's tests again, against the newest declarations
 
 An input's own help, describe, translate, or runTests shadows the REPL's
@@ -103,7 +103,7 @@ const x = 1;
 const x__2 = (x + 1) | 0;
 twice(x__2);
 interactive#5: void
-Panicked: translate: the language is cpp, csharp, java, js, lua, py, or rust
+Panicked: translate: the language is cpp, csharp, dart, java, js, lua, py, or rust
 interactive#6: fail
 
 === translate into each language

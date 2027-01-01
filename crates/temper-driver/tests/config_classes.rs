@@ -45,6 +45,7 @@ fn table() -> String {
 #[cfg(all(
     feature = "cpp",
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "lua",
@@ -161,6 +162,7 @@ fn configs_for_backends_a_build_lacks() {
 #[test]
 #[cfg(all(
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "py",

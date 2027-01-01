@@ -145,7 +145,7 @@ module `bytes-host` {
     return %Int32.add(n, %Int32.div(next(), one));
   }
 
-  interface CountError extends Error {}
+  sealed interface CountError extends Error {}
 
   class TooMany extends CountError {
     constructor constructor~5(): TooMany {}

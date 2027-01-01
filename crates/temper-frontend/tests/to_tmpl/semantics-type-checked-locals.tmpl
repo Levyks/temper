@@ -23,7 +23,7 @@ module `type-checked-locals` {
     ~console.log("boo");
   }
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class Oops extends Problem {
     constructor constructor(): Oops {}

@@ -205,6 +205,26 @@ fn csharp() {
 }
 
 #[test]
+#[cfg(feature = "dart")]
+fn dart() {
+    use temper_be_dart::{DART, translate};
+    let files: Vec<(String, String)> = (translate(&program_for(&DART.rules), &DART).unwrap())
+        .into_iter()
+        .map(|f| (f.path, f.text))
+        .collect();
+    let text = file(&files, "app/pubspec.yaml");
+    assert!(
+        text.ends_with(&format!(
+            "dependencies:\n  plain: any\n  temper_core: \"{}\"\n  util: \"1.2.0\"\n",
+            current()
+        )),
+        "{text}"
+    );
+    let text = file(&files, "app/pubspec_overrides.yaml");
+    assert!(text.contains("  util:\n    path: \"../util\"\n"), "{text}");
+}
+
+#[test]
 #[cfg(feature = "lua")]
 fn lua() {
     let files: Vec<(String, String)> =

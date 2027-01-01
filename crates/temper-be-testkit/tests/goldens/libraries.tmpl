@@ -86,7 +86,7 @@ module libraries {
     }
   }
 
-  export interface Shape {
+  export sealed interface Shape {
     abstract get size(): Int32;
   }
 
@@ -173,7 +173,7 @@ module libraries {
     return %Int32.div(values~3.length(), ncols~3);
   }
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class NoColumns extends Problem {
     constructor constructor~8(): NoColumns {}

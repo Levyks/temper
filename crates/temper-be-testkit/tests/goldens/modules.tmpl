@@ -188,7 +188,7 @@ module machine in "machine" {
 }
 
 module garage in "garage" {
-  interface Engine~2 {}
+  sealed interface Engine~2 {}
 
   class Diesel extends Engine~2 {
     let n~8: Int32;

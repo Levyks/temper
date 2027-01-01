@@ -87,11 +87,11 @@ elsewhere; a misspelled member panics everywhere:
 1 1! text in 3
 ```
 
-```log cpp csharp java rust
+```log cpp csharp dart java rust
 2 1 6 3
 ```
 
-```stderr cpp csharp java js lua py rust
+```stderr cpp csharp dart java js lua py rust
 panic
 ```
 
@@ -111,7 +111,7 @@ run alone:
 2 1 6 3
 ```
 
-```stderr cpp csharp java js lua py rust
+```stderr cpp csharp dart java js lua py rust
 panic
 ```
 
@@ -124,6 +124,6 @@ panic
 2 1 6 3
 ```
 
-```stderr cpp csharp java js lua py rust
+```stderr cpp csharp dart java js lua py rust
 panic
 ```

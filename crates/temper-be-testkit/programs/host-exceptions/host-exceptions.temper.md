@@ -65,7 +65,7 @@ first caused by broken promise
 again caused by broken promise
 ```
 
-```log csharp java js py
+```log csharp dart java js py
 first caused by host promise broken
 again caused by host promise broken
 ```
@@ -84,6 +84,6 @@ Panicked: panic()
 host io failed
 ```
 
-```stderr csharp java js py
+```stderr csharp dart java js py
 disk full
 ```

@@ -408,6 +408,200 @@ csharp types/string/is-empty is-empty/src/IsEmpty.csproj
 csharp types/string/is-empty is-empty/src/IsEmptyGlobal.cs
 csharp types/string/is-empty is-empty/src/Logging.cs
 csharp types/string/is-empty meta name IsEmpty
+dart * temper-core/lib/src/async.dart
+dart * temper-core/lib/src/bit_vector.dart
+dart * temper-core/lib/src/bytes.dart
+dart * temper-core/lib/src/collections.dart
+dart * temper-core/lib/src/console.dart
+dart * temper-core/lib/src/errors.dart
+dart * temper-core/lib/src/generators.dart
+dart * temper-core/lib/src/net.dart
+dart * temper-core/lib/src/net_io.dart
+dart * temper-core/lib/src/net_web.dart
+dart * temper-core/lib/src/numbers.dart
+dart * temper-core/lib/src/platform_io.dart
+dart * temper-core/lib/src/platform_web.dart
+dart * temper-core/lib/src/program.dart
+dart * temper-core/lib/src/strings.dart
+dart * temper-core/lib/temper_core.dart
+dart * temper-core/pubspec.yaml
+dart algos/fibonacci .temper-manifest
+dart algos/fibonacci fibonacci/bin/fibonacci.dart
+dart algos/fibonacci fibonacci/lib/fibonacci.dart
+dart algos/fibonacci fibonacci/lib/src/fibonacci.dart
+dart algos/fibonacci fibonacci/pubspec.yaml
+dart algos/fibonacci fibonacci/pubspec_overrides.yaml
+dart algos/fibonacci meta name fibonacci
+dart algos/hello-from-class-to-top .temper-manifest
+dart algos/hello-from-class-to-top hello-from-class-to-top/bin/hello_from_class_to_top.dart
+dart algos/hello-from-class-to-top hello-from-class-to-top/lib/hello_from_class_to_top.dart
+dart algos/hello-from-class-to-top hello-from-class-to-top/lib/src/hello_from_class_to_top.dart
+dart algos/hello-from-class-to-top hello-from-class-to-top/pubspec.yaml
+dart algos/hello-from-class-to-top hello-from-class-to-top/pubspec_overrides.yaml
+dart algos/hello-from-class-to-top meta name hello_from_class_to_top
+dart algos/hello-world .temper-manifest
+dart algos/hello-world hello-world/bin/hello_world.dart
+dart algos/hello-world hello-world/lib/hello_world.dart
+dart algos/hello-world hello-world/lib/src/hello_world.dart
+dart algos/hello-world hello-world/pubspec.yaml
+dart algos/hello-world hello-world/pubspec_overrides.yaml
+dart algos/hello-world meta name hello_world
+dart algos/hello-world-object .temper-manifest
+dart algos/hello-world-object hello-world-object/bin/hello_world_object.dart
+dart algos/hello-world-object hello-world-object/lib/hello_world_object.dart
+dart algos/hello-world-object hello-world-object/lib/src/hello_world_object.dart
+dart algos/hello-world-object hello-world-object/pubspec.yaml
+dart algos/hello-world-object hello-world-object/pubspec_overrides.yaml
+dart algos/hello-world-object meta name hello_world_object
+dart classes/call-override-from-subtype .temper-manifest
+dart classes/call-override-from-subtype call-override-from-subtype/bin/call_override_from_subtype.dart
+dart classes/call-override-from-subtype call-override-from-subtype/lib/call_override_from_subtype.dart
+dart classes/call-override-from-subtype call-override-from-subtype/lib/src/call_override_from_subtype.dart
+dart classes/call-override-from-subtype call-override-from-subtype/pubspec.yaml
+dart classes/call-override-from-subtype call-override-from-subtype/pubspec_overrides.yaml
+dart classes/call-override-from-subtype meta name call_override_from_subtype
+dart classes/direct-getter .temper-manifest
+dart classes/direct-getter direct-getter/bin/direct_getter.dart
+dart classes/direct-getter direct-getter/lib/direct_getter.dart
+dart classes/direct-getter direct-getter/lib/src/direct_getter.dart
+dart classes/direct-getter direct-getter/pubspec.yaml
+dart classes/direct-getter direct-getter/pubspec_overrides.yaml
+dart classes/direct-getter meta name direct_getter
+dart classes/inherited-getter .temper-manifest
+dart classes/inherited-getter inherited-getter/bin/inherited_getter.dart
+dart classes/inherited-getter inherited-getter/lib/inherited_getter.dart
+dart classes/inherited-getter inherited-getter/lib/src/inherited_getter.dart
+dart classes/inherited-getter inherited-getter/pubspec.yaml
+dart classes/inherited-getter inherited-getter/pubspec_overrides.yaml
+dart classes/inherited-getter meta name inherited_getter
+dart classes/object-literals/extra-class .temper-manifest
+dart classes/object-literals/extra-class extra-class/bin/extra_class.dart
+dart classes/object-literals/extra-class extra-class/lib/extra_class.dart
+dart classes/object-literals/extra-class extra-class/lib/src/extra_class.dart
+dart classes/object-literals/extra-class extra-class/pubspec.yaml
+dart classes/object-literals/extra-class extra-class/pubspec_overrides.yaml
+dart classes/object-literals/extra-class meta name extra_class
+dart classes/private-method .temper-manifest
+dart classes/private-method meta name private_method
+dart classes/private-method private-method/bin/private_method.dart
+dart classes/private-method private-method/lib/private_method.dart
+dart classes/private-method private-method/lib/src/private_method.dart
+dart classes/private-method private-method/pubspec.yaml
+dart classes/private-method private-method/pubspec_overrides.yaml
+dart classes/setters .temper-manifest
+dart classes/setters meta name setters
+dart classes/setters setters/bin/setters.dart
+dart classes/setters setters/lib/setters.dart
+dart classes/setters setters/lib/src/setters.dart
+dart classes/setters setters/pubspec.yaml
+dart classes/setters setters/pubspec_overrides.yaml
+dart classes/static-properties .temper-manifest
+dart classes/static-properties meta name static_properties
+dart classes/static-properties static-properties/bin/static_properties.dart
+dart classes/static-properties static-properties/lib/src/static_properties.dart
+dart classes/static-properties static-properties/lib/static_properties.dart
+dart classes/static-properties static-properties/pubspec.yaml
+dart classes/static-properties static-properties/pubspec_overrides.yaml
+dart classes/static-properties-scope .temper-manifest
+dart classes/static-properties-scope meta name static_properties_scope
+dart classes/static-properties-scope static-properties-scope/bin/static_properties_scope.dart
+dart classes/static-properties-scope static-properties-scope/lib/src/static_properties_scope.dart
+dart classes/static-properties-scope static-properties-scope/lib/static_properties_scope.dart
+dart classes/static-properties-scope static-properties-scope/pubspec.yaml
+dart classes/static-properties-scope static-properties-scope/pubspec_overrides.yaml
+dart classes/write-back-through-field .temper-manifest
+dart classes/write-back-through-field meta name write_back_through_field
+dart classes/write-back-through-field write-back-through-field/bin/write_back_through_field.dart
+dart classes/write-back-through-field write-back-through-field/lib/src/write_back_through_field.dart
+dart classes/write-back-through-field write-back-through-field/lib/write_back_through_field.dart
+dart classes/write-back-through-field write-back-through-field/pubspec.yaml
+dart classes/write-back-through-field write-back-through-field/pubspec_overrides.yaml
+dart control-flow/errors .temper-manifest
+dart control-flow/errors errors/bin/errors.dart
+dart control-flow/errors errors/lib/errors.dart
+dart control-flow/errors errors/lib/src/errors.dart
+dart control-flow/errors errors/pubspec.yaml
+dart control-flow/errors errors/pubspec_overrides.yaml
+dart control-flow/errors meta name errors
+dart control-flow/if-return .temper-manifest
+dart control-flow/if-return if-return/bin/if_return.dart
+dart control-flow/if-return if-return/lib/if_return.dart
+dart control-flow/if-return if-return/lib/src/if_return.dart
+dart control-flow/if-return if-return/pubspec.yaml
+dart control-flow/if-return if-return/pubspec_overrides.yaml
+dart control-flow/if-return meta name if_return
+dart control-flow/loop-reenterable .temper-manifest
+dart control-flow/loop-reenterable loop-reenterable/bin/loop_reenterable.dart
+dart control-flow/loop-reenterable loop-reenterable/lib/loop_reenterable.dart
+dart control-flow/loop-reenterable loop-reenterable/lib/src/loop_reenterable.dart
+dart control-flow/loop-reenterable loop-reenterable/pubspec.yaml
+dart control-flow/loop-reenterable loop-reenterable/pubspec_overrides.yaml
+dart control-flow/loop-reenterable meta name loop_reenterable
+dart imports/types .temper-manifest
+dart imports/types meta name types
+dart imports/types types/bin/types.dart
+dart imports/types types/lib/exporter.dart
+dart imports/types types/lib/src/exporter.dart
+dart imports/types types/lib/src/types.dart
+dart imports/types types/lib/types.dart
+dart imports/types types/pubspec.yaml
+dart imports/types types/pubspec_overrides.yaml
+dart interfaces/empty .temper-manifest
+dart interfaces/empty empty/bin/empty.dart
+dart interfaces/empty empty/lib/empty.dart
+dart interfaces/empty empty/lib/src/empty.dart
+dart interfaces/empty empty/pubspec.yaml
+dart interfaces/empty empty/pubspec_overrides.yaml
+dart interfaces/empty meta name empty
+dart interfaces/pure-virtual .temper-manifest
+dart interfaces/pure-virtual meta name pure_virtual
+dart interfaces/pure-virtual pure-virtual/bin/pure_virtual.dart
+dart interfaces/pure-virtual pure-virtual/lib/pure_virtual.dart
+dart interfaces/pure-virtual pure-virtual/lib/src/pure_virtual.dart
+dart interfaces/pure-virtual pure-virtual/pubspec.yaml
+dart interfaces/pure-virtual pure-virtual/pubspec_overrides.yaml
+dart names/nonascii .temper-manifest
+dart names/nonascii meta name nonascii
+dart names/nonascii nonascii/bin/nonascii.dart
+dart names/nonascii nonascii/lib/nonascii.dart
+dart names/nonascii nonascii/lib/src/nonascii.dart
+dart names/nonascii nonascii/pubspec.yaml
+dart names/nonascii nonascii/pubspec_overrides.yaml
+dart semantics/mutually-referencing-types .temper-manifest
+dart semantics/mutually-referencing-types meta name mutually_referencing_types
+dart semantics/mutually-referencing-types mutually-referencing-types/bin/mutually_referencing_types.dart
+dart semantics/mutually-referencing-types mutually-referencing-types/lib/mutually_referencing_types.dart
+dart semantics/mutually-referencing-types mutually-referencing-types/lib/src/mutually_referencing_types.dart
+dart semantics/mutually-referencing-types mutually-referencing-types/pubspec.yaml
+dart semantics/mutually-referencing-types mutually-referencing-types/pubspec_overrides.yaml
+dart types/float/basics .temper-manifest
+dart types/float/basics basics/bin/basics.dart
+dart types/float/basics basics/lib/basics.dart
+dart types/float/basics basics/lib/src/basics.dart
+dart types/float/basics basics/pubspec.yaml
+dart types/float/basics basics/pubspec_overrides.yaml
+dart types/float/basics meta name basics
+dart types/int/basics .temper-manifest
+dart types/int/basics basics/bin/basics.dart
+dart types/int/basics basics/lib/basics.dart
+dart types/int/basics basics/lib/src/basics.dart
+dart types/int/basics basics/pubspec.yaml
+dart types/int/basics basics/pubspec_overrides.yaml
+dart types/int/basics meta name basics
+dart types/int/limits .temper-manifest
+dart types/int/limits limits/bin/limits.dart
+dart types/int/limits limits/lib/limits.dart
+dart types/int/limits limits/lib/src/limits.dart
+dart types/int/limits limits/pubspec.yaml
+dart types/int/limits limits/pubspec_overrides.yaml
+dart types/int/limits meta name limits
+dart types/string/is-empty .temper-manifest
+dart types/string/is-empty is-empty/bin/is_empty.dart
+dart types/string/is-empty is-empty/lib/is_empty.dart
+dart types/string/is-empty is-empty/lib/src/is_empty.dart
+dart types/string/is-empty is-empty/pubspec.yaml
+dart types/string/is-empty is-empty/pubspec_overrides.yaml
+dart types/string/is-empty meta name is_empty
 java * temper-core/pom.xml
 java * temper-core/src/main/java/temper/core/BrokenGenerator.java
 java * temper-core/src/main/java/temper/core/BrokenPromise.java

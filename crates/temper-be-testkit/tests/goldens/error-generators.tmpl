@@ -61,7 +61,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `error-generators` {
   let ~console: Console;
 
-  interface ErrorGeneratorsError extends Error {}
+  sealed interface ErrorGeneratorsError extends Error {}
 
   class TooBig extends ErrorGeneratorsError {
     let n: Int32;

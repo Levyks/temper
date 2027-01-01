@@ -5,7 +5,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 }
 
 module `count-errors` {
-  export interface CountError extends Error {}
+  export sealed interface CountError extends Error {}
 
   export class BadCount extends CountError {
     let text: String;

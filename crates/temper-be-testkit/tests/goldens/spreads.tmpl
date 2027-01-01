@@ -155,7 +155,7 @@ module spreads {
 
   let flipped: Two<String>;
 
-  interface Shape {}
+  sealed interface Shape {}
 
   data class Circle extends Shape {
     let r: Int32;
@@ -264,7 +264,7 @@ module spreads {
     return n~8;
   }
 
-  interface SizeError extends Error {}
+  sealed interface SizeError extends Error {}
 
   class Negative extends SizeError {
     constructor constructor~11(): Negative {}
