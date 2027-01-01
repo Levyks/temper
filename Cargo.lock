@@ -532,6 +532,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "temper-be-dart"
+version = "0.7.0"
+dependencies = [
+ "temper-be-testkit",
+ "temper-tmpl",
+]
+
+[[package]]
 name = "temper-be-java"
 version = "0.7.0"
 dependencies = [
@@ -602,6 +610,7 @@ dependencies = [
  "temper-analysis",
  "temper-be-cpp",
  "temper-be-csharp",
+ "temper-be-dart",
  "temper-be-java",
  "temper-be-js",
  "temper-be-lua",

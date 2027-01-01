@@ -17,7 +17,7 @@ name: Toolchains for generated code
 description: Sets up the named backends' toolchains and checkers for their tests.
 inputs:
   backends:
-    description: Space-separated backends, of py, js, lua, java, csharp, cpp, and rust.
+    description: Space-separated backends, of py, js, lua, java, csharp, cpp, rust, and dart.
     required: true
   apt:
     description: More packages from Ubuntu's archive, on Linux (as the strict C++ compilers).
@@ -75,6 +75,16 @@ runs:
       shell: bash
       run: sudo sysctl vm.mmap_rnd_bits=28
 
+    # Dart's SDK, at an exact version, its download checked against its
+    # SHA-256 for each platform (.github/ci-tools/install-dart.sh). The
+    # Dart backend's tests analyze generated packages, run them compiled,
+    # and run tests by `package:test`, which pub fetches; and run them
+    # again compiled to JavaScript, on Node.
+    - name: Dart
+      if: contains(inputs.backends, 'dart')
+      shell: bash
+      run: bash .github/ci-tools/install-dart.sh
+
     # Python 3.12 from uv (python-build-standalone, checked against the
     # hashes uv carries) where the image's own isn't a sure thing; Linux
     # uses ubuntu-24.04's python3, 3.12.
@@ -94,7 +104,7 @@ runs:
     # the Lua backend's check generated Lua with LuaLS's `--check`. npm's
     # from a lockfile without install scripts, LuaLS against its SHA-256.
     # nightly.yml tries each checker's latest release too.
-    - if: contains(inputs.backends, 'py') || contains(inputs.backends, 'js') || contains(inputs.backends, 'lua')
+    - if: contains(inputs.backends, 'py') || contains(inputs.backends, 'js') || contains(inputs.backends, 'lua') || contains(inputs.backends, 'dart')
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24

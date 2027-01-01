@@ -13,7 +13,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `sealed-whens` {
   let ~console: Console;
 
-  interface Shape {
+  sealed interface Shape {
     abstract get size(): Int32;
   }
 
@@ -104,7 +104,7 @@ module `sealed-whens` {
 
   let line: Shape;
 
-  interface Body {}
+  sealed interface Body {}
 
   class Sheet extends Body {
     constructor constructor~4(): Sheet {}
@@ -114,7 +114,7 @@ module `sealed-whens` {
     constructor constructor~5(): Wire {}
   }
 
-  interface Solid extends Body {}
+  sealed interface Solid extends Body {}
 
   class Cube extends Solid {
     constructor constructor~6(): Cube {}
@@ -140,7 +140,7 @@ module `sealed-whens` {
     }
   }
 
-  interface Outcome<T> {}
+  sealed interface Outcome<T> {}
 
   class Done<T~2> extends Outcome<T~2> {
     let value: T~2;

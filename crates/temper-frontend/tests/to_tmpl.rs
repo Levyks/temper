@@ -1436,7 +1436,7 @@ fn connected_class_without_temper_implementation() {
             &program, class
         ));
         program.host.no_connected = true;
-        for backend in ["cpp", "csharp", "java", "js", "lua", "py", "rust"] {
+        for backend in ["cpp", "csharp", "dart", "java", "js", "lua", "py", "rust"] {
             assert!(temper_tmpl::host::uses_host(&program, class, &[backend]));
         }
     });

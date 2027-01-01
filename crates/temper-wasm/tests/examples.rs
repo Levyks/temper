@@ -85,6 +85,7 @@ fn every_example_works() {
     #[cfg(all(
         feature = "cpp",
         feature = "csharp",
+        feature = "dart",
         feature = "java",
         feature = "js",
         feature = "lua",

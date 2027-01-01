@@ -146,7 +146,7 @@ caught; a host's parser leaves none, as its message would echo the text:
 a host cause; parsed: no cause
 ```
 
-```log js lua
+```log dart js lua
 no cause; parsed: no cause
 ```
 

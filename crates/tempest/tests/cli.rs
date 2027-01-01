@@ -815,7 +815,7 @@ fn with_fibonacci(test: &str, f: impl FnOnce(&str)) {
 #[test]
 fn build_writes_each_backend_to_a_directory() {
     // Each backend, files it writes, and a line one of them has.
-    let expected: [(&str, &[&str], &str, &str); 7] = [
+    let expected: [(&str, &[&str], &str, &str); 8] = [
         (
             "py",
             &["pyproject.toml", "fibonacci/fibonacci.py"],
@@ -873,6 +873,18 @@ fn build_writes_each_backend_to_a_directory() {
             &["init.hpp", "init.cpp", "main.cpp"],
             "init.cpp",
             "static int32_t fib(int32_t i) {\n",
+        ),
+        (
+            "dart",
+            &[
+                "pubspec.yaml",
+                "pubspec_overrides.yaml",
+                "lib/fibonacci.dart",
+                "lib/src/fibonacci.dart",
+                "bin/fibonacci.dart",
+            ],
+            "lib/src/fibonacci.dart",
+            "int fib(int i) {\n",
         ),
         (
             "lua",
@@ -1268,6 +1280,7 @@ fn build_does_not_follow_links() {
 #[test]
 #[cfg(all(
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "py",
@@ -1325,6 +1338,7 @@ The group and artifact, for Maven:
 #[cfg(all(
     feature = "cpp",
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "py",
@@ -1437,6 +1451,7 @@ fn typed_config_errors() {
 // Config classes come from the backends, so these need them built in.
 #[cfg(all(
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "py",
@@ -1578,6 +1593,7 @@ fn files_under(dir: &Path, out: &mut Vec<String>) {
 #[test]
 #[cfg(all(
     feature = "csharp",
+    feature = "dart",
     feature = "java",
     feature = "js",
     feature = "py",
@@ -2083,7 +2099,7 @@ test(\"passes last\") { assert(1 + 1 == 2) }
     };
     std::thread::scope(|s| {
         s.spawn(|| one(None));
-        for backend in ["cpp", "csharp", "java", "js", "lua", "py", "rust"] {
+        for backend in ["cpp", "csharp", "dart", "java", "js", "lua", "py", "rust"] {
             if built_in(backend) {
                 s.spawn(move || one(Some(backend)));
             }
@@ -2201,6 +2217,12 @@ fn connecteds_interpreter() {
 #[cfg(feature = "csharp")]
 fn connecteds_csharp() {
     connecteds("csharp", "class Bitset", "Roaring.Net");
+}
+
+#[test]
+#[cfg(feature = "dart")]
+fn connecteds_dart() {
+    connecteds("dart", "class Bitset", "package:collection");
 }
 
 #[test]
@@ -2542,6 +2564,8 @@ fn library_without_root_module(backend: &str) {
                 "1 of 2",
             ),
             "java" => (Some("  failed  y - panic"), "1 of 2"),
+            // Top-level code runs when a test first needs it.
+            "dart" => (Some("  failed  y - Panic: panic"), "1 of 2"),
             // Node's runner names the tests file that failed to load.
             "js" => (Some("  failed  test/y.test.js - panic"), "1 of 2"),
             // .NET's wrapper, then the panic's message.
@@ -2616,6 +2640,12 @@ fn library_without_root_module_csharp() {
 }
 
 #[test]
+#[cfg(feature = "dart")]
+fn library_without_root_module_dart() {
+    library_without_root_module("dart");
+}
+
+#[test]
 #[cfg(feature = "java")]
 fn library_without_root_module_java() {
     library_without_root_module("java");
@@ -2686,7 +2716,7 @@ fn missing_operator_is_one_error() {
             (1, "", 2),
             "{err}"
         );
-        for backend in ["csharp", "java", "js", "lua", "py", "rust"]
+        for backend in ["csharp", "dart", "java", "js", "lua", "py", "rust"]
             .into_iter()
             .filter(|b| built_in(b))
         {
@@ -2747,7 +2777,7 @@ fn errors_fail_only_where_they_run() {
         }
         assert!(err.ends_with("a: 6 errors\n"), "{err}");
         assert_eq!((code, out.as_str()), (1, ""), "{err}");
-        for backend in ["csharp", "java", "js", "lua", "py", "rust"]
+        for backend in ["csharp", "dart", "java", "js", "lua", "py", "rust"]
             .into_iter()
             .filter(|b| built_in(b))
         {
@@ -2942,7 +2972,7 @@ async { (): GeneratorResult<Empty> extends GeneratorFn =>
 ",
     )];
     with_library("cancelled", &files, |dir| {
-        for backend in ["interp", "py", "csharp", "js", "java", "lua"] {
+        for backend in ["interp", "py", "csharp", "dart", "js", "java", "lua"] {
             if backend != "interp" && !built_in(backend) {
                 continue;
             }
@@ -2988,7 +3018,7 @@ fn run_a_library() {
         let (code, out, err) = tempest(&["run", "-w", dir, "--library", "b", "-b", "interp"]);
         assert_eq!((code, out.as_str()), (0, "hello 42\n"), "{err}");
         assert!(!Path::new(dir).join("temper.out").exists());
-        for backend in ["py", "js", "lua", "rust", "java", "cpp", "csharp"] {
+        for backend in ["py", "js", "lua", "rust", "java", "cpp", "csharp", "dart"] {
             if !built_in(backend) {
                 continue;
             }
@@ -3361,7 +3391,7 @@ fn error_handlers_only_in_harnesses() {
         "UnhandledException",
     ];
     with_library("handlers", &files, |dir| {
-        let backends = ["cpp", "csharp", "java", "js", "lua", "py", "rust"];
+        let backends = ["cpp", "csharp", "dart", "java", "js", "lua", "py", "rust"];
         for backend in backends.into_iter().filter(|b| built_in(b)) {
             let (code, _, err) = tempest(&["build", "-w", dir, "-b", backend]);
             assert_eq!(code, 0, "{backend}: {err}");
@@ -3637,7 +3667,7 @@ fn failing_tools_say_why() {
         fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
         let tools = [
             "CARGO", "CMAKE", "DOTNET", "JAVA", "JAVAC", "LUA", "MOCHA", "MVN", "NODE", "NPM",
-            "PYTHON",
+            "PYTHON", "DART",
         ];
         let quoted = "(exit status: 3)\n    out tail\n    err tail\n";
         let temper = |args: &[&str]| {
@@ -3653,7 +3683,7 @@ fn failing_tools_say_why() {
                 text(&output.stdout) + &text(&output.stderr),
             )
         };
-        for backend in ["py", "js", "lua", "rust", "java", "cpp", "csharp"] {
+        for backend in ["py", "js", "lua", "rust", "java", "cpp", "csharp", "dart"] {
             if !built_in(backend) {
                 continue;
             }

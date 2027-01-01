@@ -89,7 +89,7 @@ module `nullable-generics` {
     return new constructor<A, B?>(a~2, (null): B?);
   }
 
-  interface NullableGenericsError extends Error {}
+  sealed interface NullableGenericsError extends Error {}
 
   class Absent extends NullableGenericsError {
     constructor constructor~4(): Absent {}

@@ -50,7 +50,7 @@ import {
   showTooltip,
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import { cpp, csharp, java } from "@codemirror/legacy-modes/mode/clike";
+import { cpp, csharp, dart, java } from "@codemirror/legacy-modes/mode/clike";
 import { cmake } from "@codemirror/legacy-modes/mode/cmake";
 import { javascript, json } from "@codemirror/legacy-modes/mode/javascript";
 import { lua } from "@codemirror/legacy-modes/mode/lua";
@@ -58,6 +58,7 @@ import { python } from "@codemirror/legacy-modes/mode/python";
 import { rust } from "@codemirror/legacy-modes/mode/rust";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { xml } from "@codemirror/legacy-modes/mode/xml";
+import { yaml } from "@codemirror/legacy-modes/mode/yaml";
 
 import type {
   BackendOutput,
@@ -93,6 +94,7 @@ const JS_RUN_MS = 5000;
 const BACKENDS: Record<string, { label: string; main: RegExp }> = {
   cpp: { label: "C++", main: /\/init\.cpp$/ },
   csharp: { label: "C#", main: /Global\.cs$/ },
+  dart: { label: "Dart", main: /\/lib\/src\/main\.dart$/ },
   java: { label: "Java", main: /Global\.java$/ },
   js: { label: "JavaScript", main: /\.internal\.js$/ },
   lua: { label: "Lua", main: /\/init\.lua$/ },
@@ -296,9 +298,11 @@ const MODES: [RegExp, Parameters<typeof StreamLanguage.define>[0]][] = [
   [/\.json$/, json],
   [/\.java$/, java],
   [/\.cs$/, csharp],
+  [/\.dart$/, dart],
   [/\.(cpp|hpp|h|cc)$/, cpp],
   [/\.(lua|rockspec)$/, lua],
   [/\.toml$/, toml],
+  [/\.yaml$/, yaml],
   [/\.(xml|csproj|props)$/, xml],
   [/CMakeLists\.txt$/, cmake],
 ];

@@ -1,13 +1,13 @@
 # Backends, in detail
 
 A backend takes a tmpl program and writes one language's source and
-package files. This compiler has seven, one crate each: `temper-be-cpp`,
-`-csharp`, `-java`, `-js`, `-lua`, `-py`, and `-rust`, from about 5,600
+package files. This compiler has eight, one crate each: `temper-be-cpp`,
+`-csharp`, `-dart`, `-java`, `-js`, `-lua`, `-py`, and `-rust`, from about 5,600
 to 9,800 lines each. Each depends only on
 [`temper-tmpl`](../../../crates/temper-tmpl/src/lib.rs).
 [The overview page](../06-backends.md) shows `triple.temper` in all
-seven languages; [tmpl's detail page](05-tmpl.md) covers the IR and
-the lowerings backends share. This page covers what the seven share,
+of its languages; [tmpl's detail page](05-tmpl.md) covers the IR and
+the lowerings backends share. This page covers what the eight share,
 where they differ, why, and how they're tested.
 
 ## Contents
@@ -288,7 +288,7 @@ rules: a `Version` is that base, a stage (dev, `alpha.K`, `beta.K`,
 for each ecosystem so that every one sorts dev builds, pre-releases,
 and releases in the same order:
 
-| Stage | SemVer: npm, Cargo, NuGet, Maven, vcpkg, Conan | Python (PEP 440) | LuaRocks |
+| Stage | SemVer: npm, Cargo, NuGet, pub, Maven, vcpkg, Conan | Python (PEP 440) | LuaRocks |
 | --- | --- | --- | --- |
 | dev build | `0.7.0-alpha.0.123` | `0.7.0.dev123` | `0.7.0.alpha.0.123-1` |
 | alpha 1 | `0.7.0-alpha.1` | `0.7.0a1` | `0.7.0.alpha.1-1` |
@@ -359,7 +359,7 @@ one for each ecosystem, following the
 as in the table above, except for Maven; other pre-releases still sort
 before their release everywhere, though not always among themselves:
 
-| SemVer: npm, Cargo, NuGet, C++ | Maven | Python (PEP 440) | LuaRocks |
+| SemVer: npm, Cargo, NuGet, pub, C++ | Maven | Python (PEP 440) | LuaRocks |
 | --- | --- | --- | --- |
 | `1.0.2-wip` | `1.0.2-SNAPSHOT` | `1.0.2.dev0` | `1.0.2.pre.0.wip` |
 | `1.0.2-beta.1` | `1.0.2-SNAPSHOT` | `1.0.2b1` | `1.0.2.beta.1` |
@@ -502,6 +502,7 @@ command's own output, so what it prints streams.
 |---|---|
 | C++ | CMake on the `CMakeLists.txt` this compiler writes, its test target, then the program, which writes JUnit XML |
 | C# | `dotnet build`, then `dotnet test --logger:junit`, once over a solution of every library's `tests` project, using no build servers (no node reuse or shared compilation), so concurrent runs can't stop each other's |
+| Dart | `package:test`'s runner, with its JSON reporter, by a package configuration that `tools.rs` writes, so only that package needs pub |
 | Java | `javac` on runtime, std, and libraries, then JUnit 5's launcher from Maven's local repository (Kotlin runs Maven, which needs the network) |
 | JavaScript | Node's own runner, `node --test`, in one process, with its JUnit reporter, packages linked under `temper.out/js/node_modules` (Kotlin runs Mocha) |
 | Lua | Each library's `tests/init-test.lua` with LuaUnit, writing JUnit XML |
@@ -528,6 +529,7 @@ module by module.
 |---|---|---|---|
 | C++ | `SWITCH`, `ERROR_RESULTS` | state machines | errors, coroutines, cells, naming (for its effects analysis), `spill_with` (what its order of evaluation needs), naming again, denest |
 | C# | `SWITCH` | state machines | errors, coroutines, `spill_with` (`panic()`), naming, denest |
+| Dart | `SWITCH`, `NEVER` | `sync*` and `async`, or state machines for a program that awaits in another generator | errors, `spill`, naming, denest |
 | Java | statements in expressions, `SWITCH` | state machines | errors, coroutines, cells, switches on `Int64` only, naming, denest |
 | JavaScript | `RUNS_TYPE_ERRORS` | `function*` | errors, switches, naming, denest |
 | Lua | `RUNS_TYPE_ERRORS` | coroutines | errors, switches, `spill`, naming, denest (keeping blocks with locals) |
@@ -544,16 +546,16 @@ spills nor fails; its translator hoists and orders operands itself.
 
 ## Per-backend choices
 
-| | C++ | C# | Java | JavaScript | Lua | Python | Rust |
-|---|---|---|---|---|---|---|---|
-| **Target** | C++14, as Kotlin | .NET 6 (`net6.0`) | Java 17 | ES modules, Node | Lua 5.1 declared; tested on 5.4.6 and LuaJIT | Python 3.11+ | `rust-version` 1.71.1, as Kotlin, and checked on it; tested on 1.100.0, linted on 1.100.1 too |
-| **Package** | `init.hpp`/`.cpp` per module, `main.cpp`, `test.cpp`, plus a CMake project (Kotlin writes none) | `src` and `program` projects, `ROOTGlobal` class, a file per type | Maven `pom.xml`, `NAMEGlobal` and `NAMEMain`, a file per type | `package.json`, `.internal.js` modules re-exported by public ones | `init.lua` per library, a rockspec | `pyproject.toml`, a package, `__all__` | a crate, `Cargo.toml` |
-| **Failure (`orelse`)** | `core::Expected` values, branched on; never thrown | `try`/`catch` of the error's class; `panic()` a `Panic` | `try`/`catch` of the error's class; `panic()` an `AssertionError` | `try`/`catch`, rethrowing all but the error's class (`instanceof`) | `temper.catch`, which catches only the error's type | `try`/`except` of the error's class; `panic()` a `BaseException` | `Result` and `?`, closures for complex bodies |
-| **Null** | null `shared_ptr` or `NullableParam` | `T?` | `@Nullable`, boxed | `T \| null` (JSDoc) | `temper.null` (Lua's `nil` can't be a table value) | `T \| None` | `Option<T>` |
-| **Statements in expressions** | translator, after `spill_with` | translator (`hoist`, `sink`), after `spill_with` | translator (`spilled`) | translator (`pre`, `t$0`) | translator, after `spill` | translator (`:=` for `??`) | native block expressions |
-| **Order of evaluation** | its own analysis ([`effects`](../../../crates/temper-be-cpp/src/effects.rs)), since C++ leaves argument order open | left to right | left to right | left to right | left to right | left to right | left to right |
-| **Checked by** | `g++ -Wall -Wextra -Wpedantic -Werror` and more ([policy below](#cs-warning-policy)), at `-O1` to `-O3`; ASan, UBSan, TSan | `csc`, nullable references, warnings and analyzers as errors | `javac -Xlint:all -Werror` | `tsc --checkJs --strict` | `luac`, LuaLS | mypy and pyright, strict | `cargo build`, clippy |
-| **Notable** | module `var`s under a lock; shifts defined for every count; only exports in headers; strings the runtime's shared `core::Str`, literals `TEMPER_STR("…")`, as Kotlin | parameter names are API, never renamed; culture-invariant formatting | lists that may hold null via `Core.listOf` | source maps ([`translate_with_source_maps`](../../../crates/temper-be-js/src/lib.rs)) | no `goto`, so 5.1 parses it; LuaCATS annotations | module privates start with `_` | module state safe across threads; `Arc<String>` strings |
+| | C++ | C# | Dart | Java | JavaScript | Lua | Python | Rust |
+|---|---|---|---|---|---|---|---|---|
+| **Target** | C++14, as Kotlin | .NET 6 (`net6.0`) | Dart 3.5 | Java 17 | ES modules, Node | Lua 5.1 declared; tested on 5.4.6 and LuaJIT | Python 3.11+ | `rust-version` 1.71.1, as Kotlin, and checked on it; tested on 1.100.0, linted on 1.100.1 too |
+| **Package** | `init.hpp`/`.cpp` per module, `main.cpp`, `test.cpp`, plus a CMake project (Kotlin writes none) | `src` and `program` projects, `ROOTGlobal` class, a file per type | a pub package: `lib/NAME.dart` exporting from `lib/src/`, `bin/`, `test/` | Maven `pom.xml`, `NAMEGlobal` and `NAMEMain`, a file per type | `package.json`, `.internal.js` modules re-exported by public ones | `init.lua` per library, a rockspec | `pyproject.toml`, a package, `__all__` | a crate, `Cargo.toml` |
+| **Failure (`orelse`)** | `core::Expected` values, branched on; never thrown | `try`/`catch` of the error's class; `panic()` a `Panic` | `try`/`on` of the error's class; `panic()` a `Panic`, an `Error` | `try`/`catch` of the error's class; `panic()` an `AssertionError` | `try`/`catch`, rethrowing all but the error's class (`instanceof`) | `temper.catch`, which catches only the error's type | `try`/`except` of the error's class; `panic()` a `BaseException` | `Result` and `?`, closures for complex bodies |
+| **Null** | null `shared_ptr` or `NullableParam` | `T?` | `T?` | `@Nullable`, boxed | `T \| null` (JSDoc) | `temper.null` (Lua's `nil` can't be a table value) | `T \| None` | `Option<T>` |
+| **Statements in expressions** | translator, after `spill_with` | translator (`hoist`, `sink`), after `spill_with` | translator (`hoisted`, `sink`), after `spill`; else a function called in place | translator (`spilled`) | translator (`pre`, `t$0`) | translator, after `spill` | translator (`:=` for `??`) | native block expressions |
+| **Order of evaluation** | its own analysis ([`effects`](../../../crates/temper-be-cpp/src/effects.rs)), since C++ leaves argument order open | left to right | left to right | left to right | left to right | left to right | left to right | left to right |
+| **Checked by** | `g++ -Wall -Wextra -Wpedantic -Werror` and more ([policy below](#cs-warning-policy)), at `-O1` to `-O3`; ASan, UBSan, TSan | `csc`, nullable references, warnings and analyzers as errors | `dart analyze`, strict casts and raw types, infos as errors | `javac -Xlint:all -Werror` | `tsc --checkJs --strict` | `luac`, LuaLS | mypy and pyright, strict | `cargo build`, clippy |
+| **Notable** | module `var`s under a lock; shifts defined for every count; only exports in headers; strings the runtime's shared `core::Str`, literals `TEMPER_STR("…")`, as Kotlin | parameter names are API, never renamed; culture-invariant formatting | `sealed class`es for exhaustive `switch`; top-level code by `$init`, run when first needed; also run compiled to JavaScript | lists that may hold null via `Core.listOf` | source maps ([`translate_with_source_maps`](../../../crates/temper-be-js/src/lib.rs)) | no `goto`, so 5.1 parses it; LuaCATS annotations | module privates start with `_` | module state safe across threads; `Arc<String>` strings |
 
 Each row is from the crate's `lib.rs` doc comment and its profile;
 the per-language API rules are in
@@ -587,16 +589,16 @@ the tests, so a build without them has no unused function.
 
 ## Naming rules by backend
 
-| Rule | C++ | C# | Java | JS | Lua | Python | Rust |
-|---|---|---|---|---|---|---|---|
-| Private prefix | | | | | | `_` | |
-| Raw keywords | | `@` | | | | | `r#` |
-| Block-scoped locals | yes | yes | yes | yes | yes | no | no |
-| Locals share a name only with the same type | | | | | | yes | |
-| Init's lambdas avoid module names | yes | | yes | | | | |
-| Members prefixed (storage `_name`) | | | | | | yes | |
-| Fields apart from methods | | | | | | | yes |
-| Types apart from functions and `let`s | | yes | yes | | | | |
+| Rule | C++ | C# | Dart | Java | JS | Lua | Python | Rust |
+|---|---|---|---|---|---|---|---|---|
+| Private prefix | | | | | | | `_` | |
+| Raw keywords | | `@` | | | | | | `r#` |
+| Block-scoped locals | yes | yes | yes | yes | yes | yes | no | no |
+| Locals share a name only with the same type | | | | | | | yes | |
+| Init's lambdas avoid module names | yes | | | yes | | | | |
+| Members prefixed (storage `_name`) | | | | | | | yes | |
+| Fields apart from methods | | | | | | | | yes |
+| Types apart from functions and `let`s | | yes | | yes | | | | |
 
 Every backend escapes a reserved word with a trailing `_`. Case per
 kind of declaration (`snake_case`, `PascalCase`, or as written) is each
@@ -610,6 +612,7 @@ Per crate, the same items:
 |---|---|---|---|---|---|---|---|
 | C++ | [`CPP`](../../../crates/temper-be-cpp/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-cpp/src/lib.rs) | [`translate`](../../../crates/temper-be-cpp/src/lib.rs) | [`RULES`](../../../crates/temper-be-cpp/src/names.rs) | [`module`](../../../crates/temper-be-cpp/src/translate.rs) | [`TOOLS`](../../../crates/temper-be-cpp/src/tools.rs) | [`FILES`](../../../crates/temper-be-cpp/src/runtime.rs) |
 | C# | [`CSHARP`](../../../crates/temper-be-csharp/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-csharp/src/lib.rs) | [`translate`](../../../crates/temper-be-csharp/src/lib.rs) | [`RULES`](../../../crates/temper-be-csharp/src/names.rs) | [`module`](../../../crates/temper-be-csharp/src/translate.rs) | [`TOOLS`](../../../crates/temper-be-csharp/src/tools.rs) | [`FILES`](../../../crates/temper-be-csharp/src/runtime.rs) |
+| Dart | [`DART`](../../../crates/temper-be-dart/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-dart/src/lib.rs) | [`translate`](../../../crates/temper-be-dart/src/lib.rs) | [`RULES`](../../../crates/temper-be-dart/src/names.rs) | [`module`](../../../crates/temper-be-dart/src/translate/module.rs) | [`TOOLS`](../../../crates/temper-be-dart/src/tools.rs) | [`FILES`](../../../crates/temper-be-dart/src/runtime.rs) |
 | Java | [`JAVA`](../../../crates/temper-be-java/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-java/src/lib.rs) | [`translate`](../../../crates/temper-be-java/src/lib.rs) | [`RULES`](../../../crates/temper-be-java/src/names.rs) | [`module`](../../../crates/temper-be-java/src/translate.rs) | [`TOOLS`](../../../crates/temper-be-java/src/tools.rs) | [`FILES`](../../../crates/temper-be-java/src/runtime.rs) |
 | JavaScript | [`JS`](../../../crates/temper-be-js/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-js/src/lib.rs) | [`translate`](../../../crates/temper-be-js/src/lib.rs) | [`RULES`](../../../crates/temper-be-js/src/names.rs) | [`module`](../../../crates/temper-be-js/src/translate.rs) | [`TOOLS`](../../../crates/temper-be-js/src/tools.rs) | [`FILES`](../../../crates/temper-be-js/src/runtime.rs) |
 | Lua | [`LUA`](../../../crates/temper-be-lua/src/lib.rs) | [`BACKEND`](../../../crates/temper-be-lua/src/lib.rs) | [`translate`](../../../crates/temper-be-lua/src/lib.rs) | [`RULES`](../../../crates/temper-be-lua/src/names.rs) | [`module`](../../../crates/temper-be-lua/src/translate.rs) | [`TOOLS`](../../../crates/temper-be-lua/src/tools.rs) | [`FILES`](../../../crates/temper-be-lua/src/runtime.rs) |

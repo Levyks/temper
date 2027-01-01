@@ -19,6 +19,8 @@ fn left_out(backend: &str, path: &str) -> bool {
         || (backend, path) == ("js", "package-lock.json")
         || (backend == "py" && path.starts_with("mypyc/"))
         || (backend == "java" && path.starts_with("src/test/"))
+        // The runtime's own checks, and what pub makes.
+        || (backend == "dart" && (path.starts_with("tool/") || path == "pubspec.lock"))
         // The runtime's own tests, which libraries don't get.
         || (backend == "rust" && (path.starts_with("tests/") || path.starts_with("target/")))
 }
@@ -67,7 +69,7 @@ fn check(backend: &str, files: &[(&str, &str)], runtime: &RuntimeVersion) {
 /// what says so, and nothing else.
 #[allow(dead_code)] // Unless every backend is left out.
 fn unpublished(backend: &str, files: &[(&str, &str)], runtime: &RuntimeVersion) {
-    let marked = ["csharp", "java", "js", "py", "rust"];
+    let marked = ["csharp", "dart", "java", "js", "py", "rust"];
     assert_eq!(
         !runtime.unpublished.is_empty(),
         marked.contains(&backend),
@@ -125,6 +127,12 @@ fn runtimes_are_the_crates_own() {
         "java",
         temper_be_java::runtime::FILES,
         &temper_be_java::runtime::VERSION,
+    );
+    #[cfg(feature = "dart")]
+    check(
+        "dart",
+        temper_be_dart::runtime::FILES,
+        &temper_be_dart::runtime::VERSION,
     );
     #[cfg(feature = "js")]
     check(

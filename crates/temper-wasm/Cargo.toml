@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 # whose compile path it takes, so a smaller build can leave some out;
 # `generate` then says so.
 [features]
-default = ["py", "rust", "js", "java", "csharp", "cpp", "lua"]
+default = ["py", "rust", "js", "java", "csharp", "cpp", "lua", "dart"]
 py = ["temper-driver/py"]
 rust = ["temper-driver/rust"]
 js = ["temper-driver/js"]
@@ -22,6 +22,7 @@ java = ["temper-driver/java"]
 csharp = ["temper-driver/csharp"]
 cpp = ["temper-driver/cpp"]
 lua = ["temper-driver/lua"]
+dart = ["temper-driver/dart"]
 
 # Not the workspace's lints, which forbid unsafe code outright: the
 # exports' `#[unsafe(no_mangle)]` is allowed one by one.

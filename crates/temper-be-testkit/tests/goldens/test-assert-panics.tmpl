@@ -33,7 +33,7 @@ uses std 0.0.0-alpha.0.0 {
 }
 
 module `test-assert-panics` {
-  interface AtError extends Error {}
+  sealed interface AtError extends Error {}
 
   class Unlucky extends AtError {
     constructor constructor(): Unlucky {}

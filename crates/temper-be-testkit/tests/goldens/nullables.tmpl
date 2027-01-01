@@ -75,7 +75,7 @@ module nullables {
     return (orelse(%Int32.div(s~3.toInt32(omitted)^, d), %Int32.neg(1))): Int32;
   }
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class Negative extends Problem {
     let n~2: Int32;

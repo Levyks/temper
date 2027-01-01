@@ -117,7 +117,7 @@ ELISION = re.compile(r"^\s*(?:(?://|#|--|/\*)\s*)?(?:\.\.\.|…)\s*(?:\*/)?\s*$"
 LANGUAGES = {
     "c++": "cpp", "cpp": "cpp", "cxx": "cpp", "c#": "csharp", "cs": "csharp", "csharp": "csharp",
     "java": "java", "js": "js", "javascript": "js", "mjs": "js", "ts": "js", "typescript": "js",
-    "lua": "lua", "py": "py", "python": "py", "rs": "rust", "rust": "rust",
+    "dart": "dart", "lua": "lua", "py": "py", "python": "py", "rs": "rust", "rust": "rust",
 }
 
 

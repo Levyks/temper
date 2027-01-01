@@ -49,7 +49,7 @@ module `async-functions` {
     abstract method ask(n: Int32): Promise<Int32>;
   }
 
-  export interface AskError extends Error {}
+  export sealed interface AskError extends Error {}
 
   export class Negative extends AskError {
     let n~2: Int32;
@@ -104,7 +104,7 @@ module `async-functions` {
     return done~3.promise();
   }
 
-  interface Source {}
+  sealed interface Source {}
 
   class Fixed extends Source {
     let n~7: Int32;

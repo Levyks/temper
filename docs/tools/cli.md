@@ -39,7 +39,7 @@ the same wherever they're taken:
 |---|---|---|
 | `-w DIR`, `--workroot DIR` | `build`, `test`, `run`, `bundle`, `bump`, `repl` | The [work root](#the-work-root) |
 | `-ign FILE`, `--ignorefile FILE` | `build`, `test`, `run`, `repl`, `fmt` | An [ignore file](#ignore-files) with the last word |
-| `-b BACKEND`, `--backend BACKEND` | `build`, `test`, `run`, `bundle` | A backend: `cpp`, `csharp`, `java`, `js`, `lua`, `py`, or `rust` ([target languages](../backends/README.md)), or `interp`, the interpreter, for `test` and `run`. `build`, `test`, and `bundle` take it more than once |
+| `-b BACKEND`, `--backend BACKEND` | `build`, `test`, `run`, `bundle` | A backend: `cpp`, `csharp`, `dart`, `java`, `js`, `lua`, `py`, or `rust` ([target languages](../backends/README.md)), or `interp`, the interpreter, for `test` and `run`. `build`, `test`, and `bundle` take it more than once |
 | `--no-connected` | `build`, `test`, `run` | Use the Temper bodies of `@connected` functions, where they have them, instead of each language's own code |
 | `-v`, `--verbose` | `build`, `test`, `run` | Say more: what was written, every test's result, what the code logs, and [hints](#diagnostics) |
 | `--logformat text\|json` | `build`, `test`, `run`, `bundle`, `bump` | [How it reports](#logging) |
@@ -155,7 +155,7 @@ bundle` checks every name again.
 
 Writes `temper.out/BACKEND/LIBRARY/` for each library and backend,
 with each backend's runtime beside them as `temper-core`. Without `-b`,
-it builds C#, Java, JavaScript, Lua, Python, and Rust (earlier
+it builds C#, Dart, Java, JavaScript, Lua, Python, and Rust (earlier
 releases also build their `data` backend). With `-o DIR`, it writes
 `DIR/BACKEND/LIBRARY/` instead, leaving `temper.out` alone: to look at
 one language's code, `temper build -b py -o /tmp/py`.
@@ -243,7 +243,7 @@ so on an older one.
 
 Builds the work root for the backend, then runs the library's top
 level with that language: Python imports its package, Node imports its
-module, Lua runs its `init.lua`, and Rust, C++, Java, and C# build its
+module, Lua runs its `init.lua`, Dart runs its program, and Rust, C++, Java, and C# build its
 program quietly and run it. What it prints goes to standard output as
 it runs. With `-b interp`, it runs on the interpreter, writing no
 files. Errors fail the run, as in `build`, but don't stop it. Its
@@ -260,7 +260,7 @@ steps that build it have the usual 600 seconds.
 
 ### What tools start
 
-What `test -b` and `run -b` start (`lua`, `python3`, Node,
+What `test -b` and `run -b` start (`lua`, `python3`, Node, `dart`,
 `dotnet`, `java`, `cargo`, CMake, and the programs they build) is
 `temper`'s to stop, which earlier releases leave to the tools:
 
@@ -285,7 +285,7 @@ What `test -b` and `run -b` start (`lua`, `python3`, Node,
   default (`none` lifts it), so a runaway fails ("not enough memory",
   `MemoryError`) rather than taking the machine. It's `RLIMIT_DATA`,
   which counts memory written, not address space reserved, which the
-  JVM, .NET, and Node reserve far more of than they use, so they, and
+  JVM, .NET, Dart, and Node reserve far more of than they use, so they, and
   the compilers, have none.
 - **Parallel C++ compiles.** CMake runs `TEMPER_CXX_JOBS` compiles at
   once, else one per CPU, four at most, which keeps a small machine's

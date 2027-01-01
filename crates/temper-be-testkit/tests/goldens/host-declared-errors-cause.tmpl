@@ -11,7 +11,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `host-declared-errors-cause` {
   let ~console: Console;
 
-  export interface HostDeclaredErrorsError extends Error {}
+  export sealed interface HostDeclaredErrorsError extends Error {}
 
   export class NotFound extends HostDeclaredErrorsError {
     let key: String;

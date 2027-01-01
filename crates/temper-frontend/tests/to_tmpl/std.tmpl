@@ -278,7 +278,7 @@ module regex in "regex" {
     }
   }
 
-  export interface CodePart extends RegexNode {}
+  export sealed interface CodePart extends RegexNode {}
 
   export class CodePoints extends CodePart {
     let value~2: String;
@@ -420,7 +420,7 @@ module regex in "regex" {
     }
   }
 
-  export interface Special extends RegexNode {}
+  export sealed interface Special extends RegexNode {}
 
   class Begin extends Special {
     constructor constructor~17(): Begin {}
@@ -458,7 +458,7 @@ module regex in "regex" {
 
   export let WordBoundary~2: Special;
 
-  export interface SpecialSet extends CodePart, Special {}
+  export sealed interface SpecialSet extends CodePart, Special {}
 
   class Digit extends SpecialSet {
     constructor constructor~21(): Digit {}
@@ -846,7 +846,7 @@ module regex in "regex" {
     connected private abstract method compiledSplit(compiled~5: AnyValue, text~8: String, regexRefs~5: RegexRefs): List<String>;
   }
 
-  export interface RegexNode {
+  export sealed interface RegexNode {
     method compiled~6(): Regex {
       return new constructor~29(this);
     }
@@ -931,7 +931,7 @@ module regex in "regex" {
 }
 
 module json in "json" {
-  export interface JsonError extends Error {}
+  export sealed interface JsonError extends Error {}
 
   export class JsonSyntaxError extends JsonError {
     let problem: String;
@@ -988,7 +988,7 @@ module json in "json" {
     }
   }
 
-  export interface JsonSyntaxTree {
+  export sealed interface JsonSyntaxTree {
     abstract method produce(p: JsonProducer): Void;
   }
 
@@ -1082,7 +1082,7 @@ module json in "json" {
     }
   }
 
-  export interface JsonNumeric extends JsonSyntaxTree {
+  export sealed interface JsonNumeric extends JsonSyntaxTree {
     abstract method asJsonNumericToken(): String;
     abstract method asInt32(): Int32 throws ParseError;
     abstract method asInt64(): Int64 throws ParseError;
@@ -1959,7 +1959,7 @@ module temporal in "temporal" {
 
   let dayOfWeekLookupTableNotLeapy: List<Int32>;
 
-  export interface TemporalError extends Error {}
+  export sealed interface TemporalError extends Error {}
 
   export class InvalidDate extends TemporalError {
     constructor constructor~51(): InvalidDate {}
@@ -2159,7 +2159,7 @@ module collections in "collections" {
 }
 
 module binary in "binary" {
-  export interface BinaryError extends Error {}
+  export sealed interface BinaryError extends Error {}
 
   export class Truncated extends BinaryError {
     let offset: Int32;
@@ -2556,7 +2556,7 @@ module binary in "binary" {
     return decodeBase64(text~16, true)^;
   }
 
-  export interface LayoutError extends Error {}
+  export sealed interface LayoutError extends Error {}
 
   export class LayoutTruncated extends LayoutError {
     let layout: String;
@@ -2778,7 +2778,7 @@ module binary in "binary" {
 }
 
 module cancellation in "cancellation" {
-  export interface CancelError extends Error {}
+  export sealed interface CancelError extends Error {}
 
   export class Cancelled extends CancelError {
     constructor constructor~66(): Cancelled {}

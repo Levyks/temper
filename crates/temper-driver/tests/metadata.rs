@@ -201,6 +201,31 @@ fn csharp() {
 }
 
 #[test]
+#[cfg(feature = "dart")]
+fn dart() {
+    use temper_be_dart::{DART, translate};
+    let text = file(
+        translate(&program(true), &DART).unwrap(),
+        "app/pubspec.yaml",
+    );
+    assert!(
+        text.starts_with(
+            "name: app\ndescription: \"Apps & more, for $5\"\nversion: \"1.2.3\"\n\
+             homepage: \"https://example.com/app\"\n"
+        ),
+        "{text}"
+    );
+    let text = file(
+        translate(&program(false), &DART).unwrap(),
+        "app/pubspec.yaml",
+    );
+    assert!(
+        text.starts_with("name: app\nversion: \"1.2.3\"\n\nenvironment:\n"),
+        "{text}"
+    );
+}
+
+#[test]
 #[cfg(feature = "lua")]
 fn lua() {
     use temper_be_lua::{LUA, translate};
@@ -610,6 +635,16 @@ fn hostile_versions_and_metadata_are_escaped() {
             "<Description>%24(A) 100%253B %40(B)%3B %27q%27\r\nline",
         ];
         check(files, "app/src/App.csproj", &wanted);
+    }
+    #[cfg(feature = "dart")]
+    {
+        use temper_be_dart::{DART, translate};
+        let files = translate(&hostile(&DART.rules), &DART).unwrap();
+        let wanted = [
+            "description: \"$(A) 100%3B @(B); 'q'\\r\\nline\\u0000\"\n",
+            "  util: \"1\\\"<x>'$(Y);%\\n\"\n",
+        ];
+        check(files, "app/pubspec.yaml", &wanted);
     }
     #[cfg(feature = "lua")]
     {

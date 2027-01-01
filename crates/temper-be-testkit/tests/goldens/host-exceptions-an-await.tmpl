@@ -39,7 +39,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `host-exceptions-an-await` {
   let ~console: Console;
 
-  export interface OopsError extends Error {}
+  export sealed interface OopsError extends Error {}
 
   export class Oops extends OopsError {
     constructor constructor~3(): Oops {}

@@ -66,6 +66,6 @@ dies outright: Panicked: panic
 dies outright: explicit panic
 ```
 
-```failures csharp java js lua py
+```failures csharp dart java js lua py
 dies outright: panic
 ```

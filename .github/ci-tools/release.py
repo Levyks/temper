@@ -19,10 +19,10 @@ $GITHUB_OUTPUT.
 for every backend with a registry, then packs its runtime (temper-core)
 and std as each registry takes them, into DIR, flat: crates, npm
 tarballs, a wheel and an sdist each, NuGet packages, one Maven Central
-bundle (the repository layout, unsigned), and LuaRocks source rocks with
-their rockspecs. It checks that temper names the version, and that the
-runtimes refuse publishing exactly when it's a pre-release. Where that
-refusal stops a tool from packing at all (NuGet's `IsPackable`, and
+bundle (the repository layout, unsigned), LuaRocks source rocks with
+their rockspecs, and pub packages' archives. It checks that temper names
+the version, and that the runtimes refuse publishing exactly when it's a
+pre-release. Where that refusal stops a tool from packing at all (NuGet's `IsPackable`, and
 Cargo's for temper-std, which needs temper-core publishable), a
 pre-release leaves the package out and says so. It keeps going after a
 failure and fails at the end, naming each one.
@@ -35,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import zipfile
@@ -42,7 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TAG = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.([1-9]\d*))?\Z")
-ECOSYSTEMS = ("rust", "js", "py", "csharp", "java", "lua")
+ECOSYSTEMS = ("rust", "js", "py", "csharp", "java", "lua", "dart")
 # Build dependencies for the wheels and sdists, at exact versions.
 PY_BUILD_CONSTRAINTS = "hatchling==1.27.0\n"
 # What keeps each runtime from being published until a release
@@ -53,6 +54,7 @@ MARKERS = {
     "js": ("package.json", '"private": true'),
     "py": ("pyproject.toml", "Private :: Do Not Upload"),
     "csharp": ("TemperLang.Core.csproj", "<IsPackable>false</IsPackable>"),
+    "dart": ("pubspec.yaml", "publish_to: none"),
     "java": ("pom.xml", "<maven.deploy.skip>true</maven.deploy.skip>"),
 }
 PROBE_CONFIG = """# Release probe
@@ -247,7 +249,32 @@ def lua(build: Path, out: Path, release: bool) -> list[str]:
     return []
 
 
-PACK = {"rust": rust, "js": js, "py": py, "csharp": csharp, "java": java, "lua": lua}
+def dart(build: Path, out: Path, release: bool) -> list[str]:
+    """Each package as the archive pub.dev takes, its files at the top,
+    but not what pub leaves out of one (`pubspec_overrides.yaml`), which
+    `dart pub publish` would make itself. pub.dev takes none without a
+    LICENSE, and asks for a README.md and a CHANGELOG.md."""
+    license = "\n\n".join((ROOT / name).read_text(encoding="utf-8") for name in ["LICENSE-MIT", "LICENSE-APACHE"])
+    for name in ["temper-core", "std"]:
+        dir = build / "dart" / name
+        spec = (dir / "pubspec.yaml").read_text(encoding="utf-8")
+        field = lambda key: re.search(rf'^{key}: "?([^"\n]+)"?$', spec, re.M).group(1)
+        package, version = field("name"), field("version")
+        added = {
+            "LICENSE": license,
+            "README.md": f"# {package}\n\n{field('description')}.\n",
+            "CHANGELOG.md": f"## {version}\n\nSee Temper's release notes: https://github.com/temperlang/temper/releases\n",
+        }
+        for file, text in added.items():
+            (dir / file).write_text(text, encoding="utf-8", newline="\n")
+        with tarfile.open(out / f"{package}-{version}.tar.gz", "w:gz") as tar:
+            for file in sorted(dir.rglob("*")):
+                if file.is_file() and file.name != "pubspec_overrides.yaml":
+                    tar.add(file, file.relative_to(dir).as_posix())
+    return []
+
+
+PACK = {"rust": rust, "js": js, "py": py, "csharp": csharp, "java": java, "lua": lua, "dart": dart}
 
 
 def packages(temper: Path, version: str | None, out: Path, only: list[str]) -> int:

@@ -63,7 +63,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `error-jumps` {
   let ~console: Console;
 
-  export interface ErrorJumpsError extends Error {}
+  export sealed interface ErrorJumpsError extends Error {}
 
   export class NotFound extends ErrorJumpsError {
     let key: String;

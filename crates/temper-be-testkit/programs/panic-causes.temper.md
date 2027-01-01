@@ -51,6 +51,11 @@ Panic: panic
 NotPositive
 ```
 
+```stderr-absent dart
+Panic: panic
+NotPositive
+```
+
 ```stderr-absent java
 AssertionError: panic
 NotPositive
@@ -153,6 +158,11 @@ NotPositive
 Global.Positive(Int32 n)
 ```
 
+```stderr dart
+NotPositive
+positive (package:
+```
+
 ```stderr java
 NotPositive
 Global.positive(
@@ -202,6 +212,10 @@ not positive (n: -1)
 Global.Positive(Int32 n)
 ```
 
+```stderr dart
+positive (package:
+```
+
 ```stderr java
 Global.positive(
 ```
@@ -242,6 +256,11 @@ uncaught
 ```stderr csharp
 TemperLang.Core.Panic: panic
 Global.Boom(Int32 n)
+```
+
+```stderr dart
+Panic: panic
+boom (package:
 ```
 
 ```stderr java

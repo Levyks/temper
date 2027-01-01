@@ -185,7 +185,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        backend: [py, js, lua, java, csharp, rust]
+        backend: [py, js, lua, java, csharp, rust, dart]
     name: huge, ${{ matrix.backend }}
     # Pinned, as ci.yml's, for Ubuntu's lua5.4, which is 5.4.6 on noble.
     runs-on: ubuntu-24.04
@@ -231,7 +231,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: ./.github/actions/toolchains
         with:
-          backends: py js java csharp rust
+          backends: py js java csharp rust dart
       # A registry turning a request away for a while (Maven Central's
       # HTTP 429, after its tools' own retries) is retried once, minutes
       # later; a real failure fails both runs.
@@ -306,6 +306,8 @@ jobs:
           bash .github/ci-tools/apt-install.sh libcurl4-openssl-dev lua5.4
           sudo update-alternatives --set lua-interpreter /usr/bin/lua5.4
           lua -v | grep -F "Lua 5.4.6"
+      - name: Dart
+        run: bash .github/ci-tools/install-dart.sh
       # CMake's C++ builds through ccache, a cache per library.
       - if: contains(format(' {0} ', matrix.library.backends), ' cpp ')
         uses: ./.github/actions/ccache
@@ -564,7 +566,7 @@ jobs:
           # ci.yml's `checked` job, Lua 5.1's luac and LuaRocks, for the
           # Lua tests that parse on 5.1 and install rocks.
           - os: ubuntu-24.04-arm
-            backends: py js lua java csharp cpp rust
+            backends: py js lua java csharp cpp rust dart
             apt: g++-12 g++-14 clang lua5.1 luarocks
             allow-missing: LuaLS
             strict-cxx: g++-12 g++-14 clang++
@@ -575,7 +577,7 @@ jobs:
           # test needs, is set up on Linux only: Homebrew no longer has
           # it. LuaRocks is Homebrew's (the toolchains action).
           - os: macos-15
-            backends: py js lua java csharp cpp rust
+            backends: py js lua java csharp cpp rust dart
             allow-missing: LuaLS, Lua 5.1
             cpp: >-
               cargo test --locked --no-fail-fast -p temper-be-cpp -- --exact
@@ -585,7 +587,7 @@ jobs:
               --skip nullable_value_of_temporary --skip host_walks
           # C++ by MSVC through CMake. No Lua 5.1 or LuaRocks.
           - os: windows-2025
-            backends: py js lua java csharp cpp rust
+            backends: py js lua java csharp cpp rust dart
             allow-missing: LuaLS, Lua 5.1, LuaRocks
             cpp: >-
               cargo test --locked --no-fail-fast -p temper-be-cpp -- --exact
@@ -596,7 +598,7 @@ jobs:
           # No Lua: the image has no MSYS2, and LuaLS has no Windows
           # Arm64 build.
           - os: windows-11-arm
-            backends: py js java csharp cpp rust
+            backends: py js java csharp cpp rust dart
             allow-missing: LuaLS
             cpp: >-
               cargo test --locked --no-fail-fast -p temper-be-cpp -- --exact
@@ -715,6 +717,9 @@ jobs:
       - name: Lua
         if: ${{ !cancelled() && contains(matrix.backends, 'lua') }}
         run: cargo test --locked --no-fail-fast -p temper-be-lua
+      - name: Dart
+        if: ${{ !cancelled() && contains(matrix.backends, 'dart') }}
+        run: cargo test --locked --no-fail-fast -p temper-be-dart
       - name: Java
         if: ${{ !cancelled() && contains(matrix.backends, 'java') }}
         run: cargo test --locked --no-fail-fast -p temper-be-java

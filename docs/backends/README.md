@@ -14,13 +14,14 @@ one per target language. Each backend:
 
 Each backend has an ID, which the `-b` (`--backend`) flag of
 `temper build` and `temper test` takes ([the command line](../tools/cli.md)).
-By default, `temper build` builds C#, Java, JavaScript, Lua, Python,
-and Rust; C++ is built when asked for (`-b cpp`).
+By default, `temper build` builds C#, Dart, Java, JavaScript, Lua,
+Python, and Rust; C++ is built when asked for (`-b cpp`).
 
 | Language | ID | Targets | Package | Tests run with |
 |---|---|---|---|---|
 | [C++](#c-cpp) | `cpp` | C++14 (C++20 for `co_await`) | a CMake project | its own test program |
 | [C#](#c-csharp) | `csharp` | .NET 6 (`net6.0`) | a `.csproj` | MSTest |
+| [Dart](#dart-dart) | `dart` | Dart 3.5 and later, and Flutter | a `pubspec.yaml` | `package:test` |
 | [Java](#java-java) | `java` | Java 17 | a Maven `pom.xml` | JUnit 5 |
 | [JavaScript](#javascript-js) | `js` | ES modules, with JSDoc types for TypeScript | a `package.json` | Node's `node:test` |
 | [Lua](#lua-lua) | `lua` | Lua 5.1 and later, and LuaJIT | a rockspec | LuaUnit |
@@ -31,8 +32,8 @@ Each library's package has the version its `config.temper.md` gives,
 and depends on Temper's runtime for its language, `temper-core`, and on
 `std` if it imports std, at exactly the compiler's version (`temper
 version`), in each ecosystem's spelling: `0.7.0-alpha.0.123` (a dev
-build, 123 commits after the last release) for npm, Cargo, NuGet, and
-Maven, `0.7.0.dev123` for Python, and `0.7.0.alpha.0.123-1` for
+build, 123 commits after the last release) for npm, Cargo, NuGet, pub,
+and Maven, `0.7.0.dev123` for Python, and `0.7.0.alpha.0.123-1` for
 LuaRocks. `temper build` writes both beside the library, in
 `temper.out/BACKEND/`. They aren't on package registries yet; each
 [release](https://github.com/temperlang/temper/releases) carries
@@ -78,7 +79,7 @@ ever see one. Keep words like `wip` for work you don't publish.
 |---|---|---|---|
 | **PyPI** (Python) | `1.0.2.dev0` | **refused**: also `1.0.2.dev0` | **refused**: also `1.0.2.dev0` |
 | **LuaRocks** | `1.0.2.pre.0.wip-1` | `1.0.2.pre.0.x-1`, a different version | **refused**: also `1.0.2.pre.0.wip-1`, unless forced, which replaces the first for everyone |
-| **npm, crates.io, NuGet** | `1.0.2-wip` | `1.0.2-x`, a different version | expect it **refused**: SemVer gives build identifiers no weight, so registries treat it as the same version |
+| **npm, crates.io, NuGet, pub.dev** | `1.0.2-wip` | `1.0.2-x`, a different version | expect it **refused**: SemVer gives build identifiers no weight, so registries treat it as the same version |
 | **Maven Central** | not published: `pom.xml` names `1.0.2-SNAPSHOT` | not published | not published |
 
 - **PyPI never takes the same file name again,** even after the first
@@ -128,27 +129,28 @@ as each language's tools allow, ASCII only: C#
 namespaces and Java packages are identifiers joined by `.`; Maven IDs
 and NuGet IDs are letters, digits, `.`, `_`, and `-`; npm names are
 those and `~`, maybe under an `@scope/`; PyPI names are letters,
-digits, `.`, `_`, and `-`, ending in a letter or digit; and crate names
-are letters, digits, `_`, and `-`, starting with a letter. Each starts
-with a letter or digit and has no `..`, so a name never leaves its
+digits, `.`, `_`, and `-`, ending in a letter or digit; crate names
+are letters, digits, `_`, and `-`, starting with a letter; and pub names
+are lowercase letters, digits, and `_`, and no word that Dart reserves.
+Each starts with a letter or digit (a pub name, maybe `_`) and has no `..`, so a name never leaves its
 directory or breaks out of a package file.
 
 `dependencies` lists packages that the library's host code (its
 `@connected` classes and functions) uses, in the language's own
 registry's spelling, names as above and versions plain: an exact
-version, or for npm, NuGet, and PyPI a simple wildcard or range
+version, or for npm, NuGet, PyPI, and pub a simple wildcard or range
 (`^1.2.0`, `~1.2`, `1.*`), but no URLs, paths, ranges with spaces or
 brackets, extras, or tool options. They go in the package files, and
 `temper test` and `temper run` fetch them with the language's tools:
 pip and npm into `temper.out/py/.deps` and `temper.out/js/.deps`, and
-Cargo, Maven, and NuGet into their usual caches in your home directory.
+Cargo, Maven, NuGet, and pub into their usual caches in your home directory.
 They come from the public registries (PyPI, npm, crates.io, Maven
-Central, and NuGet) with the tools' defaults, so pip and npm may run a
+Central, NuGet, and pub.dev) with the tools' defaults, so pip and npm may run a
 package's install scripts. A package listed twice, or one that a
 library of the build, std, or `temper-core` is, is a config error, as
 are two libraries whose packages share a name, ignoring case (a Python
-project, an npm package, a crate, a Java package or Maven artifact, or
-a C# namespace).
+project, an npm package, a crate, a Java package or Maven artifact, a
+pub package, or a C# namespace).
 [Library configuration](../guide/tutorial/04-modules-and-libraries.md#library-configuration)
 has a whole config file.
 
@@ -158,6 +160,8 @@ has a whole config file.
 | `CppConfig` | `cpp` | | | Nothing yet |
 | `CSharpConfig` | `csharp` | `rootNamespace` | `String` | The root namespace, which also names the project, the assembly, and the NuGet package ID; else the library's name in Pascal case. |
 |  |  | `dependencies` | `List<String>` | NuGet packages that the library's host code uses, each `"Name:version"`. |
+| `DartConfig` | `dart` | `name` | `String` | The pub package's name, which code that uses the library imports, as `example_geometry`; else the library's name in snake case. |
+|  |  | `dependencies` | `List<String>` | Pub packages that the library's host code uses, each `"name:version"`, as `"pointycastle:^3.9.1"`. |
 | `JavaConfig` | `java` | `name` | `String` | The library's Java name, which the package and the Maven artifact ID default to; else the library's name. |
 |  |  | `package` | `String` | The Java package, as `com.example.geometry`; else the Java name, as a package. |
 |  |  | `group` | `String` | The Maven group ID; else the package. |
@@ -182,17 +186,18 @@ uses:
 |---|---|---|
 | C++ | `std::shared_ptr<std::vector<uint8_t> const>` | `std::shared_ptr<std::vector<uint8_t>>` |
 | C# | `byte[]` | the runtime's `BytesBuilder` |
+| Dart | `Uint8List` | the runtime's `BytesBuilder` |
 | Java | `byte[]` | the runtime's `BytesBuilder` |
 | JavaScript | `Uint8Array` | the runtime's `BytesBuilder` |
 | Lua | a string | the runtime's |
 | Python | `bytes` | `bytearray` |
 | Rust | `Arc<[u8]>` | `Arc<RwLock<Vec<u8>>>` |
 
-`Bytes` never change, but a `byte[]`, a `Uint8Array`, a `bytearray`, or
-a C++ vector can. So where an exported function, a public method, or a
+`Bytes` never change, but a `byte[]`, a `Uint8Array`, a `Uint8List`, a
+`bytearray`, or a C++ vector can. So where an exported function, a public method, or a
 constructor may keep bytes it's given, it copies them first, and where
-it returns bytes the library keeps, JavaScript, Java, and C# code gets
-a copy. A function that only reads its bytes copies nothing. Changing
+it returns bytes the library keeps, JavaScript, Java, Dart, and C# code
+gets a copy. A function that only reads its bytes copies nothing. Changing
 an array during the call it's passed to is the host code's bug.
 
 In JavaScript, u32, i64, and u64 values are `bigint`s, as every
@@ -406,6 +411,98 @@ support code gets `#line default`. `temper build` writes no `#line`s.
 [CsPackageId]: https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation
 [CsTestBlocks]: ../guide/tutorial/04-modules-and-libraries.md#unit-tests
 [CsTrace]: https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.trace
+
+## Dart (`dart`)
+
+Translates Temper to Dart 3.5 and later, and a pub package: a public
+file for each module, `lib/hello.dart`, which exports what the module
+does, its code in `lib/src/`, and a program in `bin/`. Package and file
+names are in snake case (`hello-world` is `hello_world`), or the package's
+is its `DartConfig`'s ([Configuration](#configuration)). The package finds
+the runtime and the libraries it uses beside it by a
+`pubspec_overrides.yaml`, which pub leaves out of what it publishes.
+
+### Translation notes
+
+**Types.** `Int` and `Int64` are both `int`, `Float64` is `double`, a
+nullable type is Dart's `T?`, and a `List` or `Map` is Dart's own, one that
+can't be changed; a `ListBuilder` or `MapBuilder` is one that can. A `Pair`
+is a `MapEntry`, a `Promise` a `Future`, std's `Date` a `DateTime` at
+midnight UTC, and a generator an `Iterable` that a `for` loop steps.
+
+**Classes and interfaces.** A class is a `final class`. An interface is an
+`abstract mixin class`, which host code may use each way Dart has:
+
+```dart
+class Serial extends Port { … }      // or `with Port`: its default members too
+class Fake implements Port { … }     // none of them
+class Both with Port, Buffered { … } // each one's own defaults
+```
+
+An interface gives the defaults it declares, not those it inherits, so
+a class below `Buffered extends Port` mixes in both, and Dart's analyzer
+says which members are missing otherwise. A `sealed` interface is a
+`sealed class`, so a `switch` over one is checked to have every case, and
+an enum's values are constants, which a `switch` can name:
+
+```dart
+String shown(Frame frame) => switch (frame) {
+      Ack() => 'ack',
+      Payload(:final data) => 'payload of ${data.length}',
+    };
+```
+
+A `@fun` interface is a `typedef` of its function type, so host code
+passes any function of that shape.
+
+**Errors.** A Temper error is an exception class, `Exception` for a final
+`Error` in its name, under its library's `sealed` root:
+
+```dart
+try {
+  check(-3);
+} on PortsException catch (e) {
+  print(e.message);
+}
+```
+
+A panic is the runtime's `Panic`, a Dart `Error`, which `on Exception`
+doesn't catch.
+
+**Top-level code.** Dart runs nothing when a library is imported. A
+module's values are made when they're first read, as Dart's own are. Where
+its top-level code does more than make values, it runs once, when host
+code first reads such a value or calls one of the module's exported
+functions; `$init()`, which each module exports, runs it at once.
+
+**Async.** An `async` block starts once the code running now ends, and
+blocks run one at a time, as everything in a Dart isolate does. An error
+that escapes one goes to the zone's uncaught error handler.
+
+### Where it runs
+
+Generated code runs on the Dart VM and compiled, for phones and desktops,
+and compiled to JavaScript or WebAssembly for the web. Compiled to
+JavaScript, a Dart `int` is a JavaScript number: an `Int` still wraps at 32
+bits, but an `Int64` is exact only to 2^53, so code that needs all 64 bits
+on the web should be compiled to WebAssembly.
+
+std `net` uses `dart:io`'s `HttpClient`, or `fetch` on the web;
+`setNetClient`, in `package:temper_core`, sends requests through another.
+
+### Tooling notes
+
+`temper test -b dart` runs tests by [`package:test`][DartTest], which
+`dart pub get` fetches once, from pub's cache where it's there, into
+`temper.out/dart/.deps`, with the packages that configs list. `temper run
+-b dart` needs neither pub nor the network. Both use the `dart` on your
+`PATH`, Flutter's too, or the one that `DART` names.
+
+A library whose package has the name of one that `package:test` uses,
+as `async` or `path`, needs another name in its config to run tests, as
+Dart finds one package by a name.
+
+[DartTest]: https://pub.dev/packages/test
 
 ## Java (`java`)
 

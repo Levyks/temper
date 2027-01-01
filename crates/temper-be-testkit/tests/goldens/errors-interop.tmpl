@@ -22,7 +22,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `errors-interop` {
   let ~console: Console;
 
-  export interface ErrorsInteropError extends Error {}
+  export sealed interface ErrorsInteropError extends Error {}
 
   export class NotFound extends ErrorsInteropError {
     let key: String;
@@ -34,7 +34,7 @@ module `errors-interop` {
     }
   }
 
-  export interface SignError extends ErrorsInteropError {}
+  export sealed interface SignError extends ErrorsInteropError {}
 
   export class BadSign extends SignError {
     let text: String;

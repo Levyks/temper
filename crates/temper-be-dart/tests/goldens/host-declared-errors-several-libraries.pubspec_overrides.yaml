@@ -1,0 +1,7 @@
+dependency_overrides:
+  count_errors:
+    path: "../count-errors"
+  temper_core:
+    path: "../temper-core"
+  temper_std:
+    path: "../std"

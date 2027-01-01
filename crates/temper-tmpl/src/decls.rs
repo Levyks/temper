@@ -161,6 +161,9 @@ impl Facts {
     /// rule C5 validates (docs/internals/detail/05-tmpl.md, "Spreads"). Not
     /// a `@layout`, whose constructor checks ranges.
     pub const DATA: Facts = Facts(16384);
+    /// A `sealed` interface: every class and interface that extends it is in
+    /// its own module, so a target may say so too (Dart's `sealed class`).
+    pub const SEALED: Facts = Facts(32768);
 
     pub fn contains(self, other: Facts) -> bool {
         self.0 & other.0 == other.0

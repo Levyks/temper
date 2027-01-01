@@ -49,7 +49,8 @@ something changed.
 - the runtimes (temper-core) and std, built by the Linux x64 `temper`,
   as each registry takes them: `.crate`s, npm `.tgz`s, wheels and
   sdists, NuGet `.nupkg`s, `temper-maven-VERSION.zip` (Maven Central's
-  bundle layout, unsigned), and LuaRocks rockspecs and `.src.rock`s;
+  bundle layout, unsigned), LuaRocks rockspecs and `.src.rock`s, and
+  pub packages' archives;
 - `SHA256SUMS`, for `sha256sum -c SHA256SUMS`.
 
 ## What to review

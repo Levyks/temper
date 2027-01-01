@@ -20,7 +20,7 @@
 //!
 //! - `build` translates every library under the work root for each
 //!   backend `-b` names, or Kotlin's defaults that tempest has (`csharp`,
-//!   `java`, `js`, `lua`, `py`, and `rust`), writing
+//!   `dart`, `java`, `js`, `lua`, `py`, and `rust`), writing
 //!   `temper.out/BACKEND/LIBRARY/…` (or under `-o DIR`) as Kotlin's
 //!   `temper build` does ([`temper_driver::build`]).
 //! - `test` runs the libraries' tests on each backend `-b` names, in

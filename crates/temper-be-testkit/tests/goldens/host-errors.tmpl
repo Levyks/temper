@@ -99,7 +99,7 @@ uses std 0.0.0-alpha.0.0 {
 module `host-errors` {
   let ~console: Console;
 
-  interface Problem extends Error {}
+  sealed interface Problem extends Error {}
 
   class Oops extends Problem {
     constructor constructor~6(): Oops {}

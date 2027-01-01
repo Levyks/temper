@@ -70,6 +70,9 @@ impl Translator<'_> {
             if self.data(node) & crate::core::CLASS_FUN != 0 {
                 self.b.add_facts(decl, Facts::FUN);
             }
+            if self.data(node) & crate::core::CLASS_SEALED != 0 {
+                self.b.add_facts(decl, Facts::SEALED);
+            }
             // Not a `@layout`'s (RFC 664), whose generated constructor
             // checks its values' ranges: a copy made without it, as C++
             // and Rust make a data class's, could hold ones that don't fit.

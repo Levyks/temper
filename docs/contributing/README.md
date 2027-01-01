@@ -78,7 +78,7 @@ That writes the command, `target/release/temper`; the `tempest` crate
 builds it. Each backend is a cargo feature, all on by default. To see
 one language's code for a library:
 
-    target/release/temper build -w DIR -b py|rust|js|java|csharp|cpp|lua -o OUT
+    target/release/temper build -w DIR -b py|rust|js|java|csharp|cpp|lua|dart -o OUT
 
 ## Testing
 
@@ -92,7 +92,8 @@ skipping with a message when a tool is missing;
 [test speed](../../notes/test-speed.md) has the details. To run those
 too, install the languages' tools: a C++ compiler and CMake, the .NET 6
 SDK or later, a JDK 17 or later with Maven, Node.js with npm, Lua 5.4
-or LuaJIT with LuaRocks, Python 3.11 or later, and Rust.
+or LuaJIT with LuaRocks, Python 3.11 or later, Dart 3.5 or later
+(Flutter's SDK has it), and Rust.
 
 On the functional tests in `crates/temper-funtests/cases/`:
 

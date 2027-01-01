@@ -1,0 +1,8 @@
+name: object_literals
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  temper_core: "0.0.0-alpha.0.0"

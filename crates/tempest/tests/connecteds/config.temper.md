@@ -15,6 +15,12 @@ In particular, verify that we can pull in and use dependencies.
       ],
     };
 
+    export let dart: DartConfig = {
+      dependencies: [
+        "collection:^1.19.0",
+      ],
+    };
+
     export let java: JavaConfig = {
       dependencies: [
         "org.roaringbitmap:RoaringBitmap:1.6.20",

@@ -83,7 +83,7 @@ settled enough for tmpl: constants and macros written in Temper
 ([notes/compile-time.md](../../../notes/compile-time.md)).
 
 **Cons:** two paths give code its meaning: the interpreter, and
-`to_tmpl` plus seven backends. They can drift. A few known differences
+`to_tmpl` plus eight backends. They can drift. A few known differences
 are written down in
 [kotlin-differences.md](../../../notes/kotlin-differences.md) ("Keep on
 trucking"): a body that ends without a value returns `void` here but

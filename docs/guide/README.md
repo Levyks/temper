@@ -9,7 +9,7 @@ Start anywhere; each page links to the next.
 - [Why a new programming language?](why.md): the problem Temper
   solves, for a developer and for an organization.
 - [Getting started](getting-started.md): install the tools, write a
-  library, and use it from C#, Java, JavaScript, Lua, Python, and Rust.
+  library, and use it from C#, Dart, Java, JavaScript, Lua, Python, and Rust.
 
 ## Tutorial
 

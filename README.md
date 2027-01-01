@@ -88,6 +88,12 @@ export let half(x: Int): Int {
   }
   ```
 
+- Dart
+
+  ```dart
+  int half(int x) => (x ~/ 2).toSigned(32);
+  ```
+
 - JS / TS
 
   ```js
@@ -137,6 +143,9 @@ Temper translates to each of these[\*](#not-endorsed-or-affiliated):
     <td align="center"><a href="docs/backends/README.md#lua-lua"><img src="docs/images/lang-icons/lua.png" alt="Lua"><br>Lua</a></td>
     <td align="center"><a href="docs/backends/README.md#python-py"><img src="docs/images/lang-icons/py.png" alt="Python"><br>Python</a></td>
     <td align="center"><a href="docs/backends/README.md#rust-rust"><img src="docs/images/lang-icons/rust.png" alt="Rust"><br>Rust</a></td>
+    <td align="center"><a href="docs/backends/README.md#dart-dart">Dart</a></td>
+  </tr>
+  <tr valign="bottom">
     <td align="center">&hellip;<br>and more to come</td>
   </tr>
 </table>

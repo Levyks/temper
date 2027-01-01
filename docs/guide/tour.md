@@ -8,8 +8,8 @@ Temper is a programming language and toolchain for writing *libraries*
 that other programming languages can use natively.
 
 Temper translates a library into idiomatic types and functions for each
-target language. Today those are C++, C#, Java, JavaScript, Lua,
-Python, and Rust, and more are planned. Whether you work on open-source
+target language. Today those are C++, C#, Dart, Java, JavaScript,
+Lua, Python, and Rust, and more are planned. Whether you work on open-source
 projects or in a large organization, one Temper library can reach
 every language community you work with.
 [Why a new programming language?](why.md) explains why we built a new
@@ -69,6 +69,17 @@ class in use from several languages.
           var age = person.ageAt(LocalDate.of(2023, 2, 1));
           System.out.printf("Age: %s%n", age);
       }
+  }
+  ```
+
+- Dart
+
+  ```dart
+  import 'package:snippets/person.dart';
+
+  void main() {
+    final person = Person(DateTime.utc(1987, 6, 5));
+    print('Age: ${person.ageAt(DateTime.utc(2023, 2, 1))}');
   }
   ```
 

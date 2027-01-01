@@ -43,7 +43,7 @@ the REPL don't run.
   all**, and keeps the latest 300 inputs. Click an `interactive#N` to
   go to that input and put it in the cell.
 - `help()` lists what the REPL offers, `translate(n, "py")` shows
-  input `n` in Python (or `cpp`, `csharp`, `java`, `js`, `lua`, `rust`),
+  input `n` in Python (or `cpp`, `csharp`, `dart`, `java`, `js`, `lua`, `rust`),
   and `runTests()` runs the editor's tests again.
 - **Limits:** each input may take 50 million steps; one that runs out
   offers **Keep going**, which runs it again, as the next input, with

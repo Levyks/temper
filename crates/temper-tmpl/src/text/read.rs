@@ -800,6 +800,7 @@ impl Reader {
             ("auto", Facts::AUTO),
             ("fun", Facts::FUN),
             ("data", Facts::DATA),
+            ("sealed", Facts::SEALED),
         ] {
             if self.eat_word(word) {
                 marks.member = marks.member | fact;

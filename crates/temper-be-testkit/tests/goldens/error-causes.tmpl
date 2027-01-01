@@ -43,7 +43,7 @@ uses `temper-core` 0.0.0-alpha.0.0 {
 module `error-causes` {
   let ~console: Console;
 
-  export interface ErrorCausesError extends Error {}
+  export sealed interface ErrorCausesError extends Error {}
 
   export class NotFound extends ErrorCausesError {
     let key: String;

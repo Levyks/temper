@@ -42,7 +42,7 @@ reject it, each type error panics where it runs, so the run ends there:
 yay
 ```
 
-```stderr cpp csharp java rust
+```stderr cpp csharp dart java rust
 panic
 ```
 
