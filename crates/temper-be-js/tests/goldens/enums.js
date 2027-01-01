@@ -229,6 +229,56 @@ class Side extends type() {
   }
 }
 
+/** @type {Gear} */
+let Gear$Park;
+/** @type {Gear} */
+let Gear$Drive;
+
+class Gear extends type() {
+  /** @returns {Gear} */
+  static get Park() {
+    return Gear$Park;
+  }
+
+  /** @returns {Gear} */
+  static get Drive() {
+    return Gear$Drive;
+  }
+
+  /** @type {number} */
+  #ordinal;
+  /** @type {string} */
+  #name;
+
+  /**
+   * @param {number} ordinal
+   * @param {string} name
+   */
+  constructor(ordinal, name) {
+    super();
+    this.#ordinal = ordinal;
+    this.#name = name;
+  }
+
+  /** @returns {number} */
+  get ordinal() {
+    return this.#ordinal;
+  }
+
+  /** @returns {string} */
+  get name() {
+    return this.#name;
+  }
+
+  /**
+   * @param {Gear} other
+   * @returns {boolean}
+   */
+  eq(other) {
+    return this.#ordinal === other.#ordinal;
+  }
+}
+
 Level$Low = new Level(0, "Low");
 Level$Middle = new Level(1, "Middle");
 Level$High = new Level(2, "High");
@@ -238,6 +288,8 @@ Word$True = new Word(2, "True");
 Word$Self = new Word(3, "Self");
 Side$Left = new Side(0, "Left");
 Side$Right = new Side(1, "Right");
+Gear$Park = new Gear(0, "Park");
+Gear$Drive = new Gear(1, "Drive");
 /** @type {readonly Level[]} */
 const levels = Object.freeze([Level.High, Level.Low]);
 console.log(listedJoin(/** @type {Level[]} */ (levels), " ", (l) => `${l.name}=${l.ordinal}`));
@@ -248,3 +300,4 @@ const found = LinkStep.fromCode(1);
 const missing = LinkStep.fromCode(9);
 console.log(`${found != null ? found.name : "?"} ${missing == null}`);
 console.log(`${Word.None.name} ${Word.Default.ordinal} ${Word.True.eq(Word.Self)} ${local()}`);
+console.log(Gear.Park.eq(Gear.Drive).toString());

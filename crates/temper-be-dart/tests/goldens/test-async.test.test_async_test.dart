@@ -204,6 +204,41 @@ void main() {
       });
     });
   });
+  unit.test('returns in a handler', () {
+    final test = testing.Test();
+    return temper.runTest(test.softFailToHard, () {
+      final testing.Test t = test;
+      t.beginAwaiting();
+      temper.launch(() async {
+        int n;
+        int? held = null;
+        try {
+          held = await temper.settled(soon(1));
+        } on temper.BrokenPromise {
+        }
+        if (held == null) {
+          t.endAwaiting(null);
+          return;
+        } else {
+          n = held;
+        }
+        int m;
+        int? held2 = null;
+        try {
+          held2 = await temper.settled(broken());
+        } on temper.BrokenPromise {
+        }
+        if (held2 == null) {
+          t.endAwaiting(null);
+          return;
+        } else {
+          m = held2;
+        }
+        test.assert_(false, () => 'went on $n $m');
+        t.endAwaiting(null);
+      });
+    });
+  });
   unit.test('awaits in a loop', () {
     final test = testing.Test();
     return temper.runTest(test.softFailToHard, () {

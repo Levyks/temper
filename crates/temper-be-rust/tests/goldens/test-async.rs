@@ -52,6 +52,7 @@ temper_core::impl_failure_enum!(PortError, PortClosed(PortClosed));
 
 #[cfg(test)]
 struct PortClosedStruct {
+    #[allow(dead_code)]
     port: i32,
     cause: temper_core::Cause,
 }
@@ -808,6 +809,145 @@ mod tests {
         });
         work.finish();
         t.soft_fail_to_hard();
+        Ok(())
+    }
+
+    #[test]
+    fn returns_in_a_handler() -> temper_core::Result<()> {
+        crate::init(None)?;
+        temper_std::init(None)?;
+        let test = temper_std::testing::Test::new();
+        let work = temper_core::TestWork::begin(crate::support::config().runner());
+        let t = test.clone();
+        t.begin_awaiting();
+        crate::support::run_async({
+            let test = test.clone();
+            let t = t.clone();
+            Arc::new(move || {
+                let case_index: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let n: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let held: Arc<RwLock<Option<i32>>> = Arc::new(RwLock::new(None));
+                let m: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let held2: Arc<RwLock<Option<i32>>> = Arc::new(RwLock::new(None));
+                let awaited: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
+                let awaited2: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
+                temper_core::SafeGenerator::from_fn({
+                    let test = test.clone();
+                    let t = t.clone();
+                    let n = n.clone();
+                    let held = held.clone();
+                    let m = m.clone();
+                    let held2 = held2.clone();
+                    let case_index = case_index.clone();
+                    let awaited = awaited.clone();
+                    let awaited2 = awaited2.clone();
+                    Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
+                        let case_index_local = temper_core::read_locked(&case_index);
+                        *case_index.write().unwrap() = -1;
+                        match case_index_local {
+                            0 => {
+                                *held.write().unwrap() = None;
+                                *case_index.write().unwrap() = 2;
+                            }
+                            1 => {
+                                if temper_core::read_locked(&held).is_none() {
+                                    t.end_awaiting(None::<Arc<String>>);
+                                    return None;
+                                } else {
+                                    *n.write().unwrap() = temper_core::read_locked(&held).unwrap();
+                                }
+                                *held2.write().unwrap() = None;
+                                *case_index.write().unwrap() = 5;
+                            }
+                            2 => {
+                                *awaited.write().unwrap() = Some(super::soon(1));
+                                *case_index.write().unwrap() = 3;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            3 => {
+                                if (|| {
+                                    *held.write().unwrap() = Some(
+                                        temper_core::read_locked(&awaited)
+                                            .as_ref()
+                                            .unwrap()
+                                            .get()?,
+                                    );
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })()
+                                .is_err()
+                                {
+                                    {
+                                        *case_index.write().unwrap() = 1;
+                                        continue;
+                                    };
+                                }
+                                *case_index.write().unwrap() = 1;
+                            }
+                            4 => {
+                                if temper_core::read_locked(&held2).is_none() {
+                                    t.end_awaiting(None::<Arc<String>>);
+                                    return None;
+                                } else {
+                                    *m.write().unwrap() = temper_core::read_locked(&held2).unwrap();
+                                }
+                                test.assert(false, {
+                                    let n = n.clone();
+                                    let m = m.clone();
+                                    Arc::new(move || {
+                                        Ok(Arc::new(format!(
+                                            "went on {} {}",
+                                            temper_core::read_locked(&n),
+                                            temper_core::read_locked(&m)
+                                        )))
+                                    })
+                                });
+                                t.end_awaiting(None::<Arc<String>>);
+                                return None;
+                            }
+                            5 => {
+                                *awaited2.write().unwrap() = Some(super::broken());
+                                *case_index.write().unwrap() = 6;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited2).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            6 => {
+                                if (|| {
+                                    *held2.write().unwrap() = Some(
+                                        temper_core::read_locked(&awaited2)
+                                            .as_ref()
+                                            .unwrap()
+                                            .get()?,
+                                    );
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })()
+                                .is_err()
+                                {
+                                    {
+                                        *case_index.write().unwrap() = 4;
+                                        continue;
+                                    };
+                                }
+                                *case_index.write().unwrap() = 4;
+                            }
+                            _ => {
+                                return None;
+                            }
+                        }
+                    })
+                })
+            })
+        });
+        work.finish();
+        test.soft_fail_to_hard();
         Ok(())
     }
 

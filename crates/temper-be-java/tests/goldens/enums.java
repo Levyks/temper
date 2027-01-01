@@ -39,5 +39,6 @@ public final class EnumsGlobal {
         @Nullable LinkStep missing = LinkStep.fromCode(9);
         console.log((found != null ? found.name : "?") + " " + (missing == null));
         console.log(Word.None.name + " " + Word.Default.ordinal + " " + Word.True.eq(Word.Self) + " " + local());
+        console.log(Boolean.toString(Gear.Park.eq(Gear.Drive)));
     }
 }

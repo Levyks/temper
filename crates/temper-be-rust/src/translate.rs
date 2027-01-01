@@ -133,6 +133,8 @@ pub struct Translator<'a> {
     read: HashSet<DeclId>,
     body_params: HashSet<DeclId>,
     unused_members: HashSet<DeclId>,
+    /// The fields that the library's parts read, not only its tests'.
+    read_fields: HashSet<DeclId>,
     /// The module `let`s that the library's parts read, and those that
     /// the tests' parts read (`temper_tmpl::reach`): a static's getter is
     /// only for tests where only they read it, since it'd be dead code
@@ -284,6 +286,7 @@ impl<'a> Translator<'a> {
                 .collect(),
             body_params: body_params(p),
             unused_members: classes::unused_members(p),
+            read_fields: classes::read_fields(p),
             reads: module_reads(p, p.modules.iter().flat_map(library_roots)),
             test_reads: module_reads(p, p.modules.iter().flat_map(Module::test_roots)),
             for_tests: false,
@@ -1640,8 +1643,9 @@ impl<'a> Translator<'a> {
                         body,
                     });
                     visit(p, body, loops, labeled, bodies);
-                    loops.pop();
+                    // Its fallback is in a labeled block too, `'ok`.
                     visit(p, fallback, loops, labeled, bodies);
+                    loops.pop();
                 }
                 Node::Break { label } | Node::Continue { label } => {
                     let to_body = matches!(p.nodes.get(id), Node::Continue { .. })

@@ -5,10 +5,12 @@ import java.util.logging.Logger;
 import modules.core.CoreGlobal;
 import modules.core.Ratio;
 import modules.garage.GarageGlobal;
+import modules.garage.marks.MarksGlobal;
 import modules.helpers.HelpersGlobal;
 import modules.helpers.Rule;
 import modules.helpers.deep.DeepGlobal;
 import modules.machine.MachineGlobal;
+import modules.parts.regex.Wheel;
 import modules.state.Both;
 import modules.state.Spot;
 import modules.state.Tag;
@@ -52,6 +54,7 @@ public final class ModulesGlobal {
 
     static {
         Console console = Core.getConsole(Logger.getLogger("modules"));
+        byte[] bytes = new byte[] { 1, 2, 3 };
         int calls2 = HelpersGlobal.calls;
         base2 = 1;
         console.log(DeepGlobal.greet("modules"));
@@ -88,5 +91,6 @@ public final class ModulesGlobal {
         String names = t4 + (subject3 == null ? "-" : subject3);
         console.log("spot " + moved.x + " " + moved.y + " " + names + " " + tag.with_(1));
         console.log(GarageGlobal.garage());
+        console.log(new Wheel().spokes() + " " + MarksGlobal.isMagic(bytes));
     }
 }

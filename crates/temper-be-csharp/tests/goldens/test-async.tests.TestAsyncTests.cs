@@ -680,10 +680,120 @@ public class TestAsyncTests
     }
 
     [TestMethod]
-    public void AwaitsInALoop()
+    public void ReturnsInAHandler()
     {
         Test test = new Test();
         global::System.Exception? failure12 = null;
+        try
+        {
+            Test t = test;
+            t.BeginAwaiting();
+            IEnumerable<Tuple<object?>> fn()
+            {
+                int caseIndex = 0;
+                int n = 0;
+                int? held = null;
+                int m = 0;
+                int? held2 = null;
+                Task<int>? awaited = null;
+                Task<int>? awaited2 = null;
+                IGeneratorResult<Tuple<object?>> convertedCoroutine(IEnumerable<Tuple<object?>> generator)
+                {
+                    while (true)
+                    {
+                        int caseIndexLocal = caseIndex;
+                        caseIndex = -1;
+                        switch (caseIndexLocal)
+                        {
+                            case 0:
+                                held = null;
+                                caseIndex = 2;
+                                break;
+                            case 1:
+                                if (held == null)
+                                {
+                                    t.EndAwaiting(null);
+                                    return Core.Done<Tuple<object?>>();
+                                }
+                                else
+                                {
+                                    n = held!.Value;
+                                }
+                                held2 = null;
+                                caseIndex = 5;
+                                break;
+                            case 2:
+                                awaited = Soon(1);
+                                caseIndex = 3;
+                                global::TemperLang.Core.Async.AwakeUpon(awaited!, generator);
+                                return new ValueResult<Tuple<object?>>(Core.Empty());
+                            case 3:
+                                try
+                                {
+                                    held = global::TemperLang.Core.Async.GetPromiseResult(awaited!);
+                                }
+                                catch (BrokenPromise)
+                                {
+                                    caseIndex = 1;
+                                    continue;
+                                }
+                                caseIndex = 1;
+                                break;
+                            case 4:
+                                if (held2 == null)
+                                {
+                                    t.EndAwaiting(null);
+                                    return Core.Done<Tuple<object?>>();
+                                }
+                                else
+                                {
+                                    m = held2!.Value;
+                                }
+                                test.Assert(false, () => string.Create(CultureInfo.InvariantCulture, $"went on {n} {m}"));
+                                t.EndAwaiting(null);
+                                return Core.Done<Tuple<object?>>();
+                            case 5:
+                                awaited2 = Broken();
+                                caseIndex = 6;
+                                global::TemperLang.Core.Async.AwakeUpon(awaited2!, generator);
+                                return new ValueResult<Tuple<object?>>(Core.Empty());
+                            case 6:
+                                try
+                                {
+                                    held2 = global::TemperLang.Core.Async.GetPromiseResult(awaited2!);
+                                }
+                                catch (BrokenPromise)
+                                {
+                                    caseIndex = 4;
+                                    continue;
+                                }
+                                caseIndex = 4;
+                                break;
+                            default:
+                                return Core.Done<Tuple<object?>>();
+                        }
+                    }
+                }
+                return Core.AdaptGeneratorFn<Tuple<object?>>((Func<IEnumerable<Tuple<object?>>, IGeneratorResult<Tuple<object?>>>)convertedCoroutine);
+            }
+            global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
+        }
+        catch (global::System.Exception e12)
+        {
+            failure12 = e12;
+            throw;
+        }
+        finally
+        {
+            global::TemperLang.Core.Async.EndTest(failure12, test.SoftFailToHard);
+        }
+    }
+
+    [TestMethod]
+    public void AwaitsInALoop()
+    {
+        Test test = new Test();
+        global::System.Exception? failure13 = null;
         try
         {
             Test t = test;
@@ -787,14 +897,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e12)
+        catch (global::System.Exception e13)
         {
-            failure12 = e12;
+            failure13 = e13;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure12, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure13, test.SoftFailToHard);
         }
     }
 
@@ -802,7 +912,7 @@ public class TestAsyncTests
     public void FailsAfterAnAwait()
     {
         Test test = new Test();
-        global::System.Exception? failure13 = null;
+        global::System.Exception? failure14 = null;
         try
         {
             Test t = test;
@@ -854,14 +964,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e13)
+        catch (global::System.Exception e14)
         {
-            failure13 = e13;
+            failure14 = e14;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure13, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure14, test.SoftFailToHard);
         }
     }
 
@@ -869,7 +979,7 @@ public class TestAsyncTests
     public void FailsHardAfterAnAwait()
     {
         Test test = new Test();
-        global::System.Exception? failure14 = null;
+        global::System.Exception? failure15 = null;
         try
         {
             Test t = test;
@@ -922,14 +1032,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e14)
+        catch (global::System.Exception e15)
         {
-            failure14 = e14;
+            failure15 = e15;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure14, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure15, test.SoftFailToHard);
         }
     }
 
@@ -937,7 +1047,7 @@ public class TestAsyncTests
     public void AwaitsABrokenPromise()
     {
         Test test = new Test();
-        global::System.Exception? failure15 = null;
+        global::System.Exception? failure16 = null;
         try
         {
             Test t = test;
@@ -988,14 +1098,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e15)
+        catch (global::System.Exception e16)
         {
-            failure15 = e15;
+            failure16 = e16;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure15, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure16, test.SoftFailToHard);
         }
     }
 
@@ -1003,7 +1113,7 @@ public class TestAsyncTests
     public void ThrowsAfterAnAwait()
     {
         Test test = new Test();
-        global::System.Exception? failure16 = null;
+        global::System.Exception? failure17 = null;
         try
         {
             Test t = test;
@@ -1056,14 +1166,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e16)
+        catch (global::System.Exception e17)
         {
-            failure16 = e16;
+            failure17 = e17;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure16, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure17, test.SoftFailToHard);
         }
     }
 
@@ -1071,7 +1181,7 @@ public class TestAsyncTests
     public void NeverEnds()
     {
         Test test = new Test();
-        global::System.Exception? failure17 = null;
+        global::System.Exception? failure18 = null;
         try
         {
             Test t = test;
@@ -1122,14 +1232,14 @@ public class TestAsyncTests
             }
             global::TemperLang.Core.Async.LaunchGeneratorAsync((Func<IEnumerable<Tuple<object?>>>)fn);
         }
-        catch (global::System.Exception e17)
+        catch (global::System.Exception e18)
         {
-            failure17 = e17;
+            failure18 = e18;
             throw;
         }
         finally
         {
-            global::TemperLang.Core.Async.EndTest(failure17, test.SoftFailToHard);
+            global::TemperLang.Core.Async.EndTest(failure18, test.SoftFailToHard);
         }
     }
 }

@@ -1,9 +1,11 @@
 import { markAbstract, type, unimplementedMethod } from "@temperlang/core";
 import { Ratio, ratioOf, share } from "./core.js";
 import { garage } from "./garage.js";
+import { isMagic } from "./garage/marks.js";
 import { applied, base, bump, calls, intDoubled, twice } from "./helpers.js";
 import { greet } from "./helpers/deep.js";
 import { describe } from "./machine.js";
+import { Wheel } from "./parts/regex.js";
 import { Both, Spot, Tag } from "./state.js";
 
 /**
@@ -172,6 +174,7 @@ export class Paired extends type(Steps, On) {
   }
 }
 
+const bytes = Uint8Array.of(1, 2, 3);
 const calls2 = calls;
 const base2 = 1;
 console.log(greet("modules"));
@@ -230,3 +233,4 @@ const both = t$5;
 const names = `${tag.name ?? "-"} ${both.first ?? "-"} ${both.second ?? "-"}`;
 console.log(`spot ${moved.x} ${moved.y} ${names} ${tag.with_(1)}`);
 console.log(garage());
+console.log(`${new Wheel().spokes()} ${isMagic(bytes)}`);

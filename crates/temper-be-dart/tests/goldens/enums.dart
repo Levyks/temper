@@ -73,6 +73,18 @@ final class Side {
 
 String local() => '${Side.Left.name} ${Side.Right.ordinal}';
 
+final class Gear {
+  final int ordinal;
+  final String name;
+
+  const Gear._(this.ordinal, this.name);
+
+  static const Gear Park = Gear._(0, 'Park');
+  static const Gear Drive = Gear._(1, 'Drive');
+
+  bool eq(Gear other) => ordinal == other.ordinal;
+}
+
 bool _started = false;
 
 /// Runs this module's top-level code, once, after that of the modules
@@ -99,4 +111,5 @@ void $init() {
   print(
     '${Word.None.name} ${Word.Default.ordinal} ${Word.True.eq(Word.Self)} ${local()}',
   );
+  print('${Gear.Park.eq(Gear.Drive)}');
 }

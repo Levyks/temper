@@ -110,6 +110,12 @@ when that body does, also through a `return`:
       t.assert(false) { "unreached" };
     }
 
+    test("returns in a handler") {
+      let n = await soon(1) catch (e) { return; };
+      let m = await broken() catch (e) { return; };
+      assert(false) { "went on ${n} ${m}" };
+    }
+
     test("awaits in a loop") {
       var sum = 0;
       for (var i = 0; i < 4; i += 1) {

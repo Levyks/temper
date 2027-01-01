@@ -361,6 +361,59 @@ it("returns after an await", async function () {
   }
 });
 
+it("returns in a handler", async function () {
+  const test = new Test();
+  let failure;
+  try {
+    const t = test;
+    t.beginAwaiting();
+    /**
+     * @param {(p: Promise<unknown>) => void} doAwait
+     * @returns {Generator<any>}
+     */
+    function* fn(doAwait) {
+      /** @type {number} */
+      let n;
+      /** @type {number | null} */
+      let held = null;
+      try {
+        held = yield doAwait(soon(1));
+      } catch (e$) {
+        if (!(e$ instanceof BrokenPromise)) throw e$;
+      }
+      if (held == null) {
+        t.endAwaiting(null);
+        return;
+      } else {
+        n = held;
+      }
+      /** @type {number} */
+      let m;
+      /** @type {number | null} */
+      let held2 = null;
+      try {
+        held2 = yield doAwait(broken());
+      } catch (e$) {
+        if (!(e$ instanceof BrokenPromise)) throw e$;
+      }
+      if (held2 == null) {
+        t.endAwaiting(null);
+        return;
+      } else {
+        m = held2;
+      }
+      test.assert(false, () => `went on ${n} ${m}`);
+      t.endAwaiting(null);
+    }
+    runAsync(adaptAwaiter(fn));
+  } catch (e) {
+    failure = e;
+    throw e;
+  } finally {
+    await endTest(test, failure);
+  }
+});
+
 it("awaits in a loop", async function () {
   const test = new Test();
   let failure;

@@ -130,6 +130,32 @@ local function local_()
   return Side.Left.name .. " " .. Side.Right.ordinal
 end
 
+---@class enums.Gear
+---@field ordinal integer
+---@field name string
+---@field eq fun(self: enums.Gear, other: enums.Gear): boolean
+
+---@class enums.Gear.type: temper.Type
+---@field Park enums.Gear
+---@field Drive enums.Gear
+---@operator call: enums.Gear
+local Gear = temper.type("enums.Gear")
+
+---@param this enums.Gear
+---@param ordinal integer
+---@param name string
+function Gear.constructor(this, ordinal, name)
+  this.ordinal = ordinal
+  this.name = name
+end
+
+---@param this enums.Gear
+---@param other enums.Gear
+---@return boolean
+function Gear.methods.eq(this, other)
+  return this.ordinal == other.ordinal
+end
+
 Level.Low = Level(0, "Low")
 Level.Middle = Level(1, "Middle")
 Level.High = Level(2, "High")
@@ -139,6 +165,8 @@ Word.True = Word(2, "True")
 Word.Self = Word(3, "Self")
 Side.Left = Side(0, "Left")
 Side.Right = Side(1, "Right")
+Gear.Park = Gear(0, "Park")
+Gear.Drive = Gear(1, "Drive")
 local levels = { Level.High, Level.Low }
 temper.log(temper.listed_join(levels, " ", function(l) return l.name .. "=" .. l.ordinal end))
 temper.log(tostring(temper.list_get(levels, 1):eq(Level.Low)) .. " " .. tostring(temper.list_get(levels, 0):eq(Level.Low)) .. " " .. tostring(not temper.list_get(levels, 0):eq(Level.Low)))
@@ -148,5 +176,6 @@ local found = LinkStep.fromCode(1)
 local missing = LinkStep.fromCode(9)
 temper.log((not temper.is_null(found) and (found --[[@as enums.link.LinkStep]]).name or "?") .. " " .. tostring(temper.is_null(missing)))
 temper.log(Word.None.name .. " " .. Word.Default.ordinal .. " " .. tostring(Word.True:eq(Word.Self)) .. " " .. local_())
+temper.log(tostring(Gear.Park:eq(Gear.Drive)))
 
 return { Described = Described, Level = Level }

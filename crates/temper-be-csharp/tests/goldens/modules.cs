@@ -1,8 +1,10 @@
 using Modules.Core;
 using Modules.Garage;
+using Modules.Garage.Marks;
 using Modules.Helpers;
 using Modules.Helpers.Deep;
 using Modules.Machine;
+using Modules.Parts.Regex;
 using Modules.State;
 using System;
 using System.Globalization;
@@ -54,6 +56,7 @@ public static class ModulesGlobal
     static ModulesGlobal()
     {
         ILoggingConsole console = Support.Logging.LoggingConsoleFactory.CreateConsole("Modules");
+        byte[] bytes = Convert.FromHexString("010203");
         int calls = HelpersGlobal.Calls;
         @base = 1;
         console.Log(DeepGlobal.Greet("modules"));
@@ -91,5 +94,6 @@ public static class ModulesGlobal
         string names = (subject == null ? "-" : subject) + " " + (subject2 == null ? "-" : subject2) + " " + (subject3 == null ? "-" : subject3);
         console.Log(string.Create(CultureInfo.InvariantCulture, $"spot {moved.X} {moved.Y} {names} {tag.With(1)}"));
         console.Log(GarageGlobal.Garage());
+        console.Log(new Wheel().Spokes().ToString(CultureInfo.InvariantCulture) + " " + (MarksGlobal.IsMagic(bytes) ? "true" : "false"));
     }
 }

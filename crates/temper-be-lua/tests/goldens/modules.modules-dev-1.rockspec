@@ -14,6 +14,7 @@ build = {
         ['modules.parts.regex'] = 'parts/regex.lua',
         ['modules.machine'] = 'machine.lua',
         ['modules.garage'] = 'garage.lua',
+        ['modules.garage.marks'] = 'garage/marks.lua',
         ['modules.client'] = 'client.lua',
     },
 }

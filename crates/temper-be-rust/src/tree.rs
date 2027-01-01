@@ -419,7 +419,7 @@ pub enum Item {
         tests: Vec<(String, Block)>,
     },
     /// A struct with named fields, after its attributes (`#[derive(Clone)]`):
-    /// each field's visibility, name, and type.
+    /// each field's visibility, or an attribute, name, and type.
     Struct {
         attrs: Vec<String>,
         vis: &'static str,
@@ -679,7 +679,11 @@ fn item_at(item: &Item, indent: usize) -> String {
             }
             out.push_str(&format!("{head} {{\n"));
             for (fvis, fname, ty) in fields {
-                out.push_str(&format!("{pad}    {}{fname}: {ty},\n", vis_text(fvis)));
+                // An attribute is on a line of its own.
+                match fvis.starts_with('#') {
+                    true => out.push_str(&format!("{pad}    {fvis}\n{pad}    {fname}: {ty},\n")),
+                    false => out.push_str(&format!("{pad}    {}{fname}: {ty},\n", vis_text(fvis))),
+                }
             }
             out.push_str(&format!("{pad}}}\n"));
             out
@@ -1069,7 +1073,10 @@ fn bin_parts(op: Bin, a: &Expr, b: &Expr) -> (bool, bool) {
     let compare = p == COMPARE;
     // `a as i32 < b` would start generic arguments.
     let cast_lt = matches!(a, Expr::Cast(..)) && matches!(op, Bin::Lt | Bin::Shl);
-    let left = a.prec() < p || (compare && a.prec() == p) || cast_lt;
+    // A statement that starts with a block ends with it: `{ … } == b` at the
+    // end of a function.
+    let block = matches!(a, Expr::Block(_));
+    let left = a.prec() < p || (compare && a.prec() == p) || cast_lt || block;
     let right = b.prec() <= p;
     (left, right)
 }
@@ -1395,12 +1402,12 @@ fn broken_made(e: &Expr, indent: usize, col: usize, trail: usize) -> String {
                 true => format!("|{}| ", params.join(", ")),
                 false => format!("|{}| ", params.join(&format!(",\n{}", pad(col + 1)))),
             };
-            // A body that's one unlabeled loop is the loop, as rustfmt
-            // writes it.
-            if let ([Stmt::Loop { label: None, body }], None) =
+            // A body that's one loop is the loop, as rustfmt writes it.
+            if let ([Stmt::Loop { label, body }], None) =
                 (body.stmts.as_slice(), body.tail.as_deref())
             {
-                return format!("{head}loop {}", braced(body, indent));
+                let label = label.as_ref().map_or(String::new(), |l| format!("{l}: "));
+                return format!("{head}{label}loop {}", braced(body, indent));
             }
             format!("{head}{}", braced(body, indent))
         }
@@ -1493,6 +1500,18 @@ fn call(head: &str, args: &[Expr], indent: usize, col: usize, comma: bool) -> St
     bracketed(head, args, (indent, col, None), comma, ('(', ')'))
 }
 
+/// Whether it's a closure whose whole body is a labeled loop.
+fn is_labeled_loop(e: &Expr) -> bool {
+    match e {
+        Expr::Move(x) => is_labeled_loop(x),
+        Expr::Closure(_, body) => {
+            body.tail.is_none()
+                && matches!(body.stmts.as_slice(), [Stmt::Loop { label: Some(_), .. }])
+        }
+        _ => false,
+    }
+}
+
 /// A call's layout, or with `[` and `]`, `vec!`'s, with `trail` columns
 /// after it, if known: a chain's link's call keeps a closure's header to
 /// the end of its line, as rustfmt lays out a chain's last link.
@@ -1505,7 +1524,8 @@ fn bracketed(
 ) -> String {
     let open = format!("{head}{open_ch}");
     let after = end_col(col, &open);
-    if let Some((last, init)) = args.split_last() {
+    // A labeled loop isn't a body that overflows, for rustfmt.
+    if let Some((last, init)) = args.split_last().filter(|(last, _)| !is_labeled_loop(last)) {
         let overflows = matches!(
             last,
             Expr::Closure(..) | Expr::Move(_) | Expr::Struct(..) | Expr::Block(_)

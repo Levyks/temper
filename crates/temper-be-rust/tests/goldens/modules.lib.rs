@@ -24,6 +24,7 @@ pub fn init(config: Option<temper_core::Config>) -> temper_core::Result<temper_c
         parts::regex::init()?;
         machine::init()?;
         garage::init()?;
+        garage::marks::init()?;
         r#mod::init()?;
         client::init()?;
         Ok(())

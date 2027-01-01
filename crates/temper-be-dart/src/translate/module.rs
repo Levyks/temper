@@ -489,6 +489,22 @@ impl Translator<'_> {
                 _ => Held::Stored,
             }
         };
+        // What a variable made where it's declared reads is declared there
+        // too, rather than in `$init`.
+        let mut reach: Vec<DeclId> = (set.keys().copied())
+            .filter(|&d| {
+                p.decls.get(d).kind != DeclKind::ModuleLet
+                    || self.has(d, Facts::EXPORTED)
+                    || used.contains(&d)
+                    || outside.contains(&d)
+            })
+            .collect();
+        while let Some(decl) = reach.pop() {
+            if let Held::Value(value) = holds(decl) {
+                let reads = module_refs(p, value).into_iter();
+                reach.extend(reads.filter(|&d| used.insert(d)));
+            }
+        }
         self.storage.clear();
         let mut made: HashSet<DeclId> = HashSet::new();
         let mut declared = Vec::new();

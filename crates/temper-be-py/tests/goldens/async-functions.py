@@ -16,11 +16,12 @@ from temper_core import (
     int_div as _int_div,
     int_mul as _int_mul,
     int_negate as _int_negate,
+    int_sub as _int_sub,
     new_unbound_promise as _new_unbound_promise,
 )
 from typing import Any as _Any, Generator as _Generator, TypeVar as _TypeVar
 
-__all__ = ('Port', 'AskError', 'Negative', 'Doubler', 'ask_twice')
+__all__ = ('Port', 'AskError', 'Negative', 'Doubler', 'ask_twice', 'Checker')
 
 _T = _TypeVar('_T')
 
@@ -180,6 +181,117 @@ def _read(source: _Source, port: Port, /) -> _TemperFuture[int]:
     return done
 
 
+def _half(n: int, /) -> int:
+    if n < 0:
+        raise Negative(n)
+    return _int_div(n, 2)
+
+
+def _sorted(source: _Source, port: Port, /) -> _TemperFuture[str]:
+    done: _TemperFuture[str] = _new_unbound_promise()
+    @_adapt_generator_factory
+    def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+        try:
+            first = yield do_await(port.ask(1))
+            string: str
+            if isinstance(source, _Fixed):
+                n = source.n
+                if n > first:
+                    _complete_promise(done, 'high')
+                    return
+                string = f'low {n}'
+            else:
+                t_0: str
+                if isinstance(source, _Asked):
+                    t_0 = f'half {_half(source.n)}'
+                else:
+                    raise BaseException('panic')
+                string = t_0
+            value = string
+            _complete_promise(done, value)
+        except (_CoreError, AskError) as e:
+            _break_with(done, e)
+    _async_launch(fn)
+    return done
+
+
+def _any(n: int, /) -> int:
+    if n > 90:
+        raise Negative(n)
+    return n
+
+
+class Checker:
+    __slots__ = ('_port', '_limit')
+    _port: Port
+    _limit: int | None
+
+    def __init__(self, /, port: Port) -> None:
+        self._port = port
+        self._limit = 50
+
+    @property
+    def limit(self, /) -> int | None:
+        return self._limit
+
+    @limit.setter
+    def limit(self, value: int | None, /) -> None:
+        self._limit = value
+
+    def within(self, n: int, /) -> bool:
+        if n >= 0:
+            return (0 if (subject := self._limit) is None else subject) != n
+        else:
+            return False
+
+    def check(self, n: int, /) -> _TemperFuture[int]:
+        done: _TemperFuture[int] = _new_unbound_promise()
+        @_adapt_generator_factory
+        def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+            try:
+                m = _any(n)
+                if not self.within(m):
+                    raise Negative(0)
+                try:
+                    got = yield do_await(self._port.ask(m))
+                except _BrokenPromise as e:
+                    raise Negative(-1) from e
+                value = got
+                _complete_promise(done, value)
+            except AskError as e2:
+                _break_with(done, e2)
+        _async_launch(fn)
+        return done
+
+
+def _noted(port: Port, n: int, /) -> _TemperFuture[int | None]:
+    done: _TemperFuture[int | None] = _new_unbound_promise()
+    @_adapt_generator_factory
+    def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+        try:
+            t_0: int
+            try:
+                t_0 = yield do_await(port.ask(n))
+            except _BrokenPromise as e:
+                _console.log('noted')
+                raise Negative(-2) from e
+            got: int | None = t_0
+            value: int | None = got
+            _complete_promise(done, value)
+        except Negative as e2:
+            _break_with(done, e2)
+    _async_launch(fn)
+    return done
+
+
+def _first_over(limit: int, /) -> int:
+    i = 1
+    while True:
+        if i > limit:
+            return i
+        i = _int_mul(i, 2)
+
+
 def _total(port: Port, /) -> _TemperFuture[int]:
     done: _TemperFuture[int] = _new_unbound_promise()
     @_adapt_generator_factory
@@ -225,12 +337,6 @@ def _deep(port: Port, /) -> _TemperFuture[int]:
             _break_with(done, e)
     _async_launch(fn)
     return done
-
-
-def _half(n: int, /) -> int:
-    if n < 0:
-        raise Negative(n)
-    return _int_div(n, 2)
 
 
 def _halved(n: int, /) -> _TemperFuture[int]:
@@ -327,6 +433,55 @@ def _found(port: Port, n: int, /) -> _TemperFuture[int]:
             cause: Exception | None = _error_cause(e)
             value = cause.n if cause is not None and isinstance(cause, Negative) else 0
         _complete_promise(done, value)
+    _async_launch(fn)
+    return done
+
+
+def _tried(port: Port, n: int, /) -> _TemperFuture[str]:
+    done: _TemperFuture[str] = _new_unbound_promise()
+    @_adapt_generator_factory
+    def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+        try:
+            got: int
+            caught: _BrokenPromise | None = None
+            held: int | None = None
+            try:
+                held = yield do_await(port.ask(n))
+            except _BrokenPromise as failure:
+                caught = failure
+            if held is None:  # pyright: ignore[reportUnnecessaryComparison]
+                assert caught is not None
+                e = caught
+                _complete_promise(done, f'no: {_why(e)}')
+                return
+            else:
+                got = held
+            part: int
+            caught2: Negative | None = None
+            held = None
+            try:
+                held = _half(_int_sub(got, 8))
+            except Negative as failure2:
+                caught2 = failure2
+            if held is None:  # pyright: ignore[reportUnnecessaryComparison]
+                assert caught2 is not None
+                e2 = caught2
+                _complete_promise(done, f'low {e2.n}')
+                return
+            else:
+                part = held
+            try:
+                more = _half(part)
+            except Negative as e2:
+                _console.log(f'less {e2.n}')
+                raise e2
+            if more > 9:
+                _complete_promise(done, 'more')
+                return
+            value = f'gave {part}'
+            _complete_promise(done, value)
+        except Negative as e2:
+            _break_with(done, e2)
     _async_launch(fn)
     return done
 
@@ -434,18 +589,91 @@ def _fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any,
     except _BrokenPromise:
         t_15 = 0
     _console.log(f'found {t_15}')
-    t_16: _Sequence[int]
+    t_16: str
     try:
-        t_16 = _sure(2)
-    except Negative:
-        t_16 = ()
-    string = f'sure {len(t_16)} '
-    t_17: _Sequence[int]
+        t_16 = yield do_await(_sorted(_Fixed(9), _doubler))
+    except _BrokenPromise:
+        t_16 = '?'
+    _console.log(t_16)
+    t_17: str
     try:
-        t_17 = _sure(-2)
+        t_17 = yield do_await(_sorted(_Fixed(1), _doubler))
+    except _BrokenPromise:
+        t_17 = '?'
+    _console.log(t_17)
+    t_18: str
+    try:
+        t_18 = yield do_await(_sorted(_Asked(3), _doubler))
+    except _BrokenPromise:
+        t_18 = '?'
+    _console.log(t_18)
+    t_19: str
+    try:
+        t_19 = yield do_await(_sorted(_Asked(-3), _doubler))
+    except _BrokenPromise:
+        t_19 = '?'
+    _console.log(t_19)
+    checker = Checker(_doubler)
+    t_20: str
+    try:
+        t_20 = yield do_await(_explain(checker.check(4)))
+    except _BrokenPromise:
+        t_20 = '?'
+    _console.log(t_20)
+    t_21: str
+    try:
+        t_21 = yield do_await(_explain(checker.check(50)))
+    except _BrokenPromise:
+        t_21 = '?'
+    _console.log(t_21)
+    t_22: str
+    try:
+        t_22 = yield do_await(_explain(checker.check(99)))
+    except _BrokenPromise:
+        t_22 = '?'
+    _console.log(t_22)
+    t_23: str
+    try:
+        t_23 = yield do_await(_tried(_doubler, 5))
+    except _BrokenPromise:
+        t_23 = '?'
+    _console.log(t_23)
+    t_24: str
+    try:
+        t_24 = yield do_await(_tried(_doubler, 1))
+    except _BrokenPromise:
+        t_24 = '?'
+    _console.log(t_24)
+    t_25: str
+    try:
+        t_25 = yield do_await(_tried(_doubler, -1))
+    except _BrokenPromise:
+        t_25 = '?'
+    _console.log(t_25)
+    kept: int | None
+    try:
+        kept = yield do_await(_noted(_doubler, 3))
+    except _BrokenPromise:
+        kept = None
+    lost: int | None
+    try:
+        lost = yield do_await(_noted(_doubler, -3))
+    except _BrokenPromise:
+        lost = None
+    _console.log(f'{0 if kept is None else kept} {0 if lost is None else lost}')
+    _console.log(f'over {_first_over(20)}')
+    t_26: _Sequence[int]
+    try:
+        t_26 = _sure(2)
     except Negative:
-        t_17 = ()
-    _console.log(string + str(len(t_17)))
+        t_26 = ()
+    string = f'sure {len(t_26)} '
+    t_27: _Sequence[int]
+    try:
+        t_27 = _sure(-2)
+    except Negative:
+        t_27 = ()
+    _console.log(string + str(len(t_27)))
 
 
 _async_launch(_fn)

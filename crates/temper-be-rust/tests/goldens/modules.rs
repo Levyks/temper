@@ -6,6 +6,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
     static INIT_ONCE: OnceLock<temper_core::Result<()>> = OnceLock::new();
     INIT_ONCE
         .get_or_init(|| {
+            let bytes = std::sync::Arc::<[u8]>::from(vec![1u8, 2u8, 3u8]);
             let calls2 = crate::helpers::calls();
             BASE2.set(1).unwrap_or_else(|_| panic!());
             println!("{}", crate::helpers::deep::greet("modules"));
@@ -94,6 +95,11 @@ pub(crate) fn init() -> temper_core::Result<()> {
             ));
             println!("spot {} {} {names} {}", moved.x(), moved.y(), tag.with(1));
             println!("{}", crate::garage::garage());
+            println!(
+                "{} {}",
+                crate::parts::regex::Wheel::new().spokes(),
+                crate::garage::marks::is_magic(bytes.clone())
+            );
             Ok(())
         })
         .clone()

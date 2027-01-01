@@ -413,13 +413,20 @@ impl Translator<'_> {
             label,
             body: Block::new(stmts, None),
         });
-        match local {
-            Some(_) => self.body_stmts(fallback, &mut fallback_stmts)?,
-            None => {
-                let f = self.expr(fallback, Want::Owned)?;
-                fallback_stmts.push(Stmt::Expr(f));
-            }
-        }
+        // The block around the fallback is no loop either.
+        self.loops.push(Frame {
+            label: DeclId::NONE,
+            labeled_body: false,
+            body: fallback,
+        });
+        let result = match local {
+            Some(_) => self.body_stmts(fallback, &mut fallback_stmts),
+            None => self
+                .expr(fallback, Want::Owned)
+                .map(|f| fallback_stmts.push(Stmt::Expr(f))),
+        };
+        self.loops.pop();
+        result?;
         if diverges {
             out.append(&mut fallback_stmts);
         } else {

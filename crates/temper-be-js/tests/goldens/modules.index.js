@@ -5,5 +5,6 @@ import "./state.js";
 import "./parts/regex.js";
 import "./machine.js";
 import "./garage.js";
+import "./garage/marks.js";
 import "./client.js";
 export * from "./modules.js";

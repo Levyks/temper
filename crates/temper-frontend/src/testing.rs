@@ -36,13 +36,14 @@ use temper_syntax::tree::{NodeId, NodeKind, Span};
 
 /// The builtins whose block arguments are part of the function around
 /// them.
-pub(crate) const FLOW: [&str; 6] = ["if", "while", "for", "do", "when", "orelse"];
+pub(crate) const FLOW: [&str; 7] = ["if", "while", "for", "do", "when", "orelse", "catch"];
 
 /// What [`Settle::own_jumps`] finds.
 #[derive(Default)]
 struct Jumps {
     first_await: Option<NodeId>,
-    returns: Vec<NodeId>,
+    /// Each with the node it's in.
+    returns: Vec<(NodeId, NodeId)>,
 }
 
 impl Settle {
@@ -168,7 +169,7 @@ impl Settle {
     /// doesn't await is as it is.
     fn awaiting_test(&mut self, block: NodeId, test: NameId, call: NodeId) -> NodeId {
         let mut jumps = Jumps::default();
-        self.own_jumps(block, &mut jumps);
+        self.own_jumps(block, block, &mut jumps);
         let Some(first) = jumps.first_await else {
             return block;
         };
@@ -178,14 +179,23 @@ impl Settle {
         let right = self.lib.add_name(NodeKind::RightName, test, span, call);
         let hold = self.make_let(left, None, Some(right), 0, span, call);
         let begin = self.test_call(held, "beginAwaiting", None, span, call);
-        for jump in jumps.returns {
+        for (jump, parent) in jumps.returns {
             let none = self.lib.add_value(Value::Null, span, call);
             let end = self.test_call(held, "endAwaiting", Some(none), span, call);
             let data = self.lib.tree.data(jump);
             let children = self.lib.tree.children(jump).to_vec();
             let jump_span = self.lib.tree.span(jump);
             let again = (self.lib).add(NodeKind::Call, jump_span, data, &children, jump);
-            self.rewrite(jump, NodeKind::Block, 0, &[end, again]);
+            if self.lib.tree.kind(parent) != NodeKind::Block {
+                self.rewrite(jump, NodeKind::Block, 0, &[end, again]);
+                continue;
+            }
+            // In the block it's in, which so still never completes.
+            let mut children = self.lib.tree.children(parent).to_vec();
+            let at = children.iter().position(|&c| c == jump);
+            let at = at.expect("a statement of its block");
+            children.splice(at..=at, [end, again]);
+            self.set_children(parent, &children);
         }
         let none = self.lib.add_value(Value::Null, span, call);
         let end = self.test_call(held, "endAwaiting", Some(none), span, call);
@@ -274,7 +284,7 @@ impl Settle {
     /// The first `await`, and each `return`, of a function's body not yet
     /// expanded, but not those of functions in it: a block argument is one
     /// unless control flow (`if`, `orelse`, …) takes it.
-    fn own_jumps(&self, node: NodeId, found: &mut Jumps) {
+    fn own_jumps(&self, node: NodeId, parent: NodeId, found: &mut Jumps) {
         let tree = &self.lib.tree;
         let children = tree.children(node);
         let callee = match tree.kind(node) {
@@ -288,7 +298,7 @@ impl Settle {
         });
         match callee.map(|n| self.lib.names.get(n)) {
             Some("await") => found.first_await = found.first_await.or(Some(node)),
-            Some("return") => found.returns.push(node),
+            Some("return") => found.returns.push((node, parent)),
             _ => {}
         }
         let is_call = tree.kind(node) == NodeKind::Call;
@@ -296,7 +306,7 @@ impl Settle {
             if is_call && !flow && tree.kind(child) == NodeKind::Fun {
                 continue;
             }
-            self.own_jumps(child, found);
+            self.own_jumps(child, node, found);
         }
     }
 

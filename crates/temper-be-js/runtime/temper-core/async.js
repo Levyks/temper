@@ -24,12 +24,37 @@ const step = (run) => {
 };
 
 /**
+ * Runs `f` in a later turn, after what's queued as microtasks, as
+ * `setTimeout` does, but without its wait: Node clamps that to a
+ * millisecond, Windows's clock may make it 15, and browsers clamp nested
+ * ones to 4, which each call of an `async` function would pay. Hosts
+ * without `setImmediate`, browsers, have a message channel.
+ * @type {(f: () => void) => void}
+ */
+const nextTurn = (() => {
+  if (typeof setImmediate === "function") {
+    return (/** @type {() => void} */ f) => { setImmediate(f); };
+  }
+  if (typeof MessageChannel === "function") {
+    /** @type {(() => void)[]} */
+    const turns = [];
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => { turns.shift()?.(); };
+    return (/** @type {() => void} */ f) => {
+      turns.push(f);
+      channel.port2.postMessage(null);
+    };
+  }
+  return (/** @type {() => void} */ f) => { setTimeout(f); };
+})();
+
+/**
  * @param generatorFactory {() => Generator<unknown>}
  */
 export const runAsync = (generatorFactory) => {
   let generator = generatorFactory();
   busy += 1;
-  setTimeout(() => {
+  nextTurn(() => {
     busy -= 1;
     step(() => generator.next());
   });
@@ -61,12 +86,10 @@ export const finishAsyncWork = async () => {
   finishing += 1;
   try {
     // Each round lets what's queued so far, and what it queues as
-    // microtasks, run first: `setImmediate`, where there is one, since
-    // Node clamps `setTimeout` to a millisecond, which every test would
-    // pay; a launch's timer holds `busy` until it runs, so rounds go on
-    // until it has.
+    // microtasks, run first; a launch holds `busy` until it runs, so
+    // rounds go on until it has.
     do {
-      await new Promise((resolve) => nextRound(resolve));
+      await new Promise((resolve) => nextTurn(() => { resolve(undefined); }));
     } while (busy > 0);
   } finally {
     finishing -= 1;
@@ -75,11 +98,6 @@ export const finishAsyncWork = async () => {
   escaped = null;
   if (kept !== null) throw kept.failure;
 }
-
-/** @type {(f: () => void) => void} */
-const nextRound = typeof setImmediate === "function"
-  ? (f) => { setImmediate(f); }
-  : (f) => { setTimeout(f); };
 
 /**
  * Ends a test, as generated tests do after its body, even one that threw
@@ -169,7 +187,7 @@ export class PromiseBuilder {
     );
     // A Temper program may break a promise before any block awaits it,
     // for example from top-level code while the awaiting block waits for
-    // its `setTimeout` in `runAsync`. Node treats a rejection that has no
+    // its turn in `runAsync`. Node treats a rejection that has no
     // handler when the microtask queue drains as fatal. This handler marks
     // the promise as handled; an `await` attached later still sees the
     // rejection through its own `then`.

@@ -4327,9 +4327,8 @@ test("awaits") {
                       (If
                         (Call == (Await @`await p()` (Call p)) 2)
                         (Block
-                          (Block
-                            (Call (Call . t#1 \endAwaiting) #null)
-                            (Return @`await p()` #void))
+                          (Call (Call . t#1 \endAwaiting) #null)
+                          (Return @`await p()` #void)
                           #void)
                         (Block))
                       (Call

@@ -1,6 +1,6 @@
 # Modules
 
-A library of nine modules: this one, `helpers`, and `helpers/deep`,
+A library of ten modules: this one, `helpers`, and `helpers/deep`,
 which `helpers` imports too, and which run in that order, each after
 those it imports; `core`, whose C# namespace would hide the runtime's
 class `Core`; `client`, which imports this one, as a library's tests
@@ -145,4 +145,16 @@ imports all of `state`'s exports too.
 
 ```log
 diesel 2 parts 2 state 3
+```
+
+`garage/marks` has only constants. `parts/regex`'s `Wheel` calls functions
+of both modules named `regex`, its own and std's, whose Java classes of
+functions are both `RegexGlobal`.
+
+    let { Wheel } = import("./parts/regex");
+    let { isMagic } = import("./garage/marks");
+    console.log("${new Wheel().spokes()} ${isMagic(hex"010203")}");
+
+```log
+5 true
 ```

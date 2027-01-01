@@ -785,6 +785,18 @@ impl Machine<'_> {
             _ => {}
         }
         let leaves = self.leaves(id);
+        self.step_jumps(id);
+        self.emit(id);
+        // Nothing after what always leaves the state runs.
+        if leaves {
+            self.end();
+        }
+        Ok(())
+    }
+
+    /// Makes the jumps in code that doesn't pause, a value's blocks too,
+    /// the step's own: those to loops broken up into states, and returns.
+    fn step_jumps(&mut self, id: NodeId) {
         let mut jumps = Vec::new();
         walk_own(self.p(), id, &mut |n| match self.p().nodes.get(n) {
             Node::Break { label } | Node::Continue { label } if self.loops.contains_key(&label) => {
@@ -810,12 +822,6 @@ impl Machine<'_> {
             let block = self.b.block(&stmts);
             self.b.replace_with(n, block);
         }
-        self.emit(id);
-        // Nothing after what always leaves the state runs.
-        if leaves {
-            self.end();
-        }
-        Ok(())
     }
 
     /// Whether a statement always leaves its state: a jump out of it, a
@@ -1027,6 +1033,19 @@ impl Machine<'_> {
 
     /// A value that doesn't pause, put where `sink` says.
     fn put(&mut self, e: NodeId, sink: Sink) {
+        self.step_jumps(e);
+        // A `throw` or `panic()` gives no value to put anywhere.
+        if self.leaving(e) {
+            let mut stmts = Vec::new();
+            self.leave(e, &mut stmts);
+            let stmt = match stmts[..] {
+                [only] => only,
+                _ => self.b.block(&stmts),
+            };
+            self.emit(stmt);
+            self.end();
+            return;
+        }
         let stmt = match sink {
             Sink::Discard => {
                 let kind = self.p().nodes.kind(e);
@@ -1041,13 +1060,34 @@ impl Machine<'_> {
                 self.b.assign(local, e)
             }
         };
-        let ends = matches!(
-            self.p().nodes.get(e),
-            Node::Panic { .. } | Node::Throw { .. }
-        );
         self.emit(stmt);
-        if ends {
-            self.end();
+    }
+
+    /// Whether a value is a `throw` or `panic()`, whatever type it's
+    /// given, or statements and then one.
+    fn leaving(&self, e: NodeId) -> bool {
+        match self.p().nodes.get(e) {
+            Node::Panic { .. } | Node::Throw { .. } => true,
+            Node::AsNullable { value } | Node::BlockValue { value, .. } => self.leaving(value),
+            _ => false,
+        }
+    }
+
+    /// The statements of a value that [`Machine::leaving`] finds, its
+    /// `throw` or `panic()` the last.
+    fn leave(&mut self, e: NodeId, out: &mut Vec<NodeId>) {
+        match self.p().nodes.get(e) {
+            Node::AsNullable { value } => self.leave(value, out),
+            Node::BlockValue { stmts, value } => {
+                for s in self.p().nodes.list(stmts).to_vec() {
+                    out.push(self.b.moved(s));
+                }
+                self.leave(value, out);
+            }
+            _ => {
+                let e = self.b.moved(e);
+                out.push(self.b.expr_statement(e));
+            }
         }
     }
 

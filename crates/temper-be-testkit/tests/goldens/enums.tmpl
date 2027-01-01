@@ -146,6 +146,20 @@ module enums {
     return %String.cat(%String.cat(Left.name~7, " "), Right.ordinal~7.toString(omitted));
   }
 
+  class Gear {
+    static let Park: Gear;
+    static let Drive: Gear;
+    let ordinal~9: Int32;
+    let name~9: String;
+    private constructor constructor~5(ordinal~10: Int32, name~10: String): Gear {
+      this.ordinal~9 = ordinal~10;
+      this.name~9 = name~10;
+    }
+    auto operator("==") method eq~5(other~5: Gear): Boolean {
+      return %Int32.eq(this.ordinal~9, other~5.ordinal~9);
+    }
+  }
+
   let levels: List<Level>;
 
   let found: LinkStep?;
@@ -163,6 +177,8 @@ module enums {
     init Self = new constructor~3(3, "Self");
     init Left = new constructor~4(0, "Left");
     init Right = new constructor~4(1, "Right");
+    init Park = new constructor~5(0, "Park");
+    init Drive = new constructor~5(1, "Drive");
     init levels = (list(High, Low)): List<Level>;
     ~console.log(listedJoin<Level, Never<Error>>((upcast(levels)): Listed<Level>, " ", (fn ~fn(l: Level): String {
       return %String.cat(%String.cat(l.name~3, "="), l.ordinal~3.toString(omitted));
@@ -174,5 +190,6 @@ module enums {
     init missing = fromCode(9);
     ~console.log(%String.cat(%String.cat((if (%Boolean.not(isNull(found))) ((nonNull(found)): LinkStep).name else "?"): String, " "), isNull(missing).toString~2()));
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(None.name~5, " "), Default.ordinal~5.toString(omitted)), " "), True.eq~3(Self).toString~2()), " "), local()));
+    ~console.log(Park.eq~5(Drive).toString~2());
   }
 }

@@ -188,6 +188,7 @@ impl std::ops::Deref for Shape {
 
 #[cfg(test)]
 struct SquareStruct {
+    #[allow(dead_code)]
     side: i32,
 }
 

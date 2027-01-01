@@ -2975,9 +2975,14 @@ impl Translator<'_> {
                     return self.stmts(init, out);
                 }
                 self.stmt(child, out)?;
-                // Nothing after an error, a call that never returns, or
-                // a jump, runs, and Java and Rust reject it.
-                if self.fails(child) || self.never_returns(child) || self.always_jumps(child) {
+                // Nothing after a loop that never ends, an error, a call
+                // that never returns, or a jump, runs, and Java and Rust
+                // reject it.
+                if self.never_ends(child)
+                    || self.fails(child)
+                    || self.never_returns(child)
+                    || self.always_jumps(child)
+                {
                     return Ok(());
                 }
             }

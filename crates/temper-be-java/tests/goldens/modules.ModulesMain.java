@@ -17,6 +17,7 @@ public final class ModulesMain {
             Class.forName("modules.parts.regex.RegexGlobal");
             Class.forName("modules.machine.MachineGlobal");
             Class.forName("modules.garage.GarageGlobal");
+            Class.forName("modules.garage.marks.MarksGlobal");
             Class.forName("modules.ModulesGlobal");
         } finally {
             Core.endTopLevel();

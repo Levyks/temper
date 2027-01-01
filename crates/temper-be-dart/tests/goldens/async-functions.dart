@@ -115,6 +115,125 @@ Future<int> read(Source source, Port port) {
   return done.promise;
 }
 
+/// Throws a [Negative].
+int half(int n) {
+  if (n < 0) {
+    throw Negative(n);
+  }
+  return (n ~/ 2).toSigned(32);
+}
+
+Future<String> sorted(Source source, Port port) {
+  final done = temper.PromiseBuilder<String>();
+  temper.launch(() async {
+    try {
+      String value;
+      final int first = await temper.settled(port.ask(1));
+      String string;
+      if (source is Fixed) {
+        final int n = source.n;
+        if (n > first) {
+          done.complete('high');
+          return;
+        }
+        string = 'low $n';
+      } else {
+        string = source is Asked ? 'half ${half(source.n)}' : temper.panic();
+      }
+      value = string;
+      done.complete(value);
+    } on Exception catch (e) {
+      if (e is! temper.CoreException && e is! AskException) {
+        rethrow;
+      }
+      done.breakWith(e);
+    }
+  });
+  return done.promise;
+}
+
+/// Throws a [AskException].
+int any(int n) {
+  if (n > 90) {
+    throw Negative(n);
+  }
+  return n;
+}
+
+final class Checker {
+  final Port _port;
+  int? limit;
+
+  Checker(Port port)
+      : _port = port,
+        limit = 50;
+
+  bool within(int n) {
+    if (n >= 0) {
+      final int? subject1 = limit;
+      return (subject1 == null ? 0 : subject1) != n;
+    } else {
+      return false;
+    }
+  }
+
+  Future<int> check(int n) {
+    final done = temper.PromiseBuilder<int>();
+    temper.launch(() async {
+      try {
+        int value;
+        final int m = any(n);
+        if (!within(m)) {
+          throw Negative(0);
+        }
+        int got;
+        try {
+          got = await temper.settled(_port.ask(m));
+        } on temper.BrokenPromise catch (e) {
+          throw temper.withCause(Negative(-1), e);
+        }
+        value = got;
+        done.complete(value);
+      } on AskException catch (e2) {
+        done.breakWith(e2);
+      }
+    });
+    return done.promise;
+  }
+}
+
+Future<int?> noted(Port port, int n) {
+  final done = temper.PromiseBuilder<int?>();
+  temper.launch(() async {
+    try {
+      int? value;
+      int t1;
+      try {
+        t1 = await temper.settled(port.ask(n));
+      } on temper.BrokenPromise catch (e) {
+        print('noted');
+        throw temper.withCause(Negative(-2), e);
+      }
+      final int? got = t1;
+      value = got;
+      done.complete(value);
+    } on Negative catch (e2) {
+      done.breakWith(e2);
+    }
+  });
+  return done.promise;
+}
+
+int firstOver(int limit) {
+  var i = 1;
+  while (true) {
+    if (i > limit) {
+      return i;
+    }
+    i = temper.int32Mul(i, 2);
+  }
+}
+
 Future<int> total(Port port) {
   final done = temper.PromiseBuilder<int>();
   temper.launch(() async {
@@ -160,14 +279,6 @@ Future<int> deep(Port port) {
     }
   });
   return done.promise;
-}
-
-/// Throws a [Negative].
-int half(int n) {
-  if (n < 0) {
-    throw Negative(n);
-  }
-  return (n ~/ 2).toSigned(32);
 }
 
 Future<int> halved(int n) {
@@ -277,6 +388,61 @@ Future<int> found(Port port, int n) {
   return done.promise;
 }
 
+Future<String> tried(Port port, int n) {
+  final done = temper.PromiseBuilder<String>();
+  temper.launch(() async {
+    try {
+      String value;
+      int got;
+      temper.BrokenPromise? caught = null;
+      int? held = null;
+      try {
+        held = await temper.settled(port.ask(n));
+      } on temper.BrokenPromise catch (failure) {
+        caught = failure;
+      }
+      if (held == null) {
+        final temper.BrokenPromise e = caught!;
+        done.complete('no: ${why(e)}');
+        return;
+      } else {
+        got = held;
+      }
+      int part;
+      Negative? caught2 = null;
+      int? held2 = null;
+      try {
+        held2 = half((got - 8).toSigned(32));
+      } on Negative catch (failure2) {
+        caught2 = failure2;
+      }
+      if (held2 == null) {
+        final Negative e = caught2!;
+        done.complete('low ${e.n}');
+        return;
+      } else {
+        part = held2;
+      }
+      int more;
+      try {
+        more = half(part);
+      } on Negative catch (e2) {
+        print('less ${e2.n}');
+        rethrow;
+      }
+      if (more > 9) {
+        done.complete('more');
+        return;
+      }
+      value = 'gave $part';
+      done.complete(value);
+    } on Negative catch (e3) {
+      done.breakWith(e3);
+    }
+  });
+  return done.promise;
+}
+
 late final Doubler _doubler;
 
 Doubler get doubler {
@@ -295,132 +461,217 @@ void $init() {
   _started = true;
   _doubler = Doubler();
   temper.launch(() async {
-    int t1;
-    try {
-      t1 = await temper.settled(askTwice(_doubler, 3));
-    } on temper.BrokenPromise {
-      t1 = -1;
-    }
-    print('twice $t1');
     int t2;
     try {
-      t2 = await temper.settled(askTwice(_doubler, -3));
+      t2 = await temper.settled(askTwice(_doubler, 3));
     } on temper.BrokenPromise {
       t2 = -1;
     }
-    print('fails $t2');
-    String t3;
+    print('twice $t2');
+    int t3;
     try {
-      t3 = await temper.settled(describe(_doubler, 0));
+      t3 = await temper.settled(askTwice(_doubler, -3));
     } on temper.BrokenPromise {
-      t3 = '?';
+      t3 = -1;
     }
-    print(t3);
+    print('fails $t3');
     String t4;
     try {
-      t4 = await temper.settled(describe(_doubler, 1));
+      t4 = await temper.settled(describe(_doubler, 0));
     } on temper.BrokenPromise {
       t4 = '?';
     }
     print(t4);
     String t5;
     try {
-      t5 = await temper.settled(describe(_doubler, -1));
+      t5 = await temper.settled(describe(_doubler, 1));
     } on temper.BrokenPromise {
       t5 = '?';
     }
     print(t5);
-    int t6;
+    String t6;
     try {
-      t6 = await temper.settled(read(Asked(5), _doubler));
+      t6 = await temper.settled(describe(_doubler, -1));
     } on temper.BrokenPromise {
-      t6 = -1;
+      t6 = '?';
     }
-    print('asked $t6');
+    print(t6);
     int t7;
     try {
-      t7 = await temper.settled(read(Fixed(5), _doubler));
+      t7 = await temper.settled(read(Asked(5), _doubler));
     } on temper.BrokenPromise {
       t7 = -1;
     }
-    print('fixed $t7');
+    print('asked $t7');
     int t8;
     try {
-      t8 = await temper.settled(total(_doubler));
+      t8 = await temper.settled(read(Fixed(5), _doubler));
     } on temper.BrokenPromise {
       t8 = -1;
     }
-    print('total $t8');
-    String t9;
+    print('fixed $t8');
+    int t9;
     try {
-      t9 = await temper.settled(later('later'));
+      t9 = await temper.settled(total(_doubler));
     } on temper.BrokenPromise {
-      t9 = '?';
+      t9 = -1;
     }
-    print(t9);
-    print('calls ${_doubler.calls}');
+    print('total $t9');
     String t10;
     try {
-      t10 = await temper.settled(explain(_doubler.ask(4)));
+      t10 = await temper.settled(later('later'));
     } on temper.BrokenPromise {
       t10 = '?';
     }
     print(t10);
+    print('calls ${_doubler.calls}');
     String t11;
     try {
-      t11 = await temper.settled(explain(deep(_doubler)));
+      t11 = await temper.settled(explain(_doubler.ask(4)));
     } on temper.BrokenPromise {
       t11 = '?';
     }
     print(t11);
     String t12;
     try {
-      t12 = await temper.settled(explain(halved(-5)));
+      t12 = await temper.settled(explain(deep(_doubler)));
     } on temper.BrokenPromise {
       t12 = '?';
     }
     print(t12);
     String t13;
     try {
-      t13 = await temper.settled(explain(broken()));
+      t13 = await temper.settled(explain(halved(-5)));
     } on temper.BrokenPromise {
       t13 = '?';
     }
     print(t13);
     String t14;
     try {
-      t14 = await temper.settled(explain(through()));
+      t14 = await temper.settled(explain(broken()));
     } on temper.BrokenPromise {
       t14 = '?';
     }
     print(t14);
-    int t15;
+    String t15;
     try {
-      t15 = await temper.settled(found(_doubler, 4));
+      t15 = await temper.settled(explain(through()));
     } on temper.BrokenPromise {
-      t15 = 0;
+      t15 = '?';
     }
-    print('found $t15');
+    print(t15);
     int t16;
     try {
-      t16 = await temper.settled(found(_doubler, 5));
+      t16 = await temper.settled(found(_doubler, 4));
     } on temper.BrokenPromise {
       t16 = 0;
     }
     print('found $t16');
-    List<int> t17;
+    int t17;
     try {
-      t17 = sure(2);
-    } on Negative {
-      t17 = const <int>[];
+      t17 = await temper.settled(found(_doubler, 5));
+    } on temper.BrokenPromise {
+      t17 = 0;
     }
-    final string = 'sure ${t17.length} ';
-    List<int> t18;
+    print('found $t17');
+    String t18;
     try {
-      t18 = sure(-2);
-    } on Negative {
-      t18 = const <int>[];
+      t18 = await temper.settled(sorted(Fixed(9), _doubler));
+    } on temper.BrokenPromise {
+      t18 = '?';
     }
-    print('$string${t18.length}');
+    print(t18);
+    String t19;
+    try {
+      t19 = await temper.settled(sorted(Fixed(1), _doubler));
+    } on temper.BrokenPromise {
+      t19 = '?';
+    }
+    print(t19);
+    String t20;
+    try {
+      t20 = await temper.settled(sorted(Asked(3), _doubler));
+    } on temper.BrokenPromise {
+      t20 = '?';
+    }
+    print(t20);
+    String t21;
+    try {
+      t21 = await temper.settled(sorted(Asked(-3), _doubler));
+    } on temper.BrokenPromise {
+      t21 = '?';
+    }
+    print(t21);
+    final checker = Checker(_doubler);
+    String t22;
+    try {
+      t22 = await temper.settled(explain(checker.check(4)));
+    } on temper.BrokenPromise {
+      t22 = '?';
+    }
+    print(t22);
+    String t23;
+    try {
+      t23 = await temper.settled(explain(checker.check(50)));
+    } on temper.BrokenPromise {
+      t23 = '?';
+    }
+    print(t23);
+    String t24;
+    try {
+      t24 = await temper.settled(explain(checker.check(99)));
+    } on temper.BrokenPromise {
+      t24 = '?';
+    }
+    print(t24);
+    String t25;
+    try {
+      t25 = await temper.settled(tried(_doubler, 5));
+    } on temper.BrokenPromise {
+      t25 = '?';
+    }
+    print(t25);
+    String t26;
+    try {
+      t26 = await temper.settled(tried(_doubler, 1));
+    } on temper.BrokenPromise {
+      t26 = '?';
+    }
+    print(t26);
+    String t27;
+    try {
+      t27 = await temper.settled(tried(_doubler, -1));
+    } on temper.BrokenPromise {
+      t27 = '?';
+    }
+    print(t27);
+    int? kept;
+    try {
+      kept = await temper.settled(noted(_doubler, 3));
+    } on temper.BrokenPromise {
+      kept = null;
+    }
+    int? lost;
+    try {
+      lost = await temper.settled(noted(_doubler, -3));
+    } on temper.BrokenPromise {
+      lost = null;
+    }
+    print('${kept == null ? 0 : kept} ${lost == null ? 0 : lost}');
+    print('over ${firstOver(20)}');
+    List<int> t28;
+    try {
+      t28 = sure(2);
+    } on Negative {
+      t28 = const <int>[];
+    }
+    final string1 = 'sure ${t28.length} ';
+    List<int> t29;
+    try {
+      t29 = sure(-2);
+    } on Negative {
+      t29 = const <int>[];
+    }
+    print('$string1${t29.length}');
   });
 }

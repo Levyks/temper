@@ -233,6 +233,48 @@ function Test_.test_returns_after_an_await()
   end)
 end
 
+function Test_.test_returns_in_a_handler()
+  temper.test("returns in a handler", function(test)
+    local t = test
+    temper.test_beginawaiting(t)
+    local function fn()
+      do
+        ---@type integer
+        local n
+        ---@type integer|temper.Null
+        local held = temper.null
+        if not temper.catch(function()
+          held = soon(1):await()
+        end, temper.BrokenPromise) then
+        end
+        if temper.is_null(held) then
+          temper.test_endawaiting(t, temper.null)
+          return
+        else
+          n = held --[[@as integer]]
+        end
+        ---@type integer
+        local m
+        ---@type integer|temper.Null
+        local held2 = temper.null
+        if not temper.catch(function()
+          held2 = broken():await()
+        end, temper.BrokenPromise) then
+        end
+        if temper.is_null(held2) then
+          temper.test_endawaiting(t, temper.null)
+          return
+        else
+          m = held2 --[[@as integer]]
+        end
+        temper.test_assert(test, false, function() return "went on " .. n .. " " .. m end)
+      end
+      temper.test_endawaiting(t, temper.null)
+    end
+    temper.async(temper.adapt_generator_fn(fn))
+  end)
+end
+
 function Test_.test_awaits_in_a_loop()
   temper.test("awaits in a loop", function(test)
     local t = test

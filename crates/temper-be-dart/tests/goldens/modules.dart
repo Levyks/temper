@@ -1,10 +1,16 @@
 // ignore_for_file: dead_code, unnecessary_cast, unnecessary_non_null_assertion, unnecessary_null_comparison, unnecessary_type_check, unused_element, unused_field, unused_local_variable
 
+import 'dart:typed_data' show Uint8List;
+
+import 'package:temper_core/temper_core.dart' as temper;
+
 import 'core.dart' as core;
 import 'garage.dart' as garage2;
+import 'garage/marks.dart' as marks;
 import 'helpers.dart' as helpers;
 import 'helpers/deep.dart' as deep;
 import 'machine.dart' as machine;
+import 'parts/regex.dart' as regex;
 import 'state.dart' as state2;
 
 final class Engine {
@@ -89,6 +95,7 @@ void $init() {
   }
   _started = true;
   helpers.$init();
+  final Uint8List bytes = temper.bytesFromHex('010203');
   final int calls2 = helpers.calls;
   print(deep.greet('modules'));
   print('sum ${sum(3)}');
@@ -127,4 +134,5 @@ void $init() {
   final names = '${subject == null ? '-' : subject} ${subject2 == null ? '-' : subject2} ${subject3 == null ? '-' : subject3}';
   print('spot ${moved.x} ${moved.y} $names ${tag.with_(1)}');
   print(garage2.garage());
+  print('${regex.Wheel().spokes()} ${marks.isMagic(bytes)}');
 }

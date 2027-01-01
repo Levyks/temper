@@ -12,6 +12,9 @@ uses `temper-core` 0.0.0-alpha.0.0 {
   class Int32 {
     connected method toString(radix?: Int32): String;
   }
+  class Bytes {
+    connected operator("==") method eq(other: Bytes): Boolean;
+  }
   class Boolean {
     connected method toString~2(): String;
   }
@@ -91,7 +94,7 @@ module core in "core" {
       this.n~2 = n~3;
       this.d~2 = d~3;
     }
-    operator("==") method eq(other: Ratio): Boolean {
+    operator("==") method eq~2(other: Ratio): Boolean {
       return %Int32.eq(%Int32.mul(this.n~2, other.d~2), %Int32.mul(other.n~2, this.d~2));
     }
   }
@@ -172,6 +175,13 @@ module `parts/regex` in "parts/regex" {
     return 4;
   }
 
+  export class Wheel {
+    constructor constructor~8(): Wheel {}
+    method spokes(): Int32 {
+      return %Int32.add(wheels(), oneOrMore((upcast(Dot)): RegexNode, omitted).min);
+    }
+  }
+
   init {}
 }
 
@@ -192,7 +202,7 @@ module garage in "garage" {
 
   class Diesel extends Engine~2 {
     let n~8: Int32;
-    constructor constructor~8(n~9: Int32): Diesel {
+    constructor constructor~9(n~9: Int32): Diesel {
       this.n~8 = n~9;
     }
   }
@@ -208,20 +218,37 @@ module garage in "garage" {
   export fn garage~2(): String {
     let parts~2: Ratio = new constructor(1, 2);
     let state~3: State = new constructor~2(3);
-    return %String.cat(%String.cat(%String.cat(%String.cat(kind((upcast(new constructor~8(%Int32.add(firstId, 1)))): Engine~2), " parts "), parts~2.d~2.toString(omitted)), " state "), state~3.id.toString(omitted));
+    return %String.cat(%String.cat(%String.cat(%String.cat(kind((upcast(new constructor~9(%Int32.add(firstId, 1)))): Engine~2), " parts "), parts~2.d~2.toString(omitted)), " state "), state~3.id.toString(omitted));
   }
 
   init {}
 }
 
+module `garage/marks` in "garage/marks" {
+  let ~bytes: Bytes;
+
+  export let magic: Bytes;
+
+  export fn isMagic(bytes: Bytes): Boolean {
+    return bytes.eq(magic);
+  }
+
+  init {
+    init ~bytes = (bytes("010203")): Bytes;
+    init magic = ~bytes;
+  }
+}
+
 module modules {
   let ~console~2: Console;
+
+  let ~bytes~2: Bytes;
 
   let calls~2: Int32;
 
   class Engine~3 {
     let name~3: String;
-    constructor constructor~9(name~4: String): Engine~3 {
+    constructor constructor~10(name~4: String): Engine~3 {
       this.name~3 = name~4;
     }
   }
@@ -261,7 +288,7 @@ module modules {
 
   export class Paired extends Steps, On<Mapper<String, String, Never<Error>>> {
     let s: String;
-    constructor constructor~10(s~2: String): Paired {
+    constructor constructor~11(s~2: String): Paired {
       this.s = s~2;
     }
     method apply~7(f~5: Mapper<String, String, Never<Error>>): String {
@@ -313,23 +340,24 @@ module modules {
 
   init {
     init ~console~2 = getConsole(omitted);
+    init ~bytes~2 = (bytes("010203")): Bytes;
     init calls~2 = calls;
     init base~2 = 1;
     ~console~2.log(greet("modules"));
     ~console~2.log(%String.cat("sum ", sum(3).toString(omitted)));
     ~console~2.log(%String.cat(%String.cat(%String.cat("share ", share(7, 2).toString(omitted)), " "), intDoubled(21).toString(omitted)));
-    ~console~2.log(%String.cat(%String.cat(new constructor~9("own").name~3, ", "), describe()));
+    ~console~2.log(%String.cat(%String.cat(new constructor~10("own").name~3, ", "), describe()));
     bump();
     bump();
     ~console~2.log(%String.cat("calls ", calls~2.toString(omitted)));
     ~console~2.log(%String.cat("calls now ", bump().toString(omitted)));
     ~console~2.log(%String.cat("ruled ", ruled(4).toString(omitted)));
     init half = new constructor(1, 2);
-    ~console~2.log(%String.cat(%String.cat(%String.cat(%String.cat(half.eq(new constructor(2, 4)).toString~2(), " "), ((value { let ~left: Ratio? = ratioOf(3, 6); (if (isNull(~left)) false else ((nonNull(~left)): Ratio).eq(half)): Boolean }): Boolean).toString~2()), " "), %Boolean.not((value { let ~left~2: Ratio = half; let ~right: Ratio? = ratioOf(1, 0); (if (isNull(~right)) false else ~left~2.eq((nonNull(~right)): Ratio)): Boolean }): Boolean).toString~2()));
+    ~console~2.log(%String.cat(%String.cat(%String.cat(%String.cat(half.eq~2(new constructor(2, 4)).toString~2(), " "), ((value { let ~left: Ratio? = ratioOf(3, 6); (if (isNull(~left)) false else ((nonNull(~left)): Ratio).eq~2(half)): Boolean }): Boolean).toString~2()), " "), %Boolean.not((value { let ~left~2: Ratio = half; let ~right: Ratio? = ratioOf(1, 0); (if (isNull(~right)) false else ~left~2.eq~2((nonNull(~right)): Ratio)): Boolean }): Boolean).toString~2()));
     init tripled = (fn ~fn~7(x~13: String): String {
       return %String.cat(x~13, "t");
     }): Mapper<String, String, Never<Error>>;
-    init paired = new constructor~10("a");
+    init paired = new constructor~11("a");
     init added = paired.apply~7((fn ~fn~8(x~14: String): String {
       return %String.cat(x~14, "5");
     }): Mapper<String, String, Never<Error>>);
@@ -340,6 +368,7 @@ module modules {
     init names = %String.cat(%String.cat(%String.cat(%String.cat((value { let subject: String? = tag.name; (if (isNull(subject)) "-" else (nonNull(subject)): String): String }): String, " "), (value { let subject~2: String? = both.first; (if (isNull(subject~2)) "-" else (nonNull(subject~2)): String): String }): String), " "), (value { let subject~3: String? = both.second; (if (isNull(subject~3)) "-" else (nonNull(subject~3)): String): String }): String);
     ~console~2.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat("spot ", moved.x~6.toString(omitted)), " "), moved.y.toString(omitted)), " "), names), " "), tag.with(1).toString(omitted)));
     ~console~2.log(garage~2());
+    ~console~2.log(%String.cat(%String.cat(new constructor~8().spokes().toString(omitted), " "), isMagic(~bytes~2).toString~2()));
   }
 }
 

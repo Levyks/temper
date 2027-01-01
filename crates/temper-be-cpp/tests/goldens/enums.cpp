@@ -139,6 +139,7 @@ struct Described;
 struct Level;
 struct Word;
 struct Side;
+struct Gear;
 
 struct Described : public virtual temper::core::AnyValueBase {
   virtual temper::core::Str describe() const = 0;
@@ -205,6 +206,25 @@ struct Side : public std::enable_shared_from_this<Side> {
   static std::shared_ptr<Side> const & Right();
   static std::shared_ptr<Side> make(int32_t ordinal, temper::core::Str const & name);
   bool eq(std::shared_ptr<Side> const & other) const;
+  int32_t get_ordinal() const;
+  temper::core::Str get_name() const;
+};
+
+struct Gear : public std::enable_shared_from_this<Gear> {
+ private:
+  struct temper_statics {
+    static temper::core::GlobalSlot<std::shared_ptr<Gear>> Park;
+    static temper::core::GlobalSlot<std::shared_ptr<Gear>> Drive;
+  };
+  friend void global_init_init();
+
+ public:
+  int32_t ordinal;
+  temper::core::Str name;
+  static std::shared_ptr<Gear> const & Park();
+  static std::shared_ptr<Gear> const & Drive();
+  static std::shared_ptr<Gear> make(int32_t ordinal, temper::core::Str const & name);
+  bool eq(std::shared_ptr<Gear> const & other) const;
   int32_t get_ordinal() const;
   temper::core::Str get_name() const;
 };
@@ -378,6 +398,39 @@ static core::Str local() {
   return Side::Left()->name + " " + std::to_string(Side::Right()->ordinal);
 }
 
+core::GlobalSlot<std::shared_ptr<Gear>> Gear::temper_statics::Park;
+
+std::shared_ptr<Gear> const & Gear::Park() {
+  global_init_init();
+  return Gear::temper_statics::Park.value;
+}
+
+core::GlobalSlot<std::shared_ptr<Gear>> Gear::temper_statics::Drive;
+
+std::shared_ptr<Gear> const & Gear::Drive() {
+  global_init_init();
+  return Gear::temper_statics::Drive.value;
+}
+
+std::shared_ptr<Gear> Gear::make(int32_t ordinal, core::Str const & name) {
+  std::shared_ptr<Gear> self = std::make_shared<Gear>();
+  self->ordinal = ordinal;
+  self->name = name;
+  return self;
+}
+
+bool Gear::eq(std::shared_ptr<Gear> const & other) const {
+  return this->ordinal == other->ordinal;
+}
+
+int32_t Gear::get_ordinal() const {
+  return this->ordinal;
+}
+
+core::Str Gear::get_name() const {
+  return this->name;
+}
+
 void global_init_init() {
   core::init_once([] {
     Level::temper_statics::Low.construct();
@@ -389,6 +442,8 @@ void global_init_init() {
     Word::temper_statics::Self.construct();
     Side::temper_statics::Left.construct();
     Side::temper_statics::Right.construct();
+    Gear::temper_statics::Park.construct();
+    Gear::temper_statics::Drive.construct();
     global_init_link();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
     Level::temper_statics::Low.value = Level::make(0, TEMPER_STR("Low"));
@@ -400,6 +455,8 @@ void global_init_init() {
     Word::temper_statics::Self.value = Word::make(3, TEMPER_STR("Self"));
     Side::temper_statics::Left.value = Side::make(0, TEMPER_STR("Left"));
     Side::temper_statics::Right.value = Side::make(1, TEMPER_STR("Right"));
+    Gear::temper_statics::Park.value = Gear::make(0, TEMPER_STR("Park"));
+    Gear::temper_statics::Drive.value = Gear::make(1, TEMPER_STR("Drive"));
     std::shared_ptr<std::vector<std::shared_ptr<Level>>> levels = core::List::make<std::shared_ptr<Level>>(Level::temper_statics::High.value, Level::temper_statics::Low.value);
     core::Console::log(console, core::List::join(levels, TEMPER_STR(" "), [](std::shared_ptr<Level> l) -> core::Str { return l->name + "=" + std::to_string(l->ordinal); }));
     core::Console::log(console, core::Boolean::toString(core::List::get<std::shared_ptr<Level>>(levels, 1)->eq(Level::temper_statics::Low.value)) + " " + core::Boolean::toString(core::List::get<std::shared_ptr<Level>>(levels, 0)->eq(Level::temper_statics::Low.value)) + " " + core::Boolean::toString(!core::List::get<std::shared_ptr<Level>>(levels, 0)->eq(Level::temper_statics::Low.value)));
@@ -410,6 +467,7 @@ void global_init_init() {
     std::shared_ptr<LinkStep> missing = LinkStep::fromCode(9);
     core::Console::log(console, (found != nullptr ? found->name : TEMPER_STR("?")) + " " + core::Boolean::toString(missing == nullptr));
     core::Console::log(console, Word::temper_statics::None.value->name + " " + std::to_string(Word::temper_statics::Default.value->ordinal) + " " + core::Boolean::toString(Word::temper_statics::True.value->eq(Word::temper_statics::Self.value)) + " " + local());
+    core::Console::log(console, core::Boolean::toString(Gear::temper_statics::Park.value->eq(Gear::temper_statics::Drive.value)));
   });
 }
 

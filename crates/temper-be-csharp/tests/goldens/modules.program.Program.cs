@@ -18,6 +18,7 @@ static class Program
             RuntimeHelpers.RunClassConstructor(typeof(Modules.Parts.Regex.RegexGlobal).TypeHandle);
             RuntimeHelpers.RunClassConstructor(typeof(Modules.Machine.MachineGlobal).TypeHandle);
             RuntimeHelpers.RunClassConstructor(typeof(Modules.Garage.GarageGlobal).TypeHandle);
+            RuntimeHelpers.RunClassConstructor(typeof(Modules.Garage.Marks.MarksGlobal).TypeHandle);
             RuntimeHelpers.RunClassConstructor(typeof(Modules.ModulesGlobal).TypeHandle);
         }
         finally

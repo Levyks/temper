@@ -228,6 +228,40 @@ class TestTestAsync(TestCase):
                     t2.end_awaiting(str(e))
             async_launch(fn)
 
+    def test_returns_in_a_handler(self, /) -> None:
+        'returns in a handler'
+        test: Test = Test()
+        with end_test(test):
+            t = test
+            t.begin_awaiting()
+            @adapt_generator_factory
+            def fn(do_await: Callable[[Future[Any]], Any], /) -> Generator[Any, Any, None]:
+                n: int
+                held: int | None = None
+                try:
+                    held = yield do_await(_soon(1))
+                except BrokenPromise:
+                    pass
+                if held is None:  # pyright: ignore[reportUnnecessaryComparison]
+                    t.end_awaiting(None)
+                    return
+                else:
+                    n = held
+                m: int
+                held = None
+                try:
+                    held = yield do_await(_broken())
+                except BrokenPromise:
+                    pass
+                if held is None:  # pyright: ignore[reportUnnecessaryComparison]
+                    t.end_awaiting(None)
+                    return
+                else:
+                    m = held
+                test.assert_(False, lambda: f'went on {n} {m}')
+                t.end_awaiting(None)
+            async_launch(fn)
+
     def test_awaits_in_a_loop(self, /) -> None:
         'awaits in a loop'
         test: Test = Test()

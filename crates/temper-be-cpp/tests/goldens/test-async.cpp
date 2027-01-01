@@ -42,6 +42,7 @@ void waitsOnNothing(std::shared_ptr<temper_std::Test> const & test);
 void ownFailureWins(std::shared_ptr<temper_std::Test> const & test);
 void awaits(std::shared_ptr<temper_std::Test> const & test);
 void returnsAfterAnAwait(std::shared_ptr<temper_std::Test> const & t);
+void returnsInAHandler(std::shared_ptr<temper_std::Test> const & test);
 void awaitsInALoop(std::shared_ptr<temper_std::Test> const & test);
 void failsAfterAnAwait(std::shared_ptr<temper_std::Test> const & test);
 void failsHardAfterAnAwait(std::shared_ptr<temper_std::Test> const & test);
@@ -55,6 +56,7 @@ void neverEnds(std::shared_ptr<temper_std::Test> const & test);
 // init.cpp
 #include <test-async/init.hpp>
 
+#include <temper-core/nullable_param.hpp>
 #include <temper-core/base_types.hpp>
 #include <temper-core/list.hpp>
 #include <temper-core/int.hpp>
@@ -534,6 +536,88 @@ void returnsAfterAnAwait(std::shared_ptr<temper_std::Test> const & t) {
   core::async_run(fn);
 }
 
+void returnsInAHandler(std::shared_ptr<temper_std::Test> const & test) {
+  std::shared_ptr<temper_std::Test> t = test;
+  t->beginAwaiting();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> n = std::make_shared<int32_t>(0);
+    std::shared_ptr<core::NullableParam<int32_t>> held = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<int32_t> m = std::make_shared<int32_t>(0);
+    std::shared_ptr<core::NullableParam<int32_t>> held2 = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited2 = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0:
+            *held = nullptr;
+            *caseIndex = 2;
+            break;
+          case 1:
+            if ((*held) == nullptr) {
+              t->endAwaiting(nullptr);
+              return core::doneResult();
+            } else {
+              *n = (*held).value;
+            }
+            *held2 = nullptr;
+            *caseIndex = 5;
+            break;
+          case 2:
+            *awaited = soon(1);
+            *caseIndex = 3;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 3: {
+            auto Result = core::get_promise_result_sync((*awaited));
+            if (Result.has_value()) {
+              *held = *Result;
+            } else {
+              *caseIndex = 1;
+              continue;
+            }
+            *caseIndex = 1;
+            break;
+          }
+          case 4:
+            if ((*held2) == nullptr) {
+              t->endAwaiting(nullptr);
+              return core::doneResult();
+            } else {
+              *m = (*held2).value;
+            }
+            test->assert_(false, [=]() -> core::Expected<core::Str, core::Never> { return "went on " + std::to_string((*n)) + " " + std::to_string((*m)); });
+            t->endAwaiting(nullptr);
+            return core::doneResult();
+          case 5:
+            *awaited2 = broken();
+            *caseIndex = 6;
+            core::awake_upon((*awaited2), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 6: {
+            auto Result2 = core::get_promise_result_sync((*awaited2));
+            if (Result2.has_value()) {
+              *held2 = *Result2;
+            } else {
+              *caseIndex = 4;
+              continue;
+            }
+            *caseIndex = 4;
+            break;
+          }
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+}
+
 void awaitsInALoop(std::shared_ptr<temper_std::Test> const & test) {
   std::shared_ptr<temper_std::Test> t = test;
   t->beginAwaiting();
@@ -986,6 +1070,15 @@ int main() {
       {"returns after an await", [] {
         auto test = temper_std::Test::make();
         test_async::returnsAfterAnAwait(test);
+        test->finishAwaiting();
+        auto messages = test->messagesCombined();
+        return temper::core::TestOutcome{
+            test->get_passing(),
+            temper::core::is_null(messages) ? std::string() : temper::core::Str(messages).str()};
+      }},
+      {"returns in a handler", [] {
+        auto test = temper_std::Test::make();
+        test_async::returnsInAHandler(test);
         test->finishAwaiting();
         auto messages = test->messagesCombined();
         return temper::core::TestOutcome{

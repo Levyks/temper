@@ -424,6 +424,8 @@ void global_init_state() {
 #pragma once
 
 #include <cstdint>
+#include <memory>
+#include <std/regex.hpp>
 
 namespace modules {
 
@@ -432,6 +434,13 @@ namespace modules {
 // optional.
 void global_init_regex();
 
+struct Wheel;
+
+struct Wheel : public std::enable_shared_from_this<Wheel> {
+  static std::shared_ptr<Wheel> make();
+  int32_t spokes() const;
+};
+
 int32_t wheels();
 
 }  // namespace modules
@@ -439,13 +448,34 @@ int32_t wheels();
 // parts/regex.cpp
 #include <modules/parts/regex.hpp>
 
+#include <temper-core/module_init.hpp>
+#include <temper-core/casting.hpp>
+#include <temper-core/int.hpp>
+
 namespace modules {
 
+namespace core = temper::core;
+
 int32_t wheels() {
+  global_init_regex();
   return 4;
 }
 
-void global_init_regex() {}
+std::shared_ptr<Wheel> Wheel::make() {
+  global_init_regex();
+  std::shared_ptr<Wheel> self = std::make_shared<Wheel>();
+  return self;
+}
+
+int32_t Wheel::spokes() const {
+  return core::Int::add(wheels(), temper_std::oneOrMore(core::to_base<temper_std::RegexNode>(temper_std::temper_globals::Dot.value))->min);
+}
+
+void global_init_regex() {
+  core::init_once([] {
+    temper_std::global_init_regex();
+  });
+}
 
 }  // namespace modules
 
@@ -579,6 +609,69 @@ void global_init_garage() {
 
 }  // namespace modules
 
+// garage/marks.hpp
+#pragma once
+
+#include <temper-core/module_init.hpp>
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace modules {
+
+// Runs the module's top level, once. Exported functions, constructors,
+// static functions, and accessors run it first, so calling it is
+// optional.
+void global_init_marks();
+
+// Storage, which the library reads and its init sets; read values
+// through the accessors below.
+namespace temper_globals {
+extern temper::core::GlobalSlot<std::shared_ptr<std::vector<uint8_t> const>> magic;
+}  // namespace temper_globals
+
+std::shared_ptr<std::vector<uint8_t> const> const & magic();
+
+bool isMagic(std::shared_ptr<std::vector<uint8_t> const> const & bytes);
+
+}  // namespace modules
+
+// garage/marks.cpp
+#include <modules/garage/marks.hpp>
+
+#include <temper-core/bytes.hpp>
+#include <initializer_list>
+
+namespace modules {
+
+namespace core = temper::core;
+
+namespace temper_globals {
+
+core::GlobalSlot<std::shared_ptr<std::vector<uint8_t> const>> magic;
+
+}  // namespace temper_globals
+
+std::shared_ptr<std::vector<uint8_t> const> const & magic() {
+  global_init_marks();
+  return temper_globals::magic.value;
+}
+
+bool isMagic(std::shared_ptr<std::vector<uint8_t> const> const & bytes) {
+  global_init_marks();
+  return core::Bytes::eq(bytes, temper_globals::magic.value);
+}
+
+void global_init_marks() {
+  core::init_once([] {
+    temper_globals::magic.construct();
+    std::shared_ptr<std::vector<uint8_t> const> bytes = std::make_shared<std::vector<uint8_t> const>(std::initializer_list<uint8_t>{1, 2, 3});
+    temper_globals::magic.value = bytes;
+  });
+}
+
+}  // namespace modules
+
 // init.hpp
 #pragma once
 
@@ -593,8 +686,10 @@ void global_init_garage() {
 #include <modules/helpers.hpp>
 #include <modules/core.hpp>
 #include <modules/state.hpp>
+#include <modules/parts/regex.hpp>
 #include <modules/machine.hpp>
 #include <modules/garage.hpp>
+#include <modules/garage/marks.hpp>
 
 namespace modules {
 
@@ -669,7 +764,9 @@ temper::core::Str viaOn(std::shared_ptr<On<T>> const & a, T f) {
 #include <temper-core/boolean.hpp>
 #include <temper-core/int.hpp>
 #include <temper-core/console.hpp>
+#include <initializer_list>
 #include <string>
+#include <vector>
 
 namespace modules {
 
@@ -749,9 +846,12 @@ void global_init_init() {
     global_init_helpers();
     global_init_core();
     global_init_state();
+    global_init_regex();
     global_init_machine();
     global_init_garage();
+    global_init_marks();
     std::shared_ptr<core::Console::Type> console2 = core::Console::get_console();
+    std::shared_ptr<std::vector<uint8_t> const> bytes2 = std::make_shared<std::vector<uint8_t> const>(std::initializer_list<uint8_t>{1, 2, 3});
     int32_t calls2 = temper_globals::calls.value;
     temper_globals::base2.value = 1;
     core::Console::log(console2, modules::greet(TEMPER_STR("modules")));
@@ -791,6 +891,8 @@ void global_init_init() {
     core::Str names = (subject == nullptr ? TEMPER_STR("-") : subject.value) + " " + (subject2 == nullptr ? TEMPER_STR("-") : subject2.value) + " " + (subject3 == nullptr ? TEMPER_STR("-") : subject3.value);
     core::Console::log(console2, "spot " + std::to_string(moved->x) + " " + std::to_string(moved->y) + " " + names + " " + std::to_string(tag->with(1)));
     core::Console::log(console2, garage());
+    int32_t int32 = Wheel::make()->spokes();
+    core::Console::log(console2, std::to_string(int32) + " " + core::Boolean::toString(modules::isMagic(bytes2)));
   });
 }
 
@@ -844,6 +946,7 @@ void global_init_client() {
 #include "modules/parts/regex.hpp"
 #include "modules/machine.hpp"
 #include "modules/garage.hpp"
+#include "modules/garage/marks.hpp"
 #include "modules/init.hpp"
 #include "modules/client.hpp"
 #include "temper-core/stack_trace.hpp"
@@ -857,6 +960,7 @@ int main() {
   modules::global_init_regex();
   modules::global_init_machine();
   modules::global_init_garage();
+  modules::global_init_marks();
   modules::global_init_init();
   modules::global_init_client();
 }
@@ -874,7 +978,7 @@ if(NOT TARGET std)
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../std ${CMAKE_CURRENT_BINARY_DIR}/std)
 endif()
 
-add_library(modules helpers/deep.cpp helpers.cpp core.cpp state.cpp parts/regex.cpp machine.cpp garage.cpp init.cpp client.cpp)
+add_library(modules helpers/deep.cpp helpers.cpp core.cpp state.cpp parts/regex.cpp machine.cpp garage.cpp garage/marks.cpp init.cpp client.cpp)
 target_include_directories(modules PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(modules PUBLIC Threads::Threads std)
 

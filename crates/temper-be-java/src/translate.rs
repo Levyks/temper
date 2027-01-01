@@ -202,6 +202,8 @@ pub struct Whole {
     late: HashSet<DeclId>,
     /// Locals that lambdas capture, which Java needs final.
     captured: HashSet<DeclId>,
+    /// Other libraries' fields that only their accessors reach.
+    behind_accessors: HashSet<DeclId>,
 }
 
 impl Whole {
@@ -222,6 +224,10 @@ impl Whole {
                 .filter(|&d| p.decls.get(d).kind == DeclKind::Lambda)
                 .flat_map(|d| p.decls.captures(d).to_vec())
                 .collect(),
+            behind_accessors: temper_tmpl::boundary::fields_behind_accessors(
+                p,
+                crate::connected::BOUNDARY,
+            ),
         }
     }
 }
@@ -610,7 +616,9 @@ impl<'a> Translator<'a> {
         if same_package {
             return simple.to_string();
         }
+        // An import would hide a class of this package.
         let clash = simple == self.class
+            || self.in_package(simple)
             || (self.imports.iter())
                 .any(|i| i != qualified && i.rsplit('.').next() == Some(simple));
         if clash {
@@ -619,6 +627,28 @@ impl<'a> Translator<'a> {
             self.import(qualified);
             simple.to_string()
         }
+    }
+
+    /// Whether the package has a class of this name: one of its modules'
+    /// own, or their statics' or tests'.
+    fn in_package(&self, simple: &str) -> bool {
+        let p = self.p;
+        let modules = p
+            .modules
+            .iter()
+            .filter(|m| module_package(p, m.decl) == self.package);
+        modules.into_iter().any(|m| {
+            let (_, base) = module_names(p, m.decl);
+            simple
+                .strip_prefix(base.as_str())
+                .is_some_and(|s| matches!(s, "Global" | "Test"))
+                || m.items.iter().any(|&item| match p.nodes.get(item) {
+                    Node::Class { decl, .. } | Node::Interface { decl, .. } => {
+                        self.name(decl) == simple
+                    }
+                    _ => false,
+                })
+        })
     }
 
     /// A module-level declaration, as the code reaches it: through the
@@ -1260,6 +1290,12 @@ impl<'a> Translator<'a> {
                 let mut object_expr = self.expr(object)?;
                 if self.needs_stmts(value) && !stable(p, object) {
                     object_expr = self.spill(object, object_expr)?;
+                }
+                if self.whole.behind_accessors.contains(&field) {
+                    let setter = classes::setter_name(&self.name(field));
+                    let value = self.expr(value)?;
+                    self.emit(out, Stmt::Expr(object_expr.method(setter, vec![value])));
+                    return Ok(());
                 }
                 let target = object_expr.member(self.name(field));
                 let into = Place::Field(target, p.decls.get(field).ty);
@@ -2030,6 +2066,11 @@ impl<'a> Translator<'a> {
                     "key" => "getKey",
                     _ => "getValue",
                 };
+                self.expr(object)?.method(getter, Vec::new())
+            }
+            // Another library's, private there behind a getter that copies.
+            Node::GetField { field, object } if self.whole.behind_accessors.contains(&field) => {
+                let getter = classes::getter_name(&self.name(field), false);
                 self.expr(object)?.method(getter, Vec::new())
             }
             Node::GetField { field, object } => self.expr(object)?.member(self.name(field)),

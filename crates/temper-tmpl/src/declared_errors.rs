@@ -555,8 +555,9 @@ pub fn join(p: &Program, root: Option<DeclId>, fails: &[TypeId]) -> Option<TypeI
         return Some(first);
     }
     let fits_all = |ty: TypeId| fails.iter().all(|&f| crate::analysis::is_subtype(p, f, ty));
-    let candidates = nominal_decl(p, first).map_or(Vec::new(), |d| ancestors(p, d));
-    for decl in candidates {
+    let itself = nominal_decl(p, first);
+    let above = itself.map_or(Vec::new(), |d| ancestors(p, d));
+    for decl in itself.into_iter().chain(above) {
         let ty = p.decls.get(decl).ty;
         if is_error_decl(p, root, decl) && fits_all(ty) {
             return Some(ty);

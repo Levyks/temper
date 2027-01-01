@@ -13,6 +13,7 @@ import temper.core.Generator.DoneResult;
 import temper.core.Generator.Result;
 import temper.core.Generator.ValueResult;
 import temper.core.LateInit;
+import temper.core.Nullable;
 import temper.std.testing.Test;
 
 public final class TestAsyncTest {
@@ -674,6 +675,120 @@ public final class TestAsyncTest {
             throw e2;
         } finally {
             Core.endTest(failure2, t::softFailToHard);
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    public void returnsInAHandler() {
+        Test test = new Test();
+        Throwable failure = null;
+        try {
+            Test t = test;
+            t.beginAwaiting();
+            Supplier<Generator<Optional<? super Object>>> fn = () -> {
+                class CaseIndexCell {
+                    int value;
+                }
+                final CaseIndexCell caseIndex = new CaseIndexCell();
+                caseIndex.value = 0;
+                class NCell {
+                    int value;
+                }
+                final NCell n = new NCell();
+                n.value = 0;
+                class HeldCell {
+                    @Nullable Integer value;
+                }
+                final HeldCell held = new HeldCell();
+                held.value = null;
+                class MCell {
+                    int value;
+                }
+                final MCell m = new MCell();
+                m.value = 0;
+                class Held2Cell {
+                    @Nullable Integer value;
+                }
+                final Held2Cell held2 = new Held2Cell();
+                held2.value = null;
+                class AwaitedCell {
+                    @LateInit CompletableFuture<Integer> value;
+                }
+                final AwaitedCell awaited = new AwaitedCell();
+                class Awaited2Cell {
+                    @LateInit CompletableFuture<Integer> value;
+                }
+                final Awaited2Cell awaited2 = new Awaited2Cell();
+                Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
+                    while (true) {
+                        int caseIndexLocal = caseIndex.value;
+                        caseIndex.value = -1;
+                        switch (caseIndexLocal) {
+                            case 0:
+                                held.value = null;
+                                caseIndex.value = 2;
+                                break;
+                            case 1:
+                                if (held.value == null) {
+                                    t.endAwaiting(null);
+                                    return DoneResult.get();
+                                } else {
+                                    n.value = Core.requireNonNull(held.value);
+                                }
+                                held2.value = null;
+                                caseIndex.value = 5;
+                                break;
+                            case 2:
+                                awaited.value = soon(1);
+                                caseIndex.value = 3;
+                                Core.awakeUpon(awaited.value, generator);
+                                return new ValueResult<>(Optional.empty());
+                            case 3:
+                                try {
+                                    held.value = Core.getPromiseResult(awaited.value);
+                                } catch (BrokenPromise ignored) {
+                                    caseIndex.value = 1;
+                                    continue;
+                                }
+                                caseIndex.value = 1;
+                                break;
+                            case 4:
+                                if (held2.value == null) {
+                                    t.endAwaiting(null);
+                                    return DoneResult.get();
+                                } else {
+                                    m.value = Core.requireNonNull(held2.value);
+                                }
+                                test.assert_(false, () -> "went on " + n.value + " " + m.value);
+                                t.endAwaiting(null);
+                                return DoneResult.get();
+                            case 5:
+                                awaited2.value = broken();
+                                caseIndex.value = 6;
+                                Core.awakeUpon(awaited2.value, generator);
+                                return new ValueResult<>(Optional.empty());
+                            case 6:
+                                try {
+                                    held2.value = Core.getPromiseResult(awaited2.value);
+                                } catch (BrokenPromise ignored2) {
+                                    caseIndex.value = 4;
+                                    continue;
+                                }
+                                caseIndex.value = 4;
+                                break;
+                            default:
+                                return DoneResult.get();
+                        }
+                    }
+                };
+                return Core.safeAdaptGeneratorFn(convertedCoroutine::apply);
+            };
+            Core.runAsync(fn);
+        } catch (Throwable e) {
+            failure = e;
+            throw e;
+        } finally {
+            Core.endTest(failure, test::softFailToHard);
         }
     }
 

@@ -9,6 +9,7 @@ import java.util.logging.Logger;
 import temper.core.BrokenPromise;
 import temper.core.Core;
 import temper.core.Core.Console;
+import temper.core.CoreException;
 import temper.core.Generator;
 import temper.core.Generator.DoneResult;
 import temper.core.Generator.Result;
@@ -242,6 +243,186 @@ public final class AsyncFunctionsGlobal {
         return done;
     }
 
+    static int half(int n) throws Negative {
+        if (n < 0) {
+            throw new Negative(n);
+        }
+        return n / 2;
+    }
+
+    static CompletableFuture<String> sorted(Source source, Port port) {
+        CompletableFuture<String> done = new CompletableFuture<>();
+        Supplier<Generator<Optional<? super Object>>> fn = () -> {
+            class CaseIndexCell {
+                int value;
+            }
+            final CaseIndexCell caseIndex = new CaseIndexCell();
+            caseIndex.value = 0;
+            class ValueCell {
+                @LateInit String value;
+            }
+            final ValueCell value = new ValueCell();
+            value.value = "";
+            class FirstCell {
+                int value;
+            }
+            final FirstCell first = new FirstCell();
+            first.value = 0;
+            class NCell {
+                int value;
+            }
+            final NCell n = new NCell();
+            n.value = 0;
+            class ECell {
+                @LateInit RuntimeException value;
+            }
+            final ECell e = new ECell();
+            class AwaitedCell {
+                @LateInit CompletableFuture<Integer> value;
+            }
+            final AwaitedCell awaited = new AwaitedCell();
+            Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
+                while (true) {
+                    int caseIndexLocal = caseIndex.value;
+                    caseIndex.value = -1;
+                    switch (caseIndexLocal) {
+                        case 0:
+                            awaited.value = port.ask(1);
+                            caseIndex.value = 2;
+                            Core.awakeUpon(awaited.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 1:
+                            Core.breakWith(done, e.value);
+                            caseIndex.value = -1;
+                            break;
+                        case 2:
+                            try {
+                                first.value = Core.getPromiseResult(awaited.value);
+                                if (source instanceof Fixed) {
+                                    n.value = ((Fixed) source).n;
+                                    if (n.value > first.value) {
+                                        done.complete("high");
+                                        return DoneResult.get();
+                                    }
+                                    value.value = "low " + n.value;
+                                } else {
+                                    value.value = source instanceof Asked ? "half " + half(((Asked) source).n) : Core.throwAssertionError("panic");
+                                }
+                                done.complete(value.value);
+                            } catch (CoreException | AskException failure) {
+                                e.value = failure;
+                                caseIndex.value = 1;
+                                continue;
+                            }
+                            caseIndex.value = -1;
+                            break;
+                        default:
+                            return DoneResult.get();
+                    }
+                }
+            };
+            return Core.safeAdaptGeneratorFn(convertedCoroutine::apply);
+        };
+        Core.runAsync(fn);
+        return done;
+    }
+
+    static int any(int n) throws AskException {
+        if (n > 90) {
+            throw new Negative(n);
+        }
+        return n;
+    }
+
+    static CompletableFuture<@Nullable Integer> noted(Port port, int n) {
+        CompletableFuture<@Nullable Integer> done = new CompletableFuture<>();
+        Supplier<Generator<Optional<? super Object>>> fn = () -> {
+            class CaseIndexCell {
+                int value;
+            }
+            final CaseIndexCell caseIndex = new CaseIndexCell();
+            caseIndex.value = 0;
+            class ValueCell {
+                @Nullable Integer value;
+            }
+            final ValueCell value = new ValueCell();
+            value.value = null;
+            class GotCell {
+                @Nullable Integer value;
+            }
+            final GotCell got = new GotCell();
+            got.value = null;
+            class E2Cell {
+                @LateInit Negative value;
+            }
+            final E2Cell e2 = new E2Cell();
+            class ECell {
+                @LateInit BrokenPromise value;
+            }
+            final ECell e = new ECell();
+            class AwaitedCell {
+                @LateInit CompletableFuture<Integer> value;
+            }
+            final AwaitedCell awaited = new AwaitedCell();
+            Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
+                while (true) {
+                    int caseIndexLocal = caseIndex.value;
+                    caseIndex.value = -1;
+                    switch (caseIndexLocal) {
+                        case 0:
+                            awaited.value = port.ask(n);
+                            caseIndex.value = 4;
+                            Core.awakeUpon(awaited.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 1:
+                            Core.breakWith(done, e2.value);
+                            caseIndex.value = -1;
+                            break;
+                        case 2:
+                            try {
+                                console.log("noted");
+                                throw Core.withCause(new Negative(-2), e.value);
+                            } catch (Negative failure) {
+                                e2.value = failure;
+                                caseIndex.value = 1;
+                                continue;
+                            }
+                        case 3:
+                            value.value = got.value;
+                            done.complete(value.value);
+                            caseIndex.value = -1;
+                            break;
+                        case 4:
+                            try {
+                                got.value = Core.getPromiseResult(awaited.value);
+                            } catch (BrokenPromise failure) {
+                                e.value = failure;
+                                caseIndex.value = 2;
+                                continue;
+                            }
+                            caseIndex.value = 3;
+                            break;
+                        default:
+                            return DoneResult.get();
+                    }
+                }
+            };
+            return Core.safeAdaptGeneratorFn(convertedCoroutine::apply);
+        };
+        Core.runAsync(fn);
+        return done;
+    }
+
+    static int firstOver(int limit) {
+        int i = 1;
+        while (true) {
+            if (i > limit) {
+                return i;
+            }
+            i = i * 2;
+        }
+    }
+
     static CompletableFuture<Integer> total(Port port) {
         CompletableFuture<Integer> done = new CompletableFuture<>();
         Supplier<Generator<Optional<? super Object>>> fn = () -> {
@@ -428,13 +609,6 @@ public final class AsyncFunctionsGlobal {
         };
         Core.runAsync(fn);
         return done;
-    }
-
-    static int half(int n) throws Negative {
-        if (n < 0) {
-            throw new Negative(n);
-        }
-        return n / 2;
     }
 
     static CompletableFuture<Integer> halved(int n) {
@@ -782,6 +956,182 @@ public final class AsyncFunctionsGlobal {
         return done;
     }
 
+    static CompletableFuture<String> tried(Port port, int n) {
+        CompletableFuture<String> done = new CompletableFuture<>();
+        Supplier<Generator<Optional<? super Object>>> fn = () -> {
+            class CaseIndexCell {
+                int value;
+            }
+            final CaseIndexCell caseIndex = new CaseIndexCell();
+            caseIndex.value = 0;
+            class ValueCell {
+                @LateInit String value;
+            }
+            final ValueCell value = new ValueCell();
+            value.value = "";
+            class GotCell {
+                int value;
+            }
+            final GotCell got = new GotCell();
+            got.value = 0;
+            class CaughtCell {
+                @Nullable BrokenPromise value;
+            }
+            final CaughtCell caught = new CaughtCell();
+            caught.value = null;
+            class HeldCell {
+                @Nullable Integer value;
+            }
+            final HeldCell held = new HeldCell();
+            held.value = null;
+            class ECell {
+                @LateInit BrokenPromise value;
+            }
+            final ECell e = new ECell();
+            class PartCell {
+                int value;
+            }
+            final PartCell part = new PartCell();
+            part.value = 0;
+            class Caught2Cell {
+                @Nullable Negative value;
+            }
+            final Caught2Cell caught2 = new Caught2Cell();
+            caught2.value = null;
+            class Held2Cell {
+                @Nullable Integer value;
+            }
+            final Held2Cell held2 = new Held2Cell();
+            held2.value = null;
+            class E2Cell {
+                @LateInit Negative value;
+            }
+            final E2Cell e2 = new E2Cell();
+            class MoreCell {
+                int value;
+            }
+            final MoreCell more = new MoreCell();
+            more.value = 0;
+            class E4Cell {
+                @LateInit Negative value;
+            }
+            final E4Cell e4 = new E4Cell();
+            class FailureCell {
+                @LateInit BrokenPromise value;
+            }
+            final FailureCell failure = new FailureCell();
+            class AwaitedCell {
+                @LateInit CompletableFuture<Integer> value;
+            }
+            final AwaitedCell awaited = new AwaitedCell();
+            Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
+                while (true) {
+                    int caseIndexLocal = caseIndex.value;
+                    caseIndex.value = -1;
+                    switch (caseIndexLocal) {
+                        case 0:
+                            caught.value = null;
+                            held.value = null;
+                            caseIndex.value = 4;
+                            break;
+                        case 1:
+                            Core.breakWith(done, e4.value);
+                            caseIndex.value = -1;
+                            break;
+                        case 2:
+                            caught.value = Core.requireNonNull(failure.value);
+                            caseIndex.value = 3;
+                            break;
+                        case 3:
+                            if (held.value == null) {
+                                caseIndex.value = 6;
+                            } else {
+                                caseIndex.value = 8;
+                            }
+                            break;
+                        case 4:
+                            awaited.value = port.ask(n);
+                            caseIndex.value = 5;
+                            Core.awakeUpon(awaited.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 5:
+                            try {
+                                held.value = Core.getPromiseResult(awaited.value);
+                            } catch (BrokenPromise failure2) {
+                                failure.value = failure2;
+                                caseIndex.value = 2;
+                                continue;
+                            }
+                            caseIndex.value = 3;
+                            break;
+                        case 6:
+                            e.value = Core.requireNonNull(caught.value);
+                            done.complete("no: " + why(e.value));
+                            return DoneResult.get();
+                        case 7:
+                            caught2.value = null;
+                            held2.value = null;
+                            try {
+                                held2.value = half(got.value - 8);
+                            } catch (Negative failure2) {
+                                caught2.value = failure2;
+                            }
+                            if (held2.value == null) {
+                                caseIndex.value = 9;
+                            } else {
+                                caseIndex.value = 11;
+                            }
+                            break;
+                        case 8:
+                            got.value = Core.requireNonNull(held.value);
+                            caseIndex.value = 7;
+                            break;
+                        case 9:
+                            e2.value = Core.requireNonNull(caught2.value);
+                            done.complete("low " + e2.value.n);
+                            return DoneResult.get();
+                        case 10:
+                            try {
+                                try {
+                                    more.value = half(part.value);
+                                } catch (Negative e3) {
+                                    console.log("less " + e3.n);
+                                    throw e3;
+                                }
+                                if (more.value > 9) {
+                                    caseIndex.value = 12;
+                                } else {
+                                    caseIndex.value = 13;
+                                }
+                            } catch (Negative failure2) {
+                                e4.value = failure2;
+                                caseIndex.value = 1;
+                                continue;
+                            }
+                            break;
+                        case 11:
+                            part.value = Core.requireNonNull(held2.value);
+                            caseIndex.value = 10;
+                            break;
+                        case 12:
+                            done.complete("more");
+                            return DoneResult.get();
+                        case 13:
+                            value.value = "gave " + part.value;
+                            done.complete(value.value);
+                            caseIndex.value = -1;
+                            break;
+                        default:
+                            return DoneResult.get();
+                    }
+                }
+            };
+            return Core.safeAdaptGeneratorFn(convertedCoroutine::apply);
+        };
+        Core.runAsync(fn);
+        return done;
+    }
+
     static {
         console = Core.getConsole(Logger.getLogger("async_functions"));
         doubler = new Doubler();
@@ -791,6 +1141,20 @@ public final class AsyncFunctionsGlobal {
             }
             final CaseIndexCell caseIndex = new CaseIndexCell();
             caseIndex.value = 0;
+            class CheckerCell {
+                @LateInit Checker value;
+            }
+            final CheckerCell checker = new CheckerCell();
+            class KeptCell {
+                @Nullable Integer value;
+            }
+            final KeptCell kept = new KeptCell();
+            kept.value = null;
+            class LostCell {
+                @Nullable Integer value;
+            }
+            final LostCell lost = new LostCell();
+            lost.value = null;
             class TCell {
                 int value;
             }
@@ -935,6 +1299,104 @@ public final class AsyncFunctionsGlobal {
                 @LateInit CompletableFuture<Integer> value;
             }
             final Awaited16Cell awaited16 = new Awaited16Cell();
+            class T17Cell {
+                @LateInit String value;
+            }
+            final T17Cell t17 = new T17Cell();
+            t17.value = "";
+            class Awaited17Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited17Cell awaited17 = new Awaited17Cell();
+            class T18Cell {
+                @LateInit String value;
+            }
+            final T18Cell t18 = new T18Cell();
+            t18.value = "";
+            class Awaited18Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited18Cell awaited18 = new Awaited18Cell();
+            class T19Cell {
+                @LateInit String value;
+            }
+            final T19Cell t19 = new T19Cell();
+            t19.value = "";
+            class Awaited19Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited19Cell awaited19 = new Awaited19Cell();
+            class T20Cell {
+                @LateInit String value;
+            }
+            final T20Cell t20 = new T20Cell();
+            t20.value = "";
+            class Awaited20Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited20Cell awaited20 = new Awaited20Cell();
+            class T21Cell {
+                @LateInit String value;
+            }
+            final T21Cell t21 = new T21Cell();
+            t21.value = "";
+            class Awaited21Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited21Cell awaited21 = new Awaited21Cell();
+            class T22Cell {
+                @LateInit String value;
+            }
+            final T22Cell t22 = new T22Cell();
+            t22.value = "";
+            class Awaited22Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited22Cell awaited22 = new Awaited22Cell();
+            class T23Cell {
+                @LateInit String value;
+            }
+            final T23Cell t23 = new T23Cell();
+            t23.value = "";
+            class Awaited23Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited23Cell awaited23 = new Awaited23Cell();
+            class T24Cell {
+                @LateInit String value;
+            }
+            final T24Cell t24 = new T24Cell();
+            t24.value = "";
+            class Awaited24Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited24Cell awaited24 = new Awaited24Cell();
+            class T25Cell {
+                @LateInit String value;
+            }
+            final T25Cell t25 = new T25Cell();
+            t25.value = "";
+            class Awaited25Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited25Cell awaited25 = new Awaited25Cell();
+            class T26Cell {
+                @LateInit String value;
+            }
+            final T26Cell t26 = new T26Cell();
+            t26.value = "";
+            class Awaited26Cell {
+                @LateInit CompletableFuture<String> value;
+            }
+            final Awaited26Cell awaited26 = new Awaited26Cell();
+            class Awaited27Cell {
+                @LateInit CompletableFuture<@Nullable Integer> value;
+            }
+            final Awaited27Cell awaited27 = new Awaited27Cell();
+            class Awaited28Cell {
+                @LateInit CompletableFuture<@Nullable Integer> value;
+            }
+            final Awaited28Cell awaited28 = new Awaited28Cell();
             Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
                 while (true) {
                     int caseIndexLocal = caseIndex.value;
@@ -1275,24 +1737,10 @@ public final class AsyncFunctionsGlobal {
                             t16.value = 0;
                             caseIndex.value = 61;
                             break;
-                        case 61: {
+                        case 61:
                             console.log("found " + t16.value);
-                            List<Integer> t17;
-                            try {
-                                t17 = sure(2);
-                            } catch (Negative ignored16) {
-                                t17 = List.<Integer>of();
-                            }
-                            String t18 = "sure " + t17.size() + " ";
-                            List<Integer> t19;
-                            try {
-                                t19 = sure(-2);
-                            } catch (Negative ignored17) {
-                                t19 = List.<Integer>of();
-                            }
-                            console.log(t18 + t19.size());
-                            return DoneResult.get();
-                        }
+                            caseIndex.value = 66;
+                            break;
                         case 62:
                             awaited16.value = found(doubler, 5);
                             caseIndex.value = 63;
@@ -1301,11 +1749,287 @@ public final class AsyncFunctionsGlobal {
                         case 63:
                             try {
                                 t16.value = Core.getPromiseResult(awaited16.value);
-                            } catch (BrokenPromise ignored18) {
+                            } catch (BrokenPromise ignored16) {
                                 caseIndex.value = 60;
                                 continue;
                             }
                             caseIndex.value = 61;
+                            break;
+                        case 64:
+                            t17.value = "?";
+                            caseIndex.value = 65;
+                            break;
+                        case 65:
+                            console.log(t17.value);
+                            caseIndex.value = 70;
+                            break;
+                        case 66:
+                            awaited17.value = sorted(new Fixed(9), doubler);
+                            caseIndex.value = 67;
+                            Core.awakeUpon(awaited17.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 67:
+                            try {
+                                t17.value = Core.getPromiseResult(awaited17.value);
+                            } catch (BrokenPromise ignored17) {
+                                caseIndex.value = 64;
+                                continue;
+                            }
+                            caseIndex.value = 65;
+                            break;
+                        case 68:
+                            t18.value = "?";
+                            caseIndex.value = 69;
+                            break;
+                        case 69:
+                            console.log(t18.value);
+                            caseIndex.value = 74;
+                            break;
+                        case 70:
+                            awaited18.value = sorted(new Fixed(1), doubler);
+                            caseIndex.value = 71;
+                            Core.awakeUpon(awaited18.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 71:
+                            try {
+                                t18.value = Core.getPromiseResult(awaited18.value);
+                            } catch (BrokenPromise ignored18) {
+                                caseIndex.value = 68;
+                                continue;
+                            }
+                            caseIndex.value = 69;
+                            break;
+                        case 72:
+                            t19.value = "?";
+                            caseIndex.value = 73;
+                            break;
+                        case 73:
+                            console.log(t19.value);
+                            caseIndex.value = 78;
+                            break;
+                        case 74:
+                            awaited19.value = sorted(new Asked(3), doubler);
+                            caseIndex.value = 75;
+                            Core.awakeUpon(awaited19.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 75:
+                            try {
+                                t19.value = Core.getPromiseResult(awaited19.value);
+                            } catch (BrokenPromise ignored19) {
+                                caseIndex.value = 72;
+                                continue;
+                            }
+                            caseIndex.value = 73;
+                            break;
+                        case 76:
+                            t20.value = "?";
+                            caseIndex.value = 77;
+                            break;
+                        case 77:
+                            console.log(t20.value);
+                            checker.value = new Checker(doubler);
+                            caseIndex.value = 82;
+                            break;
+                        case 78:
+                            awaited20.value = sorted(new Asked(-3), doubler);
+                            caseIndex.value = 79;
+                            Core.awakeUpon(awaited20.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 79:
+                            try {
+                                t20.value = Core.getPromiseResult(awaited20.value);
+                            } catch (BrokenPromise ignored20) {
+                                caseIndex.value = 76;
+                                continue;
+                            }
+                            caseIndex.value = 77;
+                            break;
+                        case 80:
+                            t21.value = "?";
+                            caseIndex.value = 81;
+                            break;
+                        case 81:
+                            console.log(t21.value);
+                            caseIndex.value = 86;
+                            break;
+                        case 82:
+                            awaited21.value = explain(checker.value.check(4));
+                            caseIndex.value = 83;
+                            Core.awakeUpon(awaited21.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 83:
+                            try {
+                                t21.value = Core.getPromiseResult(awaited21.value);
+                            } catch (BrokenPromise ignored21) {
+                                caseIndex.value = 80;
+                                continue;
+                            }
+                            caseIndex.value = 81;
+                            break;
+                        case 84:
+                            t22.value = "?";
+                            caseIndex.value = 85;
+                            break;
+                        case 85:
+                            console.log(t22.value);
+                            caseIndex.value = 90;
+                            break;
+                        case 86:
+                            awaited22.value = explain(checker.value.check(50));
+                            caseIndex.value = 87;
+                            Core.awakeUpon(awaited22.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 87:
+                            try {
+                                t22.value = Core.getPromiseResult(awaited22.value);
+                            } catch (BrokenPromise ignored22) {
+                                caseIndex.value = 84;
+                                continue;
+                            }
+                            caseIndex.value = 85;
+                            break;
+                        case 88:
+                            t23.value = "?";
+                            caseIndex.value = 89;
+                            break;
+                        case 89:
+                            console.log(t23.value);
+                            caseIndex.value = 94;
+                            break;
+                        case 90:
+                            awaited23.value = explain(checker.value.check(99));
+                            caseIndex.value = 91;
+                            Core.awakeUpon(awaited23.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 91:
+                            try {
+                                t23.value = Core.getPromiseResult(awaited23.value);
+                            } catch (BrokenPromise ignored23) {
+                                caseIndex.value = 88;
+                                continue;
+                            }
+                            caseIndex.value = 89;
+                            break;
+                        case 92:
+                            t24.value = "?";
+                            caseIndex.value = 93;
+                            break;
+                        case 93:
+                            console.log(t24.value);
+                            caseIndex.value = 98;
+                            break;
+                        case 94:
+                            awaited24.value = tried(doubler, 5);
+                            caseIndex.value = 95;
+                            Core.awakeUpon(awaited24.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 95:
+                            try {
+                                t24.value = Core.getPromiseResult(awaited24.value);
+                            } catch (BrokenPromise ignored24) {
+                                caseIndex.value = 92;
+                                continue;
+                            }
+                            caseIndex.value = 93;
+                            break;
+                        case 96:
+                            t25.value = "?";
+                            caseIndex.value = 97;
+                            break;
+                        case 97:
+                            console.log(t25.value);
+                            caseIndex.value = 102;
+                            break;
+                        case 98:
+                            awaited25.value = tried(doubler, 1);
+                            caseIndex.value = 99;
+                            Core.awakeUpon(awaited25.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 99:
+                            try {
+                                t25.value = Core.getPromiseResult(awaited25.value);
+                            } catch (BrokenPromise ignored25) {
+                                caseIndex.value = 96;
+                                continue;
+                            }
+                            caseIndex.value = 97;
+                            break;
+                        case 100:
+                            t26.value = "?";
+                            caseIndex.value = 101;
+                            break;
+                        case 101:
+                            console.log(t26.value);
+                            caseIndex.value = 106;
+                            break;
+                        case 102:
+                            awaited26.value = tried(doubler, -1);
+                            caseIndex.value = 103;
+                            Core.awakeUpon(awaited26.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 103:
+                            try {
+                                t26.value = Core.getPromiseResult(awaited26.value);
+                            } catch (BrokenPromise ignored26) {
+                                caseIndex.value = 100;
+                                continue;
+                            }
+                            caseIndex.value = 101;
+                            break;
+                        case 104:
+                            kept.value = null;
+                            caseIndex.value = 105;
+                            break;
+                        case 105:
+                            awaited28.value = noted(doubler, -3);
+                            caseIndex.value = 110;
+                            Core.awakeUpon(awaited28.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 106:
+                            awaited27.value = noted(doubler, 3);
+                            caseIndex.value = 107;
+                            Core.awakeUpon(awaited27.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 107:
+                            try {
+                                kept.value = Core.getPromiseResult(awaited27.value);
+                            } catch (BrokenPromise ignored27) {
+                                caseIndex.value = 104;
+                                continue;
+                            }
+                            caseIndex.value = 105;
+                            break;
+                        case 108:
+                            lost.value = null;
+                            caseIndex.value = 109;
+                            break;
+                        case 109: {
+                            console.log((kept.value == null ? 0 : kept.value) + " " + (lost.value == null ? 0 : lost.value));
+                            console.log("over " + firstOver(20));
+                            List<Integer> t27;
+                            try {
+                                t27 = sure(2);
+                            } catch (Negative ignored28) {
+                                t27 = List.<Integer>of();
+                            }
+                            String t28 = "sure " + t27.size() + " ";
+                            List<Integer> t29;
+                            try {
+                                t29 = sure(-2);
+                            } catch (Negative ignored29) {
+                                t29 = List.<Integer>of();
+                            }
+                            console.log(t28 + t29.size());
+                            return DoneResult.get();
+                        }
+                        case 110:
+                            try {
+                                lost.value = Core.getPromiseResult(awaited28.value);
+                            } catch (BrokenPromise ignored30) {
+                                caseIndex.value = 108;
+                                continue;
+                            }
+                            caseIndex.value = 109;
                             break;
                         default:
                             return DoneResult.get();

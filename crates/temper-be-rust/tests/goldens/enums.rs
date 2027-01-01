@@ -32,6 +32,12 @@ pub(crate) fn init() -> temper_core::Result<()> {
             SIDE__RIGHT
                 .set(Side::new(1, "Right"))
                 .unwrap_or_else(|_| panic!());
+            GEAR__PARK
+                .set(Gear::new(0, "Park"))
+                .unwrap_or_else(|_| panic!());
+            GEAR__DRIVE
+                .set(Gear::new(1, "Drive"))
+                .unwrap_or_else(|_| panic!());
             let levels: temper_core::List<Level> = Arc::new(vec![Level::high(), Level::low()]);
             println!(
                 "{}",
@@ -78,6 +84,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 Word::r#true() == Word::self_(),
                 local()
             );
+            println!("{}", Gear::park() == Gear::drive());
             Ok(())
         })
         .clone()
@@ -309,3 +316,43 @@ pub(crate) fn local() -> Arc<String> {
         Side::right().0.ordinal
     ))
 }
+
+struct GearStruct {
+    ordinal: i32,
+    #[allow(dead_code)]
+    name: Arc<String>,
+}
+
+#[derive(Clone)]
+pub(crate) struct Gear(Arc<GearStruct>);
+
+static GEAR__PARK: OnceLock<Gear> = OnceLock::new();
+
+static GEAR__DRIVE: OnceLock<Gear> = OnceLock::new();
+
+impl Gear {
+    pub fn park() -> Gear {
+        crate::support::initialized(|| GEAR__PARK.get()).clone()
+    }
+
+    pub fn drive() -> Gear {
+        crate::support::initialized(|| GEAR__DRIVE.get()).clone()
+    }
+
+    fn new(ordinal: i32, name: impl ToArcString) -> Gear {
+        let name = name.to_arc_string();
+        Gear(Arc::new(GearStruct { ordinal, name }))
+    }
+
+    pub fn eq(&self, other: Gear) -> bool {
+        self.0.ordinal == other.0.ordinal
+    }
+}
+
+impl PartialEq for Gear {
+    fn eq(&self, other: &Gear) -> bool {
+        Gear::eq(self, other.clone())
+    }
+}
+
+temper_core::impl_any_value_trait!(Gear, []);

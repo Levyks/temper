@@ -723,6 +723,21 @@ pub fn lower(p: &Program, table: &[HostMutable]) -> Option<Program> {
     Some(b.finish())
 }
 
+/// Other libraries' fields that are private there behind accessors that
+/// copy, as [`lower`] makes the program's own, for backends whose
+/// accessors aren't written as a field is.
+pub fn fields_behind_accessors(p: &Program, table: &[HostMutable]) -> HashSet<DeclId> {
+    let types = Types::find(p, table);
+    let fields = p.decls.ids().filter(|&d| {
+        p.decls.contains(d) && p.decls.get(d).kind == DeclKind::Field && is_external(p, d)
+    });
+    fields
+        .filter(|&d| {
+            (types.shape(p, p.decls.get(d).ty)).is_some_and(|s| table[s.entry()].copy_out.is_some())
+        })
+        .collect()
+}
+
 /// Whether a function or member copies in its own body rather than in a
 /// wrapper: a constructor or a generic function, which a wrapper can't
 /// stand for yet, or an interface's member, whose implementations

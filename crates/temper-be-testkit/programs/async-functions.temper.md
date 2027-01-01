@@ -53,6 +53,64 @@ One branch returns, and another gives the value:
       }
     }
 
+    let half(n: Int): Int throws Negative {
+      if (n < 0) { throw new Negative(n) }
+      n / 2
+    }
+
+An `await` before a value whose branches may return, or fail:
+
+    async let sorted(source: Source, port: Port): Promise<String> {
+      let first = try await port.ask(1);
+      when (source) {
+        is Fixed -> do {
+          let n = source.n;
+          if (n > first) { return "high"; }
+          "low ${n}"
+        }
+        is Asked -> "half ${try half(source.n)}";
+      }
+    }
+
+Before an `await`, a call that may fail with any error of a root, and then a
+`throw` of one of them:
+
+    let any(n: Int): Int throws AskError {
+      if (n > 90) { throw new Negative(n); }
+      n
+    }
+
+    export class Checker(private port: Port) {
+      public var limit: Int? = 50;
+      public within(n: Int): Boolean { n >= 0 && (limit ?? 0) != n }
+      public async check(n: Int): Promise<Int> {
+        let m = try any(n);
+        if (!within(m)) { throw new Negative(0); }
+        let got = await port.ask(m) catch (e) { throw new Negative(-1); };
+        got
+      }
+    }
+
+A handler that does something before it throws, after an `await` and where
+the value may be null, and a function that ends in a loop that never does:
+
+    async let noted(port: Port, n: Int): Promise<Int?> {
+      let got: Int? = await port.ask(n) catch (e) {
+        console.log("noted");
+        throw new Negative(-2);
+      };
+      got
+    }
+
+    let firstOver(limit: Int): Int {
+      var i = 1;
+      while (true) {
+        if (i > limit) { return i; }
+        i *= 2;
+      }
+      panic()
+    }
+
 An `await` in a loop, and a generic function:
 
     async let total(port: Port): Promise<Int> {
@@ -72,11 +130,6 @@ throws, the same one through any number of `async` functions, and none
 where `breakPromise` gave no reason:
 
     async let deep(port: Port): Promise<Int> { try await askTwice(port, -7) }
-
-    let half(n: Int): Int throws Negative {
-      if (n < 0) { throw new Negative(n) }
-      n / 2
-    }
 
     async let halved(n: Int): Promise<Int> { try half(n) }
 
@@ -126,6 +179,19 @@ own, and end in a `throw`, whatever its result's type:
       }
     }
 
+A handler, of an `await` or not, may return too:
+
+    async let tried(port: Port, n: Int): Promise<String> {
+      let got = await port.ask(n) catch (e) { return "no: ${why(e)}"; };
+      let part = half(got - 8) catch (e) { return "low ${e.n}"; };
+      let more = half(part) catch (e) {
+        console.log("less ${e.n}");
+        throw e;
+      };
+      if (more > 9) { return "more"; }
+      "gave ${part}"
+    }
+
 One block awaits them all, so what's logged is in order on every
 backend:
 
@@ -148,6 +214,21 @@ backend:
       console.log(await explain(through()) orelse "?");
       console.log("found ${await found(doubler, 4) orelse 0}");
       console.log("found ${await found(doubler, 5) orelse 0}");
+      console.log(await sorted(new Fixed(9), doubler) orelse "?");
+      console.log(await sorted(new Fixed(1), doubler) orelse "?");
+      console.log(await sorted(new Asked(3), doubler) orelse "?");
+      console.log(await sorted(new Asked(-3), doubler) orelse "?");
+      let checker = new Checker(doubler);
+      console.log(await explain(checker.check(4)) orelse "?");
+      console.log(await explain(checker.check(50)) orelse "?");
+      console.log(await explain(checker.check(99)) orelse "?");
+      console.log(await tried(doubler, 5) orelse "?");
+      console.log(await tried(doubler, 1) orelse "?");
+      console.log(await tried(doubler, -1) orelse "?");
+      let kept = await noted(doubler, 3) orelse null;
+      let lost = await noted(doubler, -3) orelse null;
+      console.log("${kept ?? 0} ${lost ?? 0}");
+      console.log("over ${firstOver(20)}");
       console.log("sure ${(sure(2) orelse []).length} ${(sure(-2) orelse []).length}");
     }
 
@@ -169,5 +250,18 @@ broken promise
 broken promise
 found 1
 found -5
+high
+low 1
+half 1
+?
+gave 8
+negative 0
+negative 99
+gave 1
+low -6
+no: negative -1
+noted
+6 0
+over 32
 sure 1 0
 ```

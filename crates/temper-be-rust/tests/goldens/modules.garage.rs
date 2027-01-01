@@ -1,3 +1,5 @@
+pub mod marks;
+
 use std::sync::{Arc, OnceLock};
 
 pub(crate) fn init() -> temper_core::Result<()> {

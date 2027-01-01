@@ -184,14 +184,47 @@ module `test-async` {
     let t~3: Test = t~2;
     t~3.beginAwaiting();
     async((fn generator ~fn~23(): SafeGenerator<Empty> [t~2, t~3] {
-      (catch((value { { if (%Int32.eq((await(soon(1))^): Int32, 1)) { { t~3.endAwaiting((null): String?); return; } } t~2.assert(false, (fn ~fn~24(): String { return "unreached"; }): Supplier<String, Never<Error>>); } t~3.endAwaiting((null): String?) }): Void, e~2: BrokenPromise, t~3.endAwaiting((asNullable(((upcast(e~2)): Error).message())): String?))): Void;
+      (catch((value { { if (%Int32.eq((await(soon(1))^): Int32, 1)) { t~3.endAwaiting((null): String?); return; } t~2.assert(false, (fn ~fn~24(): String { return "unreached"; }): Supplier<String, Never<Error>>); } t~3.endAwaiting((null): String?) }): Void, e~2: BrokenPromise, t~3.endAwaiting((asNullable(((upcast(e~2)): Error).message())): String?))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 
-  test "awaits in a loop" ~test~12(test~11: Test): Void {
+  test "returns in a handler" ~test~12(test~11: Test): Void {
     let t~4: Test = test~11;
     t~4.beginAwaiting();
     async((fn generator ~fn~25(): SafeGenerator<Empty> [test~11, t~4] {
+      {
+        {
+          var n~5: Int32;
+          var ~held: Int32? = (null): Int32?;
+          (orelse((value { ~held = (asNullable((await(soon(1))^): Int32)): Int32?; void }): Void, void)): Void;
+          if (isNull(~held)) {
+            t~4.endAwaiting((null): String?);
+            return;
+          } else {
+            n~5 = (nonNull(~held)): Int32;
+          }
+          var m: Int32;
+          var ~held~2: Int32? = (null): Int32?;
+          (orelse((value { ~held~2 = (asNullable((await(broken())^): Int32)): Int32?; void }): Void, void)): Void;
+          if (isNull(~held~2)) {
+            t~4.endAwaiting((null): String?);
+            return;
+          } else {
+            m = (nonNull(~held~2)): Int32;
+          }
+          test~11.assert(false, (fn ~fn~26(): String [n~5, m] {
+            return %String.cat(%String.cat(%String.cat("went on ", n~5.toString(omitted)), " "), m.toString(omitted));
+          }): Supplier<String, Never<Error>>);
+        }
+        t~4.endAwaiting((null): String?);
+      }
+    }): fn (): SafeGenerator<Empty>);
+  }
+
+  test "awaits in a loop" ~test~13(test~12: Test): Void {
+    let t~5: Test = test~12;
+    t~5.beginAwaiting();
+    async((fn generator ~fn~27(): SafeGenerator<Empty> [test~12, t~5] {
       {
         {
           var sum: Int32 = 0;
@@ -211,7 +244,7 @@ module `test-async` {
               {
                 let actual~7: Int32 = k;
                 let expected~7: Int32 = i;
-                test~11.assert(%Int32.eq(actual~7, expected~7), (fn ~fn~26(): String [actual~7, expected~7] {
+                test~12.assert(%Int32.eq(actual~7, expected~7), (fn ~fn~28(): String [actual~7, expected~7] {
                   return %String.cat(%String.cat(%String.cat(%String.cat("expected k == (", expected~7.toString(omitted)), ") not ("), actual~7.toString(omitted)), ")");
                 }): Supplier<String, Never<Error>>);
               }
@@ -222,53 +255,53 @@ module `test-async` {
           {
             let actual~8: Int32 = sum;
             let expected~8: Int32 = 2;
-            test~11.assert(%Int32.eq(actual~8, expected~8), (fn ~fn~27(): String [actual~8, expected~8] {
+            test~12.assert(%Int32.eq(actual~8, expected~8), (fn ~fn~29(): String [actual~8, expected~8] {
               return %String.cat(%String.cat(%String.cat(%String.cat("expected sum == (", expected~8.toString(omitted)), ") not ("), actual~8.toString(omitted)), ")");
             }): Supplier<String, Never<Error>>);
           }
         }
-        t~4.endAwaiting((null): String?);
+        t~5.endAwaiting((null): String?);
       }
     }): fn (): SafeGenerator<Empty>);
   }
 
-  test "fails after an await" ~test~13(test~12: Test): Void {
-    let t~5: Test = test~12;
-    t~5.beginAwaiting();
-    async((fn generator ~fn~28(): SafeGenerator<Empty> [test~12, t~5] {
-      (catch((value { { let n~5: Int32 = (await(soon(1))^): Int32; test~12.assert(%Int32.eq(n~5, 2), (fn ~fn~29(): String [n~5] { return %String.cat("own await got ", n~5.toString(omitted)); }): Supplier<String, Never<Error>>); } t~5.endAwaiting((null): String?) }): Void, e~3: BrokenPromise, t~5.endAwaiting((asNullable(((upcast(e~3)): Error).message())): String?))): Void;
-    }): fn (): SafeGenerator<Empty>);
-  }
-
-  test "fails hard after an await" ~test~14(test~13: Test): Void {
+  test "fails after an await" ~test~14(test~13: Test): Void {
     let t~6: Test = test~13;
     t~6.beginAwaiting();
     async((fn generator ~fn~30(): SafeGenerator<Empty> [test~13, t~6] {
-      (catch((value { { let n~6: Int32 = (await(soon(1))^): Int32; test~13.assertHard(%Int32.eq(n~6, 2), (fn ~fn~31(): String [n~6] { return %String.cat("own hard got ", n~6.toString(omitted)); }): Supplier<String, Never<Error>>); test~13.assert(false, (fn ~fn~32(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~6.endAwaiting((null): String?) }): Void, e~4: BrokenPromise, t~6.endAwaiting((asNullable(((upcast(e~4)): Error).message())): String?))): Void;
+      (catch((value { { let n~6: Int32 = (await(soon(1))^): Int32; test~13.assert(%Int32.eq(n~6, 2), (fn ~fn~31(): String [n~6] { return %String.cat("own await got ", n~6.toString(omitted)); }): Supplier<String, Never<Error>>); } t~6.endAwaiting((null): String?) }): Void, e~3: BrokenPromise, t~6.endAwaiting((asNullable(((upcast(e~3)): Error).message())): String?))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 
-  test "awaits a broken promise" ~test~15(test~14: Test): Void {
+  test "fails hard after an await" ~test~15(test~14: Test): Void {
     let t~7: Test = test~14;
     t~7.beginAwaiting();
-    async((fn generator ~fn~33(): SafeGenerator<Empty> [test~14, t~7] {
-      (catch((value { { (await(broken())^): Int32; test~14.assert(false, (fn ~fn~34(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~7.endAwaiting((null): String?) }): Void, e~5: BrokenPromise, t~7.endAwaiting((asNullable(((upcast(e~5)): Error).message())): String?))): Void;
+    async((fn generator ~fn~32(): SafeGenerator<Empty> [test~14, t~7] {
+      (catch((value { { let n~7: Int32 = (await(soon(1))^): Int32; test~14.assertHard(%Int32.eq(n~7, 2), (fn ~fn~33(): String [n~7] { return %String.cat("own hard got ", n~7.toString(omitted)); }): Supplier<String, Never<Error>>); test~14.assert(false, (fn ~fn~34(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~7.endAwaiting((null): String?) }): Void, e~4: BrokenPromise, t~7.endAwaiting((asNullable(((upcast(e~4)): Error).message())): String?))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 
-  test "throws after an await" ~test~16(test~15: Test): Void {
+  test "awaits a broken promise" ~test~16(test~15: Test): Void {
     let t~8: Test = test~15;
     t~8.beginAwaiting();
     async((fn generator ~fn~35(): SafeGenerator<Empty> [test~15, t~8] {
-      (catch((value { { let n~7: Int32 = (await(soon(1))^): Int32; open(n~7)^; test~15.assert(false, (fn ~fn~36(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~8.endAwaiting((null): String?) }): Void, e~6: Join<PortError, CoreError>, t~8.endAwaiting((asNullable(((upcast(e~6)): Error).message())): String?))): Void;
+      (catch((value { { (await(broken())^): Int32; test~15.assert(false, (fn ~fn~36(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~8.endAwaiting((null): String?) }): Void, e~5: BrokenPromise, t~8.endAwaiting((asNullable(((upcast(e~5)): Error).message())): String?))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 
-  test "never ends" ~test~17(test~16: Test): Void {
+  test "throws after an await" ~test~17(test~16: Test): Void {
     let t~9: Test = test~16;
     t~9.beginAwaiting();
     async((fn generator ~fn~37(): SafeGenerator<Empty> [test~16, t~9] {
-      (catch((value { { (await(new constructor<Int32>().promise())^): Int32; test~16.assert(false, (fn ~fn~38(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~9.endAwaiting((null): String?) }): Void, e~7: BrokenPromise, t~9.endAwaiting((asNullable(((upcast(e~7)): Error).message())): String?))): Void;
+      (catch((value { { let n~8: Int32 = (await(soon(1))^): Int32; open(n~8)^; test~16.assert(false, (fn ~fn~38(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~9.endAwaiting((null): String?) }): Void, e~6: Join<PortError, CoreError>, t~9.endAwaiting((asNullable(((upcast(e~6)): Error).message())): String?))): Void;
+    }): fn (): SafeGenerator<Empty>);
+  }
+
+  test "never ends" ~test~18(test~17: Test): Void {
+    let t~10: Test = test~17;
+    t~10.beginAwaiting();
+    async((fn generator ~fn~39(): SafeGenerator<Empty> [test~17, t~10] {
+      (catch((value { { (await(new constructor<Int32>().promise())^): Int32; test~17.assert(false, (fn ~fn~40(): String { return "went on"; }): Supplier<String, Never<Error>>); } t~10.endAwaiting((null): String?) }): Void, e~7: BrokenPromise, t~10.endAwaiting((asNullable(((upcast(e~7)): Error).message())): String?))): Void;
     }): fn (): SafeGenerator<Empty>);
   }
 }

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <temper-core/any_value.hpp>
+#include <temper-core/nullable_param.hpp>
 #include <temper-core/str.hpp>
 #include <temper-core/promise.hpp>
 #include <temper-core/failure.hpp>
@@ -22,6 +23,7 @@ struct Doubler;
 struct Source;
 struct Fixed;
 struct Asked;
+struct Checker;
 
 struct Port : public virtual temper::core::AnyValueBase {
   virtual std::shared_ptr<temper::core::Promise<int32_t>> ask(int32_t n) = 0;
@@ -57,6 +59,15 @@ struct Asked : public virtual Source {
   int32_t get_n() const;
 };
 
+struct Checker : public std::enable_shared_from_this<Checker> {
+  std::shared_ptr<Port> port;
+  temper::core::NullableParam<int32_t> limit;
+  static std::shared_ptr<Checker> make(std::shared_ptr<Port> const & port);
+  bool within(int32_t n) const;
+  std::shared_ptr<temper::core::Promise<int32_t>> check(int32_t n) const;
+  temper::core::NullableParam<int32_t> get_limit();
+};
+
 std::shared_ptr<temper::core::Promise<int32_t>> askTwice(std::shared_ptr<Port> const & port, int32_t n);
 
 }  // namespace async_functions
@@ -64,7 +75,6 @@ std::shared_ptr<temper::core::Promise<int32_t>> askTwice(std::shared_ptr<Port> c
 // init.cpp
 #include <async-functions/init.hpp>
 
-#include <temper-core/nullable_param.hpp>
 #include <temper-core/base_types.hpp>
 #include <temper-core/list.hpp>
 #include <temper-core/module_init.hpp>
@@ -351,6 +361,282 @@ static std::shared_ptr<core::Promise<int32_t>> read(std::shared_ptr<Source> cons
   return core::getpromise(done);
 }
 
+static core::Expected<int32_t, std::shared_ptr<Negative>> half(int32_t n) {
+  if (n < 0) {
+    return core::unexpected(Negative::make(n));
+  }
+  return n / 2;
+}
+
+static std::shared_ptr<core::Promise<core::Str>> sorted(std::shared_ptr<Source> const & source, std::shared_ptr<Port> const & port) {
+  std::shared_ptr<core::PromiseBuilder<core::Str>> done = core::PromiseBuilderNs::make<core::Str>();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<core::Str> value = std::make_shared<core::Str>(core::Str());
+    std::shared_ptr<int32_t> first = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> n = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<core::Failure>> e = std::make_shared<std::shared_ptr<core::Failure>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0:
+            *awaited = port->ask(1);
+            *caseIndex = 2;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 1:
+            core::breakwith(done, (*e));
+            *caseIndex = -1;
+            break;
+          case 2: {
+            std::shared_ptr<core::Failure> failure;
+            {
+              auto Result = core::get_promise_result_sync((*awaited));
+              if (!Result.has_value()) {
+                failure = Result.error();
+                goto caught3;
+              }
+              *first = *Result;
+              core::Str string;
+              if (dynamic_cast<Fixed const *>(source.get()) != nullptr) {
+                *n = core::checked_cast<Fixed>(source)->n;
+                if ((*n) > (*first)) {
+                  core::complete(done, TEMPER_STR("high"));
+                  return core::doneResult();
+                }
+                string = "low " + std::to_string((*n));
+              } else {
+                core::Str string2;
+                if (dynamic_cast<Asked const *>(source.get()) != nullptr) {
+                  auto halfResult = half(core::checked_cast<Asked>(source)->n);
+                  if (!halfResult.has_value()) {
+                    failure = halfResult.error();
+                    goto caught3;
+                  }
+                  string2 = "half " + std::to_string(*halfResult);
+                } else {
+                  string2 = core::panic<core::Str>();
+                }
+                string = string2;
+              }
+              *value = string;
+              core::complete(done, (*value));
+            }
+            goto handled;
+            caught3:;
+            {
+              *e = failure;
+              *caseIndex = 1;
+              continue;
+            }
+            handled:;
+            *caseIndex = -1;
+            break;
+          }
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+  return core::getpromise(done);
+}
+
+static core::Expected<int32_t, std::shared_ptr<AskError>> any(int32_t n) {
+  if (n > 90) {
+    return core::unexpected(Negative::make(n));
+  }
+  return n;
+}
+
+std::shared_ptr<Checker> Checker::make(std::shared_ptr<Port> const & port) {
+  global_init_init();
+  std::shared_ptr<Checker> self = std::make_shared<Checker>();
+  self->port = port;
+  self->limit = 50;
+  return self;
+}
+
+bool Checker::within(int32_t n) const {
+  if (n >= 0) {
+    core::NullableParam<int32_t> subject = this->limit;
+    return (subject == nullptr ? 0 : subject.value) != n;
+  } else {
+    return false;
+  }
+}
+
+std::shared_ptr<core::Promise<int32_t>> Checker::check(int32_t n) const {
+  std::shared_ptr<Checker const> self = shared_from_this();
+  std::shared_ptr<core::PromiseBuilder<int32_t>> done = core::PromiseBuilderNs::make<int32_t>();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> value = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> m = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> got = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<AskError>> e2 = std::make_shared<std::shared_ptr<AskError>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> e = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0: {
+            auto result = [&]() -> core::Expected<void, std::shared_ptr<AskError>> {
+              auto anyResult = any(n);
+              if (!anyResult.has_value()) {
+                return core::unexpected(anyResult.error());
+              }
+              *m = *anyResult;
+              if (!self->within((*m))) {
+                return core::unexpected(Negative::make(0));
+              }
+              return {};
+            }();
+            if (!result.has_value()) {
+              std::shared_ptr<AskError> failure = result.error();
+              *e2 = failure;
+              *caseIndex = 1;
+              continue;
+            }
+            *caseIndex = 4;
+            break;
+          }
+          case 1:
+            core::breakwith(done, core::to_base<core::Failure>((*e2)));
+            *caseIndex = -1;
+            break;
+          case 2: {
+            auto result2 = [&]() -> core::Expected<void, std::shared_ptr<Negative>> {
+              return core::unexpected(core::with_cause(Negative::make(-1), (*e)));
+            }();
+            if (!result2.has_value()) {
+              std::shared_ptr<Negative> failure = result2.error();
+              *e2 = core::to_base<AskError>(failure);
+              *caseIndex = 1;
+              continue;
+            }
+            break;
+          }
+          case 3:
+            *value = (*got);
+            core::complete(done, (*value));
+            *caseIndex = -1;
+            break;
+          case 4:
+            *awaited = self->port->ask((*m));
+            *caseIndex = 5;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 5: {
+            auto Result = core::get_promise_result_sync((*awaited));
+            if (Result.has_value()) {
+              *got = *Result;
+            } else {
+              std::shared_ptr<core::BrokenPromise> failure = Result.error();
+              *e = failure;
+              *caseIndex = 2;
+              continue;
+            }
+            *caseIndex = 3;
+            break;
+          }
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+  return core::getpromise(done);
+}
+
+core::NullableParam<int32_t> Checker::get_limit() {
+  return this->limit;
+}
+
+static std::shared_ptr<core::Promise<core::NullableParam<int32_t>>> noted(std::shared_ptr<Port> const & port, int32_t n) {
+  std::shared_ptr<core::PromiseBuilder<core::NullableParam<int32_t>>> done = core::PromiseBuilderNs::make<core::NullableParam<int32_t>>();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<core::NullableParam<int32_t>> value = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<core::NullableParam<int32_t>> got = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<std::shared_ptr<Negative>> e2 = std::make_shared<std::shared_ptr<Negative>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> e = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0:
+            *awaited = port->ask(n);
+            *caseIndex = 4;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 1:
+            core::breakwith(done, core::to_base<core::Failure>((*e2)));
+            *caseIndex = -1;
+            break;
+          case 2: {
+            auto result = [&]() -> core::Expected<void, std::shared_ptr<Negative>> {
+              core::Console::log(temper_globals::console.value, TEMPER_STR("noted"));
+              return core::unexpected(core::with_cause(Negative::make(-2), (*e)));
+            }();
+            if (!result.has_value()) {
+              std::shared_ptr<Negative> failure = result.error();
+              *e2 = failure;
+              *caseIndex = 1;
+              continue;
+            }
+            break;
+          }
+          case 3:
+            *value = (*got);
+            core::complete(done, (*value));
+            *caseIndex = -1;
+            break;
+          case 4: {
+            auto Result = core::get_promise_result_sync((*awaited));
+            if (Result.has_value()) {
+              *got = *Result;
+            } else {
+              std::shared_ptr<core::BrokenPromise> failure = Result.error();
+              *e = failure;
+              *caseIndex = 2;
+              continue;
+            }
+            *caseIndex = 3;
+            break;
+          }
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+  return core::getpromise(done);
+}
+
+static int32_t firstOver(int32_t limit) {
+  int32_t i = 1;
+  while (true) {
+    if (i > limit) {
+      return i;
+    }
+    i = core::Int::mul(i, 2);
+  }
+}
+
 static std::shared_ptr<core::Promise<int32_t>> total(std::shared_ptr<Port> const & port) {
   std::shared_ptr<core::PromiseBuilder<int32_t>> done = core::PromiseBuilderNs::make<int32_t>();
   auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
@@ -497,13 +783,6 @@ static std::shared_ptr<core::Promise<int32_t>> deep(std::shared_ptr<Port> const 
   };
   core::async_run(fn);
   return core::getpromise(done);
-}
-
-static core::Expected<int32_t, std::shared_ptr<Negative>> half(int32_t n) {
-  if (n < 0) {
-    return core::unexpected(Negative::make(n));
-  }
-  return n / 2;
 }
 
 static std::shared_ptr<core::Promise<int32_t>> halved(int32_t n) {
@@ -791,6 +1070,143 @@ static std::shared_ptr<core::Promise<int32_t>> found(std::shared_ptr<Port> const
   return core::getpromise(done);
 }
 
+static std::shared_ptr<core::Promise<core::Str>> tried(std::shared_ptr<Port> const & port, int32_t n) {
+  std::shared_ptr<core::PromiseBuilder<core::Str>> done = core::PromiseBuilderNs::make<core::Str>();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<core::Str> value = std::make_shared<core::Str>(core::Str());
+    std::shared_ptr<int32_t> got = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> caught = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<core::NullableParam<int32_t>> held = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> e = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<int32_t> part = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<Negative>> caught2 = std::make_shared<std::shared_ptr<Negative>>(nullptr);
+    std::shared_ptr<core::NullableParam<int32_t>> held2 = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+    std::shared_ptr<std::shared_ptr<Negative>> e2 = std::make_shared<std::shared_ptr<Negative>>(nullptr);
+    std::shared_ptr<int32_t> more = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<Negative>> e4 = std::make_shared<std::shared_ptr<Negative>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> failure = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0:
+            *caught = nullptr;
+            *held = nullptr;
+            *caseIndex = 4;
+            break;
+          case 1:
+            core::breakwith(done, core::to_base<core::Failure>((*e4)));
+            *caseIndex = -1;
+            break;
+          case 2:
+            *caught = (*failure);
+            *caseIndex = 3;
+            break;
+          case 3:
+            if ((*held) == nullptr) {
+              *caseIndex = 6;
+            } else {
+              *caseIndex = 8;
+            }
+            break;
+          case 4:
+            *awaited = port->ask(n);
+            *caseIndex = 5;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 5: {
+            auto Result = core::get_promise_result_sync((*awaited));
+            if (Result.has_value()) {
+              *held = *Result;
+            } else {
+              std::shared_ptr<core::BrokenPromise> failure2 = Result.error();
+              *failure = failure2;
+              *caseIndex = 2;
+              continue;
+            }
+            *caseIndex = 3;
+            break;
+          }
+          case 6:
+            *e = (*caught);
+            core::complete(done, core::Str("no: " + async_functions::why((*e))));
+            return core::doneResult();
+          case 7: {
+            *caught2 = nullptr;
+            *held2 = nullptr;
+            auto halfResult = half(core::Int::sub((*got), 8));
+            if (halfResult.has_value()) {
+              *held2 = *halfResult;
+            } else {
+              std::shared_ptr<Negative> failure2 = halfResult.error();
+              *caught2 = failure2;
+            }
+            if ((*held2) == nullptr) {
+              *caseIndex = 9;
+            } else {
+              *caseIndex = 11;
+            }
+            break;
+          }
+          case 8:
+            *got = (*held).value;
+            *caseIndex = 7;
+            break;
+          case 9:
+            *e2 = (*caught2);
+            core::complete(done, core::Str("low " + std::to_string((*e2)->n)));
+            return core::doneResult();
+          case 10: {
+            auto result = [&]() -> core::Expected<void, std::shared_ptr<Negative>> {
+              auto halfResult2 = half((*part));
+              if (halfResult2.has_value()) {
+                *more = *halfResult2;
+              } else {
+                std::shared_ptr<Negative> e3 = halfResult2.error();
+                core::Console::log(temper_globals::console.value, "less " + std::to_string(e3->n));
+                return core::unexpected(e3);
+              }
+              if ((*more) > 9) {
+                *caseIndex = 12;
+              } else {
+                *caseIndex = 13;
+              }
+              return {};
+            }();
+            if (!result.has_value()) {
+              std::shared_ptr<Negative> failure2 = result.error();
+              *e4 = failure2;
+              *caseIndex = 1;
+              continue;
+            }
+            break;
+          }
+          case 11:
+            *part = (*held2).value;
+            *caseIndex = 10;
+            break;
+          case 12:
+            core::complete(done, TEMPER_STR("more"));
+            return core::doneResult();
+          case 13:
+            *value = "gave " + std::to_string((*part));
+            core::complete(done, (*value));
+            *caseIndex = -1;
+            break;
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+  return core::getpromise(done);
+}
+
 void global_init_init() {
   core::init_once([] {
     temper_globals::console.construct();
@@ -799,6 +1215,9 @@ void global_init_init() {
     temper_globals::doubler.value = Doubler::make();
     auto fn = []() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
       std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+      std::shared_ptr<std::shared_ptr<Checker>> checker = std::make_shared<std::shared_ptr<Checker>>(nullptr);
+      std::shared_ptr<core::NullableParam<int32_t>> kept = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+      std::shared_ptr<core::NullableParam<int32_t>> lost = std::make_shared<core::NullableParam<int32_t>>(nullptr);
       std::shared_ptr<int32_t> t = std::make_shared<int32_t>(0);
       std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
       std::shared_ptr<int32_t> t2 = std::make_shared<int32_t>(0);
@@ -831,6 +1250,28 @@ void global_init_init() {
       std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited15 = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
       std::shared_ptr<int32_t> t16 = std::make_shared<int32_t>(0);
       std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited16 = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+      std::shared_ptr<core::Str> t17 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited17 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t18 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited18 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t19 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited19 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t20 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited20 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t21 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited21 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t22 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited22 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t23 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited23 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t24 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited24 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t25 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited25 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<core::Str> t26 = std::make_shared<core::Str>(core::Str());
+      std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited26 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
+      std::shared_ptr<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>> awaited27 = std::make_shared<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>>(nullptr);
+      std::shared_ptr<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>> awaited28 = std::make_shared<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>>(nullptr);
       auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
         while (true) {
           int32_t caseIndexLocal = (*caseIndex);
@@ -1201,8 +1642,299 @@ void global_init_init() {
               *t16 = 0;
               *caseIndex = 61;
               break;
-            case 61: {
+            case 61:
               core::Console::log(temper_globals::console.value, "found " + std::to_string((*t16)));
+              *caseIndex = 66;
+              break;
+            case 62:
+              *awaited16 = async_functions::found(core::to_base<Port>(temper_globals::doubler.value), 5);
+              *caseIndex = 63;
+              core::awake_upon((*awaited16), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 63: {
+              auto Result16 = core::get_promise_result_sync((*awaited16));
+              if (Result16.has_value()) {
+                *t16 = *Result16;
+              } else {
+                *caseIndex = 60;
+                continue;
+              }
+              *caseIndex = 61;
+              break;
+            }
+            case 64:
+              *t17 = TEMPER_STR("?");
+              *caseIndex = 65;
+              break;
+            case 65:
+              core::Console::log(temper_globals::console.value, (*t17));
+              *caseIndex = 70;
+              break;
+            case 66:
+              *awaited17 = async_functions::sorted(core::to_base<Source>(Fixed::make(9)), core::to_base<Port>(temper_globals::doubler.value));
+              *caseIndex = 67;
+              core::awake_upon((*awaited17), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 67: {
+              auto Result17 = core::get_promise_result_sync((*awaited17));
+              if (Result17.has_value()) {
+                *t17 = *Result17;
+              } else {
+                *caseIndex = 64;
+                continue;
+              }
+              *caseIndex = 65;
+              break;
+            }
+            case 68:
+              *t18 = TEMPER_STR("?");
+              *caseIndex = 69;
+              break;
+            case 69:
+              core::Console::log(temper_globals::console.value, (*t18));
+              *caseIndex = 74;
+              break;
+            case 70:
+              *awaited18 = async_functions::sorted(core::to_base<Source>(Fixed::make(1)), core::to_base<Port>(temper_globals::doubler.value));
+              *caseIndex = 71;
+              core::awake_upon((*awaited18), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 71: {
+              auto Result18 = core::get_promise_result_sync((*awaited18));
+              if (Result18.has_value()) {
+                *t18 = *Result18;
+              } else {
+                *caseIndex = 68;
+                continue;
+              }
+              *caseIndex = 69;
+              break;
+            }
+            case 72:
+              *t19 = TEMPER_STR("?");
+              *caseIndex = 73;
+              break;
+            case 73:
+              core::Console::log(temper_globals::console.value, (*t19));
+              *caseIndex = 78;
+              break;
+            case 74:
+              *awaited19 = async_functions::sorted(core::to_base<Source>(Asked::make(3)), core::to_base<Port>(temper_globals::doubler.value));
+              *caseIndex = 75;
+              core::awake_upon((*awaited19), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 75: {
+              auto Result19 = core::get_promise_result_sync((*awaited19));
+              if (Result19.has_value()) {
+                *t19 = *Result19;
+              } else {
+                *caseIndex = 72;
+                continue;
+              }
+              *caseIndex = 73;
+              break;
+            }
+            case 76:
+              *t20 = TEMPER_STR("?");
+              *caseIndex = 77;
+              break;
+            case 77:
+              core::Console::log(temper_globals::console.value, (*t20));
+              *checker = Checker::make(core::to_base<Port>(temper_globals::doubler.value));
+              *caseIndex = 82;
+              break;
+            case 78:
+              *awaited20 = async_functions::sorted(core::to_base<Source>(Asked::make(-3)), core::to_base<Port>(temper_globals::doubler.value));
+              *caseIndex = 79;
+              core::awake_upon((*awaited20), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 79: {
+              auto Result20 = core::get_promise_result_sync((*awaited20));
+              if (Result20.has_value()) {
+                *t20 = *Result20;
+              } else {
+                *caseIndex = 76;
+                continue;
+              }
+              *caseIndex = 77;
+              break;
+            }
+            case 80:
+              *t21 = TEMPER_STR("?");
+              *caseIndex = 81;
+              break;
+            case 81:
+              core::Console::log(temper_globals::console.value, (*t21));
+              *caseIndex = 86;
+              break;
+            case 82:
+              *awaited21 = async_functions::explain((*checker)->check(4));
+              *caseIndex = 83;
+              core::awake_upon((*awaited21), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 83: {
+              auto Result21 = core::get_promise_result_sync((*awaited21));
+              if (Result21.has_value()) {
+                *t21 = *Result21;
+              } else {
+                *caseIndex = 80;
+                continue;
+              }
+              *caseIndex = 81;
+              break;
+            }
+            case 84:
+              *t22 = TEMPER_STR("?");
+              *caseIndex = 85;
+              break;
+            case 85:
+              core::Console::log(temper_globals::console.value, (*t22));
+              *caseIndex = 90;
+              break;
+            case 86:
+              *awaited22 = async_functions::explain((*checker)->check(50));
+              *caseIndex = 87;
+              core::awake_upon((*awaited22), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 87: {
+              auto Result22 = core::get_promise_result_sync((*awaited22));
+              if (Result22.has_value()) {
+                *t22 = *Result22;
+              } else {
+                *caseIndex = 84;
+                continue;
+              }
+              *caseIndex = 85;
+              break;
+            }
+            case 88:
+              *t23 = TEMPER_STR("?");
+              *caseIndex = 89;
+              break;
+            case 89:
+              core::Console::log(temper_globals::console.value, (*t23));
+              *caseIndex = 94;
+              break;
+            case 90:
+              *awaited23 = async_functions::explain((*checker)->check(99));
+              *caseIndex = 91;
+              core::awake_upon((*awaited23), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 91: {
+              auto Result23 = core::get_promise_result_sync((*awaited23));
+              if (Result23.has_value()) {
+                *t23 = *Result23;
+              } else {
+                *caseIndex = 88;
+                continue;
+              }
+              *caseIndex = 89;
+              break;
+            }
+            case 92:
+              *t24 = TEMPER_STR("?");
+              *caseIndex = 93;
+              break;
+            case 93:
+              core::Console::log(temper_globals::console.value, (*t24));
+              *caseIndex = 98;
+              break;
+            case 94:
+              *awaited24 = async_functions::tried(core::to_base<Port>(temper_globals::doubler.value), 5);
+              *caseIndex = 95;
+              core::awake_upon((*awaited24), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 95: {
+              auto Result24 = core::get_promise_result_sync((*awaited24));
+              if (Result24.has_value()) {
+                *t24 = *Result24;
+              } else {
+                *caseIndex = 92;
+                continue;
+              }
+              *caseIndex = 93;
+              break;
+            }
+            case 96:
+              *t25 = TEMPER_STR("?");
+              *caseIndex = 97;
+              break;
+            case 97:
+              core::Console::log(temper_globals::console.value, (*t25));
+              *caseIndex = 102;
+              break;
+            case 98:
+              *awaited25 = async_functions::tried(core::to_base<Port>(temper_globals::doubler.value), 1);
+              *caseIndex = 99;
+              core::awake_upon((*awaited25), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 99: {
+              auto Result25 = core::get_promise_result_sync((*awaited25));
+              if (Result25.has_value()) {
+                *t25 = *Result25;
+              } else {
+                *caseIndex = 96;
+                continue;
+              }
+              *caseIndex = 97;
+              break;
+            }
+            case 100:
+              *t26 = TEMPER_STR("?");
+              *caseIndex = 101;
+              break;
+            case 101:
+              core::Console::log(temper_globals::console.value, (*t26));
+              *caseIndex = 106;
+              break;
+            case 102:
+              *awaited26 = async_functions::tried(core::to_base<Port>(temper_globals::doubler.value), -1);
+              *caseIndex = 103;
+              core::awake_upon((*awaited26), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 103: {
+              auto Result26 = core::get_promise_result_sync((*awaited26));
+              if (Result26.has_value()) {
+                *t26 = *Result26;
+              } else {
+                *caseIndex = 100;
+                continue;
+              }
+              *caseIndex = 101;
+              break;
+            }
+            case 104:
+              *kept = nullptr;
+              *caseIndex = 105;
+              break;
+            case 105:
+              *awaited28 = async_functions::noted(core::to_base<Port>(temper_globals::doubler.value), -3);
+              *caseIndex = 110;
+              core::awake_upon((*awaited28), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 106:
+              *awaited27 = async_functions::noted(core::to_base<Port>(temper_globals::doubler.value), 3);
+              *caseIndex = 107;
+              core::awake_upon((*awaited27), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 107: {
+              auto Result27 = core::get_promise_result_sync((*awaited27));
+              if (Result27.has_value()) {
+                *kept = *Result27;
+              } else {
+                *caseIndex = 104;
+                continue;
+              }
+              *caseIndex = 105;
+              break;
+            }
+            case 108:
+              *lost = nullptr;
+              *caseIndex = 109;
+              break;
+            case 109: {
+              core::Console::log(temper_globals::console.value, std::to_string((*kept) == nullptr ? 0 : (*kept).value) + " " + std::to_string((*lost) == nullptr ? 0 : (*lost).value));
+              core::Console::log(temper_globals::console.value, "over " + std::to_string(firstOver(20)));
               std::shared_ptr<std::vector<int32_t>> value2;
               auto sureResult = sure(2);
               if (sureResult.has_value()) {
@@ -1221,20 +1953,15 @@ void global_init_init() {
               core::Console::log(temper_globals::console.value, string + std::to_string(core::List::length<int32_t>(value3)));
               return core::doneResult();
             }
-            case 62:
-              *awaited16 = async_functions::found(core::to_base<Port>(temper_globals::doubler.value), 5);
-              *caseIndex = 63;
-              core::awake_upon((*awaited16), generator);
-              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
-            case 63: {
-              auto Result16 = core::get_promise_result_sync((*awaited16));
-              if (Result16.has_value()) {
-                *t16 = *Result16;
+            case 110: {
+              auto Result28 = core::get_promise_result_sync((*awaited28));
+              if (Result28.has_value()) {
+                *lost = *Result28;
               } else {
-                *caseIndex = 60;
+                *caseIndex = 108;
                 continue;
               }
-              *caseIndex = 61;
+              *caseIndex = 109;
               break;
             }
             default:
