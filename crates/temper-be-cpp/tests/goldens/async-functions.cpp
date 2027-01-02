@@ -20,6 +20,7 @@ struct Port;
 struct AskError;
 struct Negative;
 struct Doubler;
+struct Gauge;
 struct Source;
 struct Fixed;
 struct Asked;
@@ -43,6 +44,13 @@ struct Doubler : public virtual Port {
   static std::shared_ptr<Doubler> make();
   std::shared_ptr<temper::core::Promise<int32_t>> ask(int32_t n) override;
   int32_t get_calls();
+};
+
+struct Gauge : public std::enable_shared_from_this<Gauge> {
+  int32_t level;
+  static std::shared_ptr<Gauge> make(int32_t level);
+  std::shared_ptr<temper::core::Promise<int32_t>> fill(std::shared_ptr<Port> const & port, int32_t n);
+  int32_t get_level();
 };
 
 struct Source : public virtual temper::core::AnyValueBase {};
@@ -157,6 +165,67 @@ std::shared_ptr<core::Promise<int32_t>> Doubler::ask(int32_t n) {
 
 int32_t Doubler::get_calls() {
   return this->calls;
+}
+
+std::shared_ptr<Gauge> Gauge::make(int32_t level) {
+  global_init_init();
+  std::shared_ptr<Gauge> self = std::make_shared<Gauge>();
+  self->level = level;
+  return self;
+}
+
+std::shared_ptr<core::Promise<int32_t>> Gauge::fill(std::shared_ptr<Port> const & port, int32_t n) {
+  std::shared_ptr<Gauge> self = shared_from_this();
+  std::shared_ptr<core::PromiseBuilder<int32_t>> done = core::PromiseBuilderNs::make<int32_t>();
+  auto fn = [=]() -> std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> {
+    std::shared_ptr<int32_t> caseIndex = std::make_shared<int32_t>(0);
+    std::shared_ptr<int32_t> value = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<core::BrokenPromise>> e = std::make_shared<std::shared_ptr<core::BrokenPromise>>(nullptr);
+    std::shared_ptr<int32_t> t = std::make_shared<int32_t>(0);
+    std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
+    auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
+      while (true) {
+        int32_t caseIndexLocal = (*caseIndex);
+        *caseIndex = -1;
+        switch (caseIndexLocal) {
+          case 0:
+            *awaited = port->ask(n);
+            *caseIndex = 2;
+            core::awake_upon((*awaited), generator);
+            return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+          case 1:
+            core::breakwith(done, core::to_base<core::Failure>((*e)));
+            *caseIndex = -1;
+            break;
+          case 2: {
+            auto Result = core::get_promise_result_sync((*awaited));
+            if (Result.has_value()) {
+              *t = *Result;
+              self->level = (*t);
+              *value = self->level;
+              core::complete(done, (*value));
+            } else {
+              std::shared_ptr<core::BrokenPromise> failure = Result.error();
+              *e = failure;
+              *caseIndex = 1;
+              continue;
+            }
+            *caseIndex = -1;
+            break;
+          }
+          default:
+            return core::doneResult();
+        }
+      }
+    };
+    return core::safe_adapt_generator_fn<std::shared_ptr<core::Empty>>(convertedCoroutine);
+  };
+  core::async_run(fn);
+  return core::getpromise(done);
+}
+
+int32_t Gauge::get_level() {
+  return this->level;
 }
 
 std::shared_ptr<core::Promise<int32_t>> askTwice(std::shared_ptr<Port> const & port, int32_t n) {
@@ -1218,6 +1287,8 @@ void global_init_init() {
       std::shared_ptr<std::shared_ptr<Checker>> checker = std::make_shared<std::shared_ptr<Checker>>(nullptr);
       std::shared_ptr<core::NullableParam<int32_t>> kept = std::make_shared<core::NullableParam<int32_t>>(nullptr);
       std::shared_ptr<core::NullableParam<int32_t>> lost = std::make_shared<core::NullableParam<int32_t>>(nullptr);
+      std::shared_ptr<std::shared_ptr<Gauge>> gauge = std::make_shared<std::shared_ptr<Gauge>>(nullptr);
+      std::shared_ptr<int32_t> filled = std::make_shared<int32_t>(0);
       std::shared_ptr<int32_t> t = std::make_shared<int32_t>(0);
       std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
       std::shared_ptr<int32_t> t2 = std::make_shared<int32_t>(0);
@@ -1272,6 +1343,7 @@ void global_init_init() {
       std::shared_ptr<std::shared_ptr<core::Promise<core::Str>>> awaited26 = std::make_shared<std::shared_ptr<core::Promise<core::Str>>>(nullptr);
       std::shared_ptr<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>> awaited27 = std::make_shared<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>>(nullptr);
       std::shared_ptr<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>> awaited28 = std::make_shared<std::shared_ptr<core::Promise<core::NullableParam<int32_t>>>>(nullptr);
+      std::shared_ptr<std::shared_ptr<core::Promise<int32_t>>> awaited29 = std::make_shared<std::shared_ptr<core::Promise<int32_t>>>(nullptr);
       auto convertedCoroutine = [=](std::shared_ptr<core::SafeGenerator<std::shared_ptr<core::Empty>>> generator) -> std::shared_ptr<core::GeneratorResult<std::shared_ptr<core::Empty>>> {
         while (true) {
           int32_t caseIndexLocal = (*caseIndex);
@@ -1951,7 +2023,9 @@ void global_init_init() {
                 value3 = core::List::make<int32_t>();
               }
               core::Console::log(temper_globals::console.value, string + std::to_string(core::List::length<int32_t>(value3)));
-              return core::doneResult();
+              *gauge = Gauge::make(0);
+              *caseIndex = 113;
+              break;
             }
             case 110: {
               auto Result28 = core::get_promise_result_sync((*awaited28));
@@ -1962,6 +2036,29 @@ void global_init_init() {
                 continue;
               }
               *caseIndex = 109;
+              break;
+            }
+            case 111:
+              *filled = 0;
+              *caseIndex = 112;
+              break;
+            case 112:
+              core::Console::log(temper_globals::console.value, "gauge " + std::to_string((*gauge)->level) + " " + std::to_string((*filled)));
+              return core::doneResult();
+            case 113:
+              *awaited29 = (*gauge)->fill(core::to_base<Port>(temper_globals::doubler.value), 6);
+              *caseIndex = 114;
+              core::awake_upon((*awaited29), generator);
+              return core::ValueResult<std::shared_ptr<core::Empty>>::make(core::empty());
+            case 114: {
+              auto Result29 = core::get_promise_result_sync((*awaited29));
+              if (Result29.has_value()) {
+                *filled = *Result29;
+              } else {
+                *caseIndex = 111;
+                continue;
+              }
+              *caseIndex = 112;
               break;
             }
             default:

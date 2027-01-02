@@ -102,5 +102,5 @@ void $init() {
   checkParse64('-8000000000000000');
   checkParse64('8000000000000000');
   checkParse64('-8000000000000001');
-  print('${math.min(small64, big64)} < ${math.max(small64, big64)}');
+  print('${math.min<int>(small64, big64)} < ${math.max<int>(small64, big64)}');
 }

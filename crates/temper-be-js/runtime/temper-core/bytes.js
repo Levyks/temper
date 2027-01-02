@@ -2,9 +2,18 @@
 
 import { indexOutOfBounds, InvalidUtf8, panic } from "./core.js";
 
-const encoder = new TextEncoder();
-const strictDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-const lossyDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
+// Made at their first use: some engines lack `TextEncoder` or `TextDecoder`, and
+// a program that needs neither still loads there.
+/** @type {TextEncoder | undefined} */
+let encoder;
+const utf8Encoder = () => encoder ??= new TextEncoder();
+/** @type {TextDecoder | undefined} */
+let strictDecoder;
+const strictUtf8 = () =>
+  strictDecoder ??= new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+/** @type {TextDecoder | undefined} */
+let lossyDecoder;
+const lossyUtf8 = () => lossyDecoder ??= new TextDecoder("utf-8", { ignoreBOM: true });
 
 /**
  * @param {number} length
@@ -50,7 +59,7 @@ export class BytesBuilder {
   /** @param {string} text */
   appendUtf8(text) {
     grow(this, this.#length + text.length * 3);
-    const { written } = encoder.encodeInto(text, this.#bytes.subarray(this.#length));
+    const { written } = utf8Encoder().encodeInto(text, this.#bytes.subarray(this.#length));
     this.#length += written;
   }
 
@@ -182,7 +191,7 @@ export const bytesCopy = (b) => new Uint8Array(b);
  * @param {number} end
  * @returns {string}
  */
-export const fromValidUtf8 = (b, begin, end) => lossyDecoder.decode(b.subarray(begin, end));
+export const fromValidUtf8 = (b, begin, end) => lossyUtf8().decode(b.subarray(begin, end));
 
 /**
  * @param {Uint8Array} a
@@ -706,15 +715,16 @@ export const bytesBuilderSetF64Le = (bb, offset, value) => {
  * @param {string} s
  * @returns {Uint8Array}
  */
-export const stringToUtf8 = (s) => encoder.encode(s);
+export const stringToUtf8 = (s) => utf8Encoder().encode(s);
 
 /**
  * @param {Uint8Array} b
  * @returns {string}
  */
 export const stringFromUtf8 = (b) => {
+  const decoder = strictUtf8();
   try {
-    return strictDecoder.decode(b);
+    return decoder.decode(b);
   } catch {
     throw new InvalidUtf8();
   }
@@ -724,4 +734,4 @@ export const stringFromUtf8 = (b) => {
  * @param {Uint8Array} b
  * @returns {string}
  */
-export const stringFromUtf8Lossy = (b) => lossyDecoder.decode(b);
+export const stringFromUtf8Lossy = (b) => lossyUtf8().decode(b);

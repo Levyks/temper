@@ -12,11 +12,11 @@ void $init() {
   }
   _started = true;
   print('1.min(3)');
-  print('${math.min(1, 3)}');
+  print('${math.min<int>(1, 3)}');
   print('3.min(1)');
-  print('${math.min(3, 1)}');
+  print('${math.min<int>(3, 1)}');
   print('1.max(3)');
-  print('${math.max(1, 3)}');
+  print('${math.max<int>(1, 3)}');
   print('3.max(1)');
-  print('${math.max(3, 1)}');
+  print('${math.max<int>(3, 1)}');
 }

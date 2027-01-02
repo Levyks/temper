@@ -1356,6 +1356,12 @@ impl<'a> Translator<'a> {
                 let args = self.args(args)?;
                 self.temper(f).call(args)
             }
+            // `int + math.min(a, b)` would infer `min<num>`, which isn't an
+            // `int`.
+            Connection::Math(f @ ("min" | "max")) if qname.contains("type Int") => {
+                let args = self.args(args)?;
+                self.math(&format!("{f}<int>")).call(args)
+            }
             Connection::Math(f) => {
                 let args = self.args(args)?;
                 self.math(f).call(args)

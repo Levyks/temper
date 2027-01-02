@@ -97,7 +97,7 @@ int? maybeInc() {
 String chainMore(String? a) {
   int? subject1;
   final int? subject2 = maybeLength(a);
-  subject1 = subject2 == null ? null : math.max(subject2, 0);
+  subject1 = subject2 == null ? null : math.max<int>(subject2, 0);
   return '${subject1 == null ? -1 : subject1}';
 }
 

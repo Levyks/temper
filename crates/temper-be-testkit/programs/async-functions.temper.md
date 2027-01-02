@@ -23,6 +23,15 @@ A method may be `async`, whatever it implements, and use `this`:
       }
     }
 
+An `await` straight into a property:
+
+    export class Gauge(public var level: Int) {
+      public async fill(port: Port, n: Int): Promise<Int> {
+        level = try await port.ask(n);
+        level
+      }
+    }
+
     export async let askTwice(port: Port, n: Int): Promise<Int> {
       let first = try await port.ask(n);
       try await port.ask(first)
@@ -230,6 +239,9 @@ backend:
       console.log("${kept ?? 0} ${lost ?? 0}");
       console.log("over ${firstOver(20)}");
       console.log("sure ${(sure(2) orelse []).length} ${(sure(-2) orelse []).length}");
+      let gauge = new Gauge(0);
+      let filled = await gauge.fill(doubler, 6) orelse 0;
+      console.log("gauge ${gauge.level} ${filled}");
     }
 
 ```log
@@ -264,4 +276,5 @@ noted
 6 0
 over 32
 sure 1 0
+gauge 12 12
 ```

@@ -71,6 +71,40 @@ function Doubler.methods.ask(this, n)
   return temper.promisebuilder_promise(done)
 end
 
+---@class async-functions.Gauge
+---@field level integer
+---@field fill fun(self: async-functions.Gauge, port: async-functions.Port, n: integer): temper.Promise
+
+---@class async-functions.Gauge.type: temper.Type
+---@operator call: async-functions.Gauge
+local Gauge = temper.type("async-functions.Gauge")
+
+---@param this async-functions.Gauge
+---@param level integer
+function Gauge.constructor(this, level)
+  this.level = level
+end
+
+---@param this async-functions.Gauge
+---@param port async-functions.Port
+---@param n integer
+---@return temper.Promise
+function Gauge.methods.fill(this, port, n)
+  local done = temper.promisebuilder_constructor()
+  local function fn()
+    local t, e = temper.catch(function()
+      this.level = port:ask(n):await()
+      local value = this.level
+      temper.promisebuilder_complete(done, value)
+    end, temper.BrokenPromise)
+    if not t then
+      temper.promisebuilder_breakwith(done, e)
+    end
+  end
+  temper.async(temper.adapt_generator_fn(fn))
+  return temper.promisebuilder_promise(done)
+end
+
 ---@param port async-functions.Port
 ---@param n integer
 ---@return temper.Promise
@@ -844,6 +878,15 @@ local function fn()
     t_27 = {}
   end
   temper.log(string_ .. temper.list_length(t_27))
+  local gauge = Gauge(0)
+  ---@type integer
+  local filled
+  if not temper.catch(function()
+    filled = gauge:fill(doubler, 6):await()
+  end, temper.BrokenPromise) then
+    filled = 0
+  end
+  temper.log("gauge " .. gauge.level .. " " .. filled)
 end
 
 temper.async(temper.adapt_generator_fn(fn))
@@ -853,6 +896,7 @@ return {
   AskError = AskError,
   Negative = Negative,
   Doubler = Doubler,
+  Gauge = Gauge,
   askTwice = askTwice,
   Checker = Checker,
 }

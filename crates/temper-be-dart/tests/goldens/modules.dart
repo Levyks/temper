@@ -107,9 +107,9 @@ void $init() {
   print('calls now ${helpers.bump()}');
   print('ruled ${ruled(4)}');
   final half = core.Ratio(1, 2);
-  final value = '${half.eq(core.Ratio(2, 4))} ';
+  final value1 = '${half.eq(core.Ratio(2, 4))} ';
   final core.Ratio? left = core.ratioOf(3, 6);
-  final string = '$value${left == null ? false : left.eq(half)} ';
+  final string = '$value1${left == null ? false : left.eq(half)} ';
   final core.Ratio left2 = half;
   final core.Ratio? right = core.ratioOf(1, 0);
   print('$string${!(right == null ? false : left2.eq(right))}');

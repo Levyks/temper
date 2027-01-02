@@ -135,6 +135,26 @@ public static class NullablesGlobal
         }
     }
 
+    internal static int? EvenHalf(int n)
+    {
+        console.Log("halving " + n.ToString(CultureInfo.InvariantCulture));
+        if (Core.ModSafe(n, 2) == 0)
+        {
+            return Core.DivSafe(n, 2);
+        }
+        else
+        {
+            return null;
+        }
+    }
+
+    internal static int Both(int n)
+    {
+        EvenHalf(n);
+        EvenHalf(n + 1);
+        return n;
+    }
+
     static NullablesGlobal()
     {
         console = Support.Logging.LoggingConsoleFactory.CreateConsole("Nullables");
@@ -204,5 +224,8 @@ public static class NullablesGlobal
             t2 = -1;
         }
         console.Log(string.Create(CultureInfo.InvariantCulture, $"{@string}{t2} {reader.Position}"));
+        EvenHalf(3);
+        EvenHalf(4);
+        console.Log("both " + Both(5).ToString(CultureInfo.InvariantCulture));
     }
 }

@@ -133,7 +133,7 @@ List<Item> reference(List<Item> items) {
     while (i < length) {
       final Item item = temper.listGet(items, i);
       i = (i + 1).toSigned(32);
-      most = math.max(most, item.key);
+      most = math.max<int>(most, item.key);
     }
   }
   final starts = <int>[];

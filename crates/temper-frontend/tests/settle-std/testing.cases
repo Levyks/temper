@@ -92,3 +92,15 @@ log expected a panic
 let f(): Void throws Error {}
 --- settled
 error `Error`: Error is the root of error types; throws takes a class or sealed interface that extends it
+
+=== assert compares as == does
+class K {}
+class P(public x: Int) {
+  @operator("==")
+  public eq(other: P): Boolean { x == other.x }
+}
+test("k") { assert(new K() == new K()); }
+test("p") { assert(new P(1) == new P(1)); }
+test("null") { let k: K? = new K(); assert(k != null); assert(k == null); }
+--- settled
+error `assert(new K() == new K())`: K does not support infix `==`; give it a method marked `@operator("==")`

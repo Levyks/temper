@@ -10,6 +10,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 let checker: Arc<RwLock<Option<Checker>>> = Arc::new(RwLock::new(None));
                 let kept: Arc<RwLock<Option<i32>>> = Arc::new(RwLock::new(None));
                 let lost: Arc<RwLock<Option<i32>>> = Arc::new(RwLock::new(None));
+                let gauge: Arc<RwLock<Option<Gauge>>> = Arc::new(RwLock::new(None));
+                let filled: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
                 let t: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
                 let awaited: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
                     Arc::new(RwLock::new(None));
@@ -92,10 +94,14 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     Arc::new(RwLock::new(None));
                 let awaited28: Arc<RwLock<Option<temper_core::Promise<Option<i32>>>>> =
                     Arc::new(RwLock::new(None));
+                let awaited29: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
                 temper_core::SafeGenerator::from_fn({
                     let checker = checker.clone();
                     let kept = kept.clone();
                     let lost = lost.clone();
+                    let gauge = gauge.clone();
+                    let filled = filled.clone();
                     let case_index = case_index.clone();
                     let t = t.clone();
                     let awaited = awaited.clone();
@@ -151,6 +157,7 @@ pub(crate) fn init() -> temper_core::Result<()> {
                     let awaited26 = awaited26.clone();
                     let awaited27 = awaited27.clone();
                     let awaited28 = awaited28.clone();
+                    let awaited29 = awaited29.clone();
                     Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
                         let case_index_local = temper_core::read_locked(&case_index);
                         *case_index.write().unwrap() = -1;
@@ -1137,7 +1144,8 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                         &sure(-2).unwrap_or_else(|_| Arc::new(vec![])),
                                     )
                                 );
-                                return None;
+                                *gauge.write().unwrap() = Some(Gauge::new(0));
+                                *case_index.write().unwrap() = 113;
                             }
                             110 => {
                                 if (|| {
@@ -1155,6 +1163,49 @@ pub(crate) fn init() -> temper_core::Result<()> {
                                     };
                                 }
                                 *case_index.write().unwrap() = 109;
+                            }
+                            111 => {
+                                *filled.write().unwrap() = 0;
+                                *case_index.write().unwrap() = 112;
+                            }
+                            112 => {
+                                println!(
+                                    "gauge {} {}",
+                                    temper_core::read_locked(&gauge).as_ref().unwrap().level(),
+                                    temper_core::read_locked(&filled)
+                                );
+                                return None;
+                            }
+                            113 => {
+                                *awaited29.write().unwrap() = Some(
+                                    temper_core::read_locked(&gauge)
+                                        .as_ref()
+                                        .unwrap()
+                                        .fill(Port::new(doubler()), 6),
+                                );
+                                *case_index.write().unwrap() = 114;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited29).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            114 => {
+                                if (|| {
+                                    *filled.write().unwrap() = temper_core::read_locked(&awaited29)
+                                        .as_ref()
+                                        .unwrap()
+                                        .get()?;
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })()
+                                .is_err()
+                                {
+                                    {
+                                        *case_index.write().unwrap() = 111;
+                                        continue;
+                                    };
+                                }
+                                *case_index.write().unwrap() = 112;
                             }
                             _ => {
                                 return None;
@@ -1319,6 +1370,101 @@ impl PortTrait for Doubler {
 }
 
 temper_core::impl_any_value_trait!(Doubler, [Port]);
+
+struct GaugeStruct {
+    level: RwLock<i32>,
+}
+
+#[derive(Clone)]
+pub struct Gauge(Arc<GaugeStruct>);
+
+impl Gauge {
+    pub fn new(level: i32) -> Gauge {
+        Gauge(Arc::new(GaugeStruct {
+            level: RwLock::new(level),
+        }))
+    }
+
+    pub fn fill(&self, port: Port, n: i32) -> temper_core::Promise<i32> {
+        let done: temper_core::PromiseBuilder<i32> = temper_core::PromiseBuilder::new();
+        crate::support::run_async({
+            let port = port.clone();
+            let done = done.clone();
+            let this = self.clone();
+            Arc::new(move || {
+                let case_index: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let value: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let e: Arc<RwLock<Option<temper_core::BrokenPromise>>> =
+                    Arc::new(RwLock::new(None));
+                let t: Arc<RwLock<i32>> = Arc::new(RwLock::new(0));
+                let awaited: Arc<RwLock<Option<temper_core::Promise<i32>>>> =
+                    Arc::new(RwLock::new(None));
+                temper_core::SafeGenerator::from_fn({
+                    let port = port.clone();
+                    let done = done.clone();
+                    let value = value.clone();
+                    let e = e.clone();
+                    let case_index = case_index.clone();
+                    let t = t.clone();
+                    let awaited = awaited.clone();
+                    let this = this.clone();
+                    Arc::new(move |generator: temper_core::SafeGenerator<()>| loop {
+                        let case_index_local = temper_core::read_locked(&case_index);
+                        *case_index.write().unwrap() = -1;
+                        match case_index_local {
+                            0 => {
+                                *awaited.write().unwrap() = Some(port.ask(n));
+                                *case_index.write().unwrap() = 2;
+                                crate::support::awake_upon(
+                                    temper_core::read_locked(&awaited).unwrap(),
+                                    generator.clone(),
+                                );
+                                return Some(());
+                            }
+                            1 => {
+                                done.break_with(temper_core::failure::failure(
+                                    temper_core::read_locked(&e).unwrap(),
+                                ));
+                                *case_index.write().unwrap() = -1;
+                            }
+                            2 => {
+                                if let Err(failure) = (|| {
+                                    *t.write().unwrap() = temper_core::read_locked(&awaited)
+                                        .as_ref()
+                                        .unwrap()
+                                        .get()?;
+                                    *this.0.level.write().unwrap() = temper_core::read_locked(&t);
+                                    *value.write().unwrap() = this.level();
+                                    done.complete(temper_core::read_locked(&value));
+                                    Ok::<_, temper_core::BrokenPromise>(())
+                                })() {
+                                    *e.write().unwrap() = Some(failure.clone());
+                                    *case_index.write().unwrap() = 1;
+                                    continue;
+                                }
+                                *case_index.write().unwrap() = -1;
+                            }
+                            _ => {
+                                return None;
+                            }
+                        }
+                    })
+                })
+            })
+        });
+        done.promise()
+    }
+
+    pub fn level(&self) -> i32 {
+        *self.0.level.read().unwrap()
+    }
+
+    pub fn set_level(&self, value: i32) {
+        *self.0.level.write().unwrap() = value;
+    }
+}
+
+temper_core::impl_any_value_trait!(Gauge, []);
 
 pub fn ask_twice(port: Port, n: i32) -> temper_core::Promise<i32> {
     let done: temper_core::PromiseBuilder<i32> = temper_core::PromiseBuilder::new();

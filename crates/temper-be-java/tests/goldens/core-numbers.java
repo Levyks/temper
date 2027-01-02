@@ -52,6 +52,7 @@ public final class CoreNumbersGlobal {
         double rounded32 = Core.float64RoundToFloat32(0.3333333333333333);
         console.log(bitsHex(read32) + " " + bitsHex(rounded32));
         console.log(bitsHex(nan));
+        console.log((Double.compare((double) 4294967295L, 4294967295.0) == 0) + " " + (int) 4294967295L);
         console.log(Integer.toString(Core.listedReduceIntToInt(Core.listFrom(digits, -1), 0, (s, n) -> s + 1)));
     }
 }

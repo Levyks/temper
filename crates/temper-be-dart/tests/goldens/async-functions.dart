@@ -42,6 +42,27 @@ final class Doubler implements Port {
   }
 }
 
+final class Gauge {
+  int level;
+
+  Gauge(this.level);
+
+  Future<int> fill(Port port, int n) {
+    final done = temper.PromiseBuilder<int>();
+    temper.launch(() async {
+      try {
+        int value;
+        level = await temper.settled(port.ask(n));
+        value = level;
+        done.complete(value);
+      } on temper.BrokenPromise catch (e) {
+        done.breakWith(e);
+      }
+    });
+    return done.promise;
+  }
+}
+
 Future<int> askTwice(Port port, int n) {
   $init();
   final done = temper.PromiseBuilder<int>();
@@ -673,5 +694,13 @@ void $init() {
       t29 = const <int>[];
     }
     print('$string1${t29.length}');
+    final gauge = Gauge(0);
+    int filled;
+    try {
+      filled = await temper.settled(gauge.fill(_doubler, 6));
+    } on temper.BrokenPromise {
+      filled = 0;
+    }
+    print('gauge ${gauge.level} $filled');
   });
 }

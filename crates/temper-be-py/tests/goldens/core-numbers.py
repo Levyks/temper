@@ -14,6 +14,7 @@ from temper_core import (
     int64_mul as _int64_mul,
     int64_negate as _int64_negate,
     int64_sub as _int64_sub,
+    int64_to_int32_unsafe as _int64_to_int32_unsafe,
     int_add as _int_add,
     int_mul as _int_mul,
     int_negate as _int_negate,
@@ -68,4 +69,5 @@ _read32: float = _float64_from_float32_bits(1051372203)
 _rounded32: float = _float64_round_to_float32(0.3333333333333333)
 _console.log(f'{_bits_hex(_read32)} {_bits_hex(_rounded32)}')
 _console.log(_bits_hex(_nan))
+_console.log(f'{_boolean_to_string(_float_eq(float(4294967295), 4294967295.0))} {_int64_to_int32_unsafe(4294967295)}')
 _console.log(str(_listed_reduce_from_index(_digits, 0, -1, lambda s, n: _int_add(s, 1))))

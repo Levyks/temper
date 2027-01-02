@@ -17,6 +17,7 @@ use crate::analysis::{walk, walk_own};
 use crate::declared_errors;
 use crate::decls::{DeclKind, Facts};
 use crate::ids::{DeclId, NodeId, Span, TypeId};
+use crate::line_directives::line_at;
 use crate::nodes::Flags;
 use crate::schema::{Kind, Node};
 use crate::{Builder, Lowering, Program};
@@ -622,7 +623,22 @@ impl Machine<'_> {
         resume
     }
 
+    /// A statement, in states where it pauses. What isn't covered yet says
+    /// where: at the innermost statement with a span.
     fn stmt(&mut self, id: NodeId) -> R<()> {
+        let span = self.p().nodes.span(id);
+        self.stmt_states(id).map_err(|e| {
+            if e.contains(" at ") {
+                return e;
+            }
+            match line_at(self.p(), "", span) {
+                Some(at) => format!("{e} at {}:{}", at.file, at.line),
+                None => e,
+            }
+        })
+    }
+
+    fn stmt_states(&mut self, id: NodeId) -> R<()> {
         // In a handler, a block, `if`, or loop that jumps out of a state
         // is states too, so its jumps follow the handler's code.
         let split = self.handler.is_some()
@@ -643,6 +659,10 @@ impl Machine<'_> {
             }
             Node::Assign { local, value } => self.value_into(value, Sink::Assign(local))?,
             Node::ExprStatement { expr } => self.value_into(expr, Sink::Discard)?,
+            Node::SetField { .. } => {
+                self.hold_pauses(id)?;
+                self.emit(id);
+            }
             Node::Yield { value } => {
                 // In a handler, a value that may fail goes in a local
                 // first, so the pause follows the handler's code.
@@ -879,14 +899,21 @@ impl Machine<'_> {
                 self.await_into(promise, ty, sink)?;
             }
             _ => {
-                while let Some(found) = self.first_pause(e)? {
-                    let ty = self.p().nodes.ty(found);
-                    let moved = self.b.moved(found);
-                    let read = self.paused_value(moved, ty)?;
-                    self.b.replace_with(found, read);
-                }
+                self.hold_pauses(e)?;
                 self.put(e, sink);
             }
+        }
+        Ok(())
+    }
+
+    /// Puts each part of a node that pauses in a local first, in order, so
+    /// the node itself doesn't.
+    fn hold_pauses(&mut self, e: NodeId) -> R<()> {
+        while let Some(found) = self.first_pause(e)? {
+            let ty = self.p().nodes.ty(found);
+            let moved = self.b.moved(found);
+            let read = self.paused_value(moved, ty)?;
+            self.b.replace_with(found, read);
         }
         Ok(())
     }

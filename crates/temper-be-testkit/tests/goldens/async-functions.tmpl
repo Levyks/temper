@@ -75,110 +75,124 @@ module `async-functions` {
     }
   }
 
-  export fn askTwice(port: Port, n~5: Int32): Promise<Int32> {
-    let done~2: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~2(): SafeGenerator<Empty> [port, n~5, done~2] {
-      (catch((value { let value~2: Int32 = (value { let first: Int32 = (await(port.ask(n~5))^): Int32; (await(port.ask(first))^): Int32 }): Int32; done~2.complete(value~2) }): Void, e~2: BrokenPromise, done~2.breakWith((upcast(e~2)): Error))): Void;
-    }): fn (): SafeGenerator<Empty>);
-    return done~2.promise();
+  export class Gauge {
+    var level: Int32;
+    constructor constructor~5(level~2: Int32): Gauge {
+      this.level = level~2;
+    }
+    method fill(port: Port, n~5: Int32): Promise<Int32> {
+      let done~2: PromiseBuilder<Int32> = new constructor<Int32>();
+      async((fn generator ~fn~2(): SafeGenerator<Empty> [port, n~5, done~2] {
+        (catch((value { let value~2: Int32 = (value { this.level = (await(port.ask(n~5))^): Int32; this.level }): Int32; done~2.complete(value~2) }): Void, e~2: BrokenPromise, done~2.breakWith((upcast(e~2)): Error))): Void;
+      }): fn (): SafeGenerator<Empty>);
+      return done~2.promise();
+    }
   }
 
-  fn describe(port~2: Port, n~6: Int32): Promise<String> {
-    let done~3: PromiseBuilder<String> = new constructor<String>();
+  export fn askTwice(port~2: Port, n~6: Int32): Promise<Int32> {
+    let done~3: PromiseBuilder<Int32> = new constructor<Int32>();
     async((fn generator ~fn~3(): SafeGenerator<Empty> [port~2, n~6, done~3] {
+      (catch((value { let value~3: Int32 = (value { let first: Int32 = (await(port~2.ask(n~6))^): Int32; (await(port~2.ask(first))^): Int32 }): Int32; done~3.complete(value~3) }): Void, e~3: BrokenPromise, done~3.breakWith((upcast(e~3)): Error))): Void;
+    }): fn (): SafeGenerator<Empty>);
+    return done~3.promise();
+  }
+
+  fn describe(port~3: Port, n~7: Int32): Promise<String> {
+    let done~4: PromiseBuilder<String> = new constructor<String>();
+    async((fn generator ~fn~4(): SafeGenerator<Empty> [port~3, n~7, done~4] {
       {
-        if (%Int32.eq(n~6, 0)) {
-          done~3.complete("zero");
+        if (%Int32.eq(n~7, 0)) {
+          done~4.complete("zero");
           return;
         }
-        let r: Int32 = (orelse((await(port~2.ask(n~6))^): Int32, %Int32.neg(1))): Int32;
+        let r: Int32 = (orelse((await(port~3.ask(n~7))^): Int32, %Int32.neg(1))): Int32;
         if (%Int32.lt(r, 0)) {
-          done~3.complete("failed");
+          done~4.complete("failed");
           return;
         } else {
-          done~3.complete(%String.cat("got ", r.toString(omitted)));
+          done~4.complete(%String.cat("got ", r.toString(omitted)));
           return;
         }
       }
     }): fn (): SafeGenerator<Empty>);
-    return done~3.promise();
+    return done~4.promise();
   }
 
   sealed interface Source {}
 
   class Fixed extends Source {
-    let n~7: Int32;
-    constructor constructor~5(n~8: Int32): Fixed {
-      this.n~7 = n~8;
+    let n~8: Int32;
+    constructor constructor~6(n~9: Int32): Fixed {
+      this.n~8 = n~9;
     }
   }
 
   class Asked extends Source {
-    let n~9: Int32;
-    constructor constructor~6(n~10: Int32): Asked {
-      this.n~9 = n~10;
+    let n~10: Int32;
+    constructor constructor~7(n~11: Int32): Asked {
+      this.n~10 = n~11;
     }
   }
 
-  fn read(source: Source, port~3: Port): Promise<Int32> {
-    let done~4: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~4(): SafeGenerator<Empty> [source, port~3, done~4] {
-      (catch((value { var value~3: Int32; if (is(source, Asked)) { done~4.complete((await(port~3.ask(((downcast(source)): Asked).n~9))^): Int32); return; } else { value~3 = (if (is(source, Fixed)) ((downcast(source)): Fixed).n~7 else (panic()): Int32): Int32; } done~4.complete(value~3) }): Void, e~3: BrokenPromise, done~4.breakWith((upcast(e~3)): Error))): Void;
-    }): fn (): SafeGenerator<Empty>);
-    return done~4.promise();
-  }
-
-  fn half(n~11: Int32): Int32 throws Negative {
-    if (%Int32.lt(n~11, 0)) {
-      (throw(new constructor~3(n~11))^): Void;
-    }
-    return %Int32.divSafe(n~11, 2);
-  }
-
-  fn sorted(source~2: Source, port~4: Port): Promise<String> {
-    let done~5: PromiseBuilder<String> = new constructor<String>();
-    async((fn generator ~fn~5(): SafeGenerator<Empty> [source~2, port~4, done~5] {
-      (catch((value { let value~4: String = (value { let first~2: Int32 = (await(port~4.ask(1))^): Int32; (if (is(source~2, Fixed)) (value { let n~12: Int32 = ((downcast(source~2)): Fixed).n~7; if (%Int32.gt(n~12, first~2)) { done~5.complete("high"); return; } %String.cat("low ", n~12.toString(omitted)) }): String else (if (is(source~2, Asked)) %String.cat("half ", half(((downcast(source~2)): Asked).n~9)^.toString(omitted)) else (panic()): String): String): String }): String; done~5.complete(value~4) }): Void, e~4: Join<AskError, CoreError>, done~5.breakWith((upcast(e~4)): Error))): Void;
+  fn read(source: Source, port~4: Port): Promise<Int32> {
+    let done~5: PromiseBuilder<Int32> = new constructor<Int32>();
+    async((fn generator ~fn~5(): SafeGenerator<Empty> [source, port~4, done~5] {
+      (catch((value { var value~4: Int32; if (is(source, Asked)) { done~5.complete((await(port~4.ask(((downcast(source)): Asked).n~10))^): Int32); return; } else { value~4 = (if (is(source, Fixed)) ((downcast(source)): Fixed).n~8 else (panic()): Int32): Int32; } done~5.complete(value~4) }): Void, e~4: BrokenPromise, done~5.breakWith((upcast(e~4)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
     return done~5.promise();
   }
 
-  fn any(n~13: Int32): Int32 throws AskError {
-    if (%Int32.gt(n~13, 90)) {
-      (throw(new constructor~3(n~13))^): Void;
+  fn half(n~12: Int32): Int32 throws Negative {
+    if (%Int32.lt(n~12, 0)) {
+      (throw(new constructor~3(n~12))^): Void;
     }
-    return n~13;
+    return %Int32.divSafe(n~12, 2);
+  }
+
+  fn sorted(source~2: Source, port~5: Port): Promise<String> {
+    let done~6: PromiseBuilder<String> = new constructor<String>();
+    async((fn generator ~fn~6(): SafeGenerator<Empty> [source~2, port~5, done~6] {
+      (catch((value { let value~5: String = (value { let first~2: Int32 = (await(port~5.ask(1))^): Int32; (if (is(source~2, Fixed)) (value { let n~13: Int32 = ((downcast(source~2)): Fixed).n~8; if (%Int32.gt(n~13, first~2)) { done~6.complete("high"); return; } %String.cat("low ", n~13.toString(omitted)) }): String else (if (is(source~2, Asked)) %String.cat("half ", half(((downcast(source~2)): Asked).n~10)^.toString(omitted)) else (panic()): String): String): String }): String; done~6.complete(value~5) }): Void, e~5: Join<AskError, CoreError>, done~6.breakWith((upcast(e~5)): Error))): Void;
+    }): fn (): SafeGenerator<Empty>);
+    return done~6.promise();
+  }
+
+  fn any(n~14: Int32): Int32 throws AskError {
+    if (%Int32.gt(n~14, 90)) {
+      (throw(new constructor~3(n~14))^): Void;
+    }
+    return n~14;
   }
 
   export class Checker {
-    private let port~5: Port;
+    private let port~6: Port;
     var limit: Int32?;
-    constructor constructor~7(port~6: Port): Checker {
-      this.port~5 = port~6;
+    constructor constructor~8(port~7: Port): Checker {
+      this.port~6 = port~7;
       this.limit = (asNullable(50)): Int32?;
     }
-    method within(n~14: Int32): Boolean {
-      if (%Int32.ge(n~14, 0)) {
-        return %Boolean.not(%Int32.eq((value { let subject: Int32? = this.limit; (if (isNull(subject)) 0 else (nonNull(subject)): Int32): Int32 }): Int32, n~14));
+    method within(n~15: Int32): Boolean {
+      if (%Int32.ge(n~15, 0)) {
+        return %Boolean.not(%Int32.eq((value { let subject: Int32? = this.limit; (if (isNull(subject)) 0 else (nonNull(subject)): Int32): Int32 }): Int32, n~15));
       } else {
         return false;
       }
     }
-    method check(n~15: Int32): Promise<Int32> {
-      let done~6: PromiseBuilder<Int32> = new constructor<Int32>();
-      async((fn generator ~fn~6(): SafeGenerator<Empty> [n~15, done~6] {
-        (catch((value { let value~5: Int32 = (value { let m: Int32 = any(n~15)^; if (%Boolean.not(this.within(m))) { (throw(new constructor~3(0))^): Void; } let got: Int32 = (catch((await(this.port~5.ask(m))^): Int32, e~5: BrokenPromise, (throw(new constructor~3(%Int32.neg(1)), e~5)^): Int32)): Int32; got }): Int32; done~6.complete(value~5) }): Void, e~6: AskError, done~6.breakWith((upcast(e~6)): Error))): Void;
+    method check(n~16: Int32): Promise<Int32> {
+      let done~7: PromiseBuilder<Int32> = new constructor<Int32>();
+      async((fn generator ~fn~7(): SafeGenerator<Empty> [n~16, done~7] {
+        (catch((value { let value~6: Int32 = (value { let m: Int32 = any(n~16)^; if (%Boolean.not(this.within(m))) { (throw(new constructor~3(0))^): Void; } let got: Int32 = (catch((await(this.port~6.ask(m))^): Int32, e~6: BrokenPromise, (throw(new constructor~3(%Int32.neg(1)), e~6)^): Int32)): Int32; got }): Int32; done~7.complete(value~6) }): Void, e~7: AskError, done~7.breakWith((upcast(e~7)): Error))): Void;
       }): fn (): SafeGenerator<Empty>);
-      return done~6.promise();
+      return done~7.promise();
     }
   }
 
-  fn noted(port~7: Port, n~16: Int32): Promise<Int32?> {
-    let done~7: PromiseBuilder<Int32?> = new constructor<Int32?>();
-    async((fn generator ~fn~7(): SafeGenerator<Empty> [port~7, n~16, done~7] {
-      (catch((value { let value~6: Int32? = (value { let got~2: Int32? = (asNullable((catch((await(port~7.ask(n~16))^): Int32, e~7: BrokenPromise, (value { ~console.log("noted"); (throw(new constructor~3(%Int32.neg(2)), e~7)^): Int32 }): Int32)): Int32)): Int32?; got~2 }): Int32?; done~7.complete(value~6) }): Void, e~8: Negative, done~7.breakWith((upcast(e~8)): Error))): Void;
+  fn noted(port~8: Port, n~17: Int32): Promise<Int32?> {
+    let done~8: PromiseBuilder<Int32?> = new constructor<Int32?>();
+    async((fn generator ~fn~8(): SafeGenerator<Empty> [port~8, n~17, done~8] {
+      (catch((value { let value~7: Int32? = (value { let got~2: Int32? = (asNullable((catch((await(port~8.ask(n~17))^): Int32, e~8: BrokenPromise, (value { ~console.log("noted"); (throw(new constructor~3(%Int32.neg(2)), e~8)^): Int32 }): Int32)): Int32)): Int32?; got~2 }): Int32?; done~8.complete(value~7) }): Void, e~9: Negative, done~8.breakWith((upcast(e~9)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
-    return done~7.promise();
+    return done~8.promise();
   }
 
   fn firstOver(limit~2: Int32): Int32 {
@@ -191,57 +205,57 @@ module `async-functions` {
     }
   }
 
-  fn total(port~8: Port): Promise<Int32> {
-    let done~8: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~8(): SafeGenerator<Empty> [port~8, done~8] {
-      (catch((value { let value~7: Int32 = (value { var sum: Int32 = 0; { var i~2: Int32 = 0; ~loop~2: while (%Int32.lt(i~2, 4)) { if (%Int32.eq(i~2, 2)) { { i~2 = %Int32.add(i~2, 1); continue ~loop~2; } } let one: Int32 = (await(port~8.ask(i~2))^): Int32; sum = %Int32.add(sum, one); i~2 = %Int32.add(i~2, 1); } } sum }): Int32; done~8.complete(value~7) }): Void, e~9: BrokenPromise, done~8.breakWith((upcast(e~9)): Error))): Void;
-    }): fn (): SafeGenerator<Empty>);
-    return done~8.promise();
-  }
-
-  fn later<T~5>(x: T~5): Promise<T~5> {
-    let done~9: PromiseBuilder<T~5> = new constructor<T~5>();
-    async((fn generator ~fn~9(): SafeGenerator<Empty> [x, done~9] {
-      {
-        let value~8: T~5 = x;
-        done~9.complete(value~8);
-      }
+  fn total(port~9: Port): Promise<Int32> {
+    let done~9: PromiseBuilder<Int32> = new constructor<Int32>();
+    async((fn generator ~fn~9(): SafeGenerator<Empty> [port~9, done~9] {
+      (catch((value { let value~8: Int32 = (value { var sum: Int32 = 0; { var i~2: Int32 = 0; ~loop~2: while (%Int32.lt(i~2, 4)) { if (%Int32.eq(i~2, 2)) { { i~2 = %Int32.add(i~2, 1); continue ~loop~2; } } let one: Int32 = (await(port~9.ask(i~2))^): Int32; sum = %Int32.add(sum, one); i~2 = %Int32.add(i~2, 1); } } sum }): Int32; done~9.complete(value~8) }): Void, e~10: BrokenPromise, done~9.breakWith((upcast(e~10)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
     return done~9.promise();
   }
 
-  fn deep(port~9: Port): Promise<Int32> {
-    let done~10: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~10(): SafeGenerator<Empty> [port~9, done~10] {
-      (catch((value { let value~9: Int32 = (await(askTwice(port~9, %Int32.neg(7)))^): Int32; done~10.complete(value~9) }): Void, e~10: BrokenPromise, done~10.breakWith((upcast(e~10)): Error))): Void;
+  fn later<T~5>(x: T~5): Promise<T~5> {
+    let done~10: PromiseBuilder<T~5> = new constructor<T~5>();
+    async((fn generator ~fn~10(): SafeGenerator<Empty> [x, done~10] {
+      {
+        let value~9: T~5 = x;
+        done~10.complete(value~9);
+      }
     }): fn (): SafeGenerator<Empty>);
     return done~10.promise();
   }
 
-  fn halved(n~17: Int32): Promise<Int32> {
+  fn deep(port~10: Port): Promise<Int32> {
     let done~11: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~11(): SafeGenerator<Empty> [n~17, done~11] {
-      (catch((value { let value~10: Int32 = half(n~17)^; done~11.complete(value~10) }): Void, e~11: Negative, done~11.breakWith((upcast(e~11)): Error))): Void;
+    async((fn generator ~fn~11(): SafeGenerator<Empty> [port~10, done~11] {
+      (catch((value { let value~10: Int32 = (await(askTwice(port~10, %Int32.neg(7)))^): Int32; done~11.complete(value~10) }): Void, e~11: BrokenPromise, done~11.breakWith((upcast(e~11)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
     return done~11.promise();
   }
 
-  fn broken(): Promise<Int32> {
+  fn halved(n~18: Int32): Promise<Int32> {
     let done~12: PromiseBuilder<Int32> = new constructor<Int32>();
-    done~12.breakPromise();
+    async((fn generator ~fn~12(): SafeGenerator<Empty> [n~18, done~12] {
+      (catch((value { let value~11: Int32 = half(n~18)^; done~12.complete(value~11) }): Void, e~12: Negative, done~12.breakWith((upcast(e~12)): Error))): Void;
+    }): fn (): SafeGenerator<Empty>);
     return done~12.promise();
   }
 
-  fn through(): Promise<Int32> {
+  fn broken(): Promise<Int32> {
     let done~13: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~12(): SafeGenerator<Empty> [done~13] {
-      (catch((value { let value~11: Int32 = (await(broken())^): Int32; done~13.complete(value~11) }): Void, e~12: BrokenPromise, done~13.breakWith((upcast(e~12)): Error))): Void;
-    }): fn (): SafeGenerator<Empty>);
+    done~13.breakPromise();
     return done~13.promise();
   }
 
-  fn why(e~13: BrokenPromise): String {
-    let cause~2: Error? = ((upcast(e~13)): Error).cause();
+  fn through(): Promise<Int32> {
+    let done~14: PromiseBuilder<Int32> = new constructor<Int32>();
+    async((fn generator ~fn~13(): SafeGenerator<Empty> [done~14] {
+      (catch((value { let value~12: Int32 = (await(broken())^): Int32; done~14.complete(value~12) }): Void, e~13: BrokenPromise, done~14.breakWith((upcast(e~13)): Error))): Void;
+    }): fn (): SafeGenerator<Empty>);
+    return done~14.promise();
+  }
+
+  fn why(e~14: BrokenPromise): String {
+    let cause~2: Error? = ((upcast(e~14)): Error).cause();
     {
       if (%Boolean.not(isNull(cause~2)) && is((nonNull(cause~2)): Error, Negative)) {
         return %String.cat("negative ", ((downcast((nonNull(cause~2)): Error)): Negative).n~2.toString(omitted));
@@ -257,48 +271,48 @@ module `async-functions` {
   }
 
   fn explain(p: Promise<Int32>): Promise<String> {
-    let done~14: PromiseBuilder<String> = new constructor<String>();
-    async((fn generator ~fn~13(): SafeGenerator<Empty> [p, done~14] {
+    let done~15: PromiseBuilder<String> = new constructor<String>();
+    async((fn generator ~fn~14(): SafeGenerator<Empty> [p, done~15] {
       {
-        let value~12: String = (catch(%String.cat("gave ", ((await(p)^): Int32).toString(omitted)), e~14: BrokenPromise, why(e~14))): String;
-        done~14.complete(value~12);
+        let value~13: String = (catch(%String.cat("gave ", ((await(p)^): Int32).toString(omitted)), e~15: BrokenPromise, why(e~15))): String;
+        done~15.complete(value~13);
       }
-    }): fn (): SafeGenerator<Empty>);
-    return done~14.promise();
-  }
-
-  fn search(port~10: Port, n~18: Int32): Promise<List<Int32>> {
-    let done~15: PromiseBuilder<List<Int32>> = new constructor<List<Int32>>();
-    async((fn generator ~fn~14(): SafeGenerator<Empty> [port~10, n~18, done~15] {
-      (catch((value { { var i~3: Int32 = 1; ~loop~3: while (%Int32.lt(i~3, 3)) { let got~3: Int32 = (await(port~10.ask(i~3))^): Int32; if (%Int32.eq(got~3, n~18)) { done~15.complete((list(i~3)): List<Int32>); return; } i~3 = %Int32.add(i~3, 1); } } (throw(new constructor~3(%Int32.neg(n~18)))^): Void; void }): Void, e~15: Join<AskError, CoreError>, done~15.breakWith((upcast(e~15)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
     return done~15.promise();
   }
 
-  fn sure(n~19: Int32): List<Int32> throws Negative {
-    if (%Int32.gt(n~19, 0)) {
-      return (list(n~19)): List<Int32>;
-    }
-    (throw(new constructor~3(n~19))^): Void;
-  }
-
-  fn found(port~11: Port, n~20: Int32): Promise<Int32> {
-    let done~16: PromiseBuilder<Int32> = new constructor<Int32>();
-    async((fn generator ~fn~15(): SafeGenerator<Empty> [port~11, n~20, done~16] {
-      {
-        let value~13: Int32 = (catch(((await(search(port~11, n~20))^): List<Int32>).length(), e~16: BrokenPromise, (value { let cause~3: Error? = ((upcast(e~16)): Error).cause(); (if (%Boolean.not(isNull(cause~3)) && is((nonNull(cause~3)): Error, Negative)) ((downcast((nonNull(cause~3)): Error)): Negative).n~2 else 0): Int32 }): Int32)): Int32;
-        done~16.complete(value~13);
-      }
+  fn search(port~11: Port, n~19: Int32): Promise<List<Int32>> {
+    let done~16: PromiseBuilder<List<Int32>> = new constructor<List<Int32>>();
+    async((fn generator ~fn~15(): SafeGenerator<Empty> [port~11, n~19, done~16] {
+      (catch((value { { var i~3: Int32 = 1; ~loop~3: while (%Int32.lt(i~3, 3)) { let got~3: Int32 = (await(port~11.ask(i~3))^): Int32; if (%Int32.eq(got~3, n~19)) { done~16.complete((list(i~3)): List<Int32>); return; } i~3 = %Int32.add(i~3, 1); } } (throw(new constructor~3(%Int32.neg(n~19)))^): Void; void }): Void, e~16: Join<AskError, CoreError>, done~16.breakWith((upcast(e~16)): Error))): Void;
     }): fn (): SafeGenerator<Empty>);
     return done~16.promise();
   }
 
-  fn tried(port~12: Port, n~21: Int32): Promise<String> {
-    let done~17: PromiseBuilder<String> = new constructor<String>();
+  fn sure(n~20: Int32): List<Int32> throws Negative {
+    if (%Int32.gt(n~20, 0)) {
+      return (list(n~20)): List<Int32>;
+    }
+    (throw(new constructor~3(n~20))^): Void;
+  }
+
+  fn found(port~12: Port, n~21: Int32): Promise<Int32> {
+    let done~17: PromiseBuilder<Int32> = new constructor<Int32>();
     async((fn generator ~fn~16(): SafeGenerator<Empty> [port~12, n~21, done~17] {
-      (catch((value { let value~14: String = (value { var got~4: Int32; var ~caught: BrokenPromise? = (null): BrokenPromise?; var ~held: Int32? = (null): Int32?; (catch((value { ~held = (asNullable((await(port~12.ask(n~21))^): Int32)): Int32?; void }): Void, ~failure: BrokenPromise, (value { ~caught = (asNullable(~failure)): BrokenPromise?; void }): Void)): Void; if (isNull(~held)) { let e~17: BrokenPromise = (nonNull(~caught)): BrokenPromise; done~17.complete(%String.cat("no: ", why(e~17))); return; } else { got~4 = (nonNull(~held)): Int32; } var part: Int32; var ~caught~2: Negative? = (null): Negative?; var ~held~2: Int32? = (null): Int32?; (catch((value { ~held~2 = (asNullable(half(%Int32.sub(got~4, 8))^)): Int32?; void }): Void, ~failure~2: Negative, (value { ~caught~2 = (asNullable(~failure~2)): Negative?; void }): Void)): Void; if (isNull(~held~2)) { let e~18: Negative = (nonNull(~caught~2)): Negative; done~17.complete(%String.cat("low ", e~18.n~2.toString(omitted))); return; } else { part = (nonNull(~held~2)): Int32; } let more: Int32 = (catch(half(part)^, e~19: Negative, (value { ~console.log(%String.cat("less ", e~19.n~2.toString(omitted))); (throw(e~19)^): Int32 }): Int32)): Int32; if (%Int32.gt(more, 9)) { done~17.complete("more"); return; } %String.cat("gave ", part.toString(omitted)) }): String; done~17.complete(value~14) }): Void, e~20: Negative, done~17.breakWith((upcast(e~20)): Error))): Void;
+      {
+        let value~14: Int32 = (catch(((await(search(port~12, n~21))^): List<Int32>).length(), e~17: BrokenPromise, (value { let cause~3: Error? = ((upcast(e~17)): Error).cause(); (if (%Boolean.not(isNull(cause~3)) && is((nonNull(cause~3)): Error, Negative)) ((downcast((nonNull(cause~3)): Error)): Negative).n~2 else 0): Int32 }): Int32)): Int32;
+        done~17.complete(value~14);
+      }
     }): fn (): SafeGenerator<Empty>);
     return done~17.promise();
+  }
+
+  fn tried(port~13: Port, n~22: Int32): Promise<String> {
+    let done~18: PromiseBuilder<String> = new constructor<String>();
+    async((fn generator ~fn~17(): SafeGenerator<Empty> [port~13, n~22, done~18] {
+      (catch((value { let value~15: String = (value { var got~4: Int32; var ~caught: BrokenPromise? = (null): BrokenPromise?; var ~held: Int32? = (null): Int32?; (catch((value { ~held = (asNullable((await(port~13.ask(n~22))^): Int32)): Int32?; void }): Void, ~failure: BrokenPromise, (value { ~caught = (asNullable(~failure)): BrokenPromise?; void }): Void)): Void; if (isNull(~held)) { let e~18: BrokenPromise = (nonNull(~caught)): BrokenPromise; done~18.complete(%String.cat("no: ", why(e~18))); return; } else { got~4 = (nonNull(~held)): Int32; } var part: Int32; var ~caught~2: Negative? = (null): Negative?; var ~held~2: Int32? = (null): Int32?; (catch((value { ~held~2 = (asNullable(half(%Int32.sub(got~4, 8))^)): Int32?; void }): Void, ~failure~2: Negative, (value { ~caught~2 = (asNullable(~failure~2)): Negative?; void }): Void)): Void; if (isNull(~held~2)) { let e~19: Negative = (nonNull(~caught~2)): Negative; done~18.complete(%String.cat("low ", e~19.n~2.toString(omitted))); return; } else { part = (nonNull(~held~2)): Int32; } let more: Int32 = (catch(half(part)^, e~20: Negative, (value { ~console.log(%String.cat("less ", e~20.n~2.toString(omitted))); (throw(e~20)^): Int32 }): Int32)): Int32; if (%Int32.gt(more, 9)) { done~18.complete("more"); return; } %String.cat("gave ", part.toString(omitted)) }): String; done~18.complete(value~15) }): Void, e~21: Negative, done~18.breakWith((upcast(e~21)): Error))): Void;
+    }): fn (): SafeGenerator<Empty>);
+    return done~18.promise();
   }
 
   let doubler: Doubler;
@@ -306,14 +320,14 @@ module `async-functions` {
   init {
     init ~console = getConsole(omitted);
     init doubler = new constructor~4();
-    async((fn generator ~fn~17(): SafeGenerator<Empty> {
+    async((fn generator ~fn~18(): SafeGenerator<Empty> {
       ~console.log(%String.cat("twice ", ((orelse((await(askTwice((upcast(doubler)): Port, 3))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
       ~console.log(%String.cat("fails ", ((orelse((await(askTwice((upcast(doubler)): Port, %Int32.neg(3)))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
       ~console.log((orelse((await(describe((upcast(doubler)): Port, 0))^): String, "?")): String);
       ~console.log((orelse((await(describe((upcast(doubler)): Port, 1))^): String, "?")): String);
       ~console.log((orelse((await(describe((upcast(doubler)): Port, %Int32.neg(1)))^): String, "?")): String);
-      ~console.log(%String.cat("asked ", ((orelse((await(read((upcast(new constructor~6(5))): Source, (upcast(doubler)): Port))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
-      ~console.log(%String.cat("fixed ", ((orelse((await(read((upcast(new constructor~5(5))): Source, (upcast(doubler)): Port))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
+      ~console.log(%String.cat("asked ", ((orelse((await(read((upcast(new constructor~7(5))): Source, (upcast(doubler)): Port))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
+      ~console.log(%String.cat("fixed ", ((orelse((await(read((upcast(new constructor~6(5))): Source, (upcast(doubler)): Port))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
       ~console.log(%String.cat("total ", ((orelse((await(total((upcast(doubler)): Port))^): Int32, %Int32.neg(1))): Int32).toString(omitted)));
       ~console.log((orelse((await(later<String>("later"))^): String, "?")): String);
       ~console.log(%String.cat("calls ", doubler.calls.toString(omitted)));
@@ -324,11 +338,11 @@ module `async-functions` {
       ~console.log((orelse((await(explain(through()))^): String, "?")): String);
       ~console.log(%String.cat("found ", ((orelse((await(found((upcast(doubler)): Port, 4))^): Int32, 0)): Int32).toString(omitted)));
       ~console.log(%String.cat("found ", ((orelse((await(found((upcast(doubler)): Port, 5))^): Int32, 0)): Int32).toString(omitted)));
-      ~console.log((orelse((await(sorted((upcast(new constructor~5(9))): Source, (upcast(doubler)): Port))^): String, "?")): String);
-      ~console.log((orelse((await(sorted((upcast(new constructor~5(1))): Source, (upcast(doubler)): Port))^): String, "?")): String);
-      ~console.log((orelse((await(sorted((upcast(new constructor~6(3))): Source, (upcast(doubler)): Port))^): String, "?")): String);
-      ~console.log((orelse((await(sorted((upcast(new constructor~6(%Int32.neg(3)))): Source, (upcast(doubler)): Port))^): String, "?")): String);
-      let checker: Checker = new constructor~7((upcast(doubler)): Port);
+      ~console.log((orelse((await(sorted((upcast(new constructor~6(9))): Source, (upcast(doubler)): Port))^): String, "?")): String);
+      ~console.log((orelse((await(sorted((upcast(new constructor~6(1))): Source, (upcast(doubler)): Port))^): String, "?")): String);
+      ~console.log((orelse((await(sorted((upcast(new constructor~7(3))): Source, (upcast(doubler)): Port))^): String, "?")): String);
+      ~console.log((orelse((await(sorted((upcast(new constructor~7(%Int32.neg(3)))): Source, (upcast(doubler)): Port))^): String, "?")): String);
+      let checker: Checker = new constructor~8((upcast(doubler)): Port);
       ~console.log((orelse((await(explain(checker.check(4)))^): String, "?")): String);
       ~console.log((orelse((await(explain(checker.check(50)))^): String, "?")): String);
       ~console.log((orelse((await(explain(checker.check(99)))^): String, "?")): String);
@@ -340,6 +354,9 @@ module `async-functions` {
       ~console.log(%String.cat(%String.cat(((if (isNull(kept)) 0 else (nonNull(kept)): Int32): Int32).toString(omitted), " "), ((if (isNull(lost)) 0 else (nonNull(lost)): Int32): Int32).toString(omitted)));
       ~console.log(%String.cat("over ", firstOver(20).toString(omitted)));
       ~console.log(%String.cat(%String.cat(%String.cat("sure ", ((orelse(sure(2)^, (list()): List<Int32>)): List<Int32>).length().toString(omitted)), " "), ((orelse(sure(%Int32.neg(2))^, (list()): List<Int32>)): List<Int32>).length().toString(omitted)));
+      let gauge: Gauge = new constructor~5(0);
+      let filled: Int32 = (orelse((await(gauge.fill((upcast(doubler)): Port, 6))^): Int32, 0)): Int32;
+      ~console.log(%String.cat(%String.cat(%String.cat("gauge ", gauge.level.toString(omitted)), " "), filled.toString(omitted)));
     }): fn (): SafeGenerator<Empty>);
   }
 }

@@ -13,6 +13,8 @@ uses `temper-core` 0.0.0-alpha.0.0 {
   }
   class Int64 {
     connected method toString~2(radix?: Int32): String;
+    connected method toFloat64Unsafe(): Float64;
+    connected method toInt32Unsafe(): Int32;
   }
   connected fn listedReduceFromIndex<T~3, O, E extends Error>(listed: Listed<T~3>, initial: O, index: Int32, accumulate: Accumulator<O, T~3, E>): O throws E;
   interface Error {}
@@ -117,6 +119,7 @@ module `core-numbers` {
     init rounded32 = (0.3333333333333333).roundToFloat32();
     ~console.log(%String.cat(%String.cat(bitsHex(read32), " "), bitsHex(rounded32)));
     ~console.log(bitsHex(nan));
+    ~console.log(%String.cat(%String.cat(%Float64.eq(4294967295i64.toFloat64Unsafe(), 4294967295.0).toString~3(), " "), 4294967295i64.toInt32Unsafe().toString(omitted)));
     ~console.log(listedReduceFromIndex<Int32, Int32, Never<Error>>((upcast(digits)): Listed<Int32>, 0, %Int32.neg(1), (fn ~fn~4(s~2: Int32, n~2: Int32): Int32 {
       return %Int32.add(s~2, 1);
     }): Accumulator<Int32, Int32, Never<Error>>).toString(omitted));

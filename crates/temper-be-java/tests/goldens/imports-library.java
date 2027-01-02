@@ -51,6 +51,7 @@ public final class ImportsLibraryGlobal {
         console.log("plainly " + ModulesGlobal.viaPlainly(plain) + " " + ModulesGlobal.viaOn(plain, doubled) + " " + plain.apply(doubled));
         OnlySteps onlySteps = new OnlySteps("o");
         console.log("steps " + ModulesGlobal.viaSteps(onlySteps) + " " + onlySteps.apply(doubled));
+        console.log("filled " + HelpersGlobal.filled(new Barrel("b", 8, 0)) + " " + HelpersGlobal.filled(new Drum()));
         Checked checked = new Checked(RenamedGlobal.lambda(RenamedGlobal.native_));
         console.log("renamed " + checked.delete() + " " + checked.getLocal() + " " + checked.end);
         Builtins b = new Builtins(4);

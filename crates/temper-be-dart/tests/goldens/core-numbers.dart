@@ -72,6 +72,9 @@ void $init() {
   print('${bitsHex(read32)} ${bitsHex(rounded32)}');
   print(bitsHex(nan));
   print(
+    '${4294967295.toDouble().compareTo(4294967295.0) == 0} ${4294967295.toSigned(32)}',
+  );
+  print(
     '${temper.listReduceFromIndex(digits, 0, -1, (int s, int n) => (s + 1).toSigned(32))}',
   );
 }

@@ -15,8 +15,10 @@ from modules import (
 from modules.core import Ratio as _Ratio, ratio_of as _ratio_of
 from modules.helpers import (
     Rule as _Rule,
+    Tank as _Tank,
     applied as _applied,
     base as _base,
+    filled as _filled,
     rule_of as _rule_of,
     twice as _twice,
 )
@@ -32,6 +34,7 @@ from temper_core import (
     boolean_to_string as _boolean_to_string,
     int_add as _int_add,
     int_mul as _int_mul,
+    int_sub as _int_sub,
     list_get as _list_get,
 )
 
@@ -106,6 +109,65 @@ class OnlySteps(_Steps):
         return f'{f(self._s)}o'
 
 
+class _Barrel(_Tank):
+    __slots__ = ('_name', '_size', '_level')
+    _name: str
+    _size: int
+    _level: int
+
+    def __init__(self, /, name: str, size: int, level: int) -> None:
+        self._name = name
+        self._size = size
+        self._level = level
+
+    @property
+    def name(self, /) -> str:
+        return self._name
+
+    @property
+    def size(self, /) -> int:
+        return self._size
+
+    @property
+    def level(self, /) -> int:
+        return self._level
+
+    @level.setter
+    def level(self, value: int, /) -> None:
+        self._level = value
+
+    def drain(self, /) -> int:
+        self._level = _int_sub(self._level, 1)
+        return self._level
+
+
+class _Drum(_Tank):
+    __slots__ = ('_held',)
+    _held: int
+
+    def __init__(self, /) -> None:
+        self._held = 0
+
+    @property
+    def name(self, /) -> str:
+        return 'd'
+
+    @property
+    def size(self, /) -> int:
+        return 5
+
+    @property
+    def level(self, /) -> int:
+        return self._held
+
+    @level.setter
+    def level(self, new_level: int, /) -> None:
+        self._held = new_level
+
+    def drain(self, /) -> int:
+        return 0
+
+
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _console.log(f'both {both(2)}')
 _third: _Ratio = _Ratio(1, 3)
@@ -127,6 +189,7 @@ _plain: Plain = Plain('p')
 _console.log(f'plainly {_via_plainly(_plain)} {_via_on(_plain, _doubled)} {_plain.apply(_doubled)}')
 _only_steps: OnlySteps = OnlySteps('o')
 _console.log(f'steps {_via_steps(_only_steps)} {_only_steps.apply(_doubled)}')
+_console.log(f"filled {_filled(_Barrel('b', 8, 0))} {_filled(_Drum())}")
 _checked: _Checked = _Checked(_lambda_(_native))
 _console.log(f'renamed {_checked.delete()} {_checked.local} {_checked.end}')
 _b: _Builtins = _Builtins(4)

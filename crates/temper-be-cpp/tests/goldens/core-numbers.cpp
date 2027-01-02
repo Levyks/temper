@@ -233,6 +233,8 @@ void global_init_init() {
     core::Str string = bitsHex(read32);
     core::Console::log(console, string + " " + bitsHex(rounded32));
     core::Console::log(console, bitsHex(nan));
+    bool boolean = core::Float64::eq(core::Int64::toFloat64Unsafe(int64_t{4294967295}), 4294967295.0);
+    core::Console::log(console, core::Boolean::toString(boolean) + " " + std::to_string(core::Int64::toInt32Unsafe(int64_t{4294967295})));
     core::Console::log(console, std::to_string(core::List::reduceFromIndex(temper_globals::digits.value, 0, -1, [](int32_t s, int32_t) -> int32_t { return core::Int::add(s, 1); })));
   });
 }

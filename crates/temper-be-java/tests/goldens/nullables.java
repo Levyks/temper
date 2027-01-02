@@ -104,6 +104,21 @@ public final class NullablesGlobal {
         }
     }
 
+    static @Nullable Integer evenHalf(int n) {
+        console.log("halving " + n);
+        if (n % 2 == 0) {
+            return n / 2;
+        } else {
+            return null;
+        }
+    }
+
+    static int both(int n) {
+        evenHalf(n);
+        evenHalf(n + 1);
+        return n;
+    }
+
     static {
         console = Core.getConsole(Logger.getLogger("nullables"));
         console.log(describe(null));
@@ -158,5 +173,8 @@ public final class NullablesGlobal {
             t4 = -1;
         }
         console.log(t3 + t4 + " " + reader.position);
+        evenHalf(3);
+        evenHalf(4);
+        console.log("both " + both(5));
     }
 }

@@ -8,8 +8,8 @@
 #include <functional>
 #include <memory>
 #include <modules/init.hpp>
-#include <modules/core.hpp>
 #include <modules/helpers.hpp>
+#include <modules/core.hpp>
 #include <renamed/init.hpp>
 #include <modules/state.hpp>
 
@@ -24,6 +24,8 @@ struct Joined;
 struct Chained;
 struct Plain;
 struct OnlySteps;
+struct Barrel;
+struct Drum;
 
 struct Joined : public virtual modules::Applies, public virtual modules::On<std::function<temper::core::Expected<temper::core::Str, temper::core::Never>(temper::core::Str)>> {
   temper::core::Str s;
@@ -53,6 +55,28 @@ struct OnlySteps : public virtual modules::Steps {
   static std::shared_ptr<OnlySteps> make(temper::core::Str const & s);
   temper::core::Str apply(std::function<temper::core::Str(temper::core::Str)> const & f) const override;
   temper::core::Str get_s() const;
+};
+
+struct Barrel : public virtual modules::Tank {
+  temper::core::Str name;
+  int32_t size;
+  int32_t level;
+  static std::shared_ptr<Barrel> make(temper::core::Str const & name, int32_t size, int32_t level);
+  int32_t drain() override;
+  temper::core::Str get_name() const override;
+  int32_t get_size() const override;
+  int32_t get_level() override;
+  void set_level(int32_t value) override;
+};
+
+struct Drum : public virtual modules::Tank {
+  int32_t held;
+  static std::shared_ptr<Drum> make();
+  temper::core::Str get_name() const override;
+  int32_t get_size() const override;
+  int32_t get_level() override;
+  void set_level(int32_t newLevel) override;
+  int32_t drain() override;
 };
 
 int32_t both(int32_t n);
@@ -158,11 +182,66 @@ core::Str OnlySteps::get_s() const {
   return this->s;
 }
 
+std::shared_ptr<Barrel> Barrel::make(core::Str const & name, int32_t size, int32_t level) {
+  std::shared_ptr<Barrel> self = std::make_shared<Barrel>();
+  self->name = name;
+  self->size = size;
+  self->level = level;
+  return self;
+}
+
+int32_t Barrel::drain() {
+  this->level = core::Int::sub(this->level, 1);
+  return this->level;
+}
+
+core::Str Barrel::get_name() const {
+  return this->name;
+}
+
+int32_t Barrel::get_size() const {
+  return this->size;
+}
+
+int32_t Barrel::get_level() {
+  return this->level;
+}
+
+void Barrel::set_level(int32_t value) {
+  this->level = value;
+}
+
+std::shared_ptr<Drum> Drum::make() {
+  std::shared_ptr<Drum> self = std::make_shared<Drum>();
+  self->held = 0;
+  return self;
+}
+
+core::Str Drum::get_name() const {
+  return TEMPER_STR("d");
+}
+
+int32_t Drum::get_size() const {
+  return 5;
+}
+
+int32_t Drum::get_level() {
+  return this->held;
+}
+
+void Drum::set_level(int32_t newLevel) {
+  this->held = newLevel;
+}
+
+int32_t Drum::drain() {
+  return 0;
+}
+
 void global_init_init() {
   core::init_once([] {
     modules::global_init_init();
-    modules::global_init_core();
     modules::global_init_helpers();
+    modules::global_init_core();
     renamed::global_init_init();
     modules::global_init_state();
     std::shared_ptr<core::Console::Type> console = core::Console::get_console();
@@ -197,16 +276,18 @@ void global_init_init() {
     std::shared_ptr<OnlySteps> onlySteps = OnlySteps::make(TEMPER_STR("o"));
     core::Str value9 = modules::viaSteps(core::to_base<modules::Steps>(onlySteps));
     core::Console::log(console, "steps " + value9 + " " + onlySteps->apply(std::function<core::Str(core::Str)>([f = doubled](core::Str a0) -> core::Str { return *f(a0); })));
+    int32_t value10 = modules::filled(core::to_base<modules::Tank>(Barrel::make(TEMPER_STR("b"), 8, 0)));
+    core::Console::log(console, "filled " + std::to_string(value10) + " " + std::to_string(modules::filled(core::to_base<modules::Tank>(Drum::make()))));
     std::shared_ptr<renamed::Checked> checked = renamed::Checked::make(renamed::lambda(renamed::temper_globals::native.value));
-    int32_t value10 = checked->delete_();
-    core::Console::log(console, "renamed " + std::to_string(value10) + " " + std::to_string(checked->get_local()) + " " + std::to_string(checked->end));
+    int32_t value11 = checked->delete_();
+    core::Console::log(console, "renamed " + std::to_string(value11) + " " + std::to_string(checked->get_local()) + " " + std::to_string(checked->end));
     std::shared_ptr<renamed::Builtins> b = renamed::Builtins::make(4);
-    int32_t value11 = b->get(1);
-    int32_t value12 = b->set(3);
-    int32_t value13 = b->map(5);
-    core::Str value14 = b->format();
-    int32_t value15 = b->get_int_();
-    core::Console::log(console, "builtins " + std::to_string(b->hash) + " " + std::to_string(value11) + " " + std::to_string(value12) + " " + std::to_string(value13) + " " + value14 + " " + std::to_string(value15) + " " + std::to_string(b->later()));
+    int32_t value12 = b->get(1);
+    int32_t value13 = b->set(3);
+    int32_t value14 = b->map(5);
+    core::Str value15 = b->format();
+    int32_t value16 = b->get_int_();
+    core::Console::log(console, "builtins " + std::to_string(b->hash) + " " + std::to_string(value12) + " " + std::to_string(value13) + " " + std::to_string(value14) + " " + value15 + " " + std::to_string(value16) + " " + std::to_string(b->later()));
     core::Console::log(console, b->print());
     std::shared_ptr<modules::Spot> spread = modules::Spot::make(3, 4);
     std::shared_ptr<modules::Spot> far = modules::Spot::make(9, spread->y);

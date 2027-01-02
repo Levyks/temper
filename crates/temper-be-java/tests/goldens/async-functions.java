@@ -1155,6 +1155,15 @@ public final class AsyncFunctionsGlobal {
             }
             final LostCell lost = new LostCell();
             lost.value = null;
+            class GaugeCell {
+                @LateInit Gauge value;
+            }
+            final GaugeCell gauge = new GaugeCell();
+            class FilledCell {
+                int value;
+            }
+            final FilledCell filled = new FilledCell();
+            filled.value = 0;
             class TCell {
                 int value;
             }
@@ -1397,6 +1406,10 @@ public final class AsyncFunctionsGlobal {
                 @LateInit CompletableFuture<@Nullable Integer> value;
             }
             final Awaited28Cell awaited28 = new Awaited28Cell();
+            class Awaited29Cell {
+                @LateInit CompletableFuture<Integer> value;
+            }
+            final Awaited29Cell awaited29 = new Awaited29Cell();
             Function<Generator<Optional<? super Object>>, Result<Optional<? super Object>>> convertedCoroutine = generator -> {
                 while (true) {
                     int caseIndexLocal = caseIndex.value;
@@ -2020,7 +2033,9 @@ public final class AsyncFunctionsGlobal {
                                 t29 = List.<Integer>of();
                             }
                             console.log(t28 + t29.size());
-                            return DoneResult.get();
+                            gauge.value = new Gauge(0);
+                            caseIndex.value = 113;
+                            break;
                         }
                         case 110:
                             try {
@@ -2030,6 +2045,27 @@ public final class AsyncFunctionsGlobal {
                                 continue;
                             }
                             caseIndex.value = 109;
+                            break;
+                        case 111:
+                            filled.value = 0;
+                            caseIndex.value = 112;
+                            break;
+                        case 112:
+                            console.log("gauge " + gauge.value.level + " " + filled.value);
+                            return DoneResult.get();
+                        case 113:
+                            awaited29.value = gauge.value.fill(doubler, 6);
+                            caseIndex.value = 114;
+                            Core.awakeUpon(awaited29.value, generator);
+                            return new ValueResult<>(Optional.empty());
+                        case 114:
+                            try {
+                                filled.value = Core.getPromiseResult(awaited29.value);
+                            } catch (BrokenPromise ignored31) {
+                                caseIndex.value = 111;
+                                continue;
+                            }
+                            caseIndex.value = 112;
                             break;
                         default:
                             return DoneResult.get();

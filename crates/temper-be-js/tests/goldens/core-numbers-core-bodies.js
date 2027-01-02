@@ -6,6 +6,8 @@ import {
   float64Near,
   float64ToBits,
   float64ToInt32Unsafe,
+  int64ToFloat64Unsafe,
+  int64ToInt32Unsafe,
   listedJoin,
   listedReduceFromIndex,
 } from "@temperlang/core";
@@ -219,4 +221,5 @@ const read32 = float64FromFloat32Bits_(1051372203);
 const rounded32 = float64RoundToFloat32(0.3333333333333333);
 console.log(`${bitsHex(read32)} ${bitsHex(rounded32)}`);
 console.log(bitsHex(nan));
+console.log(`${eqFloat64(int64ToFloat64Unsafe(4294967295n), 4294967295.0)} ${int64ToInt32Unsafe(4294967295n)}`);
 console.log(listedReduceFromIndex(/** @type {number[]} */ (digits), 0, -1, (s, n) => (s + 1) | 0).toString());

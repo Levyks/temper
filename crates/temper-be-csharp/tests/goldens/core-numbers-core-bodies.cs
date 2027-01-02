@@ -227,6 +227,7 @@ public static class CoreNumbersGlobal
         double rounded32 = Float64_RoundToFloat32(0.3333333333333333);
         console.Log(BitsHex(read32) + " " + BitsHex(rounded32));
         console.Log(BitsHex(nan));
+        console.Log((Float64.Compare((double)4294967295L, 4294967295.0) == 0 ? "true" : "false") + " " + ((int)4294967295L).ToString(CultureInfo.InvariantCulture));
         console.Log(Listed.ReduceFromIndex(digits, 0, -1, (int s, int n) => s + 1).ToString(CultureInfo.InvariantCulture));
     }
 }

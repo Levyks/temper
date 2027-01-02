@@ -131,6 +131,21 @@ final class Reader {
   }
 }
 
+int? evenHalf(int n) {
+  print('halving $n');
+  if (n.remainder(2) == 0) {
+    return (n ~/ 2).toSigned(32);
+  } else {
+    return null;
+  }
+}
+
+int both(int n) {
+  evenHalf(n);
+  evenHalf((n + 1).toSigned(32));
+  return n;
+}
+
 bool _started = false;
 
 /// Runs this module's top-level code, once, after that of the modules
@@ -194,4 +209,7 @@ void $init() {
     t2 = -1;
   }
   print('$string$t2 ${reader.position}');
+  evenHalf(3);
+  evenHalf(4);
+  print('both ${both(5)}');
 }

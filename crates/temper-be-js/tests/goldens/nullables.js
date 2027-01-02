@@ -1,6 +1,7 @@
 import {
   ParseError,
   divIntInt,
+  modIntInt,
   namedErrors,
   pairConstructor,
   panic,
@@ -157,6 +158,29 @@ function pairIf(present) {
   } else {
     return null;
   }
+}
+
+/**
+ * @param {number} n
+ * @returns {number | null}
+ */
+function evenHalf(n) {
+  console.log(`halving ${n}`);
+  if (modIntInt(n, 2) === 0) {
+    return (n / 2) | 0;
+  } else {
+    return null;
+  }
+}
+
+/**
+ * @param {number} n
+ * @returns {number}
+ */
+function both(n) {
+  evenHalf(n);
+  evenHalf((n + 1) | 0);
+  return n;
 }
 
 export class Node extends type() {
@@ -318,3 +342,6 @@ try {
   t$3 = -1;
 }
 console.log(`${t$2} ${t$1} ${t$4} ${t$3} ${reader.position}`);
+evenHalf(3);
+evenHalf(4);
+console.log(`both ${both(5)}`);

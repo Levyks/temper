@@ -1,6 +1,7 @@
 local temper = require("temper-core")
 local int64_9223372036854775807 = temper.int64_constructor(2147483647, 4294967295)
 local int64_1 = temper.int64_constructor(1)
+local int64_4294967295 = temper.int64_constructor(0, 4294967295)
 
 ---@type integer[]
 local digits
@@ -200,6 +201,7 @@ local read32 = float64FromFloat32Bits(1051372203)
 local rounded32 = float64RoundToFloat32(0.3333333333333333)
 temper.log(bitsHex(read32) .. " " .. bitsHex(rounded32))
 temper.log(bitsHex(nan))
+temper.log(tostring(temper.float_eq(temper.int64_tofloat64unsafe(int64_4294967295), 4294967295.0)) .. " " .. temper.int64_toint32unsafe(int64_4294967295))
 temper.log(tostring(temper.listed_reducefromindex(digits, 0, -1, function(s, n) return s + 1 > 2147483647 and s + 1 - 4294967296 or s + 1 end)))
 
 return {}

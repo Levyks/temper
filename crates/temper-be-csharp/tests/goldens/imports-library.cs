@@ -49,6 +49,7 @@ public static class ImportsLibraryGlobal
         console.Log("plainly " + ModulesGlobal.ViaPlainly(plain) + " " + ModulesGlobal.ViaOn(plain, doubled) + " " + plain.Apply(doubled));
         OnlySteps onlySteps = new OnlySteps("o");
         console.Log("steps " + ModulesGlobal.ViaSteps(onlySteps) + " " + onlySteps.Apply(doubled));
+        console.Log(string.Create(CultureInfo.InvariantCulture, $"filled {HelpersGlobal.Filled(new Barrel("b", 8, 0))} {HelpersGlobal.Filled(new Drum())}"));
         Checked @checked = new Checked(RenamedGlobal.Lambda(RenamedGlobal.Native));
         console.Log(string.Create(CultureInfo.InvariantCulture, $"renamed {@checked.Delete()} {@checked.Local} {@checked.End}"));
         Builtins b = new Builtins(4);

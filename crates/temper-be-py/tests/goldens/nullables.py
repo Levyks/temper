@@ -3,6 +3,7 @@ from temper_core import (
     LoggingConsole as _LoggingConsole,
     Pair as _Pair,
     ParseError as _ParseError,
+    arith_int_mod as _arith_int_mod,
     boolean_to_string as _boolean_to_string,
     int_add as _int_add,
     int_div as _int_div,
@@ -166,6 +167,20 @@ class _Reader:
         return _positive(n)
 
 
+def _even_half(n: int, /) -> int | None:
+    _console.log(f'halving {n}')
+    if _arith_int_mod(n, 2) == 0:
+        return _int_div(n, 2)
+    else:
+        return None
+
+
+def _both(n: int, /) -> int:
+    _even_half(n)
+    _even_half(_int_add(n, 1))
+    return n
+
+
 _console: _LoggingConsole = _LoggingConsole(__name__)
 _console.log(describe(None))
 _console.log(describe(41))
@@ -211,3 +226,6 @@ try:
 except _Negative:
     _t_1 = -1
 _console.log(f'{_string}{_t_1} {_reader.position}')
+_even_half(3)
+_even_half(4)
+_console.log(f'both {_both(5)}')

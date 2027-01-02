@@ -21,7 +21,15 @@ from temper_core import (
 )
 from typing import Any as _Any, Generator as _Generator, TypeVar as _TypeVar
 
-__all__ = ('Port', 'AskError', 'Negative', 'Doubler', 'ask_twice', 'Checker')
+__all__ = (
+    'Port',
+    'AskError',
+    'Negative',
+    'Doubler',
+    'Gauge',
+    'ask_twice',
+    'Checker',
+)
 
 _T = _TypeVar('_T')
 
@@ -90,6 +98,35 @@ class Doubler(Port):
                 value = _int_mul(n, 2)
                 _complete_promise(done, value)
             except Negative as e:
+                _break_with(done, e)
+        _async_launch(fn)
+        return done
+
+
+class Gauge:
+    __slots__ = ('_level',)
+    _level: int
+
+    def __init__(self, /, level: int) -> None:
+        self._level = level
+
+    @property
+    def level(self, /) -> int:
+        return self._level
+
+    @level.setter
+    def level(self, value: int, /) -> None:
+        self._level = value
+
+    def fill(self, port: Port, n: int, /) -> _TemperFuture[int]:
+        done: _TemperFuture[int] = _new_unbound_promise()
+        @_adapt_generator_factory
+        def fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any, None]:
+            try:
+                self._level = yield do_await(port.ask(n))
+                value = self._level
+                _complete_promise(done, value)
+            except _BrokenPromise as e:
                 _break_with(done, e)
         _async_launch(fn)
         return done
@@ -674,6 +711,12 @@ def _fn(do_await: _Callable[[_Future[_Any]], _Any], /) -> _Generator[_Any, _Any,
     except Negative:
         t_27 = ()
     _console.log(string + str(len(t_27)))
+    gauge = Gauge(0)
+    try:
+        filled = yield do_await(gauge.fill(_doubler, 6))
+    except _BrokenPromise:
+        filled = 0
+    _console.log(f'gauge {gauge.level} {filled}')
 
 
 _async_launch(_fn)

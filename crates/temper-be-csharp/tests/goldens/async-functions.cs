@@ -1059,6 +1059,8 @@ public static class AsyncFunctionsGlobal
             Checker? checker = null;
             int? kept = null;
             int? lost = null;
+            Gauge? gauge = null;
+            int filled = 0;
             int t = 0;
             Task<int>? awaited = null;
             int t2 = 0;
@@ -1113,6 +1115,7 @@ public static class AsyncFunctionsGlobal
             Task<string>? awaited26 = null;
             Task<int?>? awaited27 = null;
             Task<int?>? awaited28 = null;
+            Task<int>? awaited29 = null;
             IGeneratorResult<Tuple<object?>> convertedCoroutine(IEnumerable<Tuple<object?>> generator)
             {
                 while (true)
@@ -1827,7 +1830,9 @@ public static class AsyncFunctionsGlobal
                                     t27 = Listed.CreateReadOnlyList<int>();
                                 }
                                 console.Log(@string1 + t27.Count.ToString(CultureInfo.InvariantCulture));
-                                return Core.Done<Tuple<object?>>();
+                                gauge = new Gauge(0);
+                                caseIndex = 113;
+                                break;
                             }
                         case 110:
                             try
@@ -1840,6 +1845,30 @@ public static class AsyncFunctionsGlobal
                                 continue;
                             }
                             caseIndex = 109;
+                            break;
+                        case 111:
+                            filled = 0;
+                            caseIndex = 112;
+                            break;
+                        case 112:
+                            console.Log(string.Create(CultureInfo.InvariantCulture, $"gauge {gauge!.Level} {filled}"));
+                            return Core.Done<Tuple<object?>>();
+                        case 113:
+                            awaited29 = gauge!.Fill(doubler, 6);
+                            caseIndex = 114;
+                            global::TemperLang.Core.Async.AwakeUpon(awaited29!, generator);
+                            return new ValueResult<Tuple<object?>>(Core.Empty());
+                        case 114:
+                            try
+                            {
+                                filled = global::TemperLang.Core.Async.GetPromiseResult(awaited29!);
+                            }
+                            catch (BrokenPromise)
+                            {
+                                caseIndex = 111;
+                                continue;
+                            }
+                            caseIndex = 112;
                             break;
                         default:
                             return Core.Done<Tuple<object?>>();

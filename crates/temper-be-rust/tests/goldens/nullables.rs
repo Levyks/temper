@@ -67,6 +67,9 @@ pub(crate) fn init() -> temper_core::Result<()> {
                 reader.read(4).unwrap_or(-1),
                 reader.position()
             );
+            even_half(3);
+            even_half(4);
+            println!("both {}", both(5));
             Ok(())
         })
         .clone()
@@ -248,6 +251,21 @@ impl Reader {
 }
 
 temper_core::impl_any_value_trait!(Reader, []);
+
+pub(crate) fn even_half(n: i32) -> Option<i32> {
+    println!("halving {n}");
+    if n.wrapping_rem(2) == 0 {
+        Some(n.wrapping_div(2))
+    } else {
+        None
+    }
+}
+
+pub(crate) fn both(n: i32) -> i32 {
+    even_half(n);
+    even_half(n.wrapping_add(1));
+    n
+}
 
 pub mod builders {
     use super::*;

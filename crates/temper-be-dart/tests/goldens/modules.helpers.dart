@@ -27,6 +27,26 @@ Rule ruleOf(int k) {
   return (int x) => (x + k).toSigned(32);
 }
 
+abstract mixin class Vessel {
+  String get name;
+}
+
+abstract mixin class Tank implements Vessel {
+  int get size;
+
+  int get level;
+
+  set level(int value);
+
+  int drain();
+}
+
+int filled(Tank tank) {
+  $init();
+  tank.level = tank.size;
+  return (tank.drain() + tank.level).toSigned(32);
+}
+
 late int _calls;
 
 int get calls {

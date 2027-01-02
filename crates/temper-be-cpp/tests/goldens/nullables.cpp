@@ -225,6 +225,21 @@ int32_t Reader::get_position() {
   return this->position;
 }
 
+static core::NullableParam<int32_t> evenHalf(int32_t n) {
+  core::Console::log(temper_globals::console.value, "halving " + std::to_string(n));
+  if (n % 2 == 0) {
+    return n / 2;
+  } else {
+    return nullptr;
+  }
+}
+
+static int32_t both(int32_t n) {
+  evenHalf(n);
+  evenHalf(core::Int::add(n, 1));
+  return n;
+}
+
 void global_init_init() {
   core::init_once([] {
     temper_globals::console.construct();
@@ -285,6 +300,9 @@ void global_init_init() {
       value4 = -1;
     }
     core::Console::log(temper_globals::console.value, string + std::to_string(value4) + " " + std::to_string(reader->position));
+    evenHalf(3);
+    evenHalf(4);
+    core::Console::log(temper_globals::console.value, "both " + std::to_string(both(5)));
   });
 }
 

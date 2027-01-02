@@ -209,6 +209,25 @@ function Reader.methods.read(this, n)
   return positive(n)
 end
 
+---@param n integer
+---@return integer|temper.Null
+local function evenHalf(n)
+  temper.log("halving " .. n)
+  if temper.int32_mod(n, 2) == 0 then
+    return temper.int32_div(n, 2)
+  else
+    return temper.null
+  end
+end
+
+---@param n integer
+---@return integer
+local function both(n)
+  evenHalf(n)
+  evenHalf(n + 1 > 2147483647 and n + 1 - 4294967296 or n + 1)
+  return n
+end
+
 temper.log(describe(temper.null))
 temper.log(describe(41))
 local subject = firstWord("hi")
@@ -264,6 +283,9 @@ end, Negative) then
   t_1 = -1
 end
 temper.log(string_ .. t_1 .. " " .. reader.position)
+evenHalf(3)
+evenHalf(4)
+temper.log("both " .. both(5))
 
 return {
   Node = Node,

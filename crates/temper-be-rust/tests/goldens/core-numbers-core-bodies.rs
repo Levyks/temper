@@ -109,6 +109,11 @@ pub(crate) fn init() -> temper_core::Result<()> {
             println!("{} {}", bits_hex(read32), bits_hex(rounded32));
             println!("{}", bits_hex(nan));
             println!(
+                "{} {}",
+                temper_core::float64::cmp(4294967295.0, 4294967295.0) == 0,
+                4294967295i64 as i32
+            );
+            println!(
                 "{}",
                 temper_core::listed::reduce_from_index(
                     &digits(),

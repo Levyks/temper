@@ -665,6 +665,59 @@ export class Doubler extends type(Port) {
   }
 }
 
+export class Gauge extends type() {
+  /** @type {number} */
+  #level;
+
+  /** @param {number} level */
+  constructor(level) {
+    super();
+    this.#level = level;
+  }
+
+  /** @returns {number} */
+  get level() {
+    return this.#level;
+  }
+
+  /** @param {number} value */
+  set level(value) {
+    this.#level = value;
+  }
+
+  /**
+   * @param {Port} port
+   * @param {number} n
+   * @returns {Promise<number>}
+   */
+  fill(port, n) {
+    const self = this;
+    /** @type {import("@temperlang/core/async.js").PromiseBuilder<number>} */
+    const done = new PromiseBuilder();
+    /**
+     * @param {(p: Promise<unknown>) => void} doAwait
+     * @returns {Generator<any>}
+     */
+    function* fn(doAwait) {
+      try {
+        /** @type {number} */
+        let t$9;
+        {
+          self.#level = yield doAwait(port.ask(n));
+          t$9 = self.#level;
+        }
+        const value = t$9;
+        done.complete(value);
+      } catch (e) {
+        if (!(e instanceof BrokenPromise)) throw e;
+        done.breakWith(/** @type {Error} */ (/** @type {unknown} */ (e)));
+      }
+    }
+    runAsync(adaptAwaiter(fn));
+    return done.promise;
+  }
+}
+
 class Source extends type() {}
 
 class Fixed extends type(Source) {
@@ -749,7 +802,7 @@ export class Checker extends type() {
     function* fn(doAwait) {
       try {
         /** @type {number} */
-        let t$9;
+        let t$10;
         {
           const m = any(n);
           if (!self.within(m)) {
@@ -763,9 +816,9 @@ export class Checker extends type() {
             if (!(e instanceof BrokenPromise)) throw e;
             throw withCause(new Negative(-1), e);
           }
-          t$9 = got;
+          t$10 = got;
         }
-        const value = t$9;
+        const value = t$10;
         done.complete(value);
       } catch (e2) {
         if (!(e2 instanceof AskError)) throw e2;
@@ -785,36 +838,27 @@ const doubler = new Doubler();
  */
 function* fn(doAwait) {
   /** @type {number} */
-  let t$10;
-  try {
-    t$10 = yield doAwait(askTwice(doubler, 3));
-  } catch (e$) {
-    if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$10 = -1;
-  }
-  console.log(`twice ${t$10}`);
-  /** @type {number} */
   let t$11;
   try {
-    t$11 = yield doAwait(askTwice(doubler, -3));
+    t$11 = yield doAwait(askTwice(doubler, 3));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$11 = -1;
   }
-  console.log(`fails ${t$11}`);
-  /** @type {string} */
+  console.log(`twice ${t$11}`);
+  /** @type {number} */
   let t$12;
   try {
-    t$12 = yield doAwait(describe(doubler, 0));
+    t$12 = yield doAwait(askTwice(doubler, -3));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$12 = "?";
+    t$12 = -1;
   }
-  console.log(t$12);
+  console.log(`fails ${t$12}`);
   /** @type {string} */
   let t$13;
   try {
-    t$13 = yield doAwait(describe(doubler, 1));
+    t$13 = yield doAwait(describe(doubler, 0));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$13 = "?";
@@ -823,62 +867,62 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$14;
   try {
-    t$14 = yield doAwait(describe(doubler, -1));
+    t$14 = yield doAwait(describe(doubler, 1));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$14 = "?";
   }
   console.log(t$14);
-  /** @type {number} */
+  /** @type {string} */
   let t$15;
   try {
-    t$15 = yield doAwait(read(new Asked(5), doubler));
+    t$15 = yield doAwait(describe(doubler, -1));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$15 = -1;
+    t$15 = "?";
   }
-  console.log(`asked ${t$15}`);
+  console.log(t$15);
   /** @type {number} */
   let t$16;
   try {
-    t$16 = yield doAwait(read(new Fixed(5), doubler));
+    t$16 = yield doAwait(read(new Asked(5), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$16 = -1;
   }
-  console.log(`fixed ${t$16}`);
+  console.log(`asked ${t$16}`);
   /** @type {number} */
   let t$17;
   try {
-    t$17 = yield doAwait(total(doubler));
+    t$17 = yield doAwait(read(new Fixed(5), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$17 = -1;
   }
-  console.log(`total ${t$17}`);
-  /** @type {string} */
+  console.log(`fixed ${t$17}`);
+  /** @type {number} */
   let t$18;
   try {
-    t$18 = yield doAwait(later("later"));
+    t$18 = yield doAwait(total(doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$18 = "?";
+    t$18 = -1;
   }
-  console.log(t$18);
-  console.log(`calls ${doubler.calls}`);
+  console.log(`total ${t$18}`);
   /** @type {string} */
   let t$19;
   try {
-    t$19 = yield doAwait(explain(doubler.ask(4)));
+    t$19 = yield doAwait(later("later"));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$19 = "?";
   }
   console.log(t$19);
+  console.log(`calls ${doubler.calls}`);
   /** @type {string} */
   let t$20;
   try {
-    t$20 = yield doAwait(explain(deep(doubler)));
+    t$20 = yield doAwait(explain(doubler.ask(4)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$20 = "?";
@@ -887,7 +931,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$21;
   try {
-    t$21 = yield doAwait(explain(halved(-5)));
+    t$21 = yield doAwait(explain(deep(doubler)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$21 = "?";
@@ -896,7 +940,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$22;
   try {
-    t$22 = yield doAwait(explain(broken()));
+    t$22 = yield doAwait(explain(halved(-5)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$22 = "?";
@@ -905,43 +949,43 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$23;
   try {
-    t$23 = yield doAwait(explain(through()));
+    t$23 = yield doAwait(explain(broken()));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$23 = "?";
   }
   console.log(t$23);
-  /** @type {number} */
+  /** @type {string} */
   let t$24;
   try {
-    t$24 = yield doAwait(found(doubler, 4));
+    t$24 = yield doAwait(explain(through()));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$24 = 0;
+    t$24 = "?";
   }
-  console.log(`found ${t$24}`);
+  console.log(t$24);
   /** @type {number} */
   let t$25;
   try {
-    t$25 = yield doAwait(found(doubler, 5));
+    t$25 = yield doAwait(found(doubler, 4));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$25 = 0;
   }
   console.log(`found ${t$25}`);
-  /** @type {string} */
+  /** @type {number} */
   let t$26;
   try {
-    t$26 = yield doAwait(sorted(new Fixed(9), doubler));
+    t$26 = yield doAwait(found(doubler, 5));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
-    t$26 = "?";
+    t$26 = 0;
   }
-  console.log(t$26);
+  console.log(`found ${t$26}`);
   /** @type {string} */
   let t$27;
   try {
-    t$27 = yield doAwait(sorted(new Fixed(1), doubler));
+    t$27 = yield doAwait(sorted(new Fixed(9), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$27 = "?";
@@ -950,7 +994,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$28;
   try {
-    t$28 = yield doAwait(sorted(new Asked(3), doubler));
+    t$28 = yield doAwait(sorted(new Fixed(1), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$28 = "?";
@@ -959,26 +1003,26 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$29;
   try {
-    t$29 = yield doAwait(sorted(new Asked(-3), doubler));
+    t$29 = yield doAwait(sorted(new Asked(3), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$29 = "?";
   }
   console.log(t$29);
-  const checker = new Checker(doubler);
   /** @type {string} */
   let t$30;
   try {
-    t$30 = yield doAwait(explain(checker.check(4)));
+    t$30 = yield doAwait(sorted(new Asked(-3), doubler));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$30 = "?";
   }
   console.log(t$30);
+  const checker = new Checker(doubler);
   /** @type {string} */
   let t$31;
   try {
-    t$31 = yield doAwait(explain(checker.check(50)));
+    t$31 = yield doAwait(explain(checker.check(4)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$31 = "?";
@@ -987,7 +1031,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$32;
   try {
-    t$32 = yield doAwait(explain(checker.check(99)));
+    t$32 = yield doAwait(explain(checker.check(50)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$32 = "?";
@@ -996,7 +1040,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$33;
   try {
-    t$33 = yield doAwait(tried(doubler, 5));
+    t$33 = yield doAwait(explain(checker.check(99)));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$33 = "?";
@@ -1005,7 +1049,7 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$34;
   try {
-    t$34 = yield doAwait(tried(doubler, 1));
+    t$34 = yield doAwait(tried(doubler, 5));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$34 = "?";
@@ -1014,12 +1058,21 @@ function* fn(doAwait) {
   /** @type {string} */
   let t$35;
   try {
-    t$35 = yield doAwait(tried(doubler, -1));
+    t$35 = yield doAwait(tried(doubler, 1));
   } catch (e$) {
     if (!(e$ instanceof BrokenPromise)) throw e$;
     t$35 = "?";
   }
   console.log(t$35);
+  /** @type {string} */
+  let t$36;
+  try {
+    t$36 = yield doAwait(tried(doubler, -1));
+  } catch (e$) {
+    if (!(e$ instanceof BrokenPromise)) throw e$;
+    t$36 = "?";
+  }
+  console.log(t$36);
   /** @type {number | null} */
   let kept;
   try {
@@ -1039,23 +1092,33 @@ function* fn(doAwait) {
   console.log(`${kept == null ? 0 : kept} ${lost == null ? 0 : lost}`);
   console.log(`over ${firstOver(20)}`);
   /** @type {readonly number[]} */
-  let t$36;
-  try {
-    t$36 = sure(2);
-  } catch (e$) {
-    if (!(e$ instanceof Negative)) throw e$;
-    t$36 = Object.freeze([]);
-  }
-  const t$38 = t$36.length;
-  /** @type {readonly number[]} */
   let t$37;
   try {
-    t$37 = sure(-2);
+    t$37 = sure(2);
   } catch (e$) {
     if (!(e$ instanceof Negative)) throw e$;
     t$37 = Object.freeze([]);
   }
-  console.log(`sure ${t$38} ${t$37.length}`);
+  const t$39 = t$37.length;
+  /** @type {readonly number[]} */
+  let t$38;
+  try {
+    t$38 = sure(-2);
+  } catch (e$) {
+    if (!(e$ instanceof Negative)) throw e$;
+    t$38 = Object.freeze([]);
+  }
+  console.log(`sure ${t$39} ${t$38.length}`);
+  const gauge = new Gauge(0);
+  /** @type {number} */
+  let filled;
+  try {
+    filled = yield doAwait(gauge.fill(doubler, 6));
+  } catch (e$) {
+    if (!(e$ instanceof BrokenPromise)) throw e$;
+    filled = 0;
+  }
+  console.log(`gauge ${gauge.level} ${filled}`);
 }
 
 runAsync(adaptAwaiter(fn));

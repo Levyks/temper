@@ -55,6 +55,37 @@ final class OnlySteps with modules.Steps {
   String apply(String Function(String item) f) => '${f(s)}o';
 }
 
+final class Barrel with helpers.Vessel, helpers.Tank {
+  final String name;
+  final core.int size;
+  core.int level;
+
+  Barrel(this.name, this.size, this.level);
+
+  core.int drain() {
+    level = (level - 1).toSigned(32);
+    return level;
+  }
+}
+
+final class Drum with helpers.Vessel, helpers.Tank {
+  core.int _held;
+
+  Drum() : _held = 0;
+
+  String get name => 'd';
+
+  core.int get size => 5;
+
+  core.int get level => _held;
+
+  set level(core.int newLevel) {
+    _held = newLevel;
+  }
+
+  core.int drain() => 0;
+}
+
 bool _started = false;
 
 /// Runs this module's top-level code, once, after that of the modules
@@ -65,8 +96,8 @@ void $init() {
   }
   _started = true;
   modules.$init();
-  core2.$init();
   helpers.$init();
+  core2.$init();
   renamed.$init();
   state.$init();
   core.print('both ${both(2)}');
@@ -101,6 +132,9 @@ void $init() {
   final onlySteps = OnlySteps('o');
   core.print(
     'steps ${modules.viaSteps(onlySteps)} ${onlySteps.apply(doubled)}',
+  );
+  core.print(
+    'filled ${helpers.filled(Barrel('b', 8, 0))} ${helpers.filled(Drum())}',
   );
   final checked = renamed.Checked(renamed.lambda(renamed.native));
   core.print('renamed ${checked.delete()} ${checked.local} ${checked.end}');

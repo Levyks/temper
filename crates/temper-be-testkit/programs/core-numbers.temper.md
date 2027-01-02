@@ -61,6 +61,10 @@ the sign bit set on x86).
     console.log("${bitsHex(read32)} ${bitsHex(rounded32)}");
     console.log(bitsHex(nan));
 
+An `Int64` literal too large for 32 bits, converted:
+
+    console.log("${4294967295i64.toFloat64Unsafe() == 4294967295.0} ${4294967295i64.toInt32Unsafe()}");
+
 A negative index fails, ending the run, so it goes last. Its
 accumulator only counts, so a helper that wrongly starts at `-1`, at the
 last item, or at the first logs a count rather than failing:
@@ -82,4 +86,5 @@ true true true true
 true true true true
 3fd5555560000000 3fd5555560000000
 7ff8000000000000
+true -1
 ```

@@ -152,6 +152,21 @@ module nullables {
 
   let reader: Reader;
 
+  fn evenHalf(n~8: Int32): Int32? {
+    ~console.log(%String.cat("halving ", n~8.toString(omitted)));
+    if (%Int32.eq(%Int32.modSafe(n~8, 2), 0)) {
+      return (asNullable(%Int32.divSafe(n~8, 2))): Int32?;
+    } else {
+      return (null): Int32?;
+    }
+  }
+
+  fn both(n~9: Int32): Int32 {
+    evenHalf(n~9);
+    evenHalf(%Int32.add(n~9, 1));
+    return n~9;
+  }
+
   init {
     init ~console = getConsole(omitted);
     ~console.log(describe((null): Int32?));
@@ -181,5 +196,8 @@ module nullables {
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(reason(1, (null): String?), " "), reason(%Int32.neg(1), (null): String?)), " "), reason(%Int32.neg(1), (asNullable("bad")): String?)));
     init reader = new constructor~4(0);
     ~console.log(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(%String.cat(reader.position.toString(omitted), " "), ((orelse(reader.read(%Int32.neg(1))^, %Int32.neg(1))): Int32).toString(omitted)), " "), reader.position.toString(omitted)), " "), ((orelse(reader.read(4)^, %Int32.neg(1))): Int32).toString(omitted)), " "), reader.position.toString(omitted)));
+    evenHalf(3);
+    evenHalf(4);
+    ~console.log(%String.cat("both ", both(5).toString(omitted)));
   }
 }

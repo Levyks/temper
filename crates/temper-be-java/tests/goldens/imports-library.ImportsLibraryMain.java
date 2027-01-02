@@ -10,8 +10,8 @@ public final class ImportsLibraryMain {
         Core.beginTopLevel();
         try {
             Class.forName("modules.ModulesGlobal");
-            Class.forName("modules.core.CoreGlobal");
             Class.forName("modules.helpers.HelpersGlobal");
+            Class.forName("modules.core.CoreGlobal");
             Class.forName("renamed.RenamedGlobal");
             Class.forName("modules.state.StateGlobal");
             Class.forName("imports_library.ImportsLibraryGlobal");

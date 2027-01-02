@@ -1,3 +1,4 @@
+import { markAbstract, type, unimplementedMethod } from "@temperlang/core";
 import { greet } from "./helpers/deep.js";
 
 /**
@@ -33,6 +34,15 @@ export function ruleOf(k) {
   return (x) => (x + k) | 0;
 }
 
+/**
+ * @param {Tank} tank
+ * @returns {number}
+ */
+export function filled(tank) {
+  tank.level = tank.size;
+  return (tank.drain() + tank.level) | 0;
+}
+
 /** @returns {number} */
 export function bump() {
   calls = (calls + 1) | 0;
@@ -45,6 +55,36 @@ export function bump() {
  * @returns {number}
  */
 
+export class Vessel extends type() {
+  constructor() {
+    super();
+    if (false) {
+      /** @type {string} */
+      this.name = /** @type {any} */ (undefined);
+    }
+  }
+}
+
+export class Tank extends type(Vessel) {
+  constructor() {
+    super();
+    if (false) {
+      /** @type {number} */
+      this.size = /** @type {any} */ (undefined);
+      /** @type {number} */
+      this.level = /** @type {any} */ (undefined);
+      /** @type {string} */
+      this.name = /** @type {any} */ (undefined);
+    }
+  }
+
+  /** @returns {number} */
+  drain() {
+    return unimplementedMethod("Tank.drain");
+  }
+}
+
+markAbstract(Tank, "drain");
 export const base = 10;
 export let calls = 0;
 console.log(greet("helpers"));
